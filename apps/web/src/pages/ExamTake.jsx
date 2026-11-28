@@ -263,7 +263,7 @@ function SmartReviewPanel({ answer, question, visible, onAddToRevision, onAddToW
 									className="rounded-xl"
 									style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
 								>
-									View Module Notes
+									View Milven Notes
 								</Button>
 							)}
 							<div className="w-full">

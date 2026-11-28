@@ -13,7 +13,7 @@ const css = read('src/components/learning-center/learning-center.css');
 const globalCss = read('src/index.css');
 
 test('student navigation consolidates all learning resources under Learning', () => {
-	assert.match(layout, /key: 'learning'[\s\S]*Learning Center[\s\S]*Milven Module Notes[\s\S]*Milven Summary Sheets[\s\S]*Milven Formula Book[\s\S]*Milven Slides/);
+	assert.match(layout, /key: 'learning'[\s\S]*Learning Center[\s\S]*Milven Notes[\s\S]*Milven Summary Sheets[\s\S]*Milven Formula Book[\s\S]*Milven Slides/);
 	assert.doesNotMatch(layout, /Study Tools/);
 	assert.match(layout, /key: 'student-courses'[\s\S]*My Courses/);
 });
@@ -113,4 +113,18 @@ test('collapsed direct navigation items use configured paths and navigate immedi
 	assert.match(layout, /directNavigationPaths/);
 	assert.match(layout, /navigate\(path\)/);
 	assert.match(layout, /onClick=\{handleMenuNavigation\}/);
+});
+test('student notes branding and search labels use Milven Notes consistently', () => {
+	const notesPage = read('src/pages/student/StudentModuleNotes.jsx');
+	const sidebar = read('src/components/resources/StudentResourceSidebar.jsx');
+	const cover = read('src/components/learning-explorer/LearningResourceCover.jsx');
+	assert.match(notesPage, /eyebrow="MILVEN NOTES"/);
+	assert.match(notesPage, /title="Milven Notes"/);
+	assert.match(notesPage, /label: 'PDF Notes'/);
+	assert.doesNotMatch(notesPage, /Module Notes/);
+	assert.match(sidebar, /placeholder="Search\.\.\."/);
+	assert.doesNotMatch(sidebar, /Search curriculum\.\.\./);
+	assert.match(cover, /label: 'MILVEN NOTES'/);
+	assert.match(layout, />Milven Notes<\/Link>/);
+	assert.doesNotMatch(layout, />Milven Module Notes<\/Link>/);
 });

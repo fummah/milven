@@ -595,7 +595,7 @@ export function ExamResult() {
 															</div>
 															{a?.question?.topic?.id && (
 																<Button icon={<SnippetsOutlined />} onClick={() => openNotesDrawer(a.question.topic.id, a.question.topic.name)} className="rounded-lg mt-3" size="small" style={{ background: '#ede9fe', borderColor: '#c4b5fd', color: '#5b21b6' }}>
-																	View Module Notes & Summary
+																	View Milven Notes & Summary
 																</Button>
 															)}
 														</div>
@@ -790,7 +790,7 @@ export function ExamResult() {
 																		className="rounded-xl mt-2" 
 																		style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
 																	>
-																		View Module Notes
+																		View Milven Notes
 																	</Button>
 																)}
 															</Space>

@@ -7,7 +7,7 @@ const TYPES = {
 		className: 'is-slides'
 	},
 	MODULE_NOTES: {
-		label: 'MILVEN MODULE NOTES',
+		label: 'MILVEN NOTES',
 		className: 'is-notes'
 	},
 	FORMULA_BOOK: {

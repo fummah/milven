@@ -92,7 +92,7 @@ export default function StudentResourceSidebar({
 				<div className="learning-sidebar-search">
 					<Input
 						prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-						placeholder="Search curriculum..."
+						placeholder="Search..."
 						value={treeSearch}
 						onChange={event => onTreeSearch(event.target.value)}
 						allowClear

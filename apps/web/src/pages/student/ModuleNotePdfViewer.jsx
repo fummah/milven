@@ -154,7 +154,7 @@ export default function ModuleNotePdfViewer() {
         setPageErrorCode('');
         const requested = parseInt(searchParams.get('page'), 10);
         setPage(doc.numPages ? clamp(Number.isFinite(requested) ? requested : 1, 1, doc.numPages) : 1);
-        if (res.data.book?.title) document.title = `${res.data.book.title} - Milven Module Notes`;
+        if (res.data.book?.title) document.title = `${res.data.book.title} - Milven Notes`;
       })
       .catch(err => {
         if (cancelled) return;
@@ -404,7 +404,7 @@ export default function ModuleNotePdfViewer() {
           action={(
             <Space>
               <Button onClick={() => setReloadKey(value => value + 1)}>Retry</Button>
-              <Button onClick={() => navigate(backPath)}>Back to Module Notes</Button>
+              <Button onClick={() => navigate(backPath)}>Back to Milven Notes</Button>
             </Space>
           )}
         />
@@ -418,7 +418,7 @@ export default function ModuleNotePdfViewer() {
       style={{ position: 'fixed', inset: 0, zIndex: 1200, background: '#0b1220', display: 'flex', flexDirection: 'column' }}
     >
       <div style={{ minHeight: 56, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: '#111827', borderBottom: '1px solid #1f2937', flexWrap: 'wrap' }}>
-        <Tooltip title="Back to Module Notes"><Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate(backPath)} style={{ color: '#e2e8f0' }} /></Tooltip>
+        <Tooltip title="Back to Milven Notes"><Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate(backPath)} style={{ color: '#e2e8f0' }} /></Tooltip>
         {isMobile && <Button type="text" icon={<MenuOutlined />} onClick={() => setMobileNavOpen(true)} style={{ color: '#e2e8f0' }} />}
         <div style={{ flex: 1, minWidth: 150 }}>
           <Text style={{ color: '#f8fafc', fontWeight: 600, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta?.book?.title}</Text>

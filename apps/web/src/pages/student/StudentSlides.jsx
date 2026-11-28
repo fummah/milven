@@ -405,7 +405,7 @@ export default function StudentSlides() {
 				{selectedVolume?.name ? ` / ${selectedVolume.name}` : ''}
 			</div>
 			<div className="learning-module-context-actions">
-				<Button size="small" icon={<SnippetsOutlined />} onClick={() => navigate(`/student/module-notes?courseId=${courseId}&volumeId=${selectedVolumeId}&moduleId=${selectedModule.id}`)}>Module Notes</Button>
+				<Button size="small" icon={<SnippetsOutlined />} onClick={() => navigate(`/student/module-notes?courseId=${courseId}&volumeId=${selectedVolumeId}&moduleId=${selectedModule.id}`)}>Milven Notes</Button>
 				<Button size="small" icon={<FileTextOutlined />} onClick={() => navigate(`/student/summary-sheets?courseId=${courseId}&volumeId=${selectedVolumeId}&moduleId=${selectedModule.id}`)}>Summary Sheets</Button>
 				<Button size="small" icon={<FunctionOutlined />} onClick={() => navigate(`/student/formula-book?courseId=${courseId}`)}>Formula Book</Button>
 				<Button size="small" icon={<BookOutlined />} onClick={() => navigate('/student/exams')}>Practice Questions</Button>

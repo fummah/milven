@@ -150,7 +150,7 @@ export function StudentModuleNotes() {
 				setNotes([]);
 				setTotal(0);
 				setCounts({ ai: 0, manual: 0, uploadedPdf: 0 });
-				setError(err?.response?.data?.error || 'Could not load module notes.');
+				setError(err?.response?.data?.error || 'Could not load notes.');
 			}
 		} finally {
 			if (!silent && sequence === requestSequence.current) setLoading(false);
@@ -275,7 +275,7 @@ export function StudentModuleNotes() {
 	const statsItems = [
 		{ label: 'Available Resources', value: total, tone: 'purple', icon: <FileTextOutlined /> },
 		{ label: 'Learning Notes', value: (counts.ai || 0) + (counts.manual || 0), tone: 'blue', icon: <BookOutlined /> },
-		{ label: 'PDF Module Notes', value: counts.uploadedPdf || 0, tone: 'gold', icon: <FilePdfOutlined /> }
+		{ label: 'PDF Notes', value: counts.uploadedPdf || 0, tone: 'gold', icon: <FilePdfOutlined /> }
 	];
 
 	const emptyState = (() => {
@@ -295,14 +295,14 @@ export function StudentModuleNotes() {
 		}
 		if (filterVolumeId) {
 			return {
-				title: 'No module notes published for this volume',
+				title: 'No Milven notes published for this volume',
 				description: 'Choose another volume or view all notes in this course.',
 				action: <Button onClick={selectAll}>View All Notes</Button>
 			};
 		}
 		return {
-			title: 'No module notes published for this course',
-			description: 'Your course does not have any published module notes yet.',
+			title: 'No Milven notes published for this course',
+			description: 'Your course does not have any published Milven notes yet.',
 			action: null
 		};
 	})();
@@ -335,11 +335,11 @@ export function StudentModuleNotes() {
 
 	return (
 		<LearningExplorerLayout
-			hero={<LearningExplorerHero eyebrow="MILVEN MODULE NOTES" title="Learning Explorer" description="Explore comprehensive, exam-focused notes across your CFA curriculum." variant="notes" />}
+			hero={<LearningExplorerHero eyebrow="MILVEN NOTES" title="Learning Explorer" description="Explore comprehensive, exam-focused notes across your CFA curriculum." variant="notes" />}
 			sidebar={sidebar}
 		>
 			<LearningResourceHeader
-				title="Module Notes"
+				title="Milven Notes"
 				subtitle="Comprehensive exam-focused learning notes."
 				icon={<BookOutlined />}
 				searchValue={searchText}

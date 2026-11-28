@@ -40,7 +40,7 @@ export function ModuleNotesDrawer({ open, onClose, topicId, topicName }) {
 						<BookOutlined style={{ fontSize: 16, color: '#fff' }} />
 					</div>
 					<div>
-						<div style={{ fontWeight: 700, color: '#102540', fontSize: 15 }}>Module Notes</div>
+						<div style={{ fontWeight: 700, color: '#102540', fontSize: 15 }}>Milven Notes</div>
 						{topicName && <div style={{ fontSize: 12, color: '#64748b', fontWeight: 400 }}>{topicName}</div>}
 					</div>
 				</div>
@@ -59,8 +59,8 @@ export function ModuleNotesDrawer({ open, onClose, topicId, topicName }) {
 						image={Empty.PRESENTED_IMAGE_SIMPLE}
 						description={
 							<div>
-								<Typography.Text style={{ display: 'block', color: '#64748b', marginBottom: 4 }}>No module notes found for this topic</Typography.Text>
-								<Typography.Text type="secondary" style={{ fontSize: 12 }}>Module notes will appear here once they are published by the admin.</Typography.Text>
+								<Typography.Text style={{ display: 'block', color: '#64748b', marginBottom: 4 }}>No Milven notes found for this topic</Typography.Text>
+								<Typography.Text type="secondary" style={{ fontSize: 12 }}>Milven notes will appear here once they are published by the admin.</Typography.Text>
 							</div>
 						}
 					/>

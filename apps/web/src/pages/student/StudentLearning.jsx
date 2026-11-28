@@ -12,7 +12,7 @@ const COURSE_KEY = 'milven.learning-center.selectedCourse';
 const CATEGORY_CARDS = [
 	{
 		tone: 'notes',
-		title: 'Milven Module Notes',
+		title: 'Milven Notes',
 		description: 'Comprehensive, exam-focused notes to master your CFA curriculum.',
 		cta: 'Explore Notes',
 		to: '/student/module-notes'
