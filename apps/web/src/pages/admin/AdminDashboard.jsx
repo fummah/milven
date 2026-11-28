@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Row, Col, Typography, Statistic, Space, Skeleton } from 'antd';
+import { Card, Row, Col, Typography } from 'antd';
 import { 
   UserOutlined, 
   TeamOutlined, 
   BookOutlined, 
   DollarOutlined, 
   ScheduleOutlined,
-  RiseOutlined,
   ArrowRightOutlined,
   FileTextOutlined,
   BarChartOutlined
@@ -15,6 +14,7 @@ import { Line, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
+import { MilvenMetricCard, MilvenPageHeader } from '../../components/ui/MilvenUI.jsx';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler);
 
@@ -24,39 +24,6 @@ function formatMonthLabel(key) {
   const [y, m] = key.split('-').map(Number);
   return `${MONTH_NAMES[(m || 1) - 1]} ${y}`;
 }
-
-const StatCard = ({ title, value, icon, iconBg, loading, trend }) => (
-  <Card 
-    className="stat-card stat-card-gradient"
-    loading={loading}
-    styles={{ body: { padding: '24px' } }}
-  >
-    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-      <div>
-        <Typography.Text style={{ color: '#64748b', fontSize: 13, fontWeight: 500, display: 'block', marginBottom: 8 }}>
-          {title}
-        </Typography.Text>
-        <Typography.Title level={2} style={{ margin: 0, color: '#1e293b', fontWeight: 700 }}>
-          {value?.toLocaleString() ?? 0}
-        </Typography.Title>
-        {trend && (
-          <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
-            <RiseOutlined style={{ color: '#22c55e', fontSize: 12 }} />
-            <Typography.Text style={{ color: '#22c55e', fontSize: 12, fontWeight: 500 }}>
-              {trend}
-            </Typography.Text>
-          </div>
-        )}
-      </div>
-      <div 
-        className="icon-badge"
-        style={{ background: iconBg }}
-      >
-        {icon}
-      </div>
-    </div>
-  </Card>
-);
 
 const QuickActionCard = ({ to, icon, title, subtitle, gradient }) => (
   <Link to={to} style={{ textDecoration: 'none' }}>
@@ -190,17 +157,10 @@ export function AdminDashboard() {
 
   return (
     <div className="max-w-screen-2xl mx-auto">
-      {/* Page Header */}
-      <div className="page-header">
-        <div>
-          <Typography.Title level={2} className="page-header-title">
-            Dashboard
-          </Typography.Title>
-          <div className="page-header-subtitle">
-            Welcome back! Here's what's happening with your platform.
-          </div>
-        </div>
-      </div>
+      <MilvenPageHeader
+        title="Dashboard"
+        subtitle="Welcome back! Here's what's happening with your platform."
+      />
 
       {/* Quick Actions */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
@@ -236,7 +196,7 @@ export function AdminDashboard() {
       {/* Stats Cards */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} lg={6}>
-          <StatCard 
+          <MilvenMetricCard
             title="Total Users"
             value={counts.users}
             icon={<UserOutlined style={{ fontSize: 22, color: '#3b82f6' }} />}
@@ -245,7 +205,7 @@ export function AdminDashboard() {
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <StatCard 
+          <MilvenMetricCard
             title="Candidates"
             value={counts.students}
             icon={<TeamOutlined style={{ fontSize: 22, color: '#8b5cf6' }} />}
@@ -254,7 +214,7 @@ export function AdminDashboard() {
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <StatCard 
+          <MilvenMetricCard
             title="Courses"
             value={counts.courses}
             icon={<BookOutlined style={{ fontSize: 22, color: '#22c55e' }} />}
@@ -263,7 +223,7 @@ export function AdminDashboard() {
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <StatCard 
+          <MilvenMetricCard
             title="Subscriptions"
             value={counts.subscriptions}
             icon={<DollarOutlined style={{ fontSize: 22, color: '#f97316' }} />}

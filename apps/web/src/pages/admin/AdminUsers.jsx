@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Typography, Input, Space, Select, Button, Modal, Form, message, Drawer, Popconfirm, Descriptions, Tag, Divider, Row, Col, Switch, Grid, Card } from 'antd';
+import { Table, Typography, Input, Space, Select, Button, Modal, Form, message, Drawer, Popconfirm, Descriptions, Tag, Divider, Row, Col, Switch, Grid } from 'antd';
 import { PlusOutlined, EditOutlined, EyeOutlined, DeleteOutlined, UserOutlined, MailOutlined, PhoneOutlined, GlobalOutlined, SafetyCertificateOutlined, CalendarOutlined, SearchOutlined, FilterOutlined, UserAddOutlined, TeamOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { countriesOptions } from '../../constants/countries';
+import { MilvenCard, MilvenEmptyState, MilvenPageHeader } from '../../components/ui/MilvenUI.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -148,37 +149,33 @@ export function AdminUsers() {
 
   return (
     <div>
-      {/* Page Header */}
-      <div className="page-header">
-        <div>
-          <Typography.Title level={2} className="page-header-title">
-            Users
-          </Typography.Title>
-          <div className="page-header-subtitle">
-            Manage all user accounts and permissions
-          </div>
-        </div>
-        <Button 
-          type="primary" 
-          size="large"
-          icon={<UserAddOutlined />} 
-          onClick={() => { setEditing(null); form.resetFields(); setOpen(true); }}
-          style={{ 
-            background: 'linear-gradient(135deg, #102540, #1e3a5f)',
-            border: 'none',
-            borderRadius: 12,
-            height: 44,
-            paddingInline: 24,
-            fontWeight: 600
-          }}
-        >
-          Add User
-        </Button>
-      </div>
+      <MilvenPageHeader
+        title="Users"
+        subtitle="Manage all user accounts and permissions"
+        icon={<UserOutlined />}
+        extra={(
+          <Button
+            type="primary"
+            size="large"
+            icon={<UserAddOutlined />}
+            onClick={() => { setEditing(null); form.resetFields(); setOpen(true); }}
+            style={{
+              background: 'linear-gradient(135deg, #102540, #1e3a5f)',
+              border: 'none',
+              borderRadius: 12,
+              height: 44,
+              paddingInline: 24,
+              fontWeight: 600
+            }}
+          >
+            Add User
+          </Button>
+        )}
+      />
 
       {/* Filters Card */}
-      <Card 
-        className="modern-card" 
+      <MilvenCard
+        className="modern-card"
         style={{ marginBottom: 24 }}
         styles={{ body: { padding: '16px 24px' } }}
       >
@@ -216,16 +213,17 @@ export function AdminUsers() {
             Apply Filters
           </Button>
         </Space>
-      </Card>
+      </MilvenCard>
 
       {/* Data Table */}
-      <Card className="modern-card" styles={{ body: { padding: 0 } }}>
+      <MilvenCard className="modern-card" styles={{ body: { padding: 0 } }}>
         <div className="modern-table">
           <Table
             rowKey="id"
             loading={loading}
             dataSource={data}
             columns={columns}
+            locale={{ emptyText: <MilvenEmptyState title="No users found" description="Adjust your filters or add a new user." /> }}
             size={isMobile ? 'small' : 'middle'}
             scroll={isMobile ? { x: 'max-content' } : undefined}
             pagination={{
@@ -236,7 +234,7 @@ export function AdminUsers() {
             }}
           />
         </div>
-      </Card>
+      </MilvenCard>
       <Drawer
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

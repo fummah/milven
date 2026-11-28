@@ -369,7 +369,7 @@ export default function AdminLayout() {
         </Sider>
       )}
       <Layout style={{ marginLeft: siderWidth, minHeight: '100vh', transition: 'margin-left 0.2s ease' }}>
-        <Content style={{ padding: isMobile ? 12 : 24 }}>
+        <Content className="milven-admin-ui" style={{ padding: isMobile ? 12 : 24 }}>
           {isMobile && (
             <div style={{ marginBottom: 12 }}>
               <Button 

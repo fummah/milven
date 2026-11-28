@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Typography, Input, Space, Button, Modal, Form, Select, message, Drawer, Row, Col, Popconfirm, Tooltip, Grid, Card, Tag } from 'antd';
+import { Table, Typography, Input, Space, Button, Modal, Form, Select, message, Drawer, Row, Col, Popconfirm, Tooltip, Grid, Tag } from 'antd';
 import { countriesOptions } from '../../constants/countries';
 import { PlusOutlined, EyeOutlined, EditOutlined, DeleteOutlined, FilterOutlined, TeamOutlined, SearchOutlined, UserAddOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { useEffect as useReactEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MilvenCard, MilvenEmptyState, MilvenPageHeader, MilvenStatusBadge } from '../../components/ui/MilvenUI.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -138,15 +139,15 @@ export function AdminStudents() {
     }},
     { title: 'Subscription', dataIndex: 'subscription', render: (v) => {
       const statusMap = {
-        ACTIVE: { color: 'success', text: 'Active' },
-        PAST_DUE: { color: 'warning', text: 'Past Due' },
-        CANCELED: { color: 'error', text: 'Canceled' }
+        ACTIVE: { tone: 'success', text: 'Active' },
+        PAST_DUE: { tone: 'warning', text: 'Past Due' },
+        CANCELED: { tone: 'danger', text: 'Canceled' }
       };
-      const status = statusMap[v] || { color: 'default', text: 'Incomplete' };
-      return <Tag color={status.color}>{status.text}</Tag>;
+      const status = statusMap[v] || { tone: 'neutral', text: 'Incomplete' };
+      return <MilvenStatusBadge tone={status.tone}>{status.text}</MilvenStatusBadge>;
     }},
     { title: 'Verified', dataIndex: 'emailVerifiedAt', render: (v) => (
-      v ? <Tag color="success">Verified</Tag> : <Tag>Unverified</Tag>
+      <MilvenStatusBadge tone={v ? 'success' : 'neutral'}>{v ? 'Verified' : 'Unverified'}</MilvenStatusBadge>
     )},
     { title: 'Joined', dataIndex: 'createdAt', render: (v) => (
       v ? <Typography.Text type="secondary" style={{ fontSize: 13 }}>{new Date(v).toLocaleDateString()}</Typography.Text> : '—'
@@ -196,37 +197,33 @@ export function AdminStudents() {
 
   return (
     <div>
-      {/* Page Header */}
-      <div className="page-header">
-        <div>
-          <Typography.Title level={2} className="page-header-title">
-            Candidates
-          </Typography.Title>
-          <div className="page-header-subtitle">
-            Manage candidate accounts, enrollments, and subscriptions
-          </div>
-        </div>
-        <Button 
-          type="primary" 
-          size="large"
-          icon={<UserAddOutlined />} 
-          onClick={() => setOpen(true)}
-          style={{ 
-            background: 'linear-gradient(135deg, #102540, #1e3a5f)',
-            border: 'none',
-            borderRadius: 12,
-            height: 44,
-            paddingInline: 24,
-            fontWeight: 600
-          }}
-        >
-          Add Candidate
-        </Button>
-      </div>
+      <MilvenPageHeader
+        title="Candidates"
+        subtitle="Manage candidate accounts, enrollments, and subscriptions"
+        icon={<TeamOutlined />}
+        extra={(
+          <Button
+            type="primary"
+            size="large"
+            icon={<UserAddOutlined />}
+            onClick={() => setOpen(true)}
+            style={{
+              background: 'linear-gradient(135deg, #102540, #1e3a5f)',
+              border: 'none',
+              borderRadius: 12,
+              height: 44,
+              paddingInline: 24,
+              fontWeight: 600
+            }}
+          >
+            Add Candidate
+          </Button>
+        )}
+      />
 
       {/* Filters Card */}
-      <Card 
-        className="modern-card" 
+      <MilvenCard
+        className="modern-card"
         style={{ marginBottom: 24 }}
         styles={{ body: { padding: '16px 24px' } }}
       >
@@ -260,16 +257,17 @@ export function AdminStudents() {
             Apply Filters
           </Button>
         </Space>
-      </Card>
+      </MilvenCard>
 
       {/* Data Table */}
-      <Card className="modern-card" styles={{ body: { padding: 0 } }}>
+      <MilvenCard className="modern-card" styles={{ body: { padding: 0 } }}>
         <div className="modern-table">
           <Table
             rowKey="id"
             loading={loading}
             dataSource={data}
             columns={columns}
+            locale={{ emptyText: <MilvenEmptyState title="No candidates found" description="Adjust your filters or add a new candidate." /> }}
             size={isMobile ? 'small' : 'middle'}
             scroll={isMobile ? { x: 'max-content' } : undefined}
             pagination={{
@@ -280,7 +278,7 @@ export function AdminStudents() {
             }}
           />
         </div>
-      </Card>
+      </MilvenCard>
 
       <Drawer
         title={
