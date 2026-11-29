@@ -4,6 +4,7 @@ import { DownOutlined, UserOutlined, PlayCircleFilled, BookOutlined, SolutionOut
 import { motion } from 'framer-motion';
 import React, { useEffect, useState } from 'react';
 
+import { Button as ShadcnButton } from '@/components/ui/button';
 import { LoginPage } from './pages/Login.jsx';
 import { RegisterPage } from './pages/Register.jsx';
 import { VerifyEmailPage } from './pages/VerifyEmail.jsx';

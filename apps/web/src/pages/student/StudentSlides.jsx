@@ -6,12 +6,13 @@ import {
 	FilePptOutlined, FileTextOutlined, FolderOutlined, FunctionOutlined,
 	MenuOutlined, SearchOutlined, SnippetsOutlined
 } from '@ant-design/icons';
+import { Button as ShadcnButton } from '@/components/ui/button';
 import { api } from '../../lib/api';
 import { assetUrl, highlightParts, levelLabel, presentationViewerPath } from '../../lib/slideUrls';
 import StudentResourceSidebar from '../../components/resources/StudentResourceSidebar';
 import {
 	LearningExplorerHero, LearningExplorerLayout, LearningResourceEmptyState,
-	LearningResourceHeader, LearningResourceSkeleton, LearningResourceStats
+	LearningResourceHeroControls, LearningResourceSkeleton, LearningResourceStats
 } from '../../components/learning-explorer/LearningExplorer.jsx';
 import LearningResourceCard, { LearningResourceTitleCell, LearningViewAction } from '../../components/learning-explorer/LearningResourceCard.jsx';
 import { markExplorerReturn, useExplorerScrollMemory } from '../../lib/explorerSession.js';
@@ -50,7 +51,7 @@ export default function StudentSlides() {
 	const [presentations, setPresentations] = useState([]);
 	const [total, setTotal] = useState(0);
 	const [stats, setStats] = useState(null);
-	const [viewMode, setViewMode] = useState(() => localStorage.getItem('milven.student-slides.view') || 'table');
+	const [viewMode, setViewMode] = useState(() => localStorage.getItem('milven.student-slides.view') || 'cards');
 	const [page, setPage] = useState(initial.current.page || 1);
 	const [pageSize, setPageSize] = useState(24);
 	const [loading, setLoading] = useState(true);
@@ -432,7 +433,7 @@ export default function StudentSlides() {
 			return {
 				title: 'No presentations published for this volume',
 				description: 'Choose another volume or view all presentations in this course.',
-				action: <Button onClick={selectAll}>View All Presentations</Button>
+				action: <Button onClick={selectAll}>View All Volumes</Button>
 			};
 		}
 		if (coursesLoaded && courses.length === 0) {
@@ -453,7 +454,7 @@ export default function StudentSlides() {
 		<StudentResourceSidebar
 			title="Course & Modules"
 			icon={<FilePptOutlined />}
-			allLabel="All Presentations"
+			allLabel="All Volumes"
 			courses={courses}
 			courseId={courseId}
 			onCourseChange={changeCourse}
@@ -486,25 +487,34 @@ export default function StudentSlides() {
 		/>
 	);
 
+	const heroActions = (
+		<LearningResourceHeroControls
+			searchValue={searchInput}
+			onSearchChange={setSearchInput}
+			searchPlaceholder="Search slide content..."
+			viewMode={viewMode}
+			onViewChange={changeView}
+			isMobile={isMobile}
+			onOpenFilters={() => setSidebarOpen(true)}
+			actions={hasActiveFilters ? (
+				<ShadcnButton type="button" variant="outline" size="sm" className="learning-hero-action" onClick={clearFilters}>Clear</ShadcnButton>
+			) : null}
+		/>
+	);
+
 	return (
 		<LearningExplorerLayout
-			hero={<LearningExplorerHero eyebrow="MILVEN SLIDES" title="Learning Explorer" description="Browse, preview, and study slide presentations by learning module." variant="slides" />}
+			hero={(
+				<LearningExplorerHero
+					eyebrow="MILVEN SLIDES"
+					title="Milven Slides"
+					description="Explore curriculum-aligned presentations and visual explanations."
+					variant="slides"
+					actions={heroActions}
+				/>
+			)}
 			sidebar={sidebar}
 		>
-			<LearningResourceHeader
-				title="Slides"
-				subtitle="All presentations in your selected course."
-				icon={<FilePptOutlined />}
-				searchValue={searchInput}
-				onSearchChange={setSearchInput}
-				searchPlaceholder="Search slide content, e.g. convexity"
-				viewMode={viewMode}
-				onViewChange={changeView}
-				isMobile={isMobile}
-				onOpenFilters={() => setSidebarOpen(true)}
-				extra={hasActiveFilters ? <Button size="small" onClick={clearFilters}>Clear</Button> : null}
-			/>
-
 			<LearningResourceStats items={statsItems} />
 			{moduleContext}
 

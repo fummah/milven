@@ -79,7 +79,7 @@
 	margin-left: auto;
 }
 
-.milven-metric-card.ant-card {
+.milven-metric-card {
 	height: 100%;
 	overflow: hidden;
 	border: 1px solid var(--milven-ui-border, #e2e8f0);
@@ -89,7 +89,7 @@
 	transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.milven-metric-card.ant-card:hover {
+.milven-metric-card:hover {
 	transform: translateY(-2px);
 	box-shadow: 0 10px 26px rgba(16, 36, 62, 0.1);
 }
@@ -148,14 +148,14 @@
 	border-radius: 13px;
 }
 
-.milven-card.ant-card {
+.milven-card {
 	border: 1px solid var(--milven-ui-border, #e2e8f0);
 	border-radius: 16px;
 	background: #fff;
 	box-shadow: 0 3px 14px rgba(16, 36, 62, 0.045);
 }
 
-.milven-card.ant-card .ant-card-head {
+.milven-card .ant-card-head {
 	border-bottom-color: #eef2f7;
 }
 
@@ -303,4 +303,79 @@
 	.milven-metric-body {
 		padding: 16px;
 	}
+}
+
+.milven-section-header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 2px 0 14px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+.milven-section-header::before {
+	content: '';
+	width: 34px;
+	height: 3px;
+	border-radius: 999px;
+	background: #d4a72c;
+}
+
+.milven-section-header-title {
+	color: #102540;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+
+.milven-section-header-actions {
+	margin-left: auto;
+}
+
+.milven-chart-card {
+	height: 100%;
+	overflow: hidden;
+	border-radius: 16px;
+}
+
+.milven-chart-card-heading {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 16px 20px 0;
+}
+
+.milven-chart-card-summary {
+	padding: 10px 20px 0;
+}
+
+.milven-search-input input {
+	border-radius: 10px;
+	box-shadow: 0 2px 8px rgba(16, 36, 62, 0.04);
+}
+
+.milven-spinner {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	width: 100%;
+}
+
+.milven-user-card .milven-user-card-avatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 80px;
+	flex: 0 0 80px;
+	background: linear-gradient(135deg, #102540, #1a3a5c);
+	color: #d4a72c;
+	font-size: 30px;
+}
+
+.milven-user-card .milven-user-card-body {
+	min-width: 0;
+	flex: 1;
+	padding: 16px;
 }

@@ -69,7 +69,8 @@ test('Learning Center uses the compact hero and concise card copy', () => {
 });
 
 test('Learning Center cards are responsive and use a single navigation target', () => {
-	assert.match(cards, /<Link className=\{`learning-category-card/);
+	assert.match(cards, /<Link className="learning-category-card-link"/);
+	assert.match(cards, /<Card className=\{`learning-category-card/);
 	assert.doesNotMatch(cards, /<button[^>]*learning-category-card/);
 	assert.doesNotMatch(cards, /<Button[^>]*Explore/);
 	assert.match(css, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);

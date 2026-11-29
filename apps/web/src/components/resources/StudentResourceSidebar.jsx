@@ -1,9 +1,11 @@
 import React from 'react';
-import { Button, Input, Select, Skeleton } from 'antd';
+import { Button, Select, Skeleton } from 'antd';
 import {
 	AppstoreOutlined, BookOutlined, CloseOutlined, DownOutlined, FilePptOutlined,
-	FileTextOutlined, FolderOutlined, RightOutlined, SearchOutlined
+	FileTextOutlined, FolderOutlined, RightOutlined
 } from '@ant-design/icons';
+import { Badge } from '@/components/ui/badge';
+import { MilvenSearchInput } from '@/components/ui/MilvenUI';
 
 const LEVEL_LABELS = { LEVEL1: 'Level I', LEVEL2: 'Level II', LEVEL3: 'Level III' };
 
@@ -90,13 +92,12 @@ export default function StudentResourceSidebar({
 				</div>
 
 				<div className="learning-sidebar-search">
-					<Input
-						prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
+					<MilvenSearchInput
+						className="learning-sidebar-search-input"
 						placeholder="Search..."
 						value={treeSearch}
 						onChange={event => onTreeSearch(event.target.value)}
 						allowClear
-						size="small"
 					/>
 				</div>
 
@@ -126,7 +127,7 @@ export default function StudentResourceSidebar({
 								<span className="learning-sidebar-row-content">
 									<span className="learning-sidebar-row-title">{allLabel}</span>
 								</span>
-								<span className="learning-sidebar-count">{totalCount || 0}</span>
+								<Badge variant="secondary" className="learning-sidebar-count">{totalCount || 0}</Badge>
 							</div>
 
 							{volumes.length === 0 ? (
@@ -156,7 +157,7 @@ export default function StudentResourceSidebar({
 											<span className="learning-sidebar-row-content">
 												<span className="learning-sidebar-row-title">{volume.name}</span>
 											</span>
-											<span className="learning-sidebar-count">{volume.resourceCount || 0}</span>
+											<Badge variant="secondary" className="learning-sidebar-count">{volume.resourceCount || 0}</Badge>
 										</div>
 									);
 								}
@@ -182,7 +183,7 @@ export default function StudentResourceSidebar({
 											<span className="learning-sidebar-row-content">
 												<span className="learning-sidebar-row-title">{volume.name}</span>
 												<span className="learning-sidebar-row-meta">
-													<span className="learning-sidebar-count">{volume.resourceCount || 0}</span>
+													<Badge variant="secondary" className="learning-sidebar-count">{volume.resourceCount || 0}</Badge>
 													{(volume.resourceCount || 0) > 0 && (
 														<StopPropagation>
 															<Button
@@ -216,7 +217,7 @@ export default function StudentResourceSidebar({
 															<span className="learning-sidebar-row-content">
 																<span className="learning-sidebar-row-title">{module.name}</span>
 															</span>
-															<span className="learning-sidebar-count">{module.resourceCount || 0}</span>
+															<Badge variant="secondary" className="learning-sidebar-count">{module.resourceCount || 0}</Badge>
 														</div>
 													);
 												})}
@@ -232,7 +233,7 @@ export default function StudentResourceSidebar({
 														<span className="learning-sidebar-row-content">
 															<span className="learning-sidebar-row-title">{wholeVolumeLabel}</span>
 														</span>
-														<span className="learning-sidebar-count">{wholeVolumeCount}</span>
+														<Badge variant="secondary" className="learning-sidebar-count">{wholeVolumeCount}</Badge>
 													</div>
 												)}
 											</div>

@@ -1,6 +1,9 @@
 import React from 'react';
 import { Button } from 'antd';
 import { EyeOutlined, StarFilled } from '@ant-design/icons';
+import { Eye } from 'lucide-react';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { levelLabel } from '../../lib/slideUrls';
 import { LearningTypeBadge } from './LearningExplorer.jsx';
 import LearningResourceCover from './LearningResourceCover.jsx';
@@ -72,7 +75,7 @@ export default function LearningResourceCard({ resource, variant, onView }) {
 	].filter(Boolean).join(' / ');
 
 	return (
-		<article className="learning-resource-card">
+		<Card className="learning-resource-card">
 			<button type="button" className="learning-card-preview-button" onClick={onView} aria-label={`View ${resource.title}`}>
 				<LearningResourceCover {...coverFor(resource, variant)} />
 			</button>
@@ -90,10 +93,10 @@ export default function LearningResourceCard({ resource, variant, onView }) {
 					</div>
 				)}
 				<div className="learning-card-actions">
-					<Button type="primary" icon={<EyeOutlined />} onClick={onView}>View</Button>
+					<ShadcnButton type="button" size="sm" className="learning-card-view" onClick={onView}><Eye /> View</ShadcnButton>
 				</div>
 			</div>
-		</article>
+		</Card>
 	);
 }
 

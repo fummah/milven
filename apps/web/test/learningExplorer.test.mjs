@@ -27,20 +27,58 @@ test('all four resource pages use the shared explorer shell', () => {
 	for (const source of Object.values(pages)) {
 		assert.match(source, /LearningExplorerLayout/);
 		assert.match(source, /LearningExplorerHero/);
-		assert.match(source, /LearningResourceHeader/);
+		assert.match(source, /LearningResourceHeroControls/);
 		assert.match(source, /LearningResourceStats/);
 		assert.match(source, /LearningResourceSkeleton/);
 		assert.match(source, /LearningResourceEmptyState/);
 		assert.match(source, /LearningResourceCard/);
+		assert.doesNotMatch(source, /LearningResourceHeader/);
 	}
+	const hero = read('src/components/learning-explorer/LearningExplorer.jsx');
+	assert.match(hero, /export function LearningResourceHeroControls/);
+	assert.match(hero, /actions \? <div className="learning-hero-actions">\{actions\}<\/div> : null/);
+	assert.match(hero, /has-actions/);
 });
 
-test('table remains the default and grid is available on every page', () => {
+test('all four heroes use the correct resource title, copy and search placeholder', () => {
+	const expected = {
+		notes: ['MILVEN NOTES', 'Milven Notes', 'Explore comprehensive, exam-focused notes across your CFA curriculum.', 'Search notes, topics and concepts...'],
+		slides: ['MILVEN SLIDES', 'Milven Slides', 'Explore curriculum-aligned presentations and visual explanations.', 'Search slide content...'],
+		summaries: ['MILVEN SUMMARY SHEETS', 'Milven Summary Sheets', 'Revise essential concepts with concise, exam-focused summaries.', 'Search summaries, topics and concepts...'],
+		formula: ['MILVEN FORMULA BOOK', 'Milven Formula Book', 'Master essential financial formulas, calculations and investment models.', 'Search formulas and calculations...']
+	};
+	for (const [name, source] of Object.entries(pages)) {
+		const [eyebrow, title, description, placeholder] = expected[name];
+		assert.match(source, new RegExp(`eyebrow="${eyebrow}"`));
+		assert.match(source, new RegExp(`title="${title}"`));
+		assert.match(source, new RegExp(description.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+		assert.match(source, new RegExp(`searchPlaceholder="${placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+		assert.match(source, /actions=\{heroActions\}/);
+		assert.match(source, /allLabel="All Volumes"/);
+	}
+	assert.doesNotMatch(pages.notes, /Learning Explorer/);
+	assert.doesNotMatch(pages.formula, /Formula Explorer/);
+	assert.doesNotMatch(pages.summaries, /Revision Explorer/);
+	assert.doesNotMatch(pages.slides, /Learning Explorer/);
+});
+
+test('grid is the initial default on all four resource pages', () => {
 	for (const source of Object.values(pages)) {
-		assert.match(source, /\|\| 'table'/);
 		assert.match(source, /LearningResourceCard/);
 		assert.match(source, /learning-resource-table/);
 		assert.match(source, /learning-resource-grid/);
+		assert.match(source, /\|\| 'cards'/);
+	}
+});
+
+test('resource-specific actions move into the hero controls', () => {
+	assert.match(pages.summaries, /Open Slides/);
+	assert.match(pages.summaries, /learning-hero-action/);
+	assert.match(pages.formula, /window\.print\(\)/);
+	assert.match(pages.formula, /PrinterOutlined/);
+	assert.match(pages.formula, /learning-hero-action/);
+	for (const source of Object.values(pages)) {
+		assert.match(source, /actions=\{heroActions\}/);
 	}
 });
 

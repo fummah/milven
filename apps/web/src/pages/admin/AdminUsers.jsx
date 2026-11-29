@@ -3,8 +3,7 @@ import { Table, Typography, Input, Space, Select, Button, Modal, Form, message, 
 import { PlusOutlined, EditOutlined, EyeOutlined, DeleteOutlined, UserOutlined, MailOutlined, PhoneOutlined, GlobalOutlined, SafetyCertificateOutlined, CalendarOutlined, FilterOutlined, UserAddOutlined, TeamOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { countriesOptions } from '../../constants/countries';
-import { MilvenCard, MilvenEmptyState, MilvenPageHeader } from '../../components/ui/MilvenUI.jsx';
-import { WieldySearchInput, WieldySpinner, WieldyUserCard } from '../../components/wieldy';
+import { MilvenCard, MilvenEmptyState, MilvenPageHeader, MilvenSearchInput, MilvenSpinner, MilvenUserCard } from '../../components/ui/MilvenUI.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -181,7 +180,7 @@ export function AdminUsers() {
         styles={{ body: { padding: '16px 24px' } }}
       >
         <Space wrap size={12} style={{ width: '100%' }}>
-          <WieldySearchInput
+          <MilvenSearchInput
             placeholder="Search by name or email..."
             value={q}
             onChange={e => setQ(e.target.value)}
@@ -218,7 +217,7 @@ export function AdminUsers() {
         <div className="modern-table">
           <Table
             rowKey="id"
-            loading={{ spinning: loading, indicator: <WieldySpinner /> }}
+            loading={{ spinning: loading, indicator: <MilvenSpinner /> }}
             dataSource={data}
             columns={columns}
             locale={{ emptyText: <MilvenEmptyState title="No users found" description="Adjust your filters or add a new user." /> }}
@@ -269,11 +268,11 @@ export function AdminUsers() {
         {viewing && (() => {
           const u = viewingFull || viewing;
           if (viewingLoading && !viewingFull) {
-            return <WieldySpinner />;
+            return <MilvenSpinner />;
           }
           return (
             <Space direction="vertical" size={16} style={{ width: '100%' }}>
-              <WieldyUserCard
+              <MilvenUserCard
                 name={[u.firstName, u.lastName].filter(Boolean).join(' ') || 'Candidate'}
                 description={(
                   <span>

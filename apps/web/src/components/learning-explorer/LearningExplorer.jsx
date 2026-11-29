@@ -1,8 +1,14 @@
 import React, { useState } from 'react';
-import { Button, Empty, Input, Skeleton, Tooltip } from 'antd';
+import { Empty, Skeleton } from 'antd';
 import {
 	AppstoreOutlined, FilterOutlined, SearchOutlined, TableOutlined
 } from '@ant-design/icons';
+import { Search, X } from 'lucide-react';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input as ShadcnInput } from '@/components/ui/input';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Tooltip as ShadcnTooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import './learning-explorer.css';
 
 function HeroArtwork({ variant }) {
@@ -80,15 +86,16 @@ function HeroArtwork({ variant }) {
 	);
 }
 
-export function LearningExplorerHero({ eyebrow, title, description, variant = 'slides' }) {
+export function LearningExplorerHero({ eyebrow, title, description, variant = 'slides', actions }) {
 	return (
-		<section className={`learning-explorer-hero learning-explorer-hero-${variant}`} aria-labelledby={`hero-${variant}`}>
+		<section className={`learning-explorer-hero learning-explorer-hero-${variant}${actions ? ' has-actions' : ''}`} aria-labelledby={`hero-${variant}`}>
 			<div className="learning-hero-glow" aria-hidden="true" />
 			<div className="learning-hero-copy">
 				<div className="learning-hero-eyebrow">{eyebrow}</div>
 				<h1 id={`hero-${variant}`}>{title}</h1>
 				<p>{description}</p>
 			</div>
+			{actions ? <div className="learning-hero-actions">{actions}</div> : null}
 			<HeroArtwork variant={variant} />
 		</section>
 	);
@@ -110,13 +117,13 @@ export function LearningResourceStats({ items = [] }) {
 	return (
 		<div className={`learning-stats-grid learning-stats-count-${items.length}`} aria-label="Resource statistics">
 			{items.map((item) => (
-				<div className={`learning-stat-card learning-stat-${item.tone || 'blue'}`} key={item.label}>
+				<Card className={`learning-stat-card learning-stat-${item.tone || 'blue'}`} key={item.label}>
 					<div className="learning-stat-icon" aria-hidden="true">{item.icon}</div>
 					<div className="learning-stat-copy">
 						<div className="learning-stat-label">{item.label}</div>
 						<div className="learning-stat-value">{Number(item.value || 0).toLocaleString('en-US')}</div>
 					</div>
-				</div>
+				</Card>
 			))}
 		</div>
 	);
@@ -124,37 +131,36 @@ export function LearningResourceStats({ items = [] }) {
 
 export function LearningResourceViewToggle({ value, onChange }) {
 	return (
-		<div className="learning-view-toggle" role="group" aria-label="Resource view">
-			<Tooltip title="Table View">
-				<button
-					type="button"
-					className={value === 'table' ? 'is-active' : ''}
-					aria-label="Table View"
-					aria-pressed={value === 'table'}
-					onClick={() => onChange('table')}
-				>
-					<TableOutlined />
-				</button>
-			</Tooltip>
-			<Tooltip title="Grid View">
-				<button
-					type="button"
-					className={value === 'cards' ? 'is-active' : ''}
-					aria-label="Grid View"
-					aria-pressed={value === 'cards'}
-					onClick={() => onChange('cards')}
-				>
-					<AppstoreOutlined />
-				</button>
-			</Tooltip>
-		</div>
+		<TooltipProvider delayDuration={220}>
+			<ToggleGroup
+				type="single"
+				value={value}
+				onValueChange={next => { if (next) onChange(next); }}
+				className="learning-view-toggle"
+				aria-label="Resource view"
+			>
+				<ShadcnTooltip>
+					<TooltipTrigger asChild>
+						<ToggleGroupItem value="table" aria-label="Table View">
+							<TableOutlined />
+						</ToggleGroupItem>
+					</TooltipTrigger>
+					<TooltipContent side="bottom">Table View</TooltipContent>
+				</ShadcnTooltip>
+				<ShadcnTooltip>
+					<TooltipTrigger asChild>
+						<ToggleGroupItem value="cards" aria-label="Grid View">
+							<AppstoreOutlined />
+						</ToggleGroupItem>
+					</TooltipTrigger>
+					<TooltipContent side="bottom">Grid View</TooltipContent>
+				</ShadcnTooltip>
+			</ToggleGroup>
+		</TooltipProvider>
 	);
 }
 
-export function LearningResourceHeader({
-	title,
-	subtitle,
-	icon,
+export function LearningResourceHeroControls({
 	searchValue,
 	onSearchChange,
 	searchPlaceholder,
@@ -162,38 +168,39 @@ export function LearningResourceHeader({
 	onViewChange,
 	isMobile,
 	onOpenFilters,
-	extra,
-	children
+	actions
 }) {
 	return (
-		<header className="learning-resource-header">
-			<div className="learning-resource-heading">
-				<div className="learning-resource-heading-icon" aria-hidden="true">{icon}</div>
-				<div className="learning-resource-heading-copy">
-					<h2>{title}</h2>
-					<p>{subtitle}</p>
-				</div>
-			</div>
-			<div className="learning-resource-controls">
-				{isMobile && (
-					<Button className="learning-filter-trigger" icon={<FilterOutlined />} onClick={onOpenFilters}>
-						Filters
-					</Button>
-				)}
-				<Input
-					allowClear
-					className="learning-resource-search"
-					prefix={<SearchOutlined />}
-					placeholder={searchPlaceholder}
+		<div className="learning-hero-controls">
+			<div className="learning-hero-search">
+				<Search className="learning-hero-search-icon" aria-hidden="true" />
+				<ShadcnInput
 					value={searchValue}
-					onChange={(event) => onSearchChange(event.target.value)}
+					onChange={event => onSearchChange(event.target.value)}
+					placeholder={searchPlaceholder}
 					aria-label={searchPlaceholder}
+					className="learning-hero-search-input pl-9 pr-8"
 				/>
-				{extra ? <div className="learning-resource-extra">{extra}</div> : null}
-				<LearningResourceViewToggle value={viewMode} onChange={onViewChange} />
+				{searchValue ? (
+					<button
+						type="button"
+						className="learning-hero-search-clear"
+						aria-label="Clear search"
+						onClick={() => onSearchChange('')}
+					>
+						<X />
+					</button>
+				) : null}
 			</div>
-			{children}
-		</header>
+			<LearningResourceViewToggle value={viewMode} onChange={onViewChange} />
+			{isMobile && (
+				<ShadcnButton type="button" variant="outline" className="learning-hero-filter !border-white/25 !bg-white/10 !text-white hover:!bg-white/15 hover:!text-white" onClick={onOpenFilters}>
+					<FilterOutlined />
+					Filters
+				</ShadcnButton>
+			)}
+			{actions ? <div className="learning-hero-extra">{actions}</div> : null}
+		</div>
 	);
 }
 

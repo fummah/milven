@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Select, Skeleton } from 'antd';
+import { Card } from '@/components/ui/card';
 import {
 	ArrowRightOutlined, BookOutlined, FilePptOutlined, FileTextOutlined,
 	FunctionOutlined, ReadOutlined
@@ -143,19 +144,21 @@ const CARD_ICONS = {
 export function LearningCategoryCard({ card, courseId }) {
 	const to = courseId ? `${card.to}?courseId=${encodeURIComponent(courseId)}` : card.to;
 	return (
-		<Link className={`learning-category-card learning-category-${card.tone}`} to={to} aria-label={card.cta}>
-			<div className="learning-category-visual">
-				<div className="learning-category-icon">{CARD_ICONS[card.tone]}</div>
-				<CategoryArtwork variant={card.tone} />
-			</div>
-			<div className="learning-category-body">
-				<h3>{card.title}</h3>
-				<p>{card.description}</p>
-				<span className="learning-category-cta">
-					{card.cta}
-					<ArrowRightOutlined />
-				</span>
-			</div>
+		<Link className="learning-category-card-link" to={to} aria-label={card.cta}>
+			<Card className={`learning-category-card learning-category-${card.tone}`}>
+				<div className="learning-category-visual">
+					<div className="learning-category-icon">{CARD_ICONS[card.tone]}</div>
+					<CategoryArtwork variant={card.tone} />
+				</div>
+				<div className="learning-category-body">
+					<h3>{card.title}</h3>
+					<p>{card.description}</p>
+					<span className="learning-category-cta">
+						{card.cta}
+						<ArrowRightOutlined />
+					</span>
+				</div>
+			</Card>
 		</Link>
 	);
 }

@@ -4,12 +4,13 @@ import {
 	BookOutlined, FilePdfOutlined, FileTextOutlined
 } from '@ant-design/icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Button as ShadcnButton } from '@/components/ui/button';
 import { api } from '../../lib/api';
 import { ModuleNotePreviewCard } from '../../components/ModuleNotePreviewCard';
 import StudentResourceSidebar from '../../components/resources/StudentResourceSidebar';
 import {
 	LearningExplorerHero, LearningExplorerLayout, LearningResourceEmptyState,
-	LearningResourceHeader, LearningResourceSkeleton, LearningResourceStats
+	LearningResourceHeroControls, LearningResourceSkeleton, LearningResourceStats
 } from '../../components/learning-explorer/LearningExplorer.jsx';
 import LearningResourceCard, {
 	LearningResourceTitleCell, LearningViewAction
@@ -41,7 +42,7 @@ export function StudentModuleNotes() {
 	const [counts, setCounts] = useState({ ai: 0, manual: 0, uploadedPdf: 0 });
 	const [courses, setCourses] = useState([]);
 	const [coursesLoaded, setCoursesLoaded] = useState(false);
-	const [viewMode, setViewMode] = useState(() => localStorage.getItem('milven.student-module-notes.view') || 'table');
+	const [viewMode, setViewMode] = useState(() => localStorage.getItem('milven.student-module-notes.view') || 'cards');
 	const [volumes, setVolumes] = useState([]);
 	const [navigationTotal, setNavigationTotal] = useState(0);
 	const [hierarchyLoading, setHierarchyLoading] = useState(false);
@@ -297,7 +298,7 @@ export function StudentModuleNotes() {
 			return {
 				title: 'No Milven notes published for this volume',
 				description: 'Choose another volume or view all notes in this course.',
-				action: <Button onClick={selectAll}>View All Notes</Button>
+				action: <Button onClick={selectAll}>View All Volumes</Button>
 			};
 		}
 		return {
@@ -311,7 +312,7 @@ export function StudentModuleNotes() {
 		<StudentResourceSidebar
 			title="Milven Notes"
 			icon={<BookOutlined />}
-			allLabel="All Notes"
+			allLabel="All Volumes"
 			courses={courses}
 			courseId={filterCourseId}
 			onCourseChange={changeCourse}
@@ -333,25 +334,34 @@ export function StudentModuleNotes() {
 		/>
 	);
 
+	const heroActions = (
+		<LearningResourceHeroControls
+			searchValue={searchText}
+			onSearchChange={setSearchText}
+			searchPlaceholder="Search notes, topics and concepts..."
+			viewMode={viewMode}
+			onViewChange={changeView}
+			isMobile={isMobile}
+			onOpenFilters={() => setSidebarOpen(true)}
+			actions={hasActiveFilters ? (
+				<ShadcnButton type="button" variant="outline" size="sm" className="learning-hero-action" onClick={clearAllFilters}>Clear</ShadcnButton>
+			) : null}
+		/>
+	);
+
 	return (
 		<LearningExplorerLayout
-			hero={<LearningExplorerHero eyebrow="MILVEN NOTES" title="Learning Explorer" description="Explore comprehensive, exam-focused notes across your CFA curriculum." variant="notes" />}
+			hero={(
+				<LearningExplorerHero
+					eyebrow="MILVEN NOTES"
+					title="Milven Notes"
+					description="Explore comprehensive, exam-focused notes across your CFA curriculum."
+					variant="notes"
+					actions={heroActions}
+				/>
+			)}
 			sidebar={sidebar}
 		>
-			<LearningResourceHeader
-				title="Milven Notes"
-				subtitle="Comprehensive exam-focused learning notes."
-				icon={<BookOutlined />}
-				searchValue={searchText}
-				onSearchChange={setSearchText}
-				searchPlaceholder="Search notes, topics and concepts"
-				viewMode={viewMode}
-				onViewChange={changeView}
-				isMobile={isMobile}
-				onOpenFilters={() => setSidebarOpen(true)}
-				extra={hasActiveFilters ? <Button size="small" onClick={clearAllFilters}>Clear</Button> : null}
-			/>
-
 			<LearningResourceStats items={statsItems} />
 
 			{loading ? (

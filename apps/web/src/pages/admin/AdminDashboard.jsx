@@ -14,8 +14,7 @@ import { Line, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
-import { MilvenPageHeader } from '../../components/ui/MilvenUI.jsx';
-import { WieldyChartCard, WieldySectionHeader, WieldySmartStatsCard } from '../../components/wieldy';
+import { MilvenChartCard, MilvenMetricCard, MilvenPageHeader, MilvenSectionHeader } from '../../components/ui/MilvenUI.jsx';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler);
 
@@ -194,48 +193,52 @@ export function AdminDashboard() {
         </Col>
       </Row>
 
-      <WieldySectionHeader title="Platform overview" />
+      <MilvenSectionHeader title="Platform overview" />
 
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} lg={6}>
-          <WieldySmartStatsCard
+          <MilvenMetricCard
             title="Total Users"
-            stats={{ value: counts.users, description: 'Registered accounts' }}
-            icon={<UserOutlined />}
+            value={counts.users}
+            icon={<UserOutlined style={{ fontSize: 22, color: '#2563eb' }} />}
+            iconBg="linear-gradient(135deg, #dbeafe, #bfdbfe)"
             loading={loading}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <WieldySmartStatsCard
+          <MilvenMetricCard
             title="Candidates"
-            stats={{ value: counts.students, description: 'Active learners' }}
-            icon={<TeamOutlined />}
+            value={counts.students}
+            icon={<TeamOutlined style={{ fontSize: 22, color: '#7c3aed' }} />}
+            iconBg="linear-gradient(135deg, #ede9fe, #ddd6fe)"
             loading={loading}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <WieldySmartStatsCard
+          <MilvenMetricCard
             title="Courses"
-            stats={{ value: counts.courses, description: 'Published programmes' }}
-            icon={<BookOutlined />}
+            value={counts.courses}
+            icon={<BookOutlined style={{ fontSize: 22, color: '#059669' }} />}
+            iconBg="linear-gradient(135deg, #dcfce7, #bbf7d0)"
             loading={loading}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <WieldySmartStatsCard
+          <MilvenMetricCard
             title="Subscriptions"
-            stats={{ value: counts.subscriptions, description: 'Tracked subscriptions' }}
-            icon={<DollarOutlined />}
+            value={counts.subscriptions}
+            icon={<DollarOutlined style={{ fontSize: 22, color: '#d97706' }} />}
+            iconBg="linear-gradient(135deg, #fef3c7, #fde68a)"
             loading={loading}
           />
         </Col>
       </Row>
 
-      <WieldySectionHeader title="Platform analytics" />
+      <MilvenSectionHeader title="Platform analytics" />
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
-          <WieldyChartCard
+          <MilvenChartCard
             className="modern-card"
             heading={
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -273,10 +276,10 @@ export function AdminDashboard() {
                 }}
               />
             </div>
-          </WieldyChartCard>
+          </MilvenChartCard>
         </Col>
         <Col xs={24} lg={8}>
-          <WieldyChartCard
+          <MilvenChartCard
             className="modern-card"
             heading={
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -312,7 +315,7 @@ export function AdminDashboard() {
                 }}
               />
             </div>
-          </WieldyChartCard>
+          </MilvenChartCard>
         </Col>
       </Row>
     </div>

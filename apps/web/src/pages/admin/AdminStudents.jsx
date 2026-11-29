@@ -5,8 +5,7 @@ import { PlusOutlined, EyeOutlined, EditOutlined, DeleteOutlined, FilterOutlined
 import { api } from '../../lib/api';
 import { useEffect as useReactEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MilvenCard, MilvenEmptyState, MilvenPageHeader, MilvenStatusBadge } from '../../components/ui/MilvenUI.jsx';
-import { WieldySearchInput, WieldySpinner } from '../../components/wieldy';
+import { MilvenCard, MilvenEmptyState, MilvenPageHeader, MilvenSearchInput, MilvenSpinner, MilvenStatusBadge } from '../../components/ui/MilvenUI.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -229,7 +228,7 @@ export function AdminStudents() {
         styles={{ body: { padding: '16px 24px' } }}
       >
         <Space wrap size={12} style={{ width: '100%' }}>
-          <WieldySearchInput
+          <MilvenSearchInput
             placeholder="Search by name or email..."
             value={q}
             onChange={e => setQ(e.target.value)}
@@ -262,7 +261,7 @@ export function AdminStudents() {
         <div className="modern-table">
           <Table
             rowKey="id"
-            loading={{ spinning: loading, indicator: <WieldySpinner /> }}
+            loading={{ spinning: loading, indicator: <MilvenSpinner /> }}
             dataSource={data}
             columns={columns}
             locale={{ emptyText: <MilvenEmptyState title="No candidates found" description="Adjust your filters or add a new candidate." /> }}

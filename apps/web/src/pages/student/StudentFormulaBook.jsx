@@ -4,11 +4,12 @@ import {
 	BookOutlined, FilePdfOutlined, FunctionOutlined, PrinterOutlined
 } from '@ant-design/icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Button as ShadcnButton } from '@/components/ui/button';
 import { api } from '../../lib/api';
 import StudentResourceSidebar from '../../components/resources/StudentResourceSidebar';
 import {
 	LearningExplorerHero, LearningExplorerLayout, LearningResourceEmptyState,
-	LearningResourceHeader, LearningResourceSkeleton, LearningResourceStats
+	LearningResourceHeroControls, LearningResourceSkeleton, LearningResourceStats
 } from '../../components/learning-explorer/LearningExplorer.jsx';
 import LearningResourceCard, {
 	LearningResourceTitleCell, LearningViewAction
@@ -50,7 +51,7 @@ export default function StudentFormulaBook() {
 	const [searchTerm, setSearchTerm] = useState(initial.current.search);
 	const [page, setPage] = useState(initial.current.page || 1);
 	const pageSize = 24;
-	const [viewMode, setViewMode] = useState(() => localStorage.getItem('milven.student-formula.view') || 'table');
+	const [viewMode, setViewMode] = useState(() => localStorage.getItem('milven.student-formula.view') || 'cards');
 	const [previewFormula, setPreviewFormula] = useState(null);
 	const [sidebarOpen, setSidebarOpen] = useState(false);
 	const [treeSearch, setTreeSearch] = useState('');
@@ -280,7 +281,7 @@ export default function StudentFormulaBook() {
 			return {
 				title: 'No formula resources published for this volume',
 				description: 'Choose another volume or view all formula resources in this course.',
-				action: <Button onClick={selectAll}>View All Formula Books</Button>
+				action: <Button onClick={selectAll}>View All Volumes</Button>
 			};
 		}
 		return {
@@ -294,7 +295,7 @@ export default function StudentFormulaBook() {
 		<StudentResourceSidebar
 			title="Milven Formula Book"
 			icon={<FunctionOutlined />}
-			allLabel="All Formula Books"
+			allLabel="All Volumes"
 			courses={courses}
 			courseId={filterCourseId}
 			onCourseChange={changeCourse}
@@ -316,30 +317,37 @@ export default function StudentFormulaBook() {
 		/>
 	);
 
+	const heroActions = (
+		<LearningResourceHeroControls
+			searchValue={searchText}
+			onSearchChange={setSearchText}
+			searchPlaceholder="Search formulas and calculations..."
+			viewMode={viewMode}
+			onViewChange={changeView}
+			isMobile={isMobile}
+			onOpenFilters={() => setSidebarOpen(true)}
+			actions={(
+				<>
+					{hasActiveFilters && <Button className="learning-hero-action" size="small" onClick={clearAllFilters}>Clear</Button>}
+					<Button className="learning-hero-action" size="small" icon={<PrinterOutlined />} onClick={() => window.print()}>Print</Button>
+				</>
+			)}
+		/>
+	);
+
 	return (
 		<LearningExplorerLayout
-			hero={<LearningExplorerHero eyebrow="MILVEN FORMULA BOOK" title="Formula Explorer" description="Master essential financial formulas, calculations and investment models." variant="formula" />}
+			hero={(
+				<LearningExplorerHero
+					eyebrow="MILVEN FORMULA BOOK"
+					title="Milven Formula Book"
+					description="Master essential financial formulas, calculations and investment models."
+					variant="formula"
+					actions={heroActions}
+				/>
+			)}
 			sidebar={sidebar}
 		>
-			<LearningResourceHeader
-				title="Formula Book"
-				subtitle="Essential financial formulas and calculation methods."
-				icon={<FunctionOutlined />}
-				searchValue={searchText}
-				onSearchChange={setSearchText}
-				searchPlaceholder="Search formulas and calculations"
-				viewMode={viewMode}
-				onViewChange={changeView}
-				isMobile={isMobile}
-				onOpenFilters={() => setSidebarOpen(true)}
-				extra={(
-					<>
-						{hasActiveFilters && <Button size="small" onClick={clearAllFilters}>Clear</Button>}
-						<Button size="small" icon={<PrinterOutlined />} onClick={() => window.print()}>Print</Button>
-					</>
-				)}
-			/>
-
 			<LearningResourceStats items={statistics} />
 
 			{loading ? (

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Card, List, Space, Typography, Tag, Empty, Button, Input, message, Progress } from 'antd';
 import { SearchOutlined, BookOutlined, TrophyOutlined, FilePdfOutlined, CheckCircleOutlined, CreditCardOutlined, ArrowRightOutlined, ShoppingCartOutlined, PlayCircleOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { MilvenPageHeader } from '../../components/ui/MilvenUI';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { downloadCertificatePdf } from '../../lib/certificatePdf';
 
@@ -180,17 +181,12 @@ export function StudentCourses() {
 
   return (
     <Space direction="vertical" size={24} style={{ width: '100%' }}>
-      {/* Page Header */}
-      <div className="page-header">
-        <div>
-          <Typography.Title level={2} className="page-header-title">
-            My Courses
-          </Typography.Title>
-          <div className="page-header-subtitle">
-            Your enrolled and subscribed courses
-          </div>
-        </div>
-      </div>
+      <MilvenPageHeader
+        eyebrow="STUDENT PORTAL"
+        title="My Courses"
+        subtitle="Your enrolled and subscribed courses"
+        icon={<BookOutlined />}
+      />
 
       <Card
         className="modern-card"

@@ -8,6 +8,7 @@ import {
   ExclamationCircleOutlined, ThunderboltOutlined, RightOutlined, InfoCircleOutlined, FilePptOutlined
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { MilvenPageHeader } from '../../components/ui/MilvenUI';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip as ChartTooltip, Legend, Filler } from 'chart.js';
@@ -381,19 +382,12 @@ export function StudentDashboard() {
         <Space direction="vertical" size={20} style={{ width: '100%' }}>
 
           {/* ── Header ──────────────────────────────────────── */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <div>
-              <Typography.Title level={2} style={{ margin: 0, color: NAVY, fontWeight: 700 }}>
-                Welcome back, {userName}!
-              </Typography.Title>
-              <Typography.Text type="secondary" style={{ fontSize: 14 }}>
-                Stay consistent. Stay focused. Pass the CFA Exam.
-              </Typography.Text>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Tag color={NAVY} style={{ padding: '4px 16px', fontSize: 13, fontWeight: 600, borderRadius: 20 }}>{levelLabel}</Tag>
-            </div>
-          </div>
+          <MilvenPageHeader
+            eyebrow="STUDENT DASHBOARD"
+            title={`Welcome back, ${userName}!`}
+            subtitle="Stay consistent. Stay focused. Pass the CFA Exam."
+            extra={<Tag color={NAVY} style={{ padding: '4px 16px', fontSize: 13, fontWeight: 600, borderRadius: 20 }}>{levelLabel}</Tag>}
+          />
 
           {/* ═══════ ROW 1: Five stat cards ═══════ */}
           <Row gutter={[16, 16]}>

@@ -4,12 +4,13 @@ import {
 	BookOutlined, FilePdfOutlined, FileTextOutlined
 } from '@ant-design/icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Button as ShadcnButton } from '@/components/ui/button';
 import { api } from '../../lib/api';
 import MathText from '../../components/MathText';
 import StudentResourceSidebar from '../../components/resources/StudentResourceSidebar';
 import {
 	LearningExplorerHero, LearningExplorerLayout, LearningResourceEmptyState,
-	LearningResourceHeader, LearningResourceSkeleton, LearningResourceStats
+	LearningResourceHeroControls, LearningResourceSkeleton, LearningResourceStats
 } from '../../components/learning-explorer/LearningExplorer.jsx';
 import LearningResourceCard, {
 	LearningResourceTitleCell, LearningViewAction
@@ -51,7 +52,7 @@ export function StudentSummarySheets() {
 	const [counts, setCounts] = useState({ ai: 0, manual: 0, uploadedPdf: 0 });
 	const [courses, setCourses] = useState([]);
 	const [coursesLoaded, setCoursesLoaded] = useState(false);
-	const [viewMode, setViewMode] = useState(() => localStorage.getItem('milven.student-summary.view') || 'table');
+	const [viewMode, setViewMode] = useState(() => localStorage.getItem('milven.student-summary.view') || 'cards');
 	const [volumes, setVolumes] = useState([]);
 	const [navigationTotal, setNavigationTotal] = useState(0);
 	const [hierarchyLoading, setHierarchyLoading] = useState(false);
@@ -332,7 +333,7 @@ export function StudentSummarySheets() {
 			return {
 				title: 'No summary sheets published for this volume',
 				description: 'Choose another volume or view all summaries in this course.',
-				action: <Button onClick={selectAll}>View All Summaries</Button>
+				action: <Button onClick={selectAll}>View All Volumes</Button>
 			};
 		}
 		return {
@@ -346,7 +347,7 @@ export function StudentSummarySheets() {
 		<StudentResourceSidebar
 			title="Milven Summaries"
 			icon={<FileTextOutlined />}
-			allLabel="All Summaries"
+			allLabel="All Volumes"
 			courses={courses}
 			courseId={filterCourseId}
 			onCourseChange={changeCourse}
@@ -375,30 +376,37 @@ export function StudentSummarySheets() {
 		navigate(`/student/slides?courseId=${selectedModule.courseId || filterCourseId || ''}&volumeId=${filterVolumeId || selectedModule.volumeId || ''}&moduleId=${selectedModule.id}`);
 	} : null;
 
+	const heroActions = (
+		<LearningResourceHeroControls
+			searchValue={searchText}
+			onSearchChange={setSearchText}
+			searchPlaceholder="Search summaries, topics and concepts..."
+			viewMode={viewMode}
+			onViewChange={changeView}
+			isMobile={isMobile}
+			onOpenFilters={() => setSidebarOpen(true)}
+			actions={(
+				<>
+					{hasActiveFilters && <Button className="learning-hero-action" size="small" onClick={clearAllFilters}>Clear</Button>}
+					{openSlides && <Button className="learning-hero-action" size="small" icon={<BookOutlined />} onClick={openSlides}>Open Slides</Button>}
+				</>
+			)}
+		/>
+	);
+
 	return (
 		<LearningExplorerLayout
-			hero={<LearningExplorerHero eyebrow="MILVEN SUMMARY SHEETS" title="Revision Explorer" description="Revise key concepts efficiently with concise, exam-focused summary sheets." variant="summary" />}
+			hero={(
+				<LearningExplorerHero
+					eyebrow="MILVEN SUMMARY SHEETS"
+					title="Milven Summary Sheets"
+					description="Revise essential concepts with concise, exam-focused summaries."
+					variant="summary"
+					actions={heroActions}
+				/>
+			)}
 			sidebar={sidebar}
 		>
-			<LearningResourceHeader
-				title="Summary Sheets"
-				subtitle="Concise revision resources for exam preparation."
-				icon={<FileTextOutlined />}
-				searchValue={searchText}
-				onSearchChange={setSearchText}
-				searchPlaceholder="Search summary sheets and concepts"
-				viewMode={viewMode}
-				onViewChange={changeView}
-				isMobile={isMobile}
-				onOpenFilters={() => setSidebarOpen(true)}
-				extra={(
-					<>
-						{hasActiveFilters && <Button size="small" onClick={clearAllFilters}>Clear</Button>}
-						{openSlides && <Button size="small" icon={<BookOutlined />} onClick={openSlides}>Open Slides</Button>}
-					</>
-				)}
-			/>
-
 			<LearningResourceStats items={statsItems} />
 
 			{loading ? (
