@@ -83,8 +83,8 @@ services:
 
   frontend:
     build:
-      context: ./apps/web
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/web/Dockerfile
 
       args:
         VITE_API_URL: ${VITE_API_URL}

@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Typography, Input, Space, Button, Modal, Form, Select, message, Drawer, Row, Col, Popconfirm, Tooltip, Grid, Tag } from 'antd';
 import { countriesOptions } from '../../constants/countries';
-import { PlusOutlined, EyeOutlined, EditOutlined, DeleteOutlined, FilterOutlined, TeamOutlined, SearchOutlined, UserAddOutlined } from '@ant-design/icons';
+import { PlusOutlined, EyeOutlined, EditOutlined, DeleteOutlined, FilterOutlined, TeamOutlined, UserAddOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { useEffect as useReactEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MilvenCard, MilvenEmptyState, MilvenPageHeader, MilvenStatusBadge } from '../../components/ui/MilvenUI.jsx';
+import { WieldySearchInput, WieldySpinner } from '../../components/wieldy';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -228,14 +229,11 @@ export function AdminStudents() {
         styles={{ body: { padding: '16px 24px' } }}
       >
         <Space wrap size={12} style={{ width: '100%' }}>
-          <Input
+          <WieldySearchInput
             placeholder="Search by name or email..."
-            prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-            allowClear
             value={q}
             onChange={e => setQ(e.target.value)}
             onPressEnter={() => fetchUsers()}
-            style={{ width: 280, borderRadius: 10 }}
           />
           <Select
             placeholder="Filter by level"
@@ -264,7 +262,7 @@ export function AdminStudents() {
         <div className="modern-table">
           <Table
             rowKey="id"
-            loading={loading}
+            loading={{ spinning: loading, indicator: <WieldySpinner /> }}
             dataSource={data}
             columns={columns}
             locale={{ emptyText: <MilvenEmptyState title="No candidates found" description="Adjust your filters or add a new candidate." /> }}

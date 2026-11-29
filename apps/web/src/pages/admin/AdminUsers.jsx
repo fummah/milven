@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Typography, Input, Space, Select, Button, Modal, Form, message, Drawer, Popconfirm, Descriptions, Tag, Divider, Row, Col, Switch, Grid } from 'antd';
-import { PlusOutlined, EditOutlined, EyeOutlined, DeleteOutlined, UserOutlined, MailOutlined, PhoneOutlined, GlobalOutlined, SafetyCertificateOutlined, CalendarOutlined, SearchOutlined, FilterOutlined, UserAddOutlined, TeamOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, EyeOutlined, DeleteOutlined, UserOutlined, MailOutlined, PhoneOutlined, GlobalOutlined, SafetyCertificateOutlined, CalendarOutlined, FilterOutlined, UserAddOutlined, TeamOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { countriesOptions } from '../../constants/countries';
 import { MilvenCard, MilvenEmptyState, MilvenPageHeader } from '../../components/ui/MilvenUI.jsx';
+import { WieldySearchInput, WieldySpinner, WieldyUserCard } from '../../components/wieldy';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -180,14 +181,11 @@ export function AdminUsers() {
         styles={{ body: { padding: '16px 24px' } }}
       >
         <Space wrap size={12} style={{ width: '100%' }}>
-          <Input
+          <WieldySearchInput
             placeholder="Search by name or email..."
-            prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-            allowClear
             value={q}
             onChange={e => setQ(e.target.value)}
             onPressEnter={() => fetchUsers()}
-            style={{ width: 280, borderRadius: 10 }}
           />
           <Select 
             placeholder="Filter by role" 
@@ -220,7 +218,7 @@ export function AdminUsers() {
         <div className="modern-table">
           <Table
             rowKey="id"
-            loading={loading}
+            loading={{ spinning: loading, indicator: <WieldySpinner /> }}
             dataSource={data}
             columns={columns}
             locale={{ emptyText: <MilvenEmptyState title="No users found" description="Adjust your filters or add a new user." /> }}
@@ -271,34 +269,22 @@ export function AdminUsers() {
         {viewing && (() => {
           const u = viewingFull || viewing;
           if (viewingLoading && !viewingFull) {
-            return (
-              <div style={{ textAlign: 'center', padding: 32 }}>
-                <Typography.Text type="secondary">Loading details…</Typography.Text>
-              </div>
-            );
+            return <WieldySpinner />;
           }
           return (
             <Space direction="vertical" size={16} style={{ width: '100%' }}>
-              <div style={{ textAlign: 'center', padding: '16px 0' }}>
-                <div
-                  style={{
-                    width: 72,
-                    height: 72,
-                    borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #102540 0%, #1a3a5c 100%)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 12
-                  }}
-                >
-                  <UserOutlined style={{ fontSize: 36, color: '#fff' }} />
-                </div>
-                <Typography.Title level={4} style={{ margin: '0 0 4px' }}>
-                  {[u.firstName, u.lastName].filter(Boolean).join(' ') || '—'}
-                </Typography.Title>
-                <Typography.Text type="secondary">{u.email || '—'}</Typography.Text>
-              </div>
+              <WieldyUserCard
+                name={[u.firstName, u.lastName].filter(Boolean).join(' ') || 'Candidate'}
+                description={(
+                  <span>
+                    {u.email || 'No email'}
+                    <br />
+                    {u.role || 'No role'}
+                  </span>
+                )}
+                avatar={<UserOutlined />}
+                action={u.level ? <Tag color="blue">{u.level}</Tag> : null}
+              />
               <Divider style={{ margin: '8px 0' }} />
               <Descriptions column={1} size="small" bordered>
                 <Descriptions.Item label={<Space><MailOutlined /> Email</Space>}>

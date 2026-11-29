@@ -1,0 +1,109 @@
+name: Deploy API (manual)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api-main
+  cancel-in-progress: false
+
+
+jobs:
+
+  deploy-api:
+    name: Deploy API
+    runs-on: ubuntu-latest
+
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+
+    steps:
+
+      - name: Deploy API over SSH
+        uses: appleboy/ssh-action@v1.0.3
+
+        with:
+          host: ${{ env.DEPLOY_HOST }}
+          username: ${{ env.DEPLOY_USER }}
+          key: ${{ env.DEPLOY_SSH_KEY }}
+          port: ${{ env.DEPLOY_PORT }}
+
+          script_stop: true
+          command_timeout: 45m
+
+          script: |
+            set -e
+
+            echo "======================================"
+            echo "MILVEN API DEPLOYMENT (MANUAL)"
+            echo "======================================"
+
+            cd "${{ env.DEPLOY_PATH }}"
+
+            echo "Marking repository as safe..."
+            git config --global --add safe.directory "${{ env.DEPLOY_PATH }}"
+
+            echo "Pulling latest code..."
+            git fetch --prune origin
+            git checkout main
+            git pull --ff-only origin main
+
+            echo "Checking production environment file..."
+            if [ ! -f .env ]; then
+              echo "ERROR: .env file not found in $PWD"
+              exit 1
+            fi
+
+            echo "Validating Docker Compose..."
+            docker compose -f docker-compose.prod.yml config > /dev/null
+
+            echo "Building API image..."
+            docker compose -f docker-compose.prod.yml build api
+
+            echo "Checking Prisma migration status (informational)..."
+            docker compose -f docker-compose.prod.yml run --rm api \
+              npx prisma migrate status || true
+
+            echo "Backing up production database before migration..."
+            mkdir -p backups
+            docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -F c' > "backups/milven-$(date +%Y%m%d%H%M%S).dump"
+
+            echo "Applying pending Prisma migrations..."
+            docker compose -f docker-compose.prod.yml run --rm api \
+              npx prisma migrate deploy
+
+            echo "Recreating API container only..."
+            docker compose -f docker-compose.prod.yml up -d --no-deps api
+
+            echo "Waiting for API..."
+            sleep 15
+
+            echo "Checking API container..."
+            API_RUNNING=$(docker inspect -f '{{.State.Running}}' milven_api 2>/dev/null || echo false)
+
+            if [ "$API_RUNNING" != "true" ]; then
+              echo "ERROR: milven_api is not running"
+              docker logs --tail=200 milven_api || true
+              exit 1
+            fi
+
+            echo "Checking public API..."
+            curl --fail \
+              --silent \
+              --show-error \
+              --max-time 30 \
+              https://dev.milven.zbsburial.com/api/api/learning/courses/public \
+              > /dev/null
+
+            echo "Cleaning dangling Docker images..."
+            docker image prune -f
+
+            echo "======================================"
+            echo "API DEPLOYMENT COMPLETE"
+            echo "Frontend and PostgreSQL were not rebuilt or restarted."
+            echo "API: OK"
+            echo "======================================"

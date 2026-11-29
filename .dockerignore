@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+**/node_modules
+backups
+docs
+apps/web/dist
+apps/web/.vite
+apps/server/uploads
+apps/server/storage
+apps/server/*
+!apps/server/package.json
+*.log

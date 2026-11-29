@@ -1,5 +1,6 @@
 import React from 'react';
 import { Card } from 'antd';
+import { WieldyPageTitle } from '../wieldy/WieldyPageTitle';
 import './milven-ui.css';
 
 export function MilvenPageHeader({ title, subtitle, eyebrow = 'MILVEN ADMINISTRATION', icon, extra }) {
@@ -9,7 +10,7 @@ export function MilvenPageHeader({ title, subtitle, eyebrow = 'MILVEN ADMINISTRA
 				{icon && <div className="milven-page-header-icon">{icon}</div>}
 				<div className="milven-page-header-copy">
 					{eyebrow && <div className="milven-page-header-eyebrow">{eyebrow}</div>}
-					<h1 className="milven-page-header-title">{title}</h1>
+					<WieldyPageTitle level={1} title={title} className="milven-page-header-title" />
 					{subtitle && <p className="milven-page-header-subtitle">{subtitle}</p>}
 				</div>
 			</div>

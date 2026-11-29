@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Row, Col, Typography } from 'antd';
+import { Row, Col, Typography } from 'antd';
 import { 
   UserOutlined, 
   TeamOutlined, 
@@ -14,7 +14,8 @@ import { Line, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
-import { MilvenMetricCard, MilvenPageHeader } from '../../components/ui/MilvenUI.jsx';
+import { MilvenPageHeader } from '../../components/ui/MilvenUI.jsx';
+import { WieldyChartCard, WieldySectionHeader, WieldySmartStatsCard } from '../../components/wieldy';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler);
 
@@ -193,52 +194,50 @@ export function AdminDashboard() {
         </Col>
       </Row>
 
-      {/* Stats Cards */}
+      <WieldySectionHeader title="Platform overview" />
+
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} sm={12} lg={6}>
-          <MilvenMetricCard
+          <WieldySmartStatsCard
             title="Total Users"
-            value={counts.users}
-            icon={<UserOutlined style={{ fontSize: 22, color: '#3b82f6' }} />}
-            iconBg="linear-gradient(135deg, #dbeafe, #bfdbfe)"
+            stats={{ value: counts.users, description: 'Registered accounts' }}
+            icon={<UserOutlined />}
             loading={loading}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <MilvenMetricCard
+          <WieldySmartStatsCard
             title="Candidates"
-            value={counts.students}
-            icon={<TeamOutlined style={{ fontSize: 22, color: '#8b5cf6' }} />}
-            iconBg="linear-gradient(135deg, #ede9fe, #ddd6fe)"
+            stats={{ value: counts.students, description: 'Active learners' }}
+            icon={<TeamOutlined />}
             loading={loading}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <MilvenMetricCard
+          <WieldySmartStatsCard
             title="Courses"
-            value={counts.courses}
-            icon={<BookOutlined style={{ fontSize: 22, color: '#22c55e' }} />}
-            iconBg="linear-gradient(135deg, #dcfce7, #bbf7d0)"
+            stats={{ value: counts.courses, description: 'Published programmes' }}
+            icon={<BookOutlined />}
             loading={loading}
           />
         </Col>
         <Col xs={24} sm={12} lg={6}>
-          <MilvenMetricCard
+          <WieldySmartStatsCard
             title="Subscriptions"
-            value={counts.subscriptions}
-            icon={<DollarOutlined style={{ fontSize: 22, color: '#f97316' }} />}
-            iconBg="linear-gradient(135deg, #ffedd5, #fed7aa)"
+            stats={{ value: counts.subscriptions, description: 'Tracked subscriptions' }}
+            icon={<DollarOutlined />}
             loading={loading}
           />
         </Col>
       </Row>
 
-      {/* Charts */}
+      <WieldySectionHeader title="Platform analytics" />
+
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={16}>
-          <Card 
+          <WieldyChartCard
             className="modern-card"
-            title={
+            heading={
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div className="icon-badge-sm icon-badge-blue">
                   <BarChartOutlined />
@@ -246,9 +245,12 @@ export function AdminDashboard() {
                 <span>User Signups</span>
               </div>
             }
+            title={signupsMonthly.data.reduce((total, value) => total + (Number(value) || 0), 0)}
+            desc="New signups in the last 12 months"
+            size="small"
             loading={loading}
           >
-            <div style={{ height: 320 }}>
+            <div style={{ height: 320, padding: '0 8px 12px' }}>
               <Line
                 data={lineData}
                 options={{
@@ -271,12 +273,12 @@ export function AdminDashboard() {
                 }}
               />
             </div>
-          </Card>
+          </WieldyChartCard>
         </Col>
         <Col xs={24} lg={8}>
-          <Card 
+          <WieldyChartCard
             className="modern-card"
-            title={
+            heading={
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div className="icon-badge-sm icon-badge-green">
                   <DollarOutlined />
@@ -284,9 +286,12 @@ export function AdminDashboard() {
                 <span>Subscription Status</span>
               </div>
             }
+            title={counts.subscriptions}
+            desc="Subscriptions tracked"
+            size="small"
             loading={loading}
           >
-            <div style={{ height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 12px 12px' }}>
               <Doughnut
                 data={doughnutData}
                 options={{
@@ -307,7 +312,7 @@ export function AdminDashboard() {
                 }}
               />
             </div>
-          </Card>
+          </WieldyChartCard>
         </Col>
       </Row>
     </div>

@@ -1,4 +1,4 @@
-name: CI/CD
+name: CI/CD (frontend only)
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-main
+  group: deploy-frontend-main
   cancel-in-progress: false
 
 
@@ -37,9 +37,6 @@ jobs:
           node --version
           npm --version
 
-      # This repo is an npm workspaces monorepo: a single lockfile lives at the
-      # repo root. Install from the root (per-app `npm ci` has no lockfile and
-      # fails / misses Linux optional binaries such as Rollup's native package).
       - name: Install dependencies (workspaces)
         run: npm ci --include=optional --no-audit --no-fund
 
@@ -58,11 +55,11 @@ jobs:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
 
 
-  deploy:
-    name: Deploy Milven
+  deploy-frontend:
+    name: Deploy Frontend
     needs: test
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
 
     runs-on: ubuntu-latest
 
@@ -75,7 +72,7 @@ jobs:
 
     steps:
 
-      - name: Deploy over SSH
+      - name: Deploy frontend over SSH
         uses: appleboy/ssh-action@v1.0.3
 
         with:
@@ -85,13 +82,13 @@ jobs:
           port: ${{ env.DEPLOY_PORT }}
 
           script_stop: true
-          command_timeout: 45m
+          command_timeout: 30m
 
           script: |
             set -e
 
             echo "======================================"
-            echo "MILVEN PRODUCTION DEPLOYMENT"
+            echo "MILVEN FRONTEND-ONLY DEPLOYMENT"
             echo "======================================"
 
             cd "${{ env.DEPLOY_PATH }}"
@@ -99,7 +96,7 @@ jobs:
             echo "Marking repository as safe..."
             git config --global --add safe.directory "${{ env.DEPLOY_PATH }}"
 
-            echo "Pulling latest code..."
+            echo "Pulling latest frontend code..."
             git fetch --prune origin
             git checkout main
             git pull --ff-only origin main
@@ -113,41 +110,21 @@ jobs:
             echo "Validating Docker Compose..."
             docker compose -f docker-compose.prod.yml config > /dev/null
 
-            echo "Building new API and frontend images..."
-            docker compose -f docker-compose.prod.yml build api frontend
+            echo "Preserving the current frontend image for rollback..."
+            CURRENT_FRONTEND_IMAGE=$(docker inspect -f '{{.Image}}' milven_frontend)
+            ROLLBACK_TAG="milven-frontend:rollback-$(date +%Y%m%d%H%M%S)"
+            docker tag "$CURRENT_FRONTEND_IMAGE" "$ROLLBACK_TAG"
+            echo "$ROLLBACK_TAG" > .frontend-rollback-tag
+            echo "Rollback image: $ROLLBACK_TAG"
 
-            echo "Checking Prisma migration status (informational)..."
-            # `prisma migrate status` exits non-zero when migrations are pending.
-            # That is expected here; `migrate deploy` below applies them and still
-            # fails loudly on a real migration/connection error.
-            docker compose -f docker-compose.prod.yml run --rm api \
-              npx prisma migrate status || true
+            echo "Building frontend image only..."
+            docker compose -f docker-compose.prod.yml build frontend
 
-            echo "Backing up production database before migration..."
-            mkdir -p backups
-            docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -F c' > "backups/milven-$(date +%Y%m%d%H%M%S).dump"
+            echo "Recreating frontend container only..."
+            docker compose -f docker-compose.prod.yml up -d --no-deps frontend
 
-            echo "Applying pending Prisma migrations..."
-            docker compose -f docker-compose.prod.yml run --rm api \
-              npx prisma migrate deploy
-
-            echo "Starting/updating application services..."
-            docker compose -f docker-compose.prod.yml up -d api frontend
-
-            echo "Waiting for services..."
-            sleep 15
-
-            echo "Checking container status..."
-            docker compose -f docker-compose.prod.yml ps
-
-            echo "Checking API container..."
-            API_RUNNING=$(docker inspect -f '{{.State.Running}}' milven_api 2>/dev/null || echo false)
-
-            if [ "$API_RUNNING" != "true" ]; then
-              echo "ERROR: milven_api is not running"
-              docker logs --tail=200 milven_api || true
-              exit 1
-            fi
+            echo "Waiting for frontend..."
+            sleep 10
 
             echo "Checking frontend container..."
             FRONTEND_RUNNING=$(docker inspect -f '{{.State.Running}}' milven_frontend 2>/dev/null || echo false)
@@ -158,15 +135,6 @@ jobs:
               exit 1
             fi
 
-            echo "Validating Nginx configuration..."
-            docker exec listmonk-nginx-1 nginx -t
-
-            echo "Reloading Nginx..."
-            docker exec listmonk-nginx-1 nginx -s reload
-
-            echo "Waiting for reverse proxy..."
-            sleep 5
-
             echo "Checking frontend URL..."
             curl --fail \
               --silent \
@@ -175,20 +143,12 @@ jobs:
               https://dev.milven.zbsburial.com/ \
               > /dev/null
 
-            echo "Checking public API..."
-            curl --fail \
-              --silent \
-              --show-error \
-              --max-time 30 \
-              https://dev.milven.zbsburial.com/api/api/learning/courses/public \
-              > /dev/null
-
             echo "Cleaning dangling Docker images..."
             docker image prune -f
 
             echo "======================================"
-            echo "DEPLOYMENT COMPLETE"
+            echo "FRONTEND DEPLOYMENT COMPLETE"
+            echo "API and PostgreSQL were not rebuilt or restarted."
             echo "Frontend: OK"
-            echo "API: OK"
-            echo "Nginx: OK"
+            echo "Rollback image: $ROLLBACK_TAG"
             echo "======================================"

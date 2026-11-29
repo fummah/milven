@@ -3,8 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Card, Descriptions, Typography, Space, Button, Tabs, Table, Tag, Select, Form, Input, Modal, Upload, Drawer, message, Steps, Radio, Divider, List, Layout, Grid, Pagination } from 'antd';
 import { ArrowLeftOutlined, UploadOutlined, EditOutlined, DeleteOutlined, EyeOutlined, PlusOutlined, CheckCircleOutlined, StopOutlined, InfoCircleOutlined, TeamOutlined, ReadOutlined, FileTextOutlined, ExperimentOutlined, DollarOutlined, FolderOutlined, BulbOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
+import { RichTextEditor } from '../../components/RichTextEditor';
 
 // Natural sort comparison - handles "Volume 1", "Volume 10" correctly
 function naturalCompare(a, b) {
@@ -1520,8 +1519,7 @@ export function AdminCourseView() {
                         )}
                         {kind === 'HTML' && (
                           <Form.Item name="contentHtml" label="TEXT Content" rules={[{ required: true }]}>
-                            <ReactQuill
-                              theme="snow"
+                            <RichTextEditor
                               value={materialForm.getFieldValue('contentHtml') || ''}
                               onChange={(v) => materialForm.setFieldsValue({ contentHtml: v })}
                             />
@@ -1643,8 +1641,7 @@ export function AdminCourseView() {
                         )}
                         {kind === 'HTML' && (
                           <Form.Item name="contentHtml" label="TEXT Content" rules={[{ required: true }]}>
-                            <ReactQuill
-                              theme="snow"
+                            <RichTextEditor
                               value={conceptMaterialForm.getFieldValue('contentHtml') || ''}
                               onChange={(v) => conceptMaterialForm.setFieldsValue({ contentHtml: v })}
                             />
