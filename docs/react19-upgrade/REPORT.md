@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 Branch: `feature/react19-wieldy-upgrade`
-Status: Implemented and verified locally. Not merged or deployed.
+Status: Implemented, merged to `main`, and deployed frontend-only to production.
 
 ## 1. Library Upgrade
 
@@ -160,7 +160,7 @@ Network transfer per full page load was approximately 31.7 kB smaller on the new
 
 `apps/web/Dockerfile` now uses Node 22 Alpine, the root `package-lock.json`, and `npm ci`. The Docker context was changed from `./apps/web` to the repository root so the workspace lockfile is available. Only the frontend service uses the new Dockerfile; the API Dockerfile was not changed.
 
-The local environment does not have the Docker CLI, so the final image build could not be executed locally. The exact install and build commands were reproduced successfully in a clean temporary directory.
+The local environment does not have the Docker CLI, so the image was not built locally. The exact install and build commands were reproduced successfully in a clean temporary directory, and the production Docker image was then built successfully by GitHub Actions.
 
 ## 9. Frontend-Only Deployment
 
@@ -195,7 +195,7 @@ curl --fail --silent --show-error --max-time 30 \
   https://dev.milven.zbsburial.com/ > /dev/null
 ```
 
-Do not merge or deploy until approval. The branch has not been merged and production remains on the previous build.
+Production deployment was approved and completed. GitHub Actions run `46227357039` succeeded, and the deployment log confirms the API and PostgreSQL were not rebuilt or restarted. The previous frontend image was preserved as `milven-frontend:rollback-20261129070250`.
 
 ## 10. Rollback
 
@@ -219,10 +219,30 @@ This restores only the frontend container. The API and PostgreSQL are not touche
 - No production database records were modified. Browser verification used the local API read-only; authentication tokens were signed locally for that read-only session.
 - The backend Dockerfile and database compose service were not changed.
 
-## 12. Remaining Limitations
+## 12. Production Deployment Result
 
-- Docker CLI is unavailable locally, so the production Docker image itself was not built here. The Node 22 `npm ci` workspace install and Vite production build were reproduced cleanly.
-- A staging environment was not available. Verification used the local production build with the existing API and database read-only.
+- Commit: `b406a2a` (`Upgrade frontend to React 19 and integrate Wieldy UI`)
+- GitHub Actions run: `46227357039`
+- Test job: passed
+- Frontend deployment job: passed
+- Production JavaScript asset: `assets/index-P1xmBSXY.js`
+- Production CSS asset: `assets/index-D-5cO5Dv.css`
+- Rollback image: `milven-frontend:rollback-20261129070250`
+- Admin Dashboard: 4 Wieldy statistic cards, 2 Wieldy chart cards, no overflow
+- Admin Candidates: Wieldy search and 10 rows, no overflow
+- Admin Users: Wieldy search and user card in detail drawer
+- Student Learning Center: no overflow
+- Student Notes: `MILVEN NOTES` cover, `Search...`, no overflow
+- Student Slides: `MILVEN SLIDES` cover, 24 rows
+- Student slide viewer: opened at the production route and rendered the presentation
+- Production browser console: no unexpected application errors
+
+The deployment log explicitly reports that the API and PostgreSQL were not rebuilt or restarted, and the workflow contains no API build, API recreation or Prisma migration command.
+
+## 13. Remaining Limitations
+
+- Docker CLI is unavailable locally. The Node 22 `npm ci` workspace install and Vite production build were reproduced cleanly, and the production image build succeeded in GitHub Actions.
+- A staging environment was not available. Verification used the local production build followed by production smoke tests with the existing API and database read-only.
 - Full Wieldy demo components were not installed because they require demo-only dependencies and would conflict with Milven branding and existing functionality.
 - The Admin Course rich-text editor route and shared editor wiring were verified; an actual edit-and-save operation was not performed to avoid modifying database records.
 - The Admin Question Bank has a small median load-time increase of 57 ms despite the overall bundle reduction. It renders correctly and shows no memory regression.
