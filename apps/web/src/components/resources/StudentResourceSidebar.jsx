@@ -1,11 +1,23 @@
 import React from 'react';
-import { Button, Select, Skeleton } from 'antd';
-import {
-	AppstoreOutlined, BookOutlined, CloseOutlined, DownOutlined, FilePptOutlined,
-	FileTextOutlined, FolderOutlined, RightOutlined
-} from '@ant-design/icons';
+import { Button, Skeleton } from 'antd';
+import { CloseOutlined, FolderOutlined } from '@ant-design/icons';
+import { ChevronDown, GraduationCap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
 import { MilvenSearchInput } from '@/components/ui/MilvenUI';
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue
+} from '@/components/ui/select';
+import {
+	AcademicModuleIcon,
+	AcademicVolumeIcon,
+	AcademicWholeVolumeIcon
+} from './AcademicVolumeIcon';
 
 const LEVEL_LABELS = { LEVEL1: 'Level I', LEVEL2: 'Level II', LEVEL3: 'Level III' };
 
@@ -72,23 +84,33 @@ export default function StudentResourceSidebar({
 			>
 				<div className="learning-sidebar-header">
 					<span className="learning-sidebar-header-icon">{icon}</span>
-					<span className="learning-sidebar-header-title">{title}</span>
+					<div className="learning-sidebar-header-copy">
+						<span className="learning-sidebar-header-title">{title}</span>
+						<span className="learning-sidebar-header-subtitle">Browse by volume</span>
+					</div>
 					{isMobile && <Button type="text" className="learning-sidebar-mobile-close" aria-label={`Close ${title} navigation`} icon={<CloseOutlined />} size="small" onClick={onClose} />}
 				</div>
 
 				<div className="learning-sidebar-course">
 					<Select
-						aria-label="Select course"
-						placeholder={courses.length ? 'Select Course' : 'No accessible courses'}
-						value={courseId ?? undefined}
+						value={courseId || undefined}
+						onValueChange={onCourseChange}
 						disabled={!courses.length}
-						onChange={onCourseChange}
-						options={courseOptions}
-						size="small"
-						style={{ width: '100%' }}
-						showSearch
-						optionFilterProp="label"
-					/>
+					>
+						<SelectTrigger className="learning-sidebar-course-trigger" aria-label="Select course">
+							<span className="learning-sidebar-course-value">
+								<GraduationCap />
+								<SelectValue placeholder={courses.length ? 'Select Course' : 'No accessible courses'} />
+							</span>
+						</SelectTrigger>
+						<SelectContent position="popper" className="learning-sidebar-course-content">
+							{courseOptions.map(option => (
+								<SelectItem key={option.value} value={option.value}>
+									{option.label}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
 				</div>
 
 				<div className="learning-sidebar-search">
@@ -104,7 +126,9 @@ export default function StudentResourceSidebar({
 				{activeLabel && (
 					<div className="learning-sidebar-active-filter">
 						<span className="learning-sidebar-filter-text">{activeLabel}</span>
-						<Button type="link" size="small" onClick={onClearFilter}>Clear</Button>
+						<ShadcnButton type="button" variant="ghost" size="sm" className="learning-sidebar-clear-filter" onClick={onClearFilter}>
+							Clear
+						</ShadcnButton>
 					</div>
 				)}
 
@@ -116,14 +140,14 @@ export default function StudentResourceSidebar({
 					) : (
 						<>
 							<div
-								className={`learning-sidebar-row ${!selectedVolumeId ? 'is-active' : ''}`}
+								className={`learning-sidebar-row learning-sidebar-all ${!selectedVolumeId ? 'is-active' : ''}`}
 								role="button"
 								tabIndex={0}
 								onClick={onSelectAll}
 								onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectAll(); } }}
 								aria-current={!selectedVolumeId ? 'true' : undefined}
 							>
-								<span className="learning-sidebar-row-icon"><AppstoreOutlined /></span>
+								<AcademicVolumeIcon name={allLabel} />
 								<span className="learning-sidebar-row-content">
 									<span className="learning-sidebar-row-title">{allLabel}</span>
 								</span>
@@ -153,7 +177,7 @@ export default function StudentResourceSidebar({
 											onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectVolume(volume); } }}
 											aria-current={volumeActive ? 'true' : undefined}
 										>
-											<span className="learning-sidebar-row-icon"><BookOutlined /></span>
+											<AcademicVolumeIcon name={volume.name} />
 											<span className="learning-sidebar-row-content">
 												<span className="learning-sidebar-row-title">{volume.name}</span>
 											</span>
@@ -163,7 +187,7 @@ export default function StudentResourceSidebar({
 								}
 
 								return (
-									<div key={volume.id}>
+									<Collapsible key={volume.id} open={expanded} onOpenChange={() => onToggleVolume?.(volume.id)}>
 										<div
 											className={`learning-sidebar-row ${volumeActive ? 'is-active' : ''}`}
 											role="button"
@@ -172,35 +196,33 @@ export default function StudentResourceSidebar({
 											onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onToggleVolume?.(volume.id); } }}
 											aria-expanded={expanded}
 										>
-											<Button
-												type="text"
-												className="learning-sidebar-expand"
-												aria-label={expanded ? `Collapse ${volume.name}` : `Expand ${volume.name}`}
-												icon={expanded ? <DownOutlined /> : <RightOutlined />}
-												onClick={event => { event.stopPropagation(); onToggleVolume?.(volume.id); }}
-											/>
-											<span className="learning-sidebar-row-icon"><BookOutlined /></span>
+											<AcademicVolumeIcon name={volume.name} />
 											<span className="learning-sidebar-row-content">
 												<span className="learning-sidebar-row-title">{volume.name}</span>
 												<span className="learning-sidebar-row-meta">
-													<Badge variant="secondary" className="learning-sidebar-count">{volume.resourceCount || 0}</Badge>
 													{(volume.resourceCount || 0) > 0 && (
 														<StopPropagation>
-															<Button
-																type="text"
+															<ShadcnButton
+																type="button"
+																variant="ghost"
+																size="sm"
 																className="learning-sidebar-filter-action"
 																aria-label={`Filter by ${volume.name}`}
 																onClick={() => onSelectVolume(volume)}
 															>
 																Filter
-															</Button>
+															</ShadcnButton>
 														</StopPropagation>
 													)}
 												</span>
 											</span>
+											<span className="learning-sidebar-row-tail">
+												<Badge variant="secondary" className="learning-sidebar-count">{volume.resourceCount || 0}</Badge>
+												<ChevronDown className={`learning-sidebar-chevron ${expanded ? 'is-open' : ''}`} aria-hidden="true" />
+											</span>
 										</div>
-										{expanded && (
-											<div>
+										<CollapsibleContent>
+											<div className="learning-sidebar-modules">
 												{(volume.modules || []).map(module => {
 													const moduleActive = selectedModuleId === module.id;
 													return (
@@ -213,7 +235,7 @@ export default function StudentResourceSidebar({
 															onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectModule?.(module, volume); } }}
 															aria-current={moduleActive ? 'true' : undefined}
 														>
-															<span className="learning-sidebar-row-icon"><AppstoreOutlined /></span>
+															<AcademicModuleIcon />
 															<span className="learning-sidebar-row-content">
 																<span className="learning-sidebar-row-title">{module.name}</span>
 															</span>
@@ -229,7 +251,7 @@ export default function StudentResourceSidebar({
 														onClick={() => onSelectWholeVolume?.(volume)}
 														onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectWholeVolume?.(volume); } }}
 													>
-														<span className="learning-sidebar-row-icon"><FileTextOutlined /></span>
+														<AcademicWholeVolumeIcon />
 														<span className="learning-sidebar-row-content">
 															<span className="learning-sidebar-row-title">{wholeVolumeLabel}</span>
 														</span>
@@ -237,8 +259,8 @@ export default function StudentResourceSidebar({
 													</div>
 												)}
 											</div>
-										)}
-									</div>
+										</CollapsibleContent>
+									</Collapsible>
 								);
 							})}
 						</>

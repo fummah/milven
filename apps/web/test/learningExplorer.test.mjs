@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { buildResourceMeta } from '../src/lib/resourceCardMeta.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -105,7 +106,39 @@ test('long resource titles and sidebar labels can wrap without overlap', () => {
 	assert.match(css, /\.learning-resource-title[\s\S]*overflow-wrap: anywhere/);
 	assert.match(css, /\.learning-card-title button[\s\S]*overflow-wrap: anywhere/);
 	assert.match(css, /\.learning-sidebar-row-title[\s\S]*overflow-wrap: anywhere/);
-	assert.match(css, /grid-template-columns: minmax\(240px, 290px\) minmax\(0, 1fr\)/);
+	assert.match(css, /grid-template-columns: minmax\(280px, 310px\) minmax\(0, 1fr\)/);
+});
+
+test('academic sidebar uses shadcn controls and a shared volume icon resolver', () => {
+	const sidebar = read('src/components/resources/StudentResourceSidebar.jsx');
+	const icons = read('src/components/resources/AcademicVolumeIcon.jsx');
+	const select = read('src/components/ui/select.jsx');
+	const collapsible = read('src/components/ui/collapsible.jsx');
+	assert.match(sidebar, /components\/ui\/select/);
+	assert.match(sidebar, /components\/ui\/collapsible/);
+	assert.match(sidebar, /AcademicVolumeIcon/);
+	assert.match(sidebar, /Browse by volume/);
+	assert.match(sidebar, /placeholder="Search\.\.\."/);
+	assert.match(select, /@radix-ui\/react-select/);
+	assert.match(collapsible, /@radix-ui\/react-collapsible/);
+	for (const name of [
+		'LayoutGrid', 'ChartPie', 'Layers', 'ChartNoAxesCombined', 'ShieldCheck', 'Scale',
+		'BriefcaseBusiness', 'Building2', 'Wallet', 'Calculator', 'TrendingUp',
+		'FileChartColumn', 'Building', 'ChartCandlestick', 'Banknote', 'ArrowLeftRight',
+		'Landmark', 'BookOpen'
+	]) {
+		assert.match(icons, new RegExp(`\\b${name}\\b`));
+	}
+	for (const label of [
+		'All Volumes', 'Asset Allocation', 'Portfolio Construction', 'Performance Measurement',
+		'Derivatives and Risk Management', 'Ethical and Professional Standards',
+		'Portfolio Management Pathway', 'Private Markets Pathway', 'Private Wealth Pathway',
+		'Quantitative Methods', 'Economics', 'Financial Statement Analysis', 'Corporate Issuers',
+		'Equity Investments', 'Fixed Income', 'Derivatives', 'Alternative Investments'
+	]) {
+		assert.match(icons, new RegExp(`'${label.toLowerCase()}'`));
+	}
+	assert.match(icons, /VOLUME_ICONS\[normalizeVolumeName\(name\)\] \|\| BookOpen/);
 });
 
 test('resource pages restore filters in the URL before opening viewers', () => {
@@ -115,6 +148,41 @@ test('resource pages restore filters in the URL before opening viewers', () => {
 		assert.match(source, /markExplorerReturn/);
 		assert.match(source, /useExplorerScrollMemory/);
 	}
+});
+
+test('resource card metadata removes duplicate volume and context labels', () => {
+	const pdf = {
+		title: 'Private Wealth Pathway',
+		type: 'PDF',
+		pageCount: 124,
+		volume: { name: 'Private Wealth Pathway' }
+	};
+	assert.deepEqual(buildResourceMeta(pdf, 'module-note'), ['124 pages']);
+
+	const distinctVolume = {
+		title: 'Annualized Return',
+		type: 'TEXT',
+		volume: { name: 'Quantitative Methods' }
+	};
+	assert.deepEqual(buildResourceMeta(distinctVolume, 'module-note'), ['Quantitative Methods']);
+
+	const slide = {
+		title: 'Yield-Based Bond Duration Measures and Properties',
+		type: 'SLIDES',
+		slideCount: 104,
+		volume: { name: 'Fixed Income' },
+		module: { name: 'Yield-Based Bond Duration Measures and Properties' }
+	};
+	assert.deepEqual(buildResourceMeta(slide, 'slide'), ['Fixed Income', '104 slides']);
+
+	const summary = {
+		title: 'Rates and Returns',
+		type: 'TEXT',
+		pageCount: 8,
+		volume: { name: 'Quantitative Methods' },
+		module: { name: 'Rates and Returns' }
+	};
+	assert.deepEqual(buildResourceMeta(summary, 'summary-sheet'), ['Quantitative Methods', '8 pages']);
 });
 
 test('resource listings use branded covers instead of document thumbnails', () => {

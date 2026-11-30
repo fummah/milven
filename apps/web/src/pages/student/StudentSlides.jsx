@@ -452,7 +452,7 @@ export default function StudentSlides() {
 
 	const sidebar = (
 		<StudentResourceSidebar
-			title="Course & Modules"
+			title="Milven Slides"
 			icon={<FilePptOutlined />}
 			allLabel="All Volumes"
 			courses={courses}

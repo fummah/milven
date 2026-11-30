@@ -5,6 +5,7 @@ import { Eye } from 'lucide-react';
 import { Button as ShadcnButton } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { levelLabel } from '../../lib/slideUrls';
+import { buildResourceMeta } from '../../lib/resourceCardMeta';
 import { LearningTypeBadge } from './LearningExplorer.jsx';
 import LearningResourceCover from './LearningResourceCover.jsx';
 
@@ -49,26 +50,11 @@ function coverFor(resource, variant) {
 	};
 }
 
-function metaFor(resource, variant) {
-	const rows = [];
-	if (resource.volume?.name) rows.push(resource.volume.name);
-	if (variant === 'slide') {
-		rows.push(resource.scope === 'WHOLE_VOLUME' ? 'Whole Volume Review' : resource.module?.name);
-		if (resource.slideCount) rows.push(`${resource.slideCount} slides`);
-	} else if (variant === 'summary-sheet') {
-		rows.push(resource.module?.name || (resource.type === 'PDF' ? 'Whole Volume' : null));
-		if (resource.pageCount) rows.push(`${resource.pageCount} pages`);
-	} else {
-		if (resource.type === 'PDF' && resource.pageCount) rows.push(`${resource.pageCount} pages`);
-	}
-	return rows.filter(Boolean);
-}
-
 export default function LearningResourceCard({ resource, variant, onView }) {
 	const level = resource.level || resource.course?.level;
 	const isPdf = resource.type === 'PDF';
 	const typeLabel = isPdf ? 'PDF' : TYPE_LABELS[variant];
-	const meta = metaFor(resource, variant);
+	const meta = buildResourceMeta(resource, variant);
 	const kicker = [
 		level ? `CFA ${levelLabel(level)}` : null,
 		typeLabel

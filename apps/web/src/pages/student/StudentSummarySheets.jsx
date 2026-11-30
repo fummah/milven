@@ -345,7 +345,7 @@ export function StudentSummarySheets() {
 
 	const sidebar = (
 		<StudentResourceSidebar
-			title="Milven Summaries"
+			title="Milven Summary Sheets"
 			icon={<FileTextOutlined />}
 			allLabel="All Volumes"
 			courses={courses}
