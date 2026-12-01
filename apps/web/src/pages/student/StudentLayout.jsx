@@ -7,7 +7,8 @@ const { Sider, Content } = Layout;
 
 const isLearningPreviewPath = (pathname) => pathname.startsWith('/student/learn/') || pathname === '/student/learning';
 const isResourceExplorerPath = (pathname) => /^\/student\/(slides|module-notes|formula-book|summary-sheets)(\/|$)/.test(pathname);
-const isCompactLearningPath = (pathname) => isLearningPreviewPath(pathname) || isResourceExplorerPath(pathname);
+const isExamResultPath = (pathname) => /^\/student\/exams\/result(\/|$)/.test(pathname);
+const isCompactLearningPath = (pathname) => isLearningPreviewPath(pathname) || isResourceExplorerPath(pathname) || isExamResultPath(pathname);
 
 const modernBadge = (iconNode, gradient) => (
   <span
@@ -321,8 +322,8 @@ export default function StudentLayout() {
           />
         </Sider>
       )}
-      <Layout style={{ marginLeft: siderWidth, minHeight: '100vh', transition: 'margin-left 0.2s ease' }}>
-        <Content style={{ padding: isMobile ? 12 : 24 }}>
+      <Layout style={{ marginLeft: siderWidth, minHeight: '100vh', minWidth: 0, transition: 'margin-left 0.2s ease' }}>
+        <Content style={{ padding: isMobile ? 12 : 24, minWidth: 0 }}>
           {isMobile && (
             <div style={{ marginBottom: 12 }}>
               <Button 

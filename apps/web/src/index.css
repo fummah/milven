@@ -586,6 +586,27 @@ h1, h2, h3, h4, h5, h6 {
 .modern-modal .ant-modal-body {
   padding: 24px;
 }
+.exam-result-page {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  flex: 1;
+}
+.exam-result-page .prose {
+  max-width: 1100px;
+  overflow-x: auto;
+}
+.exam-result-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+@media (min-width: 768px) {
+  .exam-result-banner {
+    min-height: 240px;
+  }
+}
 
 /* Progress Bar Enhancement */
 .progress-enhanced .ant-progress-inner {

@@ -289,7 +289,7 @@ export function ExamResult() {
 
 	return (
 		<div ref={topRef} className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
-			<div className="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+			<div className="exam-result-page py-6 sm:py-8">
 				{/* Back */}
 				<Button
 					type="text"
@@ -307,14 +307,14 @@ export function ExamResult() {
 				>
 					{hasPendingConstructed ? (
 						<div
-							className="p-8 sm:p-10 text-center"
+							className="exam-result-banner px-5 py-5 sm:px-8 sm:py-6 text-center"
 							style={{ background: isSelfMarkMode ? 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 50%, #a78bfa 100%)' : 'linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%)' }}
 						>
-							{isSelfMarkMode ? <EditOutlined className="text-5xl text-white/90 mb-4" /> : <TrophyOutlined className="text-5xl text-white/90 mb-4" />}
-							<Typography.Title level={2} className="!text-white !mb-2">
+							{isSelfMarkMode ? <EditOutlined className="text-4xl text-white/90 mb-2" /> : <TrophyOutlined className="text-4xl text-white/90 mb-2" />}
+							<Typography.Title level={2} className="!text-white !mb-1 !text-2xl sm:!text-3xl">
 								{isSelfMarkMode ? 'Self-Marking Mode' : 'Responses submitted for marking'}
 							</Typography.Title>
-							<Typography.Paragraph className="!text-white/90 !mb-0 text-base max-w-md mx-auto">
+							<Typography.Paragraph className="!text-white/90 !mb-0 text-sm sm:text-base max-w-2xl mx-auto">
 								{isSelfMarkMode
 									? 'Review your answers below and grade each constructed response (all sessions included). Use Y for full points, N for zero, or enter partial points.'
 									: 'Your responses have been submitted. You will be notified when marking is complete. No score is shown until then.'}
@@ -322,28 +322,28 @@ export function ExamResult() {
 						</div>
 					) : (
 						<div
-							className="p-8 sm:p-10 text-center"
+							className="exam-result-banner px-5 py-5 sm:px-8 sm:py-6 text-center"
 							style={{
 								background: passed
 									? 'linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%)'
 									: 'linear-gradient(135deg, #b91c1c 0%, #dc2626 50%, #ef4444 100%)'
 							}}
 						>
-							<TrophyOutlined className="text-5xl text-white/90 mb-4" />
-							<Typography.Title level={2} className="!text-white !mb-1">
+							<TrophyOutlined className="text-4xl text-white/90 mb-2" />
+							<Typography.Title level={2} className="!text-white !mb-1 !text-2xl sm:!text-3xl">
 								{passed ? 'You passed!' : 'Exam complete'}
 							</Typography.Title>
-							<Typography.Text className="text-white/90 text-lg">Your score</Typography.Text>
-							<div className="my-4">
-								<span className="text-6xl sm:text-7xl font-bold text-white">{scorePct}%</span>
+							<Typography.Text className="text-white/90 text-base">Your score</Typography.Text>
+							<div className="my-2">
+								<span className="text-5xl sm:text-6xl font-bold text-white">{scorePct}%</span>
 							</div>
-							<Tag className="text-base px-4 py-1 rounded-full border-0 bg-white/20 text-white">
+							<Tag className="text-sm px-4 py-1 rounded-full border-0 bg-white/20 text-white">
 								{passed ? '🎉 Congratulations!' : wrongCount > 0 ? `Review ${wrongCount} question${wrongCount !== 1 ? 's' : ''} below` : 'Keep practicing'}
 							</Tag>
 						</div>
 					)}
 					{analyticsTree.length > 0 && !hasPendingConstructed && (
-						<div className="p-6 bg-white border-t border-slate-100">
+						<div className="p-5 sm:p-6 bg-white border-t border-slate-100">
 							<Typography.Text strong className="text-slate-700 block mb-3">Performance Breakdown</Typography.Text>
 							<div className="space-y-2">
 								{analyticsTree.map((vol) => (
@@ -354,10 +354,10 @@ export function ExamResult() {
 											{
 												key: vol.id,
 												label: (
-													<div className="flex items-center justify-between w-full pr-2">
-														<span className="font-semibold text-slate-800">{vol.name}</span>
-														<span className="flex items-center gap-2">
-															<Progress percent={vol.percent} size="small" style={{ width: 80 }} strokeColor={vol.percent >= 70 ? '#22c55e' : '#ef4444'} />
+													<div className="flex items-center justify-between w-full pr-2 gap-3">
+														<span className="font-semibold text-slate-800 min-w-0 flex-1">{vol.name}</span>
+														<span className="flex items-center gap-2 flex-shrink-0">
+															<Progress percent={vol.percent} size="small" style={{ width: 'clamp(120px, 20vw, 240px)' }} strokeColor={vol.percent >= 70 ? '#22c55e' : '#ef4444'} />
 															<Tag color={vol.percent >= 70 ? 'green' : 'red'}>{vol.correct}/{vol.total}</Tag>
 														</span>
 													</div>
@@ -372,10 +372,10 @@ export function ExamResult() {
 																	{
 																		key: mod.id,
 																		label: (
-																			<div className="flex items-center justify-between w-full pr-2">
-																				<span className="font-medium text-slate-700">{mod.name}</span>
-																				<span className="flex items-center gap-2">
-																					<Progress percent={mod.percent} size="small" style={{ width: 70 }} strokeColor={mod.percent >= 70 ? '#22c55e' : '#ef4444'} />
+																			<div className="flex items-center justify-between w-full pr-2 gap-3">
+																				<span className="font-medium text-slate-700 min-w-0 flex-1">{mod.name}</span>
+																				<span className="flex items-center gap-2 flex-shrink-0">
+																					<Progress percent={mod.percent} size="small" style={{ width: 'clamp(110px, 18vw, 220px)' }} strokeColor={mod.percent >= 70 ? '#22c55e' : '#ef4444'} />
 																					<span className="text-xs text-slate-500">{mod.correct}/{mod.total}</span>
 																				</span>
 																			</div>
@@ -383,10 +383,10 @@ export function ExamResult() {
 																		children: (
 																			<div className="space-y-1 pl-4">
 																				{mod.topics.map((t) => (
-																					<div key={t.id} className="flex items-center justify-between py-1.5 px-3 rounded-lg bg-slate-50 border border-slate-100">
-																						<span className="text-slate-600 text-sm">{t.name}</span>
-																						<span className="flex items-center gap-2">
-																							<Progress percent={t.percent} size="small" style={{ width: 60 }} strokeColor={t.percent >= 70 ? '#22c55e' : '#ef4444'} />
+																					<div key={t.id} className="flex items-center justify-between py-1.5 px-3 rounded-lg bg-slate-50 border border-slate-100 gap-3">
+																						<span className="text-slate-600 text-sm min-w-0 flex-1">{t.name}</span>
+																						<span className="flex items-center gap-2 flex-shrink-0">
+																							<Progress percent={t.percent} size="small" style={{ width: 'clamp(100px, 16vw, 200px)' }} strokeColor={t.percent >= 70 ? '#22c55e' : '#ef4444'} />
 																							<span className="text-xs text-slate-500">{t.correct}/{t.total}</span>
 																						</span>
 																					</div>
