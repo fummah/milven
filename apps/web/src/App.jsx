@@ -662,9 +662,11 @@ export default function App() {
 	const isModuleNotesPdfViewer = /^\/learning\/module-notes-pdf\/[^/]+/.test(location.pathname);
 	const isFullScreenViewer = isSlideViewer || isSummaryViewer || isFormulaViewer || isModuleNotesPdfViewer;
 	const isPublicPage = !isFullScreenViewer && !location.pathname.startsWith('/admin') && !location.pathname.startsWith('/student') && location.pathname !== '/account';
+	const marketingPaths = new Set(['/', '/courses', '/about-cfa', '/faq', '/careers', '/formula-book', '/videos']);
+	const isMarketingPage = isPublicPage && (marketingPaths.has(location.pathname) || location.pathname.startsWith('/course/'));
 
 	return (
-		<Layout style={{ minHeight: '100vh' }} className="bg-gray-50">
+		<Layout style={{ minHeight: '100vh' }} className="bg-[#f4f7fb]">
 			{isPublicPage && (
 				<div
 					style={{
@@ -781,7 +783,7 @@ export default function App() {
 				</div>
 			</div>
 			)}
-			<Content style={isFullScreenViewer ? { padding: 0, maxWidth: '100%', width: '100%' } : { padding: screens.md ? '24px' : '12px', maxWidth: '100%', margin: '0 auto', width: '100%' }}>
+			<Content className={isMarketingPage ? 'public-marketing-content' : ''} style={isFullScreenViewer ? { padding: 0, maxWidth: '100%', width: '100%' } : { padding: screens.md ? '24px' : '12px', maxWidth: '100%', margin: '0 auto', width: '100%' }}>
 				<Routes>
 					<Route path="/" element={<Home />} />
 					<Route path="/login" element={<LoginPage />} />

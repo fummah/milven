@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from 'antd';
 import { EyeOutlined, StarFilled } from '@ant-design/icons';
-import { Eye } from 'lucide-react';
+import { BookOpen, Eye, FileText, Layers, Presentation } from 'lucide-react';
 import { Button as ShadcnButton } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { levelLabel } from '../../lib/slideUrls';
@@ -50,6 +50,13 @@ function coverFor(resource, variant) {
 	};
 }
 
+function metaIconFor(label) {
+	if (/^\d+\s+slides/i.test(label)) return Presentation;
+	if (/^\d+\s+pages/i.test(label)) return FileText;
+	if (/whole volume/i.test(label)) return Layers;
+	return BookOpen;
+}
+
 export default function LearningResourceCard({ resource, variant, onView }) {
 	const level = resource.level || resource.course?.level;
 	const isPdf = resource.type === 'PDF';
@@ -75,7 +82,15 @@ export default function LearningResourceCard({ resource, variant, onView }) {
 				</h3>
 				{meta.length > 0 && (
 					<div className="learning-card-meta">
-						{meta.map((row, index) => <span key={`${row}-${index}`}>{row}</span>)}
+						{meta.map((row, index) => {
+							const MetaIcon = metaIconFor(row);
+							return (
+								<span className="learning-card-meta-item" key={`${row}-${index}`}>
+									<MetaIcon aria-hidden="true" />
+									<span>{row}</span>
+								</span>
+							);
+						})}
 					</div>
 				)}
 				<div className="learning-card-actions">

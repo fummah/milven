@@ -31,7 +31,7 @@
 	background:
 		radial-gradient(circle at 76% 18%, rgba(37, 99, 235, 0.38), transparent 34%),
 		linear-gradient(118deg, #0b1930 0%, #10243e 48%, #1d3c68 100%);
-	box-shadow: 0 14px 34px rgba(16, 36, 62, 0.16);
+	box-shadow: 0 8px 24px rgba(16, 36, 62, 0.1);
 }
 
 .learning-explorer-hero::before {
@@ -86,9 +86,10 @@
 	margin: 0;
 	color: #fff;
 	font-family: var(--font-serif);
-	font-size: clamp(26px, 3vw, 36px);
-	font-weight: 700;
-	line-height: 1.16;
+	font-size: clamp(34px, 2.9vw, 42px);
+	font-weight: 600;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
 }
 
 .learning-hero-copy p {
@@ -208,7 +209,7 @@
 }
 
 .learning-hero-search-input::placeholder {
-	color: rgba(255, 255, 255, 0.6);
+	color: rgba(255, 255, 255, 0.84);
 }
 
 .learning-hero-search-clear {
@@ -367,7 +368,7 @@
 	border: 1px solid var(--milven-border);
 	border-radius: 14px;
 	background: #fff;
-	box-shadow: 0 4px 16px rgba(16, 36, 62, 0.04);
+	box-shadow: 0 1px 4px rgba(16, 36, 62, 0.03);
 }
 
 .learning-resource-heading {
@@ -400,6 +401,7 @@
 	color: var(--milven-navy);
 	font-family: var(--font-serif);
 	font-size: clamp(21px, 2vw, 26px);
+	font-weight: 600;
 	line-height: 1.25;
 }
 
@@ -502,14 +504,14 @@
 	border: 1px solid var(--milven-border);
 	border-radius: 14px;
 	background: linear-gradient(180deg, #fff 0%, #fbfdff 100%);
-	box-shadow: 0 5px 18px rgba(16, 36, 62, 0.055);
+	box-shadow: 0 2px 8px rgba(16, 36, 62, 0.04);
 	transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .learning-stat-card:hover {
 	transform: translateY(-2px);
 	border-color: #cddcf2;
-	box-shadow: 0 10px 24px rgba(16, 36, 62, 0.1);
+	box-shadow: 0 8px 20px rgba(16, 36, 62, 0.07);
 }
 
 .learning-stat-icon {
@@ -539,8 +541,8 @@
 .learning-stat-value {
 	margin-top: 3px;
 	color: var(--milven-navy);
-	font-size: 28px;
-	font-weight: 800;
+	font-size: 30px;
+	font-weight: 700;
 	line-height: 1.08;
 	font-variant-numeric: tabular-nums;
 }
@@ -786,7 +788,9 @@
 	margin: 0 0 10px;
 	color: var(--milven-navy);
 	font-family: var(--font-serif);
-	font-size: 17px;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 1.3;
 }
 
 .learning-resource-grid {
@@ -805,14 +809,14 @@
 	border: 1px solid var(--milven-border);
 	border-radius: 16px;
 	background: #fff;
-	box-shadow: 0 8px 24px rgba(16, 36, 62, 0.07);
+	box-shadow: 0 2px 10px rgba(16, 36, 62, 0.045);
 	transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .learning-resource-card:hover {
 	transform: translateY(-4px);
 	border-color: #bcd2f1;
-	box-shadow: 0 18px 38px rgba(16, 36, 62, 0.13);
+	box-shadow: 0 10px 24px rgba(16, 36, 62, 0.09);
 }
 
 .learning-card-preview-button {
@@ -994,9 +998,11 @@
 .learning-card-title {
 	margin: 0 0 8px;
 	min-width: 0;
-	font-family: var(--font-serif);
-	font-size: 15px;
-	line-height: 1.45;
+	font-family: var(--font-sans);
+	font-size: 17px;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: -0.01em;
 }
 
 .learning-card-title button {
@@ -1017,28 +1023,29 @@
 
 .learning-card-meta {
 	display: flex;
-	flex-direction: column;
-	gap: 3px;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 10px;
 	min-width: 0;
 	color: var(--milven-muted);
-	font-size: 12px;
+	font-size: 12.5px;
 	line-height: 1.45;
 }
 
-.learning-card-meta span {
+.learning-card-meta-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
 
-.learning-card-meta span + span::before {
-	content: '';
-	display: inline-block;
-	width: 3px;
-	height: 3px;
-	margin-right: 7px;
-	margin-bottom: 2px;
-	border-radius: 50%;
-	background: #cbd5e1;
+.learning-card-meta-item svg {
+	width: 13px;
+	height: 13px;
+	flex: 0 0 13px;
+	color: #94a3b8;
+	stroke-width: 1.9;
 }
 
 .learning-card-actions {
@@ -1235,9 +1242,10 @@
 	border-radius: 10px;
 	background: #fff;
 	color: #102540;
-	font-size: 12.5px;
+	font-size: 14px;
 	font-weight: 600;
-	box-shadow: 0 2px 7px rgba(16, 36, 62, 0.04);
+	line-height: 1.2;
+	box-shadow: 0 1px 4px rgba(16, 36, 62, 0.03);
 }
 
 .learning-sidebar-course-trigger:hover {
@@ -1409,9 +1417,9 @@
 	display: block;
 	min-width: 0;
 	color: #20324d;
-	font-size: 12.5px;
-	font-weight: 600;
-	line-height: 1.45;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.4;
 	white-space: normal;
 	overflow-wrap: anywhere;
 	word-break: normal;
@@ -1748,7 +1756,7 @@
 	border-radius: 4px;
 	background: rgba(255, 255, 255, 0.08);
 	color: #fff;
-	font-family: var(--font-serif);
+	font-family: var(--font-sans);
 	font-size: 10px;
 	font-weight: 700;
 }
@@ -1793,7 +1801,7 @@
 	flex: 1;
 	align-items: flex-end;
 	min-height: 0;
-	padding: 5px 13px 13px;
+	padding: 3px 13px 9px;
 }
 
 .learning-cover-copy {
@@ -1817,9 +1825,10 @@
 	overflow: hidden;
 	color: #fff;
 	font-family: var(--font-serif);
-	font-size: clamp(15px, 7.2cqw, 22px);
-	font-weight: 700;
-	line-height: 1.22;
+	font-size: clamp(19px, 8cqw, 26px);
+	font-weight: 600;
+	line-height: 1.16;
+	letter-spacing: -0.015em;
 	overflow-wrap: anywhere;
 	word-break: normal;
 	-webkit-box-orient: vertical;
