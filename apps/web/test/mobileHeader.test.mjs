@@ -43,6 +43,8 @@ test('mobile header typography and spacing are responsive', () => {
 test('student sidebar uses the shorter Milven Summary label without changing its route', () => {
 	assert.match(studentLayout, /to="\/student\/summary-sheets">Milven Summary<\/Link>/);
 	assert.doesNotMatch(studentLayout, /to="\/student\/summary-sheets">Milven Summary Sheets<\/Link>/);
+	assert.match(studentLayout, /key: 'student-summary-sheets'[\s\S]*?title: 'Milven Summary'[\s\S]*?to="\/student\/summary-sheets">Milven Summary<\/Link>/);
+	assert.doesNotMatch(studentLayout, /title: 'Milven Summary Sheets'/);
 	assert.match(summaryPage, /title="Milven Summary Sheets"/);
 });
 
