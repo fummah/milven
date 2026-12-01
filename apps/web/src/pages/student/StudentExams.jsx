@@ -46,35 +46,10 @@ export function StudentExams() {
   const [practiceExamCount, setPracticeExamCount] = useState(0);
   const navigate = useNavigate();
 
-  const selectedVolumeIds = Form.useWatch('volumeIds', customExamForm);
-  const selectedModuleIds = Form.useWatch('moduleIds', customExamForm);
   const questionTypeOptions = useMemo(
     () => getQuestionTypeOptions(selectedCourseLevel),
     [selectedCourseLevel]
   );
-  const moduleOptions = useMemo(() => {
-    let filtered = topics;
-    if (selectedVolumeIds?.length > 0) {
-      filtered = filtered.filter((t) => selectedVolumeIds.map(String).includes(String(t.volumeId || '')));
-    }
-    const moduleMap = new Map();
-    filtered.forEach(t => {
-      if (t.moduleId && !moduleMap.has(t.moduleId)) {
-        moduleMap.set(t.moduleId, { value: t.moduleId, label: t.moduleName || t.moduleId });
-      }
-    });
-    return Array.from(moduleMap.values());
-  }, [topics, selectedVolumeIds]);
-  const filteredTopics = useMemo(() => {
-    let filtered = topics;
-    if (selectedVolumeIds?.length > 0) {
-      filtered = filtered.filter((topic) => selectedVolumeIds.map(String).includes(String(topic.volumeId || '')));
-    }
-    if (selectedModuleIds?.length > 0) {
-      filtered = filtered.filter((topic) => selectedModuleIds.map(String).includes(String(topic.moduleId || '')));
-    }
-    return filtered;
-  }, [topics, selectedVolumeIds, selectedModuleIds]);
 
   useEffect(() => {
     (async () => {
@@ -338,10 +313,7 @@ export function StudentExams() {
                 name: autoName,
                 courseId: firstCourse,
                 questionType: defaultType,
-                topicIds: undefined,
                 volumeIds: [],
-                moduleIds: [],
-                difficulty: undefined,
                 difficulties: [],
                 questionCount: 20,
                 timeLimitMinutes: 60,
@@ -638,8 +610,8 @@ export function StudentExams() {
         okText="Create Exam"
         confirmLoading={customExamSubmitting}
         destroyOnClose
-        width={600}
-        className="modern-modal"
+        width={560}
+        className="modern-modal practice-exam-modal"
         okButtonProps={{ 
           style: { borderRadius: 10, background: 'linear-gradient(135deg, #f97316, #ea580c)', border: 'none' }
         }}
@@ -656,22 +628,13 @@ export function StudentExams() {
                 return;
               }
               setCustomExamSubmitting(true);
-              let topicIds;
-              if (Array.isArray(values.topicIds) && values.topicIds.length > 0) {
-                topicIds = values.topicIds;
-              } else if (Array.isArray(values.moduleIds) && values.moduleIds.length > 0) {
-                const derived = topics
-                  .filter(t => values.moduleIds.map(String).includes(String(t.moduleId || '')))
-                  .map(t => t.id);
-                topicIds = derived.length > 0 ? derived : undefined;
-              } else if (Array.isArray(values.volumeIds) && values.volumeIds.length > 0) {
-                const derived = topics
-                  .filter(t => values.volumeIds.map(String).includes(String(t.volumeId || '')))
-                  .map(t => t.id);
-                topicIds = derived.length > 0 ? derived : undefined;
-              } else {
-                topicIds = undefined;
-              }
+              const selectedVolumeIds = Array.isArray(values.volumeIds) ? values.volumeIds : [];
+              const derivedTopicIds = selectedVolumeIds.length > 0
+                ? topics
+                    .filter(t => selectedVolumeIds.map(String).includes(String(t.volumeId || '')))
+                    .map(t => t.id)
+                : [];
+              const topicIds = derivedTopicIds.length > 0 ? derivedTopicIds : undefined;
               // Student-created exams should always be COURSE type, topicIds are just filters
               // Auto-generate exam name from student name + exam number
               const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
@@ -722,7 +685,7 @@ export function StudentExams() {
               showSearch
               optionFilterProp="label"
               onChange={async (courseId) => {
-                customExamForm.setFieldsValue({ topicIds: undefined, volumeIds: [], moduleIds: [] });
+                customExamForm.setFieldsValue({ volumeIds: [] });
                 const course = (enrolled || []).find(c => c.courseId === courseId);
                 const level = course?.level;
                 const defaultType = getDefaultQuestionType(level);
@@ -772,38 +735,15 @@ export function StudentExams() {
               }}
             />
           </Form.Item>
-          <Row gutter={16}>
-            <Col xs={24} sm={12}>
-              <Form.Item name="volumeIds" label="Volume(s)">
-                <Select
-                  mode="multiple"
-                  allowClear
-                  placeholder="Select one or more volumes"
-                  options={volumes.map((volume) => ({ value: volume.id, label: volume.description ? `${volume.name} - ${volume.description}` : volume.name }))}
-                  disabled={volumes.length === 0}
-                  onChange={() => {
-                    customExamForm.setFieldsValue({ topicIds: undefined, moduleIds: [] });
-                  }}
-                />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12}>
-              <Form.Item name="moduleIds" label="Learning Module(s)">
-                <Select
-                  mode="multiple"
-                  allowClear
-                  placeholder="Select one or more modules"
-                  options={moduleOptions}
-                  showSearch
-                  optionFilterProp="label"
-                  disabled={moduleOptions.length === 0}
-                  onChange={() => {
-                    customExamForm.setFieldsValue({ topicIds: undefined });
-                  }}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
+          <Form.Item name="volumeIds" label="Volume(s)">
+            <Select
+              mode="multiple"
+              allowClear
+              placeholder="Select one or more volumes"
+              options={volumes.map((volume) => ({ value: volume.id, label: volume.description ? `${volume.name} - ${volume.description}` : volume.name }))}
+              disabled={volumes.length === 0}
+            />
+          </Form.Item>
           <Row gutter={16}>
             <Col xs={24} sm={12}>
               <Form.Item name="questionType" label="Question Type" rules={[{ required: true }]}>
@@ -815,21 +755,6 @@ export function StudentExams() {
               </Form.Item>
             </Col>
             <Col xs={24} sm={12}>
-              <Form.Item name="topicIds" label="Topics (optional filter)">
-                <Select
-                  mode="multiple"
-                  allowClear
-                  placeholder="Select topics (optional)"
-                  options={filteredTopics.map(t => ({ value: t.id, label: t.name }))}
-                  showSearch
-                  optionFilterProp="label"
-                  disabled={filteredTopics.length === 0}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row gutter={16}>
-            <Col xs={24} sm={8}>
               <Form.Item name="difficulties" label="Difficulty">
                 <Select
                   mode="multiple"
@@ -843,12 +768,14 @@ export function StudentExams() {
                 />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={8}>
-              <Form.Item name="questionCount" label="No of Questions" rules={[{ required: true, message: 'Enter question count' }]}>
+          </Row>
+          <Row gutter={16}>
+            <Col xs={24} sm={12}>
+              <Form.Item name="questionCount" label="Number of Questions" rules={[{ required: true, message: 'Enter question count' }]}>
                 <InputNumber min={1} max={200} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={8}>
+            <Col xs={24} sm={12}>
               <Form.Item name="timeLimitMinutes" label="Time Limit (min)" rules={[{ required: true, message: 'Enter time limit' }]}>
                 <InputNumber min={5} style={{ width: '100%' }} />
               </Form.Item>

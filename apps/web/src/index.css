@@ -607,6 +607,15 @@ h1, h2, h3, h4, h5, h6 {
     min-height: 240px;
   }
 }
+.practice-exam-modal .ant-modal-body {
+  padding: 20px 24px 8px;
+}
+.practice-exam-modal .ant-form-item {
+  margin-bottom: 16px;
+}
+.practice-exam-modal .ant-form-item:last-child {
+  margin-bottom: 4px;
+}
 
 /* Progress Bar Enhancement */
 .progress-enhanced .ant-progress-inner {
