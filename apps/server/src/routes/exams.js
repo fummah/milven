@@ -3132,7 +3132,7 @@ export function examsRouter(prisma) {
 				where: { userId: req.user.id, isScheduled: true },
 				include: {
 					course: { select: { id: true, name: true, level: true, examConditions: true } },
-					scheduledBy: { select: { name: true } },
+					scheduledBy: { select: { id: true, email: true, firstName: true, lastName: true } },
 					session1Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true }, orderBy: { startedAt: 'desc' }, take: 1 } } },
 					session2Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true }, orderBy: { startedAt: 'desc' }, take: 1 } } }
 				},

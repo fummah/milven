@@ -1,9 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { Card, Typography, Tag, Button, Empty, Steps, Spin, message, Modal } from 'antd';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Card, Typography, Tag, Button, Empty, Steps, message } from 'antd';
 import { SolutionOutlined, PlayCircleOutlined, RightOutlined, TrophyOutlined, ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, PauseCircleOutlined, StopOutlined } from '@ant-design/icons';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
+import { Button as UiButton } from '../../components/ui/button';
+import { Card as UiCard } from '../../components/ui/card';
+import { Skeleton } from '../../components/ui/skeleton';
 
 const STATUS_CONFIG = {
   PENDING: { label: 'Not Started', color: '#6366f1', bg: '#eef2ff', icon: <ClockCircleOutlined /> },
@@ -14,24 +19,60 @@ const STATUS_CONFIG = {
   CANCELLED: { label: 'Cancelled', color: '#dc2626', bg: '#fef2f2', icon: <StopOutlined /> },
 };
 
+function getScheduledByName(mock) {
+  const person = mock?.scheduledBy;
+  if (!person) return null;
+  return [person.firstName, person.lastName].filter(Boolean).join(' ').trim() || person.email || null;
+}
+
+function requestScheduledMocks() {
+  return api.get('/api/exams/mock/me/scheduled');
+}
+
+let initialScheduledMocksRequest = null;
+function getInitialScheduledMocks() {
+  if (!initialScheduledMocksRequest) {
+    initialScheduledMocksRequest = requestScheduledMocks().finally(() => {
+      initialScheduledMocksRequest = null;
+    });
+  }
+  return initialScheduledMocksRequest;
+}
+
 export default function StudentMilvenMocks() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [mockExams, setMockExams] = useState([]);
+  const [loadError, setLoadError] = useState(null);
+  const mountedRef = useRef(true);
+  const initialLoadStartedRef = useRef(false);
 
-  useEffect(() => { loadData(); }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async (retry = false) => {
     setLoading(true);
+    setLoadError(null);
+
     try {
-      const { data } = await api.get('/api/exams/mock/me/scheduled');
-      setMockExams(data.mockExams || []);
+      const response = retry ? requestScheduledMocks() : getInitialScheduledMocks();
+      const { data } = await response;
+      if (!mountedRef.current) return;
+      setMockExams(Array.isArray(data?.mockExams) ? data.mockExams : []);
     } catch (err) {
+      if (!mountedRef.current) return;
       console.error('Failed to load Milven mock exams:', err);
-      message.error(err?.response?.data?.error || err?.response?.data?.detail || 'Failed to load Milven mock exams');
+      setLoadError(err?.response?.data?.error || err?.message || 'Failed to load Milven mock exams');
+    } finally {
+      if (mountedRef.current) setLoading(false);
     }
-    setLoading(false);
-  };
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    if (!initialLoadStartedRef.current) {
+      initialLoadStartedRef.current = true;
+      loadData();
+    }
+    return () => { mountedRef.current = false; };
+  }, [loadData]);
 
   const startSession = async (mockExamId, session) => {
     try {
@@ -68,23 +109,67 @@ export default function StudentMilvenMocks() {
         </div>
       </div>
 
+      {loadError && (
+        <Alert variant="destructive" className="border-red-200 bg-red-50 text-red-900">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Unable to load mock exams</AlertTitle>
+          <AlertDescription>
+            <p>We couldn't retrieve your assigned mock examinations. Please try again.</p>
+            <UiButton
+              variant="outline"
+              size="sm"
+              onClick={() => loadData(true)}
+              disabled={loading}
+              className="mt-3 border-red-300 bg-white text-red-800 hover:bg-red-100 hover:text-red-900"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              {loading ? 'Retrying...' : 'Retry'}
+            </UiButton>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Mock Exams List */}
-      {loading ? (
-        <div className="flex justify-center py-16"><Spin size="large" /></div>
-      ) : mockExams.length === 0 ? (
-        <Card className="border-0 shadow-md text-center py-16" style={{ borderRadius: 20 }}>
-          <Empty
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description={
-              <div className="space-y-3">
-                <Typography.Text className="text-slate-500 block text-base">No Milven mock exams yet</Typography.Text>
-                <Typography.Text className="text-slate-400 block text-sm">
-                  Your administrator will assign mock exams here when they are available
-                </Typography.Text>
+      {loading && mockExams.length === 0 ? (
+        <div className="grid grid-cols-1 gap-5" aria-busy="true" aria-label="Loading mock exams">
+          {[0, 1].map((item) => (
+            <UiCard key={item} className="overflow-hidden rounded-2xl border-slate-200 bg-white shadow-md">
+              <div className="border-b border-slate-100 p-6">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-10 w-10 rounded-xl" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-1/3" />
+                    <Skeleton className="h-3 w-1/4" />
+                  </div>
+                  <Skeleton className="h-6 w-24 rounded-full" />
+                </div>
               </div>
-            }
-          />
-        </Card>
+              <div className="space-y-4 p-6">
+                <Skeleton className="h-16 w-full rounded-xl" />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                  {[0, 1, 2, 3].map((step) => <Skeleton key={step} className="h-12 w-full rounded-lg" />)}
+                </div>
+                <Skeleton className="h-10 w-40 rounded-xl" />
+              </div>
+            </UiCard>
+          ))}
+        </div>
+      ) : mockExams.length === 0 ? (
+        loadError ? null : (
+          <Card className="border-0 shadow-md text-center py-16" style={{ borderRadius: 20 }}>
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={
+                <div className="space-y-3">
+                  <Typography.Text className="text-slate-500 block text-base">No Milven mock exams yet</Typography.Text>
+                  <Typography.Text className="text-slate-400 block text-sm">
+                    Your administrator will assign mock exams here when they are available.
+                  </Typography.Text>
+                </div>
+              }
+            />
+          </Card>
+        )
       ) : (
         <AnimatePresence>
           <div className="grid grid-cols-1 gap-5">
@@ -139,7 +224,7 @@ export default function StudentMilvenMocks() {
                           <Typography.Text strong className="text-base block">{mock.title || mock.course?.name || 'Milven Mock Exam'}</Typography.Text>
                           <Typography.Text className="text-xs text-slate-500">
                             {mock.course?.level} · Assigned {new Date(mock.createdAt).toLocaleDateString()}
-                            {mock.scheduledBy?.name ? ` by ${mock.scheduledBy.name}` : ''}
+                            {getScheduledByName(mock) ? ` by ${getScheduledByName(mock)}` : ''}
                           </Typography.Text>
                         </div>
                       </div>
