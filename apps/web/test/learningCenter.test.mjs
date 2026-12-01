@@ -13,7 +13,7 @@ const css = read('src/components/learning-center/learning-center.css');
 const globalCss = read('src/index.css');
 
 test('student navigation consolidates all learning resources under Learning', () => {
-	assert.match(layout, /key: 'learning'[\s\S]*Learning Center[\s\S]*Milven Notes[\s\S]*Milven Summary Sheets[\s\S]*Milven Formula Book[\s\S]*Milven Slides/);
+	assert.match(layout, /key: 'learning'[\s\S]*Learning Center[\s\S]*Milven Notes[\s\S]*Milven Summary[\s\S]*Milven Formula Book[\s\S]*Milven Slides/);
 	assert.doesNotMatch(layout, /Study Tools/);
 	assert.match(layout, /key: 'student-courses'[\s\S]*My Courses/);
 });

@@ -1,6 +1,7 @@
-import { Layout, Menu, Button, Typography, Grid, Dropdown, Space, Tag, Row, Col, Card, Modal, Drawer } from 'antd';
+import { Layout, Menu, Button, Typography, Grid, Dropdown, Space, Tag, Row, Col, Card, Modal, Drawer, Tooltip } from 'antd';
 import { Routes, Route, Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
-import { DownOutlined, UserOutlined, PlayCircleFilled, BookOutlined, SolutionOutlined, DollarCircleOutlined, FacebookFilled, TwitterSquareFilled, LinkedinFilled, YoutubeFilled, LoginOutlined, UserAddOutlined, CrownOutlined, MobileOutlined, AndroidOutlined, AppleOutlined, MenuOutlined } from '@ant-design/icons';
+import { DownOutlined, UserOutlined, PlayCircleFilled, BookOutlined, SolutionOutlined, DollarCircleOutlined, FacebookFilled, TwitterSquareFilled, LinkedinFilled, YoutubeFilled, LoginOutlined, UserAddOutlined, CrownOutlined, AndroidOutlined, AppleOutlined } from '@ant-design/icons';
+import { Menu as MenuIcon, Smartphone, UserRound } from 'lucide-react';
 import { motion } from 'framer-motion';
 import React, { useEffect, useState } from 'react';
 
@@ -111,14 +112,41 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 	const headerTop = hasTopBar ? TOP_BAR_HEIGHT : 0;
 	const spacerHeight = HEADER_HEIGHT + headerTop;
 	const mobileMenuItems = [
-		{ key: 'home', label: <Link to="/">Home</Link> },
-		{ key: 'courses', label: <Link to="/courses">Courses</Link> },
-		{ key: 'about-cfa', label: <Link to="/about-cfa">About CFA</Link> },
-		{ key: 'faq', label: <Link to="/faq">FAQ</Link> },
-		{ key: 'careers', label: <Link to="/careers">Careers</Link> },
-		...(user ? [{ key: 'my-home', label: <Link to={user.role === 'ADMIN' ? '/admin' : '/student'}>My Home</Link> }] : []),
-		...(!user ? [{ key: 'login', label: <Link to="/login">Login</Link> }, { key: 'register', label: <Link to="/register">Register</Link> }] : [])
+		user
+			? { key: 'my-home', label: <Link to={user.role === 'ADMIN' ? '/admin' : '/student'}>My Home</Link> }
+			: { key: 'home', label: <Link to="/">My Home</Link> },
+		...(cfaCourses.length > 0 ? [{
+			key: 'cfa',
+			label: 'CFA',
+			children: cfaCourses.map(course => ({
+				key: `cfa-${course.id}`,
+				label: <Link to={`/course/${course.id}`}>{course.name}</Link>
+			}))
+		}] : []),
+		{
+			key: 'explore',
+			label: 'Explore Courses',
+			children: [
+				{ key: 'explore-courses', label: <Link to="/courses">All Courses</Link> },
+				{ key: 'explore-about-cfa', label: <Link to="/about-cfa">About CFA</Link> },
+				{ key: 'explore-formula-book', label: <Link to="/formula-book">Formula Book</Link> },
+				{ key: 'explore-faq', label: <Link to="/faq">FAQ</Link> },
+				{ key: 'explore-careers', label: <Link to="/careers">Careers</Link> }
+			]
+		},
+		{ key: 'certificates', label: <Link to={user ? (user.role === 'ADMIN' ? '/admin' : '/student') : '/login'}>Claim Your Certificates</Link> },
+		{ key: 'find-jobs', label: <Link to="/careers">Find Jobs &amp; Careers</Link> },
+		{ key: 'get-mobile-app', label: 'Get Mobile App' },
+		...(user ? [] : [
+			{ type: 'divider' },
+			{ key: 'login', label: <Link to="/login">Login</Link> },
+			{ key: 'register', label: <Link to="/register">Register</Link> }
+		])
 	];
+	const handleMobileMenuClick = ({ key }) => {
+		setMobileNavOpen(false);
+		if (key === 'get-mobile-app') setMobileAppModalOpen(true);
+	};
 	return (
 		<>
 		<Header
@@ -132,13 +160,15 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 				zIndex: 1000,
 				width: '100%'
 			}}
-			className={`${scrolled ? 'bg-white/95 shadow-[0_6px_20px_rgba(16,37,64,0.10)]' : 'bg-white/90'} backdrop-blur supports-[backdrop-filter]:bg-white/70 border-b border-gray-100 transition-all duration-300`}
+			className={`milven-global-header ${scrolled ? 'bg-white/95 shadow-[0_6px_20px_rgba(16,37,64,0.10)]' : 'bg-white/90'} backdrop-blur supports-[backdrop-filter]:bg-white/70 border-b border-gray-100 transition-all duration-300`}
 		>
-			<Link to="/" className="flex items-center gap-3 mr-6">
+			<Link to="/" className="milven-header-logo" aria-label={`${brandName} home`}>
 				<motion.img
 					src={logoUrl}
 					alt={brandName}
-					className="h-7 w-auto"
+					width={128}
+					height={28}
+					className="milven-header-logo-image"
 					initial={{ opacity: 0, y: -6 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.4, ease: 'easeOut' }}
@@ -198,65 +228,67 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					</a>
 				</Dropdown>
 			</div>
-			<div className="flex items-center gap-3">
-				<>
-					<Button
-						className="site-mobile-menu-button"
-						type="text"
-						icon={<MenuOutlined />}
-						onClick={() => setMobileNavOpen(true)}
-						style={{ width: 40, height: 40 }}
-					/>
-					<Drawer
-						title={brandName}
-						placement="left"
-						open={mobileNavOpen}
-						onClose={() => setMobileNavOpen(false)}
-						width={Math.min(320, typeof window !== 'undefined' ? window.innerWidth * 0.86 : 320)}
-					>
-						<Menu
-							mode="inline"
-							items={mobileMenuItems}
-							onClick={() => setMobileNavOpen(false)}
-						/>
-						{user?.role === 'STUDENT' && courseInProgress && !location.pathname.startsWith('/admin') && (
-							<div style={{ marginTop: 16 }}>
-								<Button block type="primary" icon={<PlayCircleFilled />} onClick={() => { setMobileNavOpen(false); navigate(`/student/learn/${courseInProgress.courseId}`); }}>
-									Continue Learning
-								</Button>
-							</div>
-						)}
-					</Drawer>
-				</>
-				<div className="hidden md:block h-6 w-px bg-gray-200 mr-1" />
-				<motion.div
-					animate={{ scale: [1, 1.02, 1] }}
-					transition={{ repeat: Infinity, duration: 2.5, ease: 'easeInOut' }}
-					whileHover={{ scale: 1.06, y: -2 }}
-					whileTap={{ scale: 0.97 }}
-					style={{ display: 'inline-block' }}
+			<div className="milven-header-actions">
+				<Button
+					className="site-mobile-menu-button milven-menu-button"
+					type="text"
+					aria-label="Open navigation menu"
+					icon={<MenuIcon size={22} strokeWidth={2.2} />}
+					onClick={() => setMobileNavOpen(true)}
+				/>
+				<Drawer
+					title={<img src={logoUrl} alt={brandName} className="milven-drawer-logo" />}
+					placement="left"
+					open={mobileNavOpen}
+					onClose={() => setMobileNavOpen(false)}
+					width={Math.min(320, typeof window !== 'undefined' ? window.innerWidth * 0.86 : 320)}
+					className="milven-mobile-nav-drawer"
 				>
-					<Button
-						size="middle"
-						icon={<MobileOutlined />}
-						onClick={() => setMobileAppModalOpen(true)}
-						className="flex items-center gap-2 rounded-lg font-medium border-0 text-white transition-all"
-						style={{
-							borderRadius: 8,
-							background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 30%, #6366f1 65%, #8b5cf6 100%)',
-							color: '#fff',
-							boxShadow: '0 4px 14px rgba(16, 37, 64, 0.35), 0 0 0 0 rgba(99, 102, 241, 0.4)'
-						}}
-						onMouseEnter={(e) => {
-							e.currentTarget.style.boxShadow = '0 8px 24px rgba(16, 37, 64, 0.45), 0 0 20px 4px rgba(99, 102, 241, 0.25)';
-						}}
-						onMouseLeave={(e) => {
-							e.currentTarget.style.boxShadow = '0 4px 14px rgba(16, 37, 64, 0.35), 0 0 0 0 rgba(99, 102, 241, 0.4)';
-						}}
+					<Menu
+						mode="inline"
+						items={mobileMenuItems}
+						onClick={handleMobileMenuClick}
+					/>
+					{user?.role === 'STUDENT' && courseInProgress && !location.pathname.startsWith('/admin') && (
+						<div style={{ marginTop: 16 }}>
+							<Button block type="primary" icon={<PlayCircleFilled />} onClick={() => { setMobileNavOpen(false); navigate(`/student/learn/${courseInProgress.courseId}`); }}>
+								Continue Learning
+							</Button>
+						</div>
+					)}
+				</Drawer>
+				<div className="milven-header-divider hidden md:block" />
+				<Tooltip title="Get Mobile App" placement="bottom">
+					<motion.div
+						animate={{ scale: [1, 1.02, 1] }}
+						transition={{ repeat: Infinity, duration: 2.5, ease: 'easeInOut' }}
+						whileHover={{ scale: 1.06, y: -2 }}
+						whileTap={{ scale: 0.97 }}
+						style={{ display: 'inline-flex' }}
 					>
-						Get Mobile App
-					</Button>
-				</motion.div>
+						<Button
+							size="middle"
+							aria-label="Get Mobile App"
+							icon={<Smartphone size={18} />}
+							onClick={() => setMobileAppModalOpen(true)}
+							className="milven-app-button flex items-center gap-2 rounded-lg font-medium border-0 text-white transition-all"
+							style={{
+								borderRadius: 8,
+								background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 30%, #6366f1 65%, #8b5cf6 100%)',
+								color: '#fff',
+								boxShadow: '0 4px 14px rgba(16, 37, 64, 0.35), 0 0 0 0 rgba(99, 102, 241, 0.4)'
+							}}
+							onMouseEnter={(e) => {
+								e.currentTarget.style.boxShadow = '0 8px 24px rgba(16, 37, 64, 0.45), 0 0 20px 4px rgba(99, 102, 241, 0.25)';
+							}}
+							onMouseLeave={(e) => {
+								e.currentTarget.style.boxShadow = '0 4px 14px rgba(16, 37, 64, 0.35), 0 0 0 0 rgba(99, 102, 241, 0.4)';
+							}}
+						>
+							<span className="milven-app-label">Get Mobile App</span>
+						</Button>
+					</motion.div>
+				</Tooltip>
 				<Modal
 					title={<span style={{ fontSize: 18, fontWeight: 600, color: '#102540' }}>Get Mobile App</span>}
 					open={mobileAppModalOpen}
@@ -301,17 +333,20 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 						</a>
 					</Space>
 				</Modal>
-				<Dropdown menu={{ items: accountMenuItems }} trigger={['hover', 'click']} placement="bottomRight">
-					<a className="inline-flex items-center gap-1 text-gray-700 hover:text-gray-900 transition">
-						<Space size={6}>
-							<UserOutlined style={{ color: '#102540' }} />
-							Account
-							<DownOutlined />
-						</Space>
-					</a>
+				<Dropdown
+					overlayClassName="milven-account-dropdown"
+					menu={{ items: accountMenuItems }}
+					trigger={['hover', 'click']}
+					placement="bottomRight"
+				>
+					<button type="button" className="milven-account-button" aria-label="Account menu" title="Account">
+						<UserRound size={20} />
+						<span className="milven-account-label">Account</span>
+						<DownOutlined className="milven-account-chevron" />
+					</button>
 				</Dropdown>
 				{screens.md && user?.role === 'STUDENT' && courseInProgress && !location.pathname.startsWith('/admin') && (
-					<motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.98 }}>
+					<motion.div className="milven-continue-learning" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.98 }}>
 						<Button
 							size="large"
 							icon={<PlayCircleFilled />}

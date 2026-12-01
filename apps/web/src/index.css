@@ -76,13 +76,244 @@ html {
 	display: none !important;
 }
 
-@media (max-width: 1399px) {
+@media (max-width: 1399.98px) {
 	.site-desktop-nav {
 		display: none !important;
 	}
 
 	.site-mobile-menu-button {
 		display: inline-flex !important;
+	}
+}
+
+/* Shared Milven global header */
+.ant-layout-header.milven-global-header {
+	box-sizing: border-box;
+	height: 64px;
+	min-height: 64px;
+	padding: 0 50px;
+	gap: 12px;
+	line-height: 1.2;
+}
+
+.milven-header-logo {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	min-width: 0;
+	margin-right: 8px;
+}
+
+.milven-header-logo-image {
+	display: block;
+	width: auto;
+	height: 28px;
+	max-width: none;
+	flex-shrink: 0;
+}
+
+.milven-header-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	flex-shrink: 0;
+	margin-left: auto;
+	min-width: 0;
+}
+
+.milven-header-divider {
+	height: 24px;
+	width: 1px;
+	background: #e5e7eb;
+	margin-right: 4px;
+	flex-shrink: 0;
+}
+
+.milven-menu-button.ant-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border-radius: 10px;
+	color: #102540;
+	flex-shrink: 0;
+}
+
+.milven-menu-button.ant-btn:hover {
+	background: #f5f7fa !important;
+	color: #102540 !important;
+}
+
+.milven-app-button.ant-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 40px;
+	padding: 0 16px;
+	line-height: 1;
+	white-space: nowrap;
+	font-size: 14px;
+	font-weight: 600;
+	flex-shrink: 0;
+}
+
+.milven-app-button.ant-btn .ant-btn-icon {
+	margin-inline-end: 0;
+	display: inline-flex;
+	align-items: center;
+}
+
+.milven-account-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 40px;
+	padding: 0 10px;
+	border: 1px solid transparent;
+	border-radius: 10px;
+	background: transparent;
+	color: #102540;
+	font-family: var(--font-sans);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1;
+	white-space: nowrap;
+	cursor: pointer;
+	flex-shrink: 0;
+	transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.milven-account-button:hover {
+	background: #f5f7fa;
+	border-color: #e5e7eb;
+}
+
+.milven-account-button:focus-visible {
+	outline: 2px solid #d4a72c;
+	outline-offset: 2px;
+}
+
+.milven-account-chevron {
+	font-size: 10px;
+	opacity: 0.7;
+}
+
+.milven-account-dropdown {
+	z-index: 1100;
+}
+
+.milven-continue-learning {
+	display: none;
+}
+
+@media (min-width: 1024px) {
+	.milven-continue-learning {
+		display: inline-flex;
+	}
+}
+
+.milven-drawer-logo {
+	display: block;
+	width: auto;
+	height: 26px;
+	max-width: 140px;
+}
+
+.milven-mobile-nav-drawer .ant-drawer-header {
+	padding: 16px 20px;
+	border-bottom: 1px solid #eef2f7;
+}
+
+.milven-mobile-nav-drawer .ant-drawer-body {
+	padding: 12px 8px;
+}
+
+.milven-mobile-nav-drawer .ant-menu-inline {
+	border-inline-end: 0;
+}
+
+@media (max-width: 767.98px) {
+	.ant-layout-header.milven-global-header {
+		height: 64px;
+		min-height: 64px;
+		padding: 0 14px;
+		gap: 8px;
+	}
+
+	.milven-header-logo {
+		margin-right: 0;
+		flex-shrink: 0;
+	}
+
+	.milven-header-logo-image {
+		width: clamp(100px, 31vw, 125px);
+		height: auto;
+		max-height: 30px;
+		flex-shrink: 0;
+	}
+
+	.milven-header-actions {
+		gap: 6px;
+		min-width: 0;
+	}
+
+	.milven-app-label,
+	.milven-account-label,
+	.milven-account-chevron {
+		display: none !important;
+	}
+
+	.milven-app-button.ant-btn,
+	.milven-account-button,
+	.milven-menu-button.ant-btn {
+		width: 40px;
+		height: 40px;
+		min-width: 40px;
+		padding: 0;
+		border-radius: 10px;
+	}
+
+	.milven-app-button.ant-btn .ant-btn-icon {
+		margin: 0 !important;
+	}
+
+	.milven-account-button {
+		background: #f8fafc;
+		border-color: #e2e8f0;
+	}
+
+	.milven-account-dropdown {
+		max-width: calc(100vw - 16px);
+	}
+
+	.milven-account-dropdown .ant-dropdown-menu {
+		max-width: calc(100vw - 16px);
+	}
+
+	.milven-account-dropdown .ant-dropdown-menu-item {
+		padding: 8px 10px;
+	}
+
+	.milven-account-dropdown .ant-dropdown-menu-title-content {
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.milven-account-dropdown .ant-dropdown-menu-title-content > a {
+		display: block;
+		max-width: 100%;
+	}
+
+	.milven-account-dropdown .ant-dropdown-menu-title-content .text-xs {
+		max-width: min(220px, 60vw);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 }
 

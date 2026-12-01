@@ -75,7 +75,7 @@ const buildMenuItems = onParentTitleClick => [
     children: [
       { key: 'student-learning', icon: subMenuBadge(<ReadOutlined />, '#8b5cf6'), label: <Link to="/student/learning">Learning Center</Link> },
       { key: 'student-module-notes', icon: subMenuBadge(<SnippetsOutlined />, '#8b5cf6'), label: <Link to="/student/module-notes">Milven Notes</Link> },
-      { key: 'student-summary-sheets', icon: subMenuBadge(<FileTextOutlined />, '#8b5cf6'), label: <Link to="/student/summary-sheets">Milven Summary Sheets</Link> },
+      { key: 'student-summary-sheets', icon: subMenuBadge(<FileTextOutlined />, '#8b5cf6'), label: <Link to="/student/summary-sheets">Milven Summary</Link> },
       { key: 'student-formula-book', icon: subMenuBadge(<FunctionOutlined />, '#8b5cf6'), label: <Link to="/student/formula-book">Milven Formula Book</Link> },
       { key: 'student-slides', icon: subMenuBadge(<FilePptOutlined />, '#8b5cf6'), label: <Link to="/student/slides">Milven Slides</Link> }
     ]
@@ -117,7 +117,7 @@ export default function StudentLayout() {
   const navigate = useNavigate();
   const isCompactLearningRoute = isCompactLearningPath(location.pathname);
   const screens = Grid.useBreakpoint();
-  const isMobile = !screens.md;
+  const isMobile = !screens.lg;
   const manualOverridePath = useRef(null);
 
   // Keep the same compact behaviour as the Learning Center on the resource explorer pages.

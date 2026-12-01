@@ -531,12 +531,12 @@ export function StudentDashboard() {
                       </div>
                       <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>{resumeCourse.progressPercent || 0}% Complete</div>
                     </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <Button type="primary" onClick={() => navigate(`/student/learn/${resumeCourse.courseId}?back=${encodeURIComponent('/student')}`)}
-                        style={{ background: NAVY, border: 'none', borderRadius: 8, fontWeight: 600, flex: 1 }}>
+                        style={{ background: NAVY, border: 'none', borderRadius: 8, fontWeight: 600, flex: '1 1 140px' }}>
                         Continue Lesson
                       </Button>
-                      <Button onClick={() => navigate('/student/courses')} style={{ borderRadius: 8 }}>
+                      <Button onClick={() => navigate('/student/courses')} style={{ borderRadius: 8, flex: '1 1 auto' }}>
                         View All Lessons →
                       </Button>
                     </div>
