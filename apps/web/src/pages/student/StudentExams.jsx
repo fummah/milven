@@ -1,9 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Card, List, Space, Button, Typography, Tag, Empty, message, Modal, Form, InputNumber, Select, Input, DatePicker, Popconfirm, Divider, Row, Col } from 'antd';
-import { FileTextOutlined, DeleteOutlined, PlusOutlined, ClockCircleOutlined, CheckCircleOutlined, PlayCircleOutlined, TrophyOutlined, CalendarOutlined, BookOutlined, CloseCircleOutlined, ExclamationCircleOutlined } from '@ant-design/icons';
+import { message, Modal, Form, InputNumber, Select, Input, DatePicker, Popconfirm, Row, Col } from 'antd';
+import { FileTextOutlined, PlusOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
+import { ArrowUpRight, BookOpenCheck, CalendarDays, CheckCircle2, Clock3, GraduationCap, LayoutGrid, Loader2, Play, Plus, RotateCcw, Search, Sparkles, Timer, Trash2, TrendingUp, Trophy, XCircle } from 'lucide-react';
+import { Badge } from '../../components/ui/badge';
+import { Button as UiButton } from '../../components/ui/button';
+import { Card as UiCard } from '../../components/ui/card';
+import { Input as UiInput } from '../../components/ui/input';
+import { Skeleton } from '../../components/ui/skeleton';
+import { ToggleGroup, ToggleGroupItem } from '../../components/ui/toggle-group';
+import './premium-practice-questions.css';
 
 const PRACTICE_PAGE_SIZE = 6;
 
@@ -28,6 +36,55 @@ function getDefaultQuestionType(level) {
   return options[0]?.value;
 }
 
+const PRACTICE_FILTERS = [
+  { value: 'all', label: 'All Exams' },
+  { value: 'completed', label: 'Completed' },
+  { value: 'upcoming', label: 'Upcoming' },
+  { value: 'in_progress', label: 'In Progress' },
+  { value: 'missed', label: 'Missed' }
+];
+
+function formatPracticeDateTime(value) {
+  if (!value) return 'Not scheduled';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Not scheduled';
+  return `${date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+function getPracticeExamMeta(exam, now = new Date()) {
+  const startDate = exam.startAt ? new Date(exam.startAt) : null;
+  const endDate = exam.endAt ? new Date(exam.endAt) : null;
+  const submitted = exam.latestAttempt?.status === 'SUBMITTED';
+  const withinWindow = (!startDate || now >= startDate) && (!endDate || now <= endDate);
+  const inProgress = Boolean(exam.latestAttempt && exam.latestAttempt.status !== 'SUBMITTED' && withinWindow);
+  const canDelete = !exam.hasAttempts && (!startDate || now < startDate);
+
+  let status = 'Open';
+  let statusTone = 'open';
+  if (submitted) {
+    status = 'Completed';
+    statusTone = 'completed';
+  } else if (endDate && now > endDate) {
+    status = 'Missed';
+    statusTone = 'missed';
+  } else if (startDate && now < startDate) {
+    status = 'Upcoming';
+    statusTone = 'upcoming';
+  }
+
+  return {
+    startDate,
+    endDate,
+    submitted,
+    inProgress,
+    canDelete,
+    status,
+    statusTone,
+    score: submitted ? Math.round(exam.latestAttempt?.scorePercent ?? 0) : null,
+    duration: exam.timeLimitMinutes ?? exam.durationMinutes ?? null
+  };
+}
+
 export function StudentExams() {
   const [loading, setLoading] = useState(false);
   const [enrolled, setEnrolled] = useState([]);
@@ -44,6 +101,8 @@ export function StudentExams() {
   const [volumes, setVolumes] = useState([]);
   const [selectedCourseLevel, setSelectedCourseLevel] = useState(null);
   const [practiceExamCount, setPracticeExamCount] = useState(0);
+  const [practiceFilter, setPracticeFilter] = useState('all');
+  const [practiceSearch, setPracticeSearch] = useState('');
   const navigate = useNavigate();
 
   const questionTypeOptions = useMemo(
@@ -121,29 +180,61 @@ export function StudentExams() {
     loadExams();
   }, [loadExams]);
 
-  // Separate admin exams and custom exams
-  const adminExamItems = useMemo(() => {
-    const map = {};
-    (enrolled || []).forEach(c => {
-      if (!c.courseId) return;
-      const courseExams = examsByCourse[c.courseId] || [];
-      if (courseExams.length > 0) {
-        map[c.courseId] = { course: c, exams: courseExams };
-      }
-    });
-    return Object.values(map);
-  }, [enrolled, examsByCourse]);
-
   const customExamItems = useMemo(() => {
     return examsByCourse['_my_custom'] || [];
   }, [examsByCourse]);
 
+  const practiceExamItems = useMemo(() => {
+    const now = new Date();
+    return customExamItems.map(exam => ({ exam, meta: getPracticeExamMeta(exam, now) }));
+  }, [customExamItems]);
+
+  const practiceStats = useMemo(() => {
+    const completed = practiceExamItems.filter(item => item.meta.submitted);
+    const scores = completed.map(item => item.meta.score).filter(score => Number.isFinite(score));
+    return {
+      total: practiceExamItems.length,
+      completed: completed.length,
+      upcoming: practiceExamItems.filter(item => item.meta.status === 'Upcoming').length,
+      inProgress: practiceExamItems.filter(item => item.meta.inProgress).length,
+      missed: practiceExamItems.filter(item => item.meta.status === 'Missed').length,
+      averageScore: scores.length > 0 ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : null
+    };
+  }, [practiceExamItems]);
+
+  const practiceFilterCounts = useMemo(() => ({
+    all: practiceExamItems.length,
+    completed: practiceStats.completed,
+    upcoming: practiceStats.upcoming,
+    in_progress: practiceStats.inProgress,
+    missed: practiceStats.missed
+  }), [practiceExamItems.length, practiceStats]);
+
+  const filteredPracticeItems = useMemo(() => {
+    const query = practiceSearch.trim().toLowerCase();
+    return practiceExamItems.filter(({ exam, meta }) => {
+      if (practiceFilter === 'completed' && !meta.submitted) return false;
+      if (practiceFilter === 'upcoming' && meta.status !== 'Upcoming') return false;
+      if (practiceFilter === 'in_progress' && !meta.inProgress) return false;
+      if (practiceFilter === 'missed' && meta.status !== 'Missed') return false;
+      if (query && !`${exam.name || ''} ${meta.status}`.toLowerCase().includes(query)) return false;
+      return true;
+    });
+  }, [practiceExamItems, practiceFilter, practiceSearch]);
+
+  const practiceTotalPages = Math.max(1, Math.ceil(filteredPracticeItems.length / PRACTICE_PAGE_SIZE));
+  const pagedPracticeItems = filteredPracticeItems.slice(
+    (practicePage - 1) * PRACTICE_PAGE_SIZE,
+    practicePage * PRACTICE_PAGE_SIZE
+  );
+
   useEffect(() => {
-    const totalPages = Math.max(1, Math.ceil(customExamItems.length / PRACTICE_PAGE_SIZE));
-    if (practicePage > totalPages) {
-      setPracticePage(totalPages);
-    }
-  }, [customExamItems.length, practicePage]);
+    setPracticePage(1);
+  }, [practiceFilter, practiceSearch]);
+
+  useEffect(() => {
+    if (practicePage > practiceTotalPages) setPracticePage(practiceTotalPages);
+  }, [practicePage, practiceTotalPages]);
 
   // Check if there's an existing open or pending custom exam
   const hasOpenCustomExam = useMemo(() => {
@@ -282,175 +373,303 @@ export function StudentExams() {
     }
   };
 
+  const openCreateExamDialog = async () => {
+    setCustomExamOpen(true);
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+    const studentName = currentUser?.name || currentUser?.firstName || 'Student';
+    const nextExamNum = practiceExamCount + 1;
+    const autoName = `${studentName} Practice Exam #${nextExamNum}`;
+    const firstCourse = enrolled?.[0]?.courseId;
+    const firstCourseLevel = enrolled?.[0]?.level;
+    const defaultType = getDefaultQuestionType(firstCourseLevel);
+    customExamForm.resetFields();
+    customExamForm.setFieldsValue({
+      name: autoName,
+      courseId: firstCourse,
+      questionType: defaultType,
+      volumeIds: [],
+      difficulties: [],
+      questionCount: 20,
+      timeLimitMinutes: 60,
+      startAt: undefined,
+      endAt: undefined
+    });
+    setSelectedCourseLevel(firstCourseLevel || null);
+    setTopics([]);
+    if (firstCourse) {
+      try {
+        const { data } = await api.get(`/api/learning/courses/${firstCourse}/detail`);
+        const studentPathwayId = currentUser?.pathwayVolumeId;
+        const nextVolumes = (data?.volumes || [])
+          .filter(volume => {
+            if (!volume.isPathway) return true;
+            if (!studentPathwayId) return true;
+            return volume.id === studentPathwayId;
+          })
+          .map((volume) => ({
+            id: volume.id,
+            name: volume.name,
+            isPathway: volume.isPathway || false,
+            order: volume.order ?? volume.orderNo ?? null
+          }));
+        const allowedVolumeIds = new Set(nextVolumes.map(v => v.id));
+        const nextTopics = (data?.modules || [])
+          .filter(module => !module.volumeId || allowedVolumeIds.has(module.volumeId))
+          .flatMap((module) =>
+            (module.topics || []).map((topic) => ({
+              id: topic.id,
+              name: topic.name,
+              moduleId: module.id || topic.moduleId,
+              moduleName: module.name || null,
+              moduleNumber: topic.moduleNumber,
+              volumeId: module.volumeId || null
+            }))
+          );
+        setVolumes(nextVolumes);
+        setTopics(nextTopics);
+      } catch {
+        setVolumes([]);
+        setTopics([]);
+      }
+    } else {
+      setVolumes([]);
+      setTopics([]);
+    }
+  };
+
+  const primaryAction = (exam, meta) => {
+    if (meta.submitted) {
+      return (
+        <UiButton
+          className="premium-result-action"
+          onClick={() => navigate(`/student/exams/result/${exam.latestAttempt.id}`)}
+        >
+          <Trophy className="h-4 w-4" />
+          View Results
+          <ArrowUpRight className="h-4 w-4" />
+        </UiButton>
+      );
+    }
+
+    if (meta.status === 'Missed') {
+      return (
+        <UiButton variant="outline" disabled className="premium-missed-action">
+          <XCircle className="h-4 w-4" />
+          Missed
+        </UiButton>
+      );
+    }
+
+    const isPending = meta.status === 'Upcoming';
+    const loading = startingExamId === exam.id;
+    return (
+      <UiButton
+        className="premium-start-action"
+        disabled={loading}
+        onClick={() => (isPending ? startPracticeNow(exam.id) : startExam(exam.id))}
+      >
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : meta.inProgress ? <RotateCcw className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        {loading ? 'Starting...' : isPending ? 'Start now' : meta.inProgress ? 'Continue Exam' : 'Take Exam'}
+      </UiButton>
+    );
+  };
+
   return (
-    <Space direction="vertical" size={24} style={{ width: '100%' }}>
-      {/* Page Header */}
-      <div className="page-header">
-        <div>
-          <Typography.Title level={2} className="page-header-title">
-            Practice Questions
-          </Typography.Title>
-          <div className="page-header-subtitle">
-            Generate and take practice exams to test your knowledge
+    <div className="premium-practice-page">
+      <section className="premium-practice-hero">
+        <div className="premium-practice-hero-copy">
+          <span className="premium-practice-eyebrow">
+            <BookOpenCheck className="h-4 w-4" />
+            Exams &amp; Practice
+          </span>
+          <h1 className="font-academic-heading">Practice Questions</h1>
+          <p>Build focused practice exams, review your performance and strengthen the areas that matter most.</p>
+          {!hasOpenCustomExam ? (
+            <UiButton className="premium-generate-action" onClick={openCreateExamDialog}>
+              <Plus className="h-4 w-4" />
+              Generate Practice Exam
+            </UiButton>
+          ) : (
+            <div className="premium-open-notice">
+              <Clock3 className="h-4 w-4" />
+              Complete or delete your pending exam to create a new one.
+            </div>
+          )}
+        </div>
+        <div className="premium-hero-visual" aria-hidden="true">
+          <div className="premium-hero-orbit premium-hero-orbit-one" />
+          <div className="premium-hero-orbit premium-hero-orbit-two" />
+          <div className="premium-hero-seal">
+            <GraduationCap className="h-9 w-9" />
+          </div>
+          <div className="premium-hero-float premium-hero-float-top">
+            <TrendingUp className="h-4 w-4" />
+            Track progress
+          </div>
+          <div className="premium-hero-float premium-hero-float-bottom">
+            <Sparkles className="h-4 w-4" />
+            Exam-ready practice
           </div>
         </div>
-        {!hasOpenCustomExam ? (
-          <Button
-            type="primary"
-            size="large"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              setCustomExamOpen(true);
-              const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-              const studentName = currentUser?.name || currentUser?.firstName || 'Student';
-              const nextExamNum = practiceExamCount + 1;
-              const autoName = `${studentName} Practice Exam #${nextExamNum}`;
-              const firstCourse = enrolled?.[0]?.courseId;
-              const firstCourseLevel = enrolled?.[0]?.level;
-              const defaultType = getDefaultQuestionType(firstCourseLevel);
-              customExamForm.resetFields();
-              customExamForm.setFieldsValue({
-                name: autoName,
-                courseId: firstCourse,
-                questionType: defaultType,
-                volumeIds: [],
-                difficulties: [],
-                questionCount: 20,
-                timeLimitMinutes: 60,
-                startAt: undefined,
-                endAt: undefined
-              });
-              setSelectedCourseLevel(firstCourseLevel || null);
-              setTopics([]);
-              // Load topics for the default course
-              if (firstCourse) {
-                (async () => {
-                  try {
-                    const { data } = await api.get(`/api/learning/courses/${firstCourse}/detail`);
-                    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-                    const studentPathwayId = currentUser?.pathwayVolumeId;
-                    const nextVolumes = (data?.volumes || [])
-                      .filter(volume => {
-                        if (!volume.isPathway) return true;
-                        if (!studentPathwayId) return true;
-                        return volume.id === studentPathwayId;
-                      })
-                      .map((volume) => ({
-                        id: volume.id,
-                        name: volume.name,
-                        isPathway: volume.isPathway || false,
-                        order: volume.order ?? volume.orderNo ?? null
-                      }));
-                    const allowedVolumeIds = new Set(nextVolumes.map(v => v.id));
-                    const nextTopics = (data?.modules || [])
-                      .filter(module => !module.volumeId || allowedVolumeIds.has(module.volumeId))
-                      .flatMap((module) =>
-                        (module.topics || []).map((topic) => ({
-                          id: topic.id,
-                          name: topic.name,
-                          moduleId: module.id || topic.moduleId,
-                          moduleName: module.name || null,
-                          moduleNumber: topic.moduleNumber,
-                          volumeId: module.volumeId || null
-                        }))
-                      );
-                    setVolumes(nextVolumes);
-                    setTopics(nextTopics);
-                  } catch {
-                    setVolumes([]);
-                    setTopics([]);
-                  }
-                })();
-              } else {
-                setVolumes([]);
-                setTopics([]);
-              }
-            }}
-            style={{ 
-              background: 'linear-gradient(135deg, #f97316, #ea580c)',
-              border: 'none',
-              borderRadius: 12,
-              height: 44,
-              paddingInline: 24,
-              fontWeight: 600
-            }}
+      </section>
+
+      <section className="premium-practice-stats" aria-label="Practice exam statistics">
+        {[
+          { label: 'Total Practice Exams', value: practiceStats.total, icon: LayoutGrid, tone: 'navy', detail: 'Across your enrolled course' },
+          { label: 'Completed Exams', value: practiceStats.completed, icon: CheckCircle2, tone: 'green', detail: practiceStats.total > 0 ? `${Math.round((practiceStats.completed / practiceStats.total) * 100)}% completion rate` : 'No completed exams yet' },
+          { label: 'Upcoming Exams', value: practiceStats.upcoming, icon: CalendarDays, tone: 'gold', detail: practiceStats.upcoming > 0 ? 'Scheduled ahead' : 'Nothing scheduled ahead' },
+          { label: 'Average Score', value: practiceStats.averageScore == null ? '—' : `${practiceStats.averageScore}%`, icon: Trophy, tone: 'blue', detail: practiceStats.completed > 0 ? `Across ${practiceStats.completed} completed exam${practiceStats.completed === 1 ? '' : 's'}` : 'No score available yet' }
+        ].map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <UiCard key={stat.label} className={`premium-stat-card premium-stat-${stat.tone}`}>
+              <div className="premium-stat-icon"><Icon className="h-5 w-5" /></div>
+              <div className="premium-stat-copy">
+                <span>{stat.label}</span>
+                <strong>{stat.value}</strong>
+                <small>{stat.detail}</small>
+              </div>
+            </UiCard>
+          );
+        })}
+      </section>
+
+      <section className="premium-practice-library">
+        <div className="premium-library-heading">
+          <div>
+            <span className="premium-practice-eyebrow premium-eyebrow-dark">
+              <BookOpenCheck className="h-4 w-4" />
+              Practice library
+            </span>
+            <h2>My Practice Exams</h2>
+            <p>Review completed exams, continue active sessions or begin a new focused practice set.</p>
+          </div>
+          <Badge className="premium-library-count">{filteredPracticeItems.length} exam{filteredPracticeItems.length === 1 ? '' : 's'}</Badge>
+        </div>
+
+        <div className="premium-exam-controls">
+          <div className="premium-search-field">
+            <Search className="h-4 w-4" />
+            <UiInput
+              value={practiceSearch}
+              onChange={(event) => setPracticeSearch(event.target.value)}
+              placeholder="Search practice exams..."
+              aria-label="Search practice exams"
+            />
+          </div>
+          <ToggleGroup
+            type="single"
+            value={practiceFilter}
+            onValueChange={(value) => value && setPracticeFilter(value)}
+            className="premium-filter-group"
+            aria-label="Filter practice exams"
           >
-            Generate Practice Exam
-          </Button>
+            {PRACTICE_FILTERS.map((filter) => (
+              <ToggleGroupItem key={filter.value} value={filter.value} className="premium-filter-item">
+                {filter.label}
+                <span>{practiceFilterCounts[filter.value] ?? 0}</span>
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+
+        {loading ? (
+          <div className="premium-exam-grid">
+            {[0, 1, 2].map((item) => (
+              <UiCard key={item} className="premium-exam-card premium-exam-skeleton">
+                <div className="premium-exam-card-top">
+                  <Skeleton className="h-11 w-11 rounded-xl" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-3 w-1/3" />
+                  </div>
+                  <Skeleton className="h-6 w-20 rounded-full" />
+                </div>
+                <Skeleton className="h-24 w-full rounded-xl" />
+                <Skeleton className="h-10 w-36 rounded-xl" />
+              </UiCard>
+            ))}
+          </div>
+        ) : filteredPracticeItems.length === 0 ? (
+          <UiCard className="premium-empty-card">
+            <div className="premium-empty-icon"><Trophy className="h-7 w-7" /></div>
+            <h3>{practiceExamItems.length === 0 ? 'No practice exams yet' : 'No exams match your filters'}</h3>
+            <p>
+              {practiceExamItems.length === 0
+                ? 'Create your first focused practice exam and start building exam confidence.'
+                : 'Try a different search term or select another status filter.'}
+            </p>
+            {practiceExamItems.length === 0 && !hasOpenCustomExam && (
+              <UiButton className="premium-generate-action" onClick={openCreateExamDialog}>
+                <Plus className="h-4 w-4" />
+                Generate Practice Exam
+              </UiButton>
+            )}
+          </UiCard>
         ) : (
-          <Tag color="warning" style={{ padding: '8px 16px', fontSize: 13 }}>
-            Complete or delete your pending exam to create a new one
-          </Tag>
-        )}
-      </div>
-      <Space direction="vertical" size={16} style={{ width: '100%' }}>
-        {/* My Practice Exams Section */}
-        <Card 
-          className="modern-card"
-          title={
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div className="icon-badge-sm icon-badge-orange">
-                <TrophyOutlined />
-              </div>
-              <span style={{ fontWeight: 600 }}>My Practice Exams</span>
-            </div>
-          }
-          loading={loading}
-        >
-          {customExamItems.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-state-icon">
-                <TrophyOutlined />
-              </div>
-              <Typography.Text type="secondary">No practice exams created yet</Typography.Text>
-            </div>
-          ) : (
-            <List
-              dataSource={customExamItems}
-              pagination={{
-                current: practicePage,
-                pageSize: PRACTICE_PAGE_SIZE,
-                total: customExamItems.length,
-                onChange: (page) => setPracticePage(page),
-                hideOnSinglePage: true,
-                showSizeChanger: false,
-                size: 'small',
-                align: 'end'
-              }}
-              renderItem={(exam) => {
-                const now = new Date();
-                const startDate = exam.startAt ? new Date(exam.startAt) : null;
-                const endDate = exam.endAt ? new Date(exam.endAt) : null;
-                // Determine exam status
-                let status = null;
-                let statusColor = 'default';
-                if (endDate && now > endDate) {
-                  // Check if student missed the exam (end date passed and no submission)
-                  if (!exam.hasAttempts || exam.latestAttempt?.status !== 'SUBMITTED') {
-                    status = 'Missed';
-                    statusColor = 'red';
-                  } else {
-                    status = 'Completed';
-                    statusColor = 'green';
-                  }
-                } else if (startDate && now < startDate) {
-                  status = 'Pending';
-                  statusColor = 'orange';
-                } else if (startDate || endDate) {
-                  status = 'Open';
-                  statusColor = 'blue';
-                }
-                // Can delete if: not attended AND (no start time OR start time is in the future)
-                const canDelete = !exam.hasAttempts && (!startDate || now < startDate);
-                // In Progress should only show when exam is within time range AND attempt is not submitted
-                const isWithinTimeRange = (!startDate || now >= startDate) && (!endDate || now <= endDate);
-                const showInProgress = exam.latestAttempt && 
-                  exam.latestAttempt.status !== 'SUBMITTED' && 
-                  isWithinTimeRange;
-                return (
-                  <List.Item
-                    actions={[
-                      canDelete ? (
+          <div className="premium-exam-grid">
+            {pagedPracticeItems.map(({ exam, meta }) => {
+              const StatusIcon = meta.submitted ? CheckCircle2 : meta.status === 'Missed' ? XCircle : meta.status === 'Upcoming' ? Clock3 : Play;
+              const courseName = (enrolled || []).find(course => course.courseId === exam.courseId)?.name || 'Practice examination';
+              return (
+                <UiCard key={exam.id} className={`premium-exam-card premium-exam-${meta.statusTone}`}>
+                  <div className="premium-exam-card-top">
+                    <div className="premium-exam-mark">
+                      <FileTextOutlined />
+                    </div>
+                    <div className="premium-exam-title">
+                      <h3>{exam.name}</h3>
+                      <span>{courseName}</span>
+                    </div>
+                    <Badge className={`premium-status-badge premium-status-${meta.statusTone}`}>
+                      <StatusIcon className="h-3.5 w-3.5" />
+                      {meta.status}
+                    </Badge>
+                  </div>
+
+                  <div className="premium-exam-meta">
+                    <div>
+                      <CalendarDays className="h-4 w-4" />
+                      <span>Starts</span>
+                      <strong>{formatPracticeDateTime(meta.startDate)}</strong>
+                    </div>
+                    <div>
+                      <Clock3 className="h-4 w-4" />
+                      <span>Ends</span>
+                      <strong>{formatPracticeDateTime(meta.endDate)}</strong>
+                    </div>
+                    <div>
+                      <Timer className="h-4 w-4" />
+                      <span>Duration</span>
+                      <strong>{meta.duration ? `${meta.duration} min` : 'Not set'}</strong>
+                    </div>
+                  </div>
+
+                  {meta.submitted && (
+                    <div className="premium-score-panel">
+                      <div className="premium-score-copy">
+                        <span>Your score</span>
+                        <strong>{meta.score}%</strong>
+                      </div>
+                      <div
+                        className="premium-score-track"
+                        role="progressbar"
+                        aria-label={`Score ${meta.score}%`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={meta.score}
+                      >
+                        <span style={{ width: `${Math.min(100, Math.max(0, meta.score))}%` }} />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="premium-exam-footer">
+                    <div className="premium-exam-note">
+                      {meta.inProgress ? 'Session in progress' : meta.submitted ? 'Review answers and explanations' : meta.status === 'Missed' ? 'Availability window closed' : 'Ready when you are'}
+                    </div>
+                    <div className="premium-exam-actions">
+                      {meta.canDelete && (
                         <Popconfirm
                           title="Delete this exam?"
                           description="This action cannot be undone."
@@ -458,79 +677,42 @@ export function StudentExams() {
                           okText="Yes"
                           cancelText="No"
                         >
-                          <Button danger size="small" icon={<DeleteOutlined />}>
-                            Delete
-                          </Button>
+                          <UiButton variant="ghost" size="icon" className="premium-delete-action" aria-label="Delete practice exam">
+                            <Trash2 className="h-4 w-4" />
+                          </UiButton>
                         </Popconfirm>
-                      ) : null,
-                      exam.latestAttempt?.status === 'SUBMITTED' ? (
-                        <Button
-                          size="small"
-                          type="primary"
-                          onClick={() => navigate(`/student/exams/result/${exam.latestAttempt.id}`)}
-                        >
-                          View Results
-                        </Button>
-                      ) : status === 'Pending' ? (
-                        <Button
-                          size="small"
-                          type="primary"
-                          loading={startingExamId === exam.id}
-                          onClick={() => startPracticeNow(exam.id)}
-                        >
-                          Start now
-                        </Button>
-                      ) : (
-                        <Button
-                          size="small"
-                          type="primary"
-                          loading={startingExamId === exam.id}
-                          disabled={status === 'Pending' || status === 'Missed' || status === 'Completed'}
-                          onClick={() => startExam(exam.id)}
-                        >
-                          {status === 'Pending' ? 'Pending' : status === 'Missed' ? 'Missed' : status === 'Completed' ? 'Completed' : 'Take Exam'}
-                        </Button>
-                      )
-                    ].filter(Boolean)}
-                  >
-                    <List.Item.Meta
-                      title={exam.name}
-                      description={
-                        <Space direction="vertical" size={4}>
-                          <Space wrap size={6}>
-                            {status && <Tag color={statusColor} icon={status === 'Open' ? <PlayCircleOutlined /> : status === 'Completed' ? <CheckCircleOutlined /> : status === 'Missed' ? <CloseCircleOutlined /> : <ClockCircleOutlined />}>{status}</Tag>}
-                            {showInProgress && (
-                              <Tag color="orange" icon={<ClockCircleOutlined />}>
-                                In Progress
-                              </Tag>
-                            )}
-                            {exam.latestAttempt?.status === 'SUBMITTED' && (
-                              <Tag color="green" icon={<TrophyOutlined />}>
-                                Score: {Math.round(exam.latestAttempt.scorePercent || 0)}%
-                              </Tag>
-                            )}
-                          </Space>
-                          {startDate && (
-                            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                              Start: {startDate.toLocaleString()}
-                            </Typography.Text>
-                          )}
-                          {endDate && (
-                            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                              End: {endDate.toLocaleString()}
-                            </Typography.Text>
-                          )}
-                        </Space>
-                      }
-                    />
-                  </List.Item>
-                );
-              }}
-            />
-          )}
-        </Card>
-      </Space>
+                      )}
+                      {primaryAction(exam, meta)}
+                    </div>
+                  </div>
+                </UiCard>
+              );
+            })}
+          </div>
+        )}
 
+        {practiceTotalPages > 1 && (
+          <div className="premium-pagination">
+            <UiButton
+              variant="outline"
+              size="sm"
+              disabled={practicePage <= 1}
+              onClick={() => setPracticePage(page => Math.max(1, page - 1))}
+            >
+              Previous
+            </UiButton>
+            <span>Page {practicePage} of {practiceTotalPages}</span>
+            <UiButton
+              variant="outline"
+              size="sm"
+              disabled={practicePage >= practiceTotalPages}
+              onClick={() => setPracticePage(page => Math.min(practiceTotalPages, page + 1))}
+            >
+              Next
+            </UiButton>
+          </div>
+        )}
+      </section>
       <Modal
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -795,7 +977,7 @@ export function StudentExams() {
           </Form.Item>
         </Form>
       </Modal>
-    </Space>
+    </div>
   );
 }
 

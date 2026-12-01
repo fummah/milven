@@ -11,7 +11,7 @@ import { SettingsProvider, useSettings } from './contexts/SettingsContext.jsx';
 function ThemedApp() {
   const { settings } = useSettings();
   const brandColor = settings['brand.primaryColor'] || '#102540';
-  const fontFamily = "'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+    const fontFamily = "'Inter Variable', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
   return (
     <ConfigProvider theme={{ token: { colorPrimary: brandColor, fontFamily } }}>
       <AntApp>

@@ -85,7 +85,7 @@
 .learning-hero-copy h1 {
 	margin: 0;
 	color: #fff;
-	font-family: 'Merriweather', Georgia, serif;
+	font-family: var(--font-serif);
 	font-size: clamp(26px, 3vw, 36px);
 	font-weight: 700;
 	line-height: 1.16;
@@ -398,7 +398,7 @@
 .learning-resource-heading-copy h2 {
 	margin: 0;
 	color: var(--milven-navy);
-	font-family: 'Merriweather', Georgia, serif;
+	font-family: var(--font-serif);
 	font-size: clamp(21px, 2vw, 26px);
 	line-height: 1.25;
 }
@@ -785,7 +785,7 @@
 .learning-section-title {
 	margin: 0 0 10px;
 	color: var(--milven-navy);
-	font-family: 'Merriweather', Georgia, serif;
+	font-family: var(--font-serif);
 	font-size: 17px;
 }
 
@@ -994,7 +994,7 @@
 .learning-card-title {
 	margin: 0 0 8px;
 	min-width: 0;
-	font-family: 'Merriweather', Georgia, serif;
+	font-family: var(--font-serif);
 	font-size: 15px;
 	line-height: 1.45;
 }
@@ -1748,7 +1748,7 @@
 	border-radius: 4px;
 	background: rgba(255, 255, 255, 0.08);
 	color: #fff;
-	font-family: 'Merriweather', Georgia, serif;
+	font-family: var(--font-serif);
 	font-size: 10px;
 	font-weight: 700;
 }
@@ -1816,7 +1816,7 @@
 	display: -webkit-box;
 	overflow: hidden;
 	color: #fff;
-	font-family: 'Merriweather', Georgia, serif;
+	font-family: var(--font-serif);
 	font-size: clamp(15px, 7.2cqw, 22px);
 	font-weight: 700;
 	line-height: 1.22;

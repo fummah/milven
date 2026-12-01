@@ -58,7 +58,7 @@
 .milven-page-header-title {
 	margin: 0;
 	color: var(--milven-ui-navy, #102540);
-	font-family: 'Merriweather', Georgia, serif;
+	font-family: var(--font-serif);
 	font-size: clamp(22px, 2.4vw, 28px);
 	line-height: 1.25;
 	overflow-wrap: anywhere;
@@ -199,7 +199,7 @@
 	border-radius: 12px;
 	background: #fffaf0;
 	color: #a16207;
-	font-family: 'Merriweather', Georgia, serif;
+	font-family: var(--font-serif);
 	font-size: 20px;
 	font-weight: 700;
 }
