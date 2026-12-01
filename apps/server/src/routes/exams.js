@@ -791,7 +791,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Save/flag answer (autosave support)
-	router.post('/attempts/:attemptId/answers', requireAuth(), maybeRequireSubscription(prisma), async (req, res) => {
+	router.post('/attempts/:attemptId/answers', requireAuth(), async (req, res) => {
 		const { attemptId } = req.params;
 		const schema = z.object({
 			questionId: z.string(),
@@ -899,7 +899,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Submit attempt (compute score from marks; constructed use marksAwarded when set); if COURSE exam, mark enrollment as COMPLETED
-	router.post('/attempts/:attemptId/submit', requireAuth(), maybeRequireSubscription(prisma), async (req, res) => {
+	router.post('/attempts/:attemptId/submit', requireAuth(), async (req, res) => {
 		const { attemptId } = req.params;
 		const attempt = await prisma.examAttempt.findUnique({
 			where: { id: attemptId },

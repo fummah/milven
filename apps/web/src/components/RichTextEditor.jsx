@@ -5,7 +5,7 @@ import { api } from '../lib/api';
 
 // Lightweight rich text editor using contentEditable and execCommand.
 // Stores HTML string in the form field.
-export function RichTextEditor({ value, onChange, placeholder, minHeight = 140 }) {
+export function RichTextEditor({ value, onChange, onBlur, placeholder, minHeight = 140 }) {
   const editorRef = useRef(null);
   const lastSelectedImageRef = useRef(null);
 
@@ -110,6 +110,12 @@ export function RichTextEditor({ value, onChange, placeholder, minHeight = 140 }
     emitChange();
   };
 
+  const handleBlur = () => {
+    const html = editorRef.current?.innerHTML ?? '';
+    onChange?.(html);
+    onBlur?.(html);
+  };
+
   const handlePaste = (e) => {
     // Paste as plain text to avoid unexpected styles.
     e.preventDefault();
@@ -193,7 +199,7 @@ export function RichTextEditor({ value, onChange, placeholder, minHeight = 140 }
         className="rich-editor-content"
         contentEditable
         onInput={handleInput}
-        onBlur={handleInput}
+        onBlur={handleBlur}
         onPaste={handlePaste}
         onClick={handleClick}
         data-placeholder={placeholder}

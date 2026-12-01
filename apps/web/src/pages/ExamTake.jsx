@@ -497,6 +497,22 @@ function formatRemaining(seconds) {
 	return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+function AnswerSaveStatus({ status, answered, onRetry }) {
+	if (status === 'saving') {
+		return <Tag color="processing" className="rounded-full mr-0">Saving...</Tag>;
+	}
+	if (status === 'error') {
+		return (
+			<Tag color="error" className="rounded-full mr-0">
+				<ExclamationCircleOutlined className="mr-1" />
+				Save failed
+				<Button type="link" size="small" onClick={onRetry} className="px-1 h-auto text-xs font-semibold">Retry</Button>
+			</Tag>
+		);
+	}
+	return answered ? <Tag color="green" className="rounded-full mr-0">Answered</Tag> : null;
+}
+
 export function ExamTake() {
 	const { attemptId } = useParams();
 	const navigate = useNavigate();
@@ -522,6 +538,28 @@ export function ExamTake() {
 	const [notesDrawerTopicName, setNotesDrawerTopicName] = useState(null);
 	const openNotesDrawer = (topicId, topicName) => { setNotesDrawerTopicId(topicId); setNotesDrawerTopicName(topicName); setNotesDrawerOpen(true); };
 	const [constructedDrafts, setConstructedDrafts] = useState({}); // questionId -> text for constructed response while typing
+	const [answerSaveStates, setAnswerSaveStates] = useState({}); // questionId -> 'saving' | 'saved' | 'error'
+	const answerSaveSeqRef = useRef(new Map());
+	const answerSavePromisesRef = useRef(new Map());
+	const answerSaveStatesRef = useRef({});
+
+	const setAnswerSaveState = useCallback((questionId, state) => {
+		answerSaveStatesRef.current = { ...answerSaveStatesRef.current, [questionId]: state };
+		setAnswerSaveStates(prev => ({ ...prev, [questionId]: state }));
+	}, []);
+
+	const isAnswerConfirmed = useCallback((answer) => {
+		if (!answer) return false;
+		const saveState = answerSaveStates[answer.questionId];
+		if (saveState === 'saving' || saveState === 'error') return false;
+		const q = answer.question;
+		if (q?.type === 'CONSTRUCTED_RESPONSE') {
+			const draft = constructedDrafts[q.id];
+			const text = draft !== undefined ? draft : (answer.textAnswer ?? '');
+			return text != null && String(text).trim() !== '';
+		}
+		return !!answer.selectedOptionId;
+	}, [answerSaveStates, constructedDrafts]);
 
 	// Mock exam instructions state
 	const mockExamId = searchParams.get('mockExamId');
@@ -680,6 +718,20 @@ export function ExamTake() {
 		submitRef.current = true;
 		(async () => {
 			try {
+				const draftsSaved = await saveAllConstructedDrafts();
+				if (!draftsSaved) {
+					message.error('Time is up, but some answers could not be saved. Retry them before submitting.');
+					submitRef.current = false;
+					return;
+				}
+				if (answerSavePromisesRef.current.size > 0) {
+					await Promise.allSettled([...answerSavePromisesRef.current.values()]);
+				}
+				if (Object.values(answerSaveStatesRef.current).some(state => state === 'error')) {
+					message.error('Time is up, but some answers failed to save. Retry them before submitting.');
+					submitRef.current = false;
+					return;
+				}
 				await api.post(`/api/exams/attempts/${attemptId}/submit`);
 				const res = await api.get(`/api/exams/attempts/${attemptId}`);
 				setAttempt(res.data.attempt);
@@ -844,15 +896,7 @@ export function ExamTake() {
 		let ansIdx = 0;
 		for (const g of groups) {
 			const groupAnswers = g.answers;
-			const isAnswered = groupAnswers.every(a => {
-				const q = a?.question;
-				if (q?.type === 'CONSTRUCTED_RESPONSE') {
-					const draft = constructedDrafts[q?.id];
-					const text = draft !== undefined ? draft : (a?.textAnswer ?? '');
-					return text != null && String(text).trim() !== '';
-				}
-				return !!a?.selectedOptionId;
-			});
+			const isAnswered = groupAnswers.every(a => isAnswerConfirmed(a));
 			items.push({
 				type: g.type,
 				label: items.length + 1,
@@ -865,7 +909,7 @@ export function ExamTake() {
 			ansIdx += groupAnswers.length;
 		}
 		return items;
-	}, [groups, allPages, constructedDrafts]);
+	}, [groups, allPages, isAnswerConfirmed]);
 
 	// Total display items (vignettes count as 1, singles count as 1)
 	const displayTotalItems = navItems.length;
@@ -880,11 +924,7 @@ export function ExamTake() {
 
 	const scorePct = Math.round(attempt?.scorePercent ?? 0);
 	const passed = scorePct >= 70;
-	const answeredCount = useMemo(() => answers.filter(a => {
-		const q = questions.find(qq => qq?.id === a.questionId);
-		if (q?.type === 'CONSTRUCTED_RESPONSE') return a.textAnswer != null && String(a.textAnswer).trim() !== '';
-		return !!a.selectedOptionId;
-	}).length, [answers, questions]);
+	const answeredCount = useMemo(() => answers.filter(a => isAnswerConfirmed(a)).length, [answers, isAnswerConfirmed]);
 
 	if (!attempt) {
 		return (
@@ -1165,7 +1205,9 @@ export function ExamTake() {
 	}
 
 	const onSelectOption = async (questionId, optionId) => {
-		// Optimistically update UI immediately for instant feedback
+		const nextSequence = (answerSaveSeqRef.current.get(questionId) || 0) + 1;
+		answerSaveSeqRef.current.set(questionId, nextSequence);
+		setAnswerSaveState(questionId, 'saving');
 		setAttempt(prev => {
 			if (!prev) return prev;
 			const updatedAnswers = (prev.answers || []).map(a =>
@@ -1174,42 +1216,107 @@ export function ExamTake() {
 			return { ...prev, answers: updatedAnswers };
 		});
 
-		try {
-			await api.post(`/api/exams/attempts/${attemptId}/answers`, {
-				questionId,
-				selectedOptionId: optionId
-			});
-			const res = await api.get(`/api/exams/attempts/${attemptId}`);
-			setAttempt(res.data.attempt);
+		let savePromise;
+		savePromise = (async () => {
+			try {
+				const res = await api.post(`/api/exams/attempts/${attemptId}/answers`, {
+					questionId,
+					selectedOptionId: optionId
+				});
+				if (answerSaveSeqRef.current.get(questionId) !== nextSequence) return false;
+				const savedAnswer = res.data?.answer;
+				setAttempt(prev => {
+					if (!prev) return prev;
+					return {
+						...prev,
+						answers: (prev.answers || []).map(a =>
+							a.questionId === questionId ? { ...a, ...(savedAnswer || { selectedOptionId: optionId }) } : a
+						)
+					};
+				});
+				setAnswerSaveState(questionId, 'saved');
 
-			// In practice mode, mark as reviewed and check if wrong
-			if (mode === 'practice') {
-				setReviewedQuestions(prev => new Set([...prev, questionId]));
-				
-				// Find the answer to check if it's correct
-				const answer = res.data.attempt.answers?.find(a => a.questionId === questionId);
-				if (answer && answer.isCorrect === false) {
-					// Auto-add to mistake bank
-					const question = answer.question;
+				if (mode === 'practice') {
+					setReviewedQuestions(prev => new Set([...prev, questionId]));
+					const question = answers.find(a => a.questionId === questionId)?.question;
 					const correctOption = question?.options?.find(o => o.isCorrect);
-					addToMistakeBank(questionId, optionId, correctOption?.id);
+					if (savedAnswer?.isCorrect === false && correctOption) {
+						addToMistakeBank(questionId, optionId, correctOption.id);
+					}
+				}
+				return true;
+			} catch (err) {
+				if (answerSaveSeqRef.current.get(questionId) !== nextSequence) return false;
+				setAnswerSaveState(questionId, 'error');
+				const detail = err?.response?.data?.error;
+				message.error(typeof detail === 'string' ? detail : 'Failed to save answer. Your selection is kept locally; retry or check your connection.');
+				return false;
+			} finally {
+				if (answerSavePromisesRef.current.get(questionId) === savePromise) {
+					answerSavePromisesRef.current.delete(questionId);
 				}
 			}
-		} catch {
-			message.error('Failed to save answer');
-		}
+		})();
+		answerSavePromisesRef.current.set(questionId, savePromise);
+		return savePromise;
 	};
 
 	const onSaveTextAnswer = async (questionId, text) => {
-		try {
-			await api.post(`/api/exams/attempts/${attemptId}/answers`, {
-				questionId,
-				textAnswer: text ?? ''
-			});
-			const res = await api.get(`/api/exams/attempts/${attemptId}`);
-			setAttempt(res.data.attempt);
-		} catch {
-			message.error('Failed to save answer');
+		const nextSequence = (answerSaveSeqRef.current.get(questionId) || 0) + 1;
+		answerSaveSeqRef.current.set(questionId, nextSequence);
+		setAnswerSaveState(questionId, 'saving');
+		setAttempt(prev => {
+			if (!prev) return prev;
+			const updatedAnswers = (prev.answers || []).map(a =>
+				a.questionId === questionId ? { ...a, textAnswer: text ?? '' } : a
+			);
+			return { ...prev, answers: updatedAnswers };
+		});
+		let savePromise;
+		savePromise = (async () => {
+			try {
+				const res = await api.post(`/api/exams/attempts/${attemptId}/answers`, {
+					questionId,
+					textAnswer: text ?? ''
+				});
+				if (answerSaveSeqRef.current.get(questionId) !== nextSequence) return false;
+				const savedAnswer = res.data?.answer;
+				setAttempt(prev => {
+					if (!prev) return prev;
+					return {
+						...prev,
+						answers: (prev.answers || []).map(a =>
+							a.questionId === questionId ? { ...a, ...(savedAnswer || { textAnswer: text ?? '' }) } : a
+						)
+					};
+				});
+				setAnswerSaveState(questionId, 'saved');
+				return true;
+			} catch (err) {
+				if (answerSaveSeqRef.current.get(questionId) !== nextSequence) return false;
+				setAnswerSaveState(questionId, 'error');
+				const detail = err?.response?.data?.error;
+				message.error(typeof detail === 'string' ? detail : 'Failed to save answer. Your draft is kept locally; retry before submitting.');
+				return false;
+			} finally {
+				if (answerSavePromisesRef.current.get(questionId) === savePromise) {
+					answerSavePromisesRef.current.delete(questionId);
+				}
+			}
+		})();
+		answerSavePromisesRef.current.set(questionId, savePromise);
+		return savePromise;
+	};
+
+	const retryAnswerSave = (question, answer) => {
+		if (!question || !answer) return;
+		if (question.type === 'CONSTRUCTED_RESPONSE') {
+			const draft = constructedDrafts[question.id];
+			const text = draft !== undefined ? draft : (answer.textAnswer ?? '');
+			return onSaveTextAnswer(question.id, text);
+		}
+		if (answer.selectedOptionId) {
+			return onSelectOption(question.id, answer.selectedOptionId);
 		}
 	};
 
@@ -1242,8 +1349,10 @@ export function ExamTake() {
 			}
 		}
 		if (toSave.length > 0) {
-			await Promise.all(toSave);
+			const results = await Promise.all(toSave);
+			if (!results.every(Boolean)) return false;
 		}
+		return true;
 	};
 
 	const submit = async () => {
@@ -1251,7 +1360,23 @@ export function ExamTake() {
 		submitRef.current = true;
 		try {
 			// Make sure any unsaved constructed answers are persisted first
-			await saveAllConstructedDrafts();
+			const draftsSaved = await saveAllConstructedDrafts();
+			if (!draftsSaved) {
+				message.error('Some answers could not be saved. Retry them before submitting.');
+				submitRef.current = false;
+				return;
+			}
+
+			if (answerSavePromisesRef.current.size > 0) {
+				message.info('Waiting for answers to finish saving...');
+				await Promise.allSettled([...answerSavePromisesRef.current.values()]);
+			}
+
+			if (Object.values(answerSaveStatesRef.current).some(state => state === 'error')) {
+				message.error('Some answers failed to save. Retry them before submitting.');
+				submitRef.current = false;
+				return;
+			}
 
 			await api.post(`/api/exams/attempts/${attemptId}/submit`);
 			const res = await api.get(`/api/exams/attempts/${attemptId}`);
@@ -1647,12 +1772,7 @@ export function ExamTake() {
 										nextIdx += 1;
 									}
 
-									const caseStudyAnswered = vignetteItems.some(({ ans: subAns, q: subQ }) => {
-										const subConstructed = subQ?.type === 'CONSTRUCTED_RESPONSE';
-										return subConstructed
-											? (subAns?.textAnswer != null && String(subAns.textAnswer).trim() !== '')
-											: !!subAns?.selectedOptionId;
-									});
+									const caseStudyAnswered = vignetteItems.every(({ ans: subAns }) => isAnswerConfirmed(subAns));
 
 									renderedItems.push(
 										<motion.div
@@ -1702,9 +1822,7 @@ export function ExamTake() {
 													<div className="divide-y divide-slate-200">
 														{vignetteItems.map(({ ans: subAns, q: subQ, globalIdx: subGlobalIdx, subIdx: subQuestionIdx }, subRenderIdx) => {
 															const subConstructed = subQ?.type === 'CONSTRUCTED_RESPONSE';
-															const subAnswered = subConstructed
-																? (subAns?.textAnswer != null && String(subAns.textAnswer).trim() !== '')
-																: !!subAns?.selectedOptionId;
+															const subAnswered = isAnswerConfirmed(subAns);
 
 															return (
 																<div
@@ -1713,10 +1831,11 @@ export function ExamTake() {
 																	className={subRenderIdx === 0 ? 'pt-6' : 'py-6'}
 																>
 																	<div className="flex items-center justify-between gap-3 mb-4">
-																	
-																		{subAnswered && (
-																			<Tag color="green" className="rounded-full mr-0">Answered</Tag>
-																		)}
+																		<AnswerSaveStatus
+																			status={answerSaveStates[subQ?.id]}
+																			answered={subAnswered}
+																			onRetry={() => retryAnswerSave(subQ, subAns)}
+																		/>
 																	</div>
 
 																<div
@@ -1730,11 +1849,10 @@ export function ExamTake() {
 																			<RichTextEditor
 																				value={constructedDrafts[subQ?.id] !== undefined ? constructedDrafts[subQ?.id] : (subAns?.textAnswer ?? '')}
 																				onChange={(value) => setConstructedDrafts(prev => ({ ...prev, [subQ?.id]: value }))}
-																				onBlur={() => {
-																					const val = constructedDrafts[subQ?.id] ?? subAns?.textAnswer ?? '';
-																					onSaveTextAnswer(subQ.id, val);
-																					setConstructedDrafts(prev => ({ ...prev, [subQ?.id]: undefined }));
-																				}}
+																			onBlur={(value) => {
+																				onSaveTextAnswer(subQ.id, value);
+																				setConstructedDrafts(prev => ({ ...prev, [subQ?.id]: undefined }));
+																			}}
 																				placeholder="Type your answer here..."
 																				minHeight={200}
 																			/>
@@ -1793,9 +1911,7 @@ export function ExamTake() {
 								}
 
 								const isConstructed = q?.type === 'CONSTRUCTED_RESPONSE';
-								const isAnswered = isConstructed
-									? (ans?.textAnswer != null && String(ans.textAnswer).trim() !== '')
-									: !!ans?.selectedOptionId;
+								const isAnswered = isAnswerConfirmed(ans);
 								const displayNumber = String(globalIdx + 1);
 
 								renderedItems.push(
@@ -1824,11 +1940,11 @@ export function ExamTake() {
 													<div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
 														<span className="text-white font-bold">{displayNumber}</span>
 													</div>
-													{isAnswered && (
-														<Tag className="bg-white/20 text-white border-0 rounded-full">
-															<CheckCircleOutlined className="mr-1" /> Answered
-														</Tag>
-													)}
+													<AnswerSaveStatus
+														status={answerSaveStates[q?.id]}
+														answered={isAnswered}
+														onRetry={() => retryAnswerSave(q, ans)}
+													/>
 												</div>
 											</div>
 
@@ -1843,9 +1959,8 @@ export function ExamTake() {
 														<RichTextEditor
 															value={constructedDrafts[q?.id] !== undefined ? constructedDrafts[q?.id] : (ans?.textAnswer ?? '')}
 															onChange={(value) => setConstructedDrafts(prev => ({ ...prev, [q?.id]: value }))}
-															onBlur={() => {
-																const val = constructedDrafts[q?.id] ?? ans?.textAnswer ?? '';
-																onSaveTextAnswer(q.id, val);
+															onBlur={(value) => {
+																onSaveTextAnswer(q.id, value);
 																setConstructedDrafts(prev => ({ ...prev, [q?.id]: undefined }));
 															}}
 															placeholder="Type your answer here..."
