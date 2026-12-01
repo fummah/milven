@@ -2,7 +2,8 @@
 
 Date: 2026-12-01
 Scope: shared Milven `PublicHeader` (all public pages + Student Portal shell) and the Student Portal navigation label.
-Status: implemented and verified locally. **Not committed or deployed.**
+Status: implemented, verified locally, committed and deployed.
+Commit: `3786a87`. Deploy run: [46711025149](https://github.com/fummah/milven/actions/runs/46711025149).
 
 ## Problem
 
@@ -111,6 +112,7 @@ At 360 and 390 the app and account labels/chevron are hidden, controls are 40 x 
 - `header-360-student-portal-menu.png` — Candidate Menu with `Milven Summary`
 - `header-1440-desktop.png` — unchanged desktop header
 - `before-360.png`, `before-390.png` — production before the change
+- `deployed-360.png`, `deployed-390.png` — live production after deploy
 - `verification.json` — raw metrics for every width and interaction
 
 ## Tests and build
@@ -120,9 +122,24 @@ At 360 and 390 the app and account labels/chevron are hidden, controls are 40 x 
   - `dist/assets/index-D1Ju54CS.js` — 4,311.21 kB (1,262.24 kB gzip)
   - `dist/assets/index-V8XSDJD_.css` — 192.70 kB (37.43 kB gzip)
 
+## Deployment verification
+
+The frontend workflow (`Test & Build` → `Deploy Frontend`) passed and deployed `3786a87` to `https://dev.milven.zbsburial.com`.
+
+- Production serves the new CSS hash `assets/index-V8XSDJD_.css`; the JS hash is `assets/index-CMFX6CHq.js` because CI builds with `VITE_API_URL`, so it differs from the local hash by design.
+- Live header measured after deploy:
+
+| Width | Logo | App | Account | Menu | Desktop nav | Overflow | Inside |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 360 | 112px, `14→126` | `260→300` | `306→346` | `214→254` | hidden | no | yes |
+| 390 | 121px, `14→135` | `290→330` | `336→376` | `244→284` | hidden | no | yes |
+| 1440 | 128px, `50→178` | `1096→1261` | `1270→1390` | hidden | shown | no | yes |
+
+- Accessible names are live: `Get Mobile App`, `Account menu`, `Open navigation menu`.
+
 ## Notes
 
 - No backend, database, API, auth or route changes.
 - No new UI library or dependency.
 - The local `mutingwende.sql` was not touched.
-- Changes are uncommitted on local `main`; production still serves `92ee1e3`.
+- Only the frontend workflow ran; the API was not redeployed.
