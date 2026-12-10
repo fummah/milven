@@ -1596,3 +1596,56 @@ ul.formula-variables-list li strong {
     scroll-behavior: auto !important;
   }
 }
+
+/* -- Professional frontend layer (shadcn / Radix / Apex / Sonner / NProgress) -- */
+#nprogress { pointer-events: none; }
+#nprogress .bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #102540 0%, #1d4ed8 55%, #d4a72c 100%);
+}
+#nprogress .peg {
+  display: block;
+  position: absolute;
+  right: 0;
+  width: 100px;
+  height: 100%;
+  box-shadow: 0 0 10px #d4a72c, 0 0 6px #d4a72c;
+  opacity: 1;
+  transform: rotate(3deg) translate(0, -4px);
+}
+#nprogress .spinner { display: none; }
+
+.milven-toast {
+  border-radius: 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 16px 40px rgba(16, 36, 62, 0.14) !important;
+  font-family: var(--font-sans) !important;
+}
+.milven-toast-title { font-weight: 700 !important; color: #102540 !important; }
+.milven-toast-description { color: #64748b !important; }
+
+.rdp-root {
+  --rdp-accent-color: #102540;
+  --rdp-accent-background-color: #eff6ff;
+  --rdp-day-height: 2.25rem;
+  --rdp-day-width: 2.25rem;
+  --rdp-day_button-height: 2.25rem;
+  --rdp-day_button-width: 2.25rem;
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+.rdp-root .rdp-selected .rdp-day_button { background: #102540 !important; color: #fff !important; }
+
+.milven-chart .apexcharts-tooltip {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 10px 28px rgba(16, 36, 62, 0.12) !important;
+}
+.milven-chart .apexcharts-legend-text { color: #475569 !important; }
+
+.data-table-sticky thead th { backdrop-filter: blur(6px); }

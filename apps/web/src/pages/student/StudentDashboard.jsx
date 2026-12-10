@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Card, Progress, Space, Button, Typography, Empty, Row, Col, Tag, message, Spin, Divider, Tooltip } from 'antd';
+import { Card, Progress, Space, Button, Typography, Empty, Row, Col, Tag, Spin, Divider, Tooltip } from 'antd';
 import {
   ReadOutlined, CheckCircleOutlined, CloseCircleOutlined, ClockCircleOutlined, CreditCardOutlined,
   BookOutlined, ShoppingCartOutlined, RiseOutlined, TrophyOutlined, FileTextOutlined, CalendarOutlined,
@@ -9,11 +9,16 @@ import {
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { MilvenPageHeader } from '../../components/ui/MilvenUI';
+import { StatCard, Progress as MilvenProgress } from '../../components/ui/stat-card';
+import { MilvenChart } from '../../components/ui/milven-chart';
+import { Card as UiCard } from '../../components/ui/card';
+import { Badge as UiBadge } from '../../components/ui/badge';
+import { toast } from 'sonner';
+import {
+  Gauge, Target, Clock3, GraduationCap, BookOpen, CircleHelp, FlaskConical, FunctionSquare,
+  StickyNote, Presentation, Sparkles, CalendarCheck2, ArrowUpRight, Layers3, PlayCircle, FileText
+} from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Line } from 'react-chartjs-2';
-import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip as ChartTooltip, Legend, Filler } from 'chart.js';
-
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, ChartTooltip, Legend, Filler);
 
 /* ── helpers ─────────────────────────────────────────── */
 function formatPrice(priceCents, interval) {
@@ -44,26 +49,6 @@ function formatExamDuration(minutes) {
     return m ? `${h}h ${m} min` : `${h}h`;
   }
   return `${minutes} min`;
-}
-
-/* ── Circular progress (SVG ring) ───────────────────── */
-function CircularProgress({ percent, size = 100, strokeWidth = 8, color = '#1d4ed8', trailColor = '#e5e7eb', children }) {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (Math.min(percent, 100) / 100) * circumference;
-  return (
-    <div style={{ position: 'relative', width: size, height: size }}>
-      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={trailColor} strokeWidth={strokeWidth} />
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={color} strokeWidth={strokeWidth}
-          strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={offset}
-          style={{ transition: 'stroke-dashoffset 0.6s ease' }} />
-      </svg>
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        {children}
-      </div>
-    </div>
-  );
 }
 
 /* ── Dashboard colors ───────────────────────────────── */
@@ -277,8 +262,8 @@ export function StudentDashboard() {
       const { data } = await api.post(`/api/exams/${examId}/attempts`, {});
       const attemptId = data?.attempt?.id;
       if (attemptId) navigate(`/student/exams/take/${attemptId}`);
-      else message.error('Could not start exam');
-    } catch (e) { message.error(e?.response?.data?.error || 'Could not start exam'); }
+      else toast.error('Could not start exam');
+    } catch (e) { toast.error(e?.response?.data?.error || 'Could not start exam'); }
     finally { setStartingExamId(null); }
   };
 
@@ -286,7 +271,7 @@ export function StudentDashboard() {
     setSubscribingId(course.id);
     try {
       const res = await api.post(`/api/learning/courses/${course.id}/enroll`);
-      if (res.data.enrolled) { message.success(`Enrolled in ${course.name}`); load(); setBrowseCourses(prev => prev.filter(c => c.id !== course.id)); return; }
+      if (res.data.enrolled) { toast.success(`Enrolled in ${course.name}`); load(); setBrowseCourses(prev => prev.filter(c => c.id !== course.id)); return; }
       if (res.data.requiresPayment && res.data.productId) {
         const checkout = await api.post('/api/billing/checkout-session', {
           productId: res.data.productId,
@@ -294,9 +279,9 @@ export function StudentDashboard() {
           cancelUrl: `${window.location.origin}/student`
         });
         if (checkout.data?.url) { window.location.href = checkout.data.url; return; }
-        message.error('Unable to start checkout');
+        toast.error('Unable to start checkout');
       }
-    } catch (err) { message.error(err.response?.data?.error || 'Failed to subscribe'); }
+    } catch (err) { toast.error(err.response?.data?.error || 'Failed to subscribe'); }
     finally { setSubscribingId(null); }
   };
 
@@ -308,8 +293,8 @@ export function StudentDashboard() {
     (async () => {
       try {
         await api.post('/api/billing/checkout-success', { session_id: stripeSessionId });
-        if (!cancelled) { message.success('Payment recorded. You are now enrolled.'); setSearchParams({}, { replace: true }); load(); }
-      } catch (err) { if (!cancelled) message.error(err.response?.data?.error || 'Failed to record payment'); setSearchParams({}, { replace: true }); }
+        if (!cancelled) { toast.success('Payment recorded. You are now enrolled.'); setSearchParams({}, { replace: true }); load(); }
+      } catch (err) { if (!cancelled) toast.error(err.response?.data?.error || 'Failed to record payment'); setSearchParams({}, { replace: true }); }
     })();
     return () => { cancelled = true; };
   }, [stripeSessionId]);
@@ -389,130 +374,60 @@ export function StudentDashboard() {
             extra={<Tag color={NAVY} style={{ padding: '4px 16px', fontSize: 13, fontWeight: 600, borderRadius: 20 }}>{levelLabel}</Tag>}
           />
 
-          {/* ═══════ ROW 1: Five stat cards ═══════ */}
-          <Row gutter={[16, 16]}>
-            {/* Exam Readiness Score */}
-            <Col xs={24} sm={12} lg={5}>
-              <Card style={{ borderRadius: 16, height: '100%', border: '1px solid #e5e7eb' }} styles={{ body: { padding: 20 } }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                  <Typography.Text style={{ fontSize: 13, fontWeight: 600, color: '#6b7280' }}>
-                    Exam Readiness Score <Tooltip title="Based on your recent exam performance"><InfoCircleOutlined style={{ fontSize: 11, color: '#9ca3af' }} /></Tooltip>
-                  </Typography.Text>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <CircularProgress percent={analytics?.readinessScore || 0} size={80} strokeWidth={7}
-                    color={analytics?.readinessScore >= 70 ? GREEN : analytics?.readinessScore >= 50 ? AMBER : BLUE}>
-                    <span style={{ fontSize: 22, fontWeight: 700, color: NAVY }}>{analytics?.readinessScore || 0}%</span>
-                  </CircularProgress>
-                  <div>
-                    <div style={{ fontSize: 12, color: analytics?.readinessScore >= 70 ? GREEN : AMBER, fontWeight: 600 }}>
-                      {analytics?.readinessScore >= 70 ? 'On Track' : analytics?.readinessScore >= 50 ? 'Getting There' : 'Keep Going'}
-                    </div>
-                    <div style={{ fontSize: 11, color: '#9ca3af' }}>Target 85%+<br />by Exam Day</div>
-                  </div>
-                </div>
-                <a onClick={() => navigate('/student/comparison')} style={{ fontSize: 12, color: BLUE, cursor: 'pointer', display: 'block', marginTop: 8 }}>
-                  View Readiness Report →
-                </a>
-              </Card>
-            </Col>
-
-            {/* Curriculum Progress */}
-            <Col xs={24} sm={12} lg={5}>
-              <Card style={{ borderRadius: 16, height: '100%', border: '1px solid #e5e7eb' }} styles={{ body: { padding: 20 } }}>
-                <div style={{ marginBottom: 4 }}>
-                  <Typography.Text style={{ fontSize: 13, fontWeight: 600, color: '#6b7280' }}>
-                    Curriculum Progress <Tooltip title="Average completion across enrolled courses"><InfoCircleOutlined style={{ fontSize: 11, color: '#9ca3af' }} /></Tooltip>
-                  </Typography.Text>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <CircularProgress percent={kpis.avgProgress} size={80} strokeWidth={7} color={BLUE}>
-                    <span style={{ fontSize: 22, fontWeight: 700, color: NAVY }}>{kpis.avgProgress}%</span>
-                  </CircularProgress>
-                  <div>
-                    <div style={{ fontSize: 13, color: '#374151', fontWeight: 500 }}>Courses</div>
-                    <div style={{ fontSize: 11, color: '#9ca3af' }}>{kpis.totalCourses} enrolled</div>
-                  </div>
-                </div>
-                <a onClick={() => navigate('/student/courses')} style={{ fontSize: 12, color: BLUE, cursor: 'pointer', display: 'block', marginTop: 8 }}>
-                  View Curriculum →
-                </a>
-              </Card>
-            </Col>
-
-            {/* Question Bank Accuracy */}
-            <Col xs={24} sm={12} lg={5}>
-              <Card style={{ borderRadius: 16, height: '100%', border: '1px solid #e5e7eb' }} styles={{ body: { padding: 20 } }}>
-                <div style={{ marginBottom: 4 }}>
-                  <Typography.Text style={{ fontSize: 13, fontWeight: 600, color: '#6b7280' }}>
-                    Question Bank Accuracy <Tooltip title="Overall accuracy from your exam attempts"><InfoCircleOutlined style={{ fontSize: 11, color: '#9ca3af' }} /></Tooltip>
-                  </Typography.Text>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <CircularProgress percent={analytics?.avgScore || 0} size={80} strokeWidth={7}
-                    color={analytics?.avgScore >= 70 ? GREEN : analytics?.avgScore >= 50 ? AMBER : '#ef4444'}>
-                    <span style={{ fontSize: 22, fontWeight: 700, color: NAVY }}>{analytics?.avgScore || 0}%</span>
-                  </CircularProgress>
-                  <div>
-                    <div style={{ fontSize: 13, color: '#374151', fontWeight: 500 }}>Questions</div>
-                    <div style={{ fontSize: 11, color: '#9ca3af' }}>{analytics?.totalQuestions?.toLocaleString() || 0} attempted</div>
-                  </div>
-                </div>
-                <a onClick={() => navigate('/student/mistakes')} style={{ fontSize: 12, color: BLUE, cursor: 'pointer', display: 'block', marginTop: 8 }}>
-                  Review Weak Topics →
-                </a>
-              </Card>
-            </Col>
-
-            {/* Study Hours */}
-            <Col xs={24} sm={12} lg={5}>
-              <Card style={{ borderRadius: 16, height: '100%', border: '1px solid #e5e7eb' }} styles={{ body: { padding: 20 } }}>
-                <div style={{ marginBottom: 4 }}>
-                  <Typography.Text style={{ fontSize: 13, fontWeight: 600, color: '#6b7280' }}>
-                    Study Hours <Tooltip title="Total time spent in courses"><InfoCircleOutlined style={{ fontSize: 11, color: '#9ca3af' }} /></Tooltip>
-                  </Typography.Text>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg, #dbeafe, #bfdbfe)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <ClockCircleOutlined style={{ fontSize: 24, color: BLUE }} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 26, fontWeight: 700, color: NAVY, lineHeight: 1 }}>{kpis.timeSpentSec}</div>
-                    <div style={{ fontSize: 12, color: '#6b7280' }}>hrs Total</div>
-                    {analytics?.improvement > 0 && (
-                      <div style={{ fontSize: 11, color: GREEN, fontWeight: 600 }}>↑ {analytics.improvement}% improving</div>
-                    )}
-                  </div>
-                </div>
-                <a onClick={() => navigate('/student/comparison')} style={{ fontSize: 12, color: BLUE, cursor: 'pointer', display: 'block', marginTop: 8 }}>
-                  Study Analytics →
-                </a>
-              </Card>
-            </Col>
-
-            {/* Lessons / Exams Completed */}
-            <Col xs={24} sm={12} lg={4}>
-              <Card style={{ borderRadius: 16, height: '100%', border: '1px solid #e5e7eb' }} styles={{ body: { padding: 20 } }}>
-                <div style={{ marginBottom: 4 }}>
-                  <Typography.Text style={{ fontSize: 13, fontWeight: 600, color: '#6b7280' }}>
-                    Exams Completed <Tooltip title="Total submitted exam attempts"><InfoCircleOutlined style={{ fontSize: 11, color: '#9ca3af' }} /></Tooltip>
-                  </Typography.Text>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <div style={{ width: 52, height: 52, borderRadius: '50%', background: 'linear-gradient(135deg, #dcfce7, #bbf7d0)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <CheckCircleOutlined style={{ fontSize: 24, color: GREEN }} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: 26, fontWeight: 700, color: NAVY, lineHeight: 1 }}>{analytics?.totalAttempts || 0}</div>
-                    <div style={{ fontSize: 12, color: '#6b7280' }}>completed</div>
-                  </div>
-                </div>
-                <a onClick={() => navigate('/student/courses')} style={{ fontSize: 12, color: BLUE, cursor: 'pointer', display: 'block', marginTop: 8 }}>
-                  Continue Learning →
-                </a>
-              </Card>
-            </Col>
-          </Row>
+          {/* ═══════ ROW 1: KPI cards ═══════ */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <StatCard
+              label="Exam Readiness"
+              value={`${analytics?.readinessScore || 0}%`}
+              hint="Target 85%+ by exam day"
+              icon={<Gauge className="h-5 w-5" />}
+              tone={(analytics?.readinessScore || 0) >= 70 ? 'green' : (analytics?.readinessScore || 0) >= 50 ? 'amber' : 'blue'}
+              progress={analytics?.readinessScore || 0}
+              footer="View readiness report"
+              onClick={() => navigate('/student/comparison')}
+            />
+            <StatCard
+              label="Curriculum Progress"
+              value={`${kpis.avgProgress}%`}
+              hint={`${kpis.totalCourses} enrolled course${kpis.totalCourses === 1 ? '' : 's'}`}
+              icon={<BookOpen className="h-5 w-5" />}
+              tone="blue"
+              progress={kpis.avgProgress}
+              footer="View curriculum"
+              onClick={() => navigate('/student/courses')}
+            />
+            <StatCard
+              label="Question Accuracy"
+              value={`${analytics?.avgScore || 0}%`}
+              hint={`${analytics?.totalQuestions?.toLocaleString() || 0} questions attempted`}
+              icon={<Target className="h-5 w-5" />}
+              tone={(analytics?.avgScore || 0) >= 70 ? 'green' : (analytics?.avgScore || 0) >= 50 ? 'amber' : 'navy'}
+              progress={analytics?.avgScore || 0}
+              footer="Review weak topics"
+              onClick={() => navigate('/student/mistakes')}
+            />
+            <StatCard
+              label="Study Hours"
+              value={kpis.timeSpentSec}
+              suffix="hrs"
+              hint={analytics?.improvement > 0 ? `↑ ${analytics.improvement}% improving` : 'Total time in courses'}
+              icon={<Clock3 className="h-5 w-5" />}
+              tone="cyan"
+              footer="Study analytics"
+              onClick={() => navigate('/student/comparison')}
+            />
+            <StatCard
+              label="Exams Completed"
+              value={analytics?.totalAttempts || 0}
+              suffix="submitted"
+              hint="Milestone target: 10 exams"
+              icon={<GraduationCap className="h-5 w-5" />}
+              tone="navy"
+              progress={Math.min(100, ((analytics?.totalAttempts || 0) / 10) * 100)}
+              footer="Continue learning"
+              onClick={() => navigate('/student/courses')}
+            />
+          </div>
 
           {/* ═══════ ROW 2: Resume Learning / Target Practice / Milestone+Mock ═══════ */}
           <Row gutter={[16, 16]}>
@@ -668,190 +583,208 @@ export function StudentDashboard() {
           <Row gutter={[16, 16]}>
             {/* Topic Performance */}
             <Col xs={24} md={8}>
-              <Card style={{ borderRadius: 16, height: '100%', border: '1px solid #e5e7eb' }} styles={{ body: { padding: 20 } }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                  <Typography.Text strong style={{ fontSize: 15, color: NAVY }}>
-                    Topic Performance <Tooltip title="Based on your exam answers by topic"><InfoCircleOutlined style={{ fontSize: 11, color: '#9ca3af' }} /></Tooltip>
-                  </Typography.Text>
-                </div>
-                {/* Tabs */}
-                <div style={{ display: 'flex', gap: 0, marginBottom: 16, borderBottom: '2px solid #f3f4f6' }}>
-                  {['weakest', 'strongest'].map(tab => (
-                    <button key={tab} onClick={() => setTopicTab(tab)}
-                      style={{
-                        flex: 1, padding: '8px 0', border: 'none', cursor: 'pointer',
-                        background: 'none', fontSize: 13, fontWeight: 600,
-                        color: topicTab === tab ? NAVY : '#9ca3af',
-                        borderBottom: topicTab === tab ? `2px solid ${NAVY}` : '2px solid transparent',
-                        marginBottom: -2, transition: 'all 0.2s'
-                      }}>
-                      {tab === 'weakest' ? 'Weakest Topics' : 'Strongest Topics'}
-                    </button>
-                  ))}
-                </div>
-                {analytics?.hasData && (topicTab === 'weakest' ? sortedTopics.weakest : sortedTopics.strongest).length > 0 ? (
-                  <Space direction="vertical" size={10} style={{ width: '100%' }}>
-                    {(topicTab === 'weakest' ? sortedTopics.weakest : sortedTopics.strongest).map((item, idx) => {
-                      const barColor = item.percent >= 70 ? GREEN : item.percent >= 50 ? AMBER : '#ef4444';
-                      return (
-                        <div key={idx}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                            <span style={{ fontSize: 12, color: '#374151', maxWidth: '70%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={item.topic}>{item.topic}</span>
-                            <span style={{ fontSize: 12, fontWeight: 600, color: barColor }}>{item.percent}%</span>
-                          </div>
-                          <div style={{ height: 8, borderRadius: 4, background: '#f3f4f6' }}>
-                            <div style={{ height: '100%', borderRadius: 4, background: barColor, width: `${item.percent}%`, transition: 'width 0.5s ease' }} />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </Space>
-                ) : (
-                  <div style={{ textAlign: 'center', padding: '20px 0' }}>
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>Complete exams to see topic performance</Typography.Text>
-                  </div>
-                )}
-                <a onClick={() => navigate('/student/comparison')} style={{ fontSize: 12, color: BLUE, cursor: 'pointer', display: 'block', marginTop: 12 }}>
-                  View Full Topic Analysis →
-                </a>
-              </Card>
-            </Col>
-
-            {/* Performance Trends (chart) */}
-            <Col xs={24} md={8}>
-              <Card style={{ borderRadius: 16, height: '100%', border: '1px solid #e5e7eb' }} styles={{ body: { padding: 20 } }}
-                loading={analyticsLoading}>
-                <Typography.Text strong style={{ fontSize: 15, color: NAVY, display: 'block', marginBottom: 12 }}>
-                  Performance Trends
-                  {analytics?.improvement !== undefined && analytics.improvement !== 0 && (
-                    <Tag color={analytics.improvement > 0 ? 'green' : 'orange'} style={{ marginLeft: 8, fontSize: 11 }}>
-                      {analytics.improvement > 0 ? '+' : ''}{analytics.improvement}%
-                    </Tag>
-                  )}
-                </Typography.Text>
-                {!analytics?.hasData ? (
-                  <div style={{ height: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Empty description={<Typography.Text type="secondary" style={{ fontSize: 12 }}>Complete exams to see trends</Typography.Text>} />
-                  </div>
-                ) : (
-                  <div style={{ height: 200 }}>
-                    <Line
-                      data={{
-                        labels: analytics.weeklyProgress?.length > 0
-                          ? analytics.weeklyProgress.map(w => w.week)
-                          : analytics.scoreTrend?.slice(-8).map((_, i) => `Exam ${i + 1}`) || [],
-                        datasets: [
-                          {
-                            label: 'Score %',
-                            data: analytics.weeklyProgress?.length > 0
-                              ? analytics.weeklyProgress.map(w => w.avgScore)
-                              : analytics.scoreTrend?.slice(-8).map(s => s.score) || [],
-                            borderColor: BLUE, backgroundColor: 'rgba(29, 78, 216, 0.08)',
-                            fill: true, tension: 0.4, pointBackgroundColor: BLUE,
-                            pointBorderColor: '#fff', pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6
-                          },
-                          {
-                            label: 'Target (70%)',
-                            data: Array(analytics.weeklyProgress?.length || analytics.scoreTrend?.slice(-8).length || 1).fill(70),
-                            borderColor: GREEN, borderDash: [5, 5], pointRadius: 0, fill: false
-                          }
-                        ]
-                      }}
-                      options={{
-                        responsive: true, maintainAspectRatio: false,
-                        plugins: {
-                          legend: { position: 'bottom', labels: { usePointStyle: true, padding: 12, font: { size: 11 } } },
-                          tooltip: { backgroundColor: 'rgba(15,23,42,0.9)', cornerRadius: 8, padding: 10 }
-                        },
-                        scales: {
-                          y: { min: 0, max: 100, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { callback: v => v + '%', font: { size: 10 } } },
-                          x: { grid: { display: false }, ticks: { font: { size: 10 } } }
-                        }
-                      }}
-                    />
-                  </div>
-                )}
-                {analytics?.hasData && (
-                  <div style={{ display: 'flex', gap: 16, marginTop: 12, paddingTop: 12, borderTop: '1px solid #f3f4f6' }}>
+              <UiCard className="h-full border-border bg-white shadow-milven">
+                <div className="p-5">
+                  <div className="mb-3 flex items-center justify-between gap-2">
                     <div>
-                      <div style={{ fontSize: 11, color: '#9ca3af' }}>Attempts</div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: NAVY }}>{analytics.totalAttempts}</div>
+                      <p className="text-sm font-semibold text-[#102540]">Topic Performance</p>
+                      <p className="text-[11px] text-muted-foreground">Based on your exam answers by topic</p>
                     </div>
-                    <div>
-                      <div style={{ fontSize: 11, color: '#9ca3af' }}>Questions</div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: NAVY }}>{analytics.totalQuestions}</div>
-                    </div>
-                    <div>
-                      <div style={{ fontSize: 11, color: '#9ca3af' }}>Avg Score</div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: analytics.avgScore >= 70 ? GREEN : analytics.avgScore >= 50 ? AMBER : '#ef4444' }}>
-                        {analytics.avgScore}%
-                      </div>
-                    </div>
+                    <UiBadge variant="outline" className="border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]">
+                      {topicTab === 'weakest' ? 'Focus' : 'Strength'}
+                    </UiBadge>
                   </div>
-                )}
-              </Card>
-            </Col>
-
-            {/* Notifications + Quick Access */}
-            <Col xs={24} md={8}>
-              <Space direction="vertical" size={16} style={{ width: '100%' }}>
-                {/* Available Exams (notifications-like) */}
-                <Card style={{ borderRadius: 16, border: '1px solid #e5e7eb' }} styles={{ body: { padding: 20 } }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                    <Typography.Text strong style={{ fontSize: 14, color: NAVY }}>Available Exams</Typography.Text>
-                    <a onClick={() => navigate('/student/exams')} style={{ fontSize: 12, color: BLUE, cursor: 'pointer' }}>View All</a>
-                  </div>
-                  {examItems.length === 0 ? (
-                    <div style={{ fontSize: 13, color: '#9ca3af' }}>No exams available right now</div>
-                  ) : (
-                    <Space direction="vertical" size={8} style={{ width: '100%' }}>
-                      {examItems.slice(0, 3).map((item, idx) => (
-                        <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: idx < 2 ? '1px solid #f3f4f6' : 'none' }}>
-                          <div style={{ width: 32, height: 32, borderRadius: 8, background: item.examStatus === 'ready' ? '#dbeafe' : '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            {item.examStatus === 'ready' ? <PlayCircleOutlined style={{ color: BLUE, fontSize: 14 }} /> : <ClockCircleOutlined style={{ color: AMBER, fontSize: 14 }} />}
-                          </div>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontSize: 13, fontWeight: 500, color: '#374151', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.exam.name}</div>
-                            <div style={{ fontSize: 11, color: '#9ca3af' }}>{item.course?.name}</div>
-                          </div>
-                          <Tag color={item.examStatus === 'ready' ? 'blue' : 'orange'} style={{ fontSize: 10 }}>
-                            {item.examStatus === 'ready' ? 'Ready' : 'Pending'}
-                          </Tag>
-                        </div>
-                      ))}
-                    </Space>
-                  )}
-                </Card>
-
-                {/* Quick Access */}
-                <Card style={{ borderRadius: 16, border: '1px solid #e5e7eb' }} styles={{ body: { padding: 16 } }}>
-                  <Typography.Text strong style={{ fontSize: 14, color: NAVY, display: 'block', marginBottom: 12 }}>Quick Access</Typography.Text>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    {[
-                      { icon: <QuestionCircleOutlined />, label: 'Question Bank', path: '/student/exams', color: '#3b82f6' },
-                      { icon: <ExperimentOutlined />, label: 'Mock Exams', path: '/student/mock-exams', color: '#6366f1' },
-                      { icon: <FunctionOutlined />, label: 'Formula Sheets', path: '/student/formula-book', color: NAVY },
-                      { icon: <BookOutlined />, label: 'Curriculum', path: '/student/courses', color: '#8b5cf6' },
-                      { icon: <FileTextOutlined />, label: 'Summary Sheets', path: '/student/summary-sheets', color: '#0ea5e9' },
-                      { icon: <SnippetsOutlined />, label: 'Notes', path: '/student/module-notes', color: '#10b981' },
-                      { icon: <FilePptOutlined />, label: 'Milven Slides', path: '/student/slides', color: '#d97706' },
-                    ].map((item) => (
-                      <button key={item.path} onClick={() => navigate(item.path)}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px',
-                          borderRadius: 10, border: '1px solid #e5e7eb', background: '#fafafa',
-                          cursor: 'pointer', fontSize: 12, fontWeight: 500, color: '#374151',
-                          transition: 'all 0.15s'
-                        }}
-                        onMouseEnter={e => { e.currentTarget.style.background = '#f0f7ff'; e.currentTarget.style.borderColor = '#bfdbfe'; }}
-                        onMouseLeave={e => { e.currentTarget.style.background = '#fafafa'; e.currentTarget.style.borderColor = '#e5e7eb'; }}>
-                        <span style={{ color: item.color, fontSize: 14 }}>{item.icon}</span>
-                        {item.label}
+                  <div className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-[#f8fafc] p-1">
+                    {['weakest', 'strongest'].map(tab => (
+                      <button key={tab} onClick={() => setTopicTab(tab)}
+                        className={`rounded-md px-2 py-1.5 text-xs font-semibold transition-all ${topicTab === tab ? 'bg-white text-[#102540] shadow-sm' : 'text-[#94a3b8] hover:text-[#475569]'}`}>
+                        {tab === 'weakest' ? 'Weakest topics' : 'Strongest topics'}
                       </button>
                     ))}
                   </div>
-                </Card>
-              </Space>
+                  {analytics?.hasData && (topicTab === 'weakest' ? sortedTopics.weakest : sortedTopics.strongest).length > 0 ? (
+                    <div className="space-y-3">
+                      {(topicTab === 'weakest' ? sortedTopics.weakest : sortedTopics.strongest).map((item, idx) => {
+                        const tone = item.percent >= 70 ? 'green' : item.percent >= 50 ? 'amber' : 'red';
+                        const barColor = tone === 'green' ? 'from-[#16a34a] to-[#4ade80]' : tone === 'amber' ? 'from-[#d97706] to-[#fbbf24]' : 'from-[#ef4444] to-[#f87171]';
+                        return (
+                          <div key={idx} className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-3">
+                              <span className="truncate text-xs text-[#475569]" title={item.topic}>{item.topic}</span>
+                              <span className={`text-xs font-semibold ${tone === 'green' ? 'text-[#16a34a]' : tone === 'amber' ? 'text-[#d97706]' : 'text-[#ef4444]'}`}>{item.percent}%</span>
+                            </div>
+                            <MilvenProgress value={item.percent} barClassName={barColor} />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="flex h-40 flex-col items-center justify-center gap-2 text-center">
+                      <Layers3 className="h-6 w-6 text-[#cbd5e1]" />
+                      <p className="text-xs text-muted-foreground">Complete exams to see topic performance</p>
+                    </div>
+                  )}
+                  <button type="button" onClick={() => navigate('/student/comparison')} className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#1d4ed8] hover:underline">
+                    View full topic analysis <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </UiCard>
+            </Col>
+
+            {/* Performance Trends (ApexCharts) */}
+            <Col xs={24} md={8}>
+              <UiCard className="h-full border-border bg-white shadow-milven">
+                <div className="p-5">
+                  <div className="mb-3 flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold text-[#102540]">Performance Trends</p>
+                      <p className="text-[11px] text-muted-foreground">Weekly score against the 70% target</p>
+                    </div>
+                    {analytics?.improvement !== undefined && analytics.improvement !== 0 && (
+                      <UiBadge className={analytics.improvement > 0 ? 'bg-[#f0fdf4] text-[#16a34a]' : 'bg-[#fffbeb] text-[#d97706]'}>
+                        {analytics.improvement > 0 ? '+' : ''}{analytics.improvement}%
+                      </UiBadge>
+                    )}
+                  </div>
+                  {!analytics?.hasData ? (
+                    <div className="flex h-[200px] flex-col items-center justify-center gap-2 text-center">
+                      <Sparkles className="h-6 w-6 text-[#cbd5e1]" />
+                      <p className="text-xs text-muted-foreground">Complete exams to see trends</p>
+                    </div>
+                  ) : (
+                    <MilvenChart
+                      type="area"
+                      height={200}
+                      loading={analyticsLoading}
+                      ariaLabel="Performance trend chart"
+                      series={[
+                        {
+                          name: 'Score',
+                          data: analytics.weeklyProgress?.length > 0
+                            ? analytics.weeklyProgress.map(w => w.avgScore)
+                            : analytics.scoreTrend?.slice(-8).map(s => s.score) || []
+                        },
+                        {
+                          name: 'Target',
+                          data: Array(analytics.weeklyProgress?.length || analytics.scoreTrend?.slice(-8).length || 1).fill(70)
+                        }
+                      ]}
+                      options={{
+                        colors: ['#1d4ed8', '#16a34a'],
+                        stroke: { width: [2.5, 2], curve: 'smooth', dashArray: [0, 5] },
+                        fill: {
+                          type: ['gradient', 'solid'],
+                          gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.02, stops: [0, 100] },
+                          opacity: [0.35, 0]
+                        },
+                        markers: { size: 3.5, strokeWidth: 2, hover: { size: 6 } },
+                        xaxis: {
+                          categories: analytics.weeklyProgress?.length > 0
+                            ? analytics.weeklyProgress.map(w => w.week)
+                            : analytics.scoreTrend?.slice(-8).map((_, i) => `Exam ${i + 1}`) || [],
+                          labels: { style: { fontSize: '10px', colors: '#94a3b8' } },
+                          axisBorder: { show: false },
+                          axisTicks: { show: false }
+                        },
+                        yaxis: { min: 0, max: 100, labels: { formatter: value => `${Math.round(value)}%`, style: { fontSize: '10px', colors: '#94a3b8' } } },
+                        grid: { borderColor: '#eef2f7', strokeDashArray: 4 },
+                        legend: { position: 'bottom', horizontalAlign: 'left', markers: { size: 5 }, itemMargin: { horizontal: 10 } },
+                        tooltip: { y: { formatter: value => `${value}%` } }
+                      }}
+                    />
+                  )}
+                  {analytics?.hasData && (
+                    <div className="mt-3 grid grid-cols-3 gap-3 border-t border-border pt-3">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Attempts</p>
+                        <p className="text-base font-bold text-[#102540]">{analytics.totalAttempts}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Questions</p>
+                        <p className="text-base font-bold text-[#102540]">{analytics.totalQuestions}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Avg score</p>
+                        <p className={`text-base font-bold ${analytics.avgScore >= 70 ? 'text-[#16a34a]' : analytics.avgScore >= 50 ? 'text-[#d97706]' : 'text-[#ef4444]'}`}>{analytics.avgScore}%</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </UiCard>
+            </Col>
+
+            {/* Available Exams + Quick Access */}
+            <Col xs={24} md={8}>
+              <div className="flex h-full flex-col gap-4">
+                <UiCard className="border-border bg-white shadow-milven">
+                  <div className="p-5">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-semibold text-[#102540]">Available Exams</p>
+                        <p className="text-[11px] text-muted-foreground">Ready now or opening soon</p>
+                      </div>
+                      <button type="button" onClick={() => navigate('/student/exams')} className="inline-flex items-center gap-1 text-xs font-semibold text-[#1d4ed8] hover:underline">
+                        View all <ArrowUpRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    {examItems.length === 0 ? (
+                      <div className="flex flex-col items-center gap-2 py-6 text-center">
+                        <CalendarCheck2 className="h-6 w-6 text-[#cbd5e1]" />
+                        <p className="text-xs text-muted-foreground">No exams available right now</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        {examItems.slice(0, 3).map((item, idx) => (
+                          <div key={idx} className="flex items-center gap-3 rounded-lg px-1.5 py-2 transition-colors hover:bg-[#f8fbff]">
+                            <div className={`flex h-9 w-9 flex-none items-center justify-center rounded-lg ${item.examStatus === 'ready' ? 'bg-[#eff6ff] text-[#1d4ed8]' : 'bg-[#fffbeb] text-[#d97706]'}`}>
+                              {item.examStatus === 'ready' ? <PlayCircle className="h-4 w-4" /> : <Clock3 className="h-4 w-4" />}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-xs font-semibold text-[#334155]">{item.exam.name}</p>
+                              <p className="truncate text-[11px] text-muted-foreground">{item.course?.name}</p>
+                            </div>
+                            <span className={`flex-none rounded-full px-2 py-0.5 text-[10px] font-semibold ${item.examStatus === 'ready' ? 'bg-[#eff6ff] text-[#1d4ed8]' : 'bg-[#fffbeb] text-[#d97706]'}`}>
+                              {item.examStatus === 'ready' ? 'Ready' : 'Pending'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </UiCard>
+
+                <UiCard className="flex-1 border-border bg-white shadow-milven">
+                  <div className="p-5">
+                    <p className="mb-3 text-sm font-semibold text-[#102540]">Quick Access</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { icon: CircleHelp, label: 'Question Bank', path: '/student/exams', tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
+                        { icon: FlaskConical, label: 'Mock Exams', path: '/student/mock-exams', tone: 'border-[#ede9fe] bg-[#f5f3ff] text-[#7c3aed]' },
+                        { icon: FunctionSquare, label: 'Formula Book', path: '/student/formula-book', tone: 'border-[#dbe3ee] bg-[#f4f7fb] text-[#102540]' },
+                        { icon: BookOpen, label: 'Curriculum', path: '/student/courses', tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
+                        { icon: FileText, label: 'Summary Sheets', path: '/student/summary-sheets', tone: 'border-[#cffafe] bg-[#ecfeff] text-[#0891b2]' },
+                        { icon: StickyNote, label: 'Notes', path: '/student/module-notes', tone: 'border-[#dcfce7] bg-[#f0fdf4] text-[#16a34a]' },
+                        { icon: Presentation, label: 'Milven Slides', path: '/student/slides', tone: 'border-[#fef3c7] bg-[#fffbeb] text-[#d97706]' }
+                      ].map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <button
+                            key={item.path}
+                            type="button"
+                            onClick={() => navigate(item.path)}
+                            className="group flex items-center gap-2 rounded-xl border border-border bg-white px-2.5 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-[#c7d7ea] hover:shadow-sm"
+                          >
+                            <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg border ${item.tone}`}>
+                              <Icon className="h-4 w-4" />
+                            </span>
+                            <span className="text-[11px] font-semibold leading-tight text-[#475569] group-hover:text-[#102540]">{item.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </UiCard>
+              </div>
             </Col>
           </Row>
 

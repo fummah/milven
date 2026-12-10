@@ -498,3 +498,9 @@
   .premium-exam-footer { align-items: flex-start; flex-direction: column; }
   .premium-exam-actions { width: 100%; justify-content: flex-end; }
 }
+
+.premium-date-field { flex: 0 1 185px; min-width: 160px; }
+.premium-date-field > button { height: 38px !important; border-radius: 11px !important; border-color: #dbe3ec !important; font-size: 13px !important; background: #fff !important; }
+@media (max-width: 767px) {
+  .premium-date-field { width: 100%; min-width: 0; flex: 1 1 100%; }
+}

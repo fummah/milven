@@ -7,6 +7,8 @@ import App from './App.jsx';
 import 'antd/dist/reset.css';
 import './index.css';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext.jsx';
+import NavProgress from './components/NavProgress.jsx';
+import { Toaster } from './components/ui/toaster.jsx';
 
 function ThemedApp() {
   const { settings } = useSettings();
@@ -16,7 +18,9 @@ function ThemedApp() {
     <ConfigProvider theme={{ token: { colorPrimary: brandColor, fontFamily } }}>
       <AntApp>
         <BrowserRouter>
+          <NavProgress />
           <App />
+          <Toaster />
         </BrowserRouter>
       </AntApp>
     </ConfigProvider>

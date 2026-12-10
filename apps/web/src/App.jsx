@@ -3,7 +3,7 @@ import { Routes, Route, Link, useNavigate, useLocation, Navigate } from 'react-r
 import { DownOutlined, UserOutlined, PlayCircleFilled, BookOutlined, SolutionOutlined, DollarCircleOutlined, FacebookFilled, TwitterSquareFilled, LinkedinFilled, YoutubeFilled, LoginOutlined, UserAddOutlined, CrownOutlined, AndroidOutlined, AppleOutlined } from '@ant-design/icons';
 import { Menu as MenuIcon, Smartphone, UserRound } from 'lucide-react';
 import { motion } from 'framer-motion';
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 
 import { Button as ShadcnButton } from '@/components/ui/button';
 import { LoginPage } from './pages/Login.jsx';
@@ -20,7 +20,6 @@ import { Videos } from './pages/Videos.jsx';
 import { Faq } from './pages/Faq.jsx';
 import { Account } from './pages/Account.jsx';
 import { AdminTopics } from './pages/admin/AdminTopics.jsx';
-import { AdminQuestions } from './pages/admin/AdminQuestions.jsx';
 import { AdminMcpImports } from './pages/admin/AdminMcpImports.jsx';
 import { AdminQuestionEdit } from './pages/admin/AdminQuestionEdit.jsx';
 import { AdminRevision } from './pages/admin/AdminRevision.jsx';
@@ -40,9 +39,7 @@ import { AdminReports } from './pages/admin/AdminReports.jsx';
 import { AdminTaxes } from './pages/admin/AdminTaxes.jsx';
 import { AdminCourses } from './pages/admin/AdminCourses.jsx';
 import StudentLayout from './pages/student/StudentLayout.jsx';
-import { StudentDashboard } from './pages/student/StudentDashboard.jsx';
 import { StudentInvoices } from './pages/student/StudentInvoices.jsx';
-import { StudentExams } from './pages/student/StudentExams.jsx';
 import { StudentCourses } from './pages/student/StudentCourses.jsx';
 import { StudentBilling } from './pages/student/StudentBilling.jsx';
 import StudentMistakes from './pages/student/StudentMistakes.jsx';
@@ -84,6 +81,19 @@ import FormulaBookPdfViewer from './pages/student/FormulaBookPdfViewer.jsx';
 import ModuleNotePdfViewer from './pages/student/ModuleNotePdfViewer.jsx';
 import { useSettings } from './contexts/SettingsContext.jsx';
 import { api } from './lib/api.js';
+
+// Route-level code splitting for the heaviest, most interactive screens.
+const AdminQuestions = React.lazy(() => import('./pages/admin/AdminQuestions.jsx').then(module => ({ default: module.AdminQuestions })));
+const StudentDashboard = React.lazy(() => import('./pages/student/StudentDashboard.jsx').then(module => ({ default: module.StudentDashboard })));
+const StudentExams = React.lazy(() => import('./pages/student/StudentExams.jsx').then(module => ({ default: module.StudentExams })));
+
+function RouteFallback() {
+	return (
+		<div className="flex min-h-[55vh] items-center justify-center" role="status" aria-label="Loading page">
+			<div className="h-9 w-9 animate-spin rounded-full border-[3px] border-[#dbe3ee] border-t-[#102540]" />
+		</div>
+	);
+}
 
 const { Header, Content, Footer } = Layout;
 const { useBreakpoint } = Grid;
@@ -819,6 +829,7 @@ export default function App() {
 			</div>
 			)}
 			<Content className={isMarketingPage ? 'public-marketing-content' : ''} style={isFullScreenViewer ? { padding: 0, maxWidth: '100%', width: '100%' } : { padding: screens.md ? '24px' : '12px', maxWidth: '100%', margin: '0 auto', width: '100%' }}>
+				<Suspense fallback={<RouteFallback />}>
 				<Routes>
 					<Route path="/" element={<Home />} />
 					<Route path="/login" element={<LoginPage />} />
@@ -913,6 +924,7 @@ export default function App() {
 					<Route path="/admin/revision" element={<AdminRevision />} />
 					<Route path="/admin/videos" element={<AdminVideos />} />
 				</Routes>
+				</Suspense>
 			</Content>
 			{!isFullScreenViewer && (location.pathname.startsWith('/admin') || location.pathname.startsWith('/student') ? (
 				<Footer className="bg-[#102540] text-white" style={{ padding: '12px 24px' }}>

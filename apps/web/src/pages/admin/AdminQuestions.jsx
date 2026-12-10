@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Card, Form, Input, Button, Select, message, Space, Typography, Table, Upload, Modal, Drawer, Tag, Tooltip, Radio, Divider, Spin, Collapse, Tabs, InputNumber, Row, Col, Checkbox } from 'antd';
+import { Card, Form, Input, Button, Select, Space, Typography, Table, Upload, Modal, Drawer, Tag, Tooltip, Radio, Divider, Spin, Collapse, Tabs, InputNumber, Row, Col, Checkbox } from 'antd';
 import { DownloadOutlined, UploadOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, PictureOutlined, DeleteFilled, FilterOutlined, QuestionCircleOutlined, BookOutlined, SearchOutlined, CalendarOutlined, CheckCircleOutlined, DownOutlined, UpOutlined, RobotOutlined, ThunderboltOutlined, TagsOutlined } from '@ant-design/icons';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { api, API_URL } from '../../lib/api';
@@ -7,6 +7,8 @@ import { safeHtml, formatFormulaHtml, formatProseWithMath, cleanVignetteHtml } f
 import { RichTextEditor } from '../../components/RichTextEditor.jsx';
 import { ModuleNotesDrawer } from '../../components/ModuleNotesDrawer.jsx';
 import AIQuestionEditModal from '../../components/AIQuestionEditModal.jsx';
+import { DataTable } from '../../components/ui/data-table';
+import { toast } from 'sonner';
 
 function QuestionDetails({ question }) {
 	if (!question) return null;
@@ -475,7 +477,7 @@ export function AdminQuestions() {
 		try {
 			setSubmitting(true);
 			const chosenTopicIds = Array.isArray(values.topicIds) ? values.topicIds : (values.topicIds ? [values.topicIds] : []);
-			if (chosenTopicIds.length === 0) { message.error('Select at least one topic'); return; }
+			if (chosenTopicIds.length === 0) { toast.error('Select at least one topic'); return; }
 			const t = (topics || []).find(x => x.id === chosenTopicIds[0]);
 
 			// Constructed Response bundle: case study parent + sub-questions created in one call
@@ -490,11 +492,11 @@ export function AdminQuestions() {
 						.filter(s => s.stem.length >= 5)
 					: [];
 				if (caseStudyText.length < 5) {
-					message.error('Case Study Description is required');
+					toast.error('Case Study Description is required');
 					return;
 				}
 				if (subs.length === 0) {
-					message.error('Add at least one sub question');
+					toast.error('Add at least one sub question');
 					return;
 				}
 
@@ -516,7 +518,7 @@ export function AdminQuestions() {
 					workedSolution: values.workedSolution || null
 				});
 
-				message.success(`Created ${subs.length} sub question${subs.length > 1 ? 's' : ''} under one case study`);
+				toast.success(`Created ${subs.length} sub question${subs.length > 1 ? 's' : ''} under one case study`);
 				form.resetFields();
 				setShowOptionalFields(false);
 				setDrawerOpen(false);
@@ -534,7 +536,7 @@ export function AdminQuestions() {
 						options: (qItem.options || []).map(o => ({ text: o.text, isCorrect: !!o.isCorrect }))
 					}));
 				if (subQuestions.length === 0) {
-					message.error('Add at least one vignette question');
+					toast.error('Add at least one vignette question');
 					return;
 				}
 				await api.post('/api/cms/questions', {
@@ -554,7 +556,7 @@ export function AdminQuestions() {
 					keyFormulas: values.keyFormulas || null,
 					workedSolution: values.workedSolution || null
 				});
-				message.success(`Created vignette with ${subQuestions.length} question${subQuestions.length > 1 ? 's' : ''}`);
+				toast.success(`Created vignette with ${subQuestions.length} question${subQuestions.length > 1 ? 's' : ''}`);
 				form.resetFields();
 				setShowOptionalFields(false);
 				setDrawerOpen(false);
@@ -582,7 +584,7 @@ export function AdminQuestions() {
 				workedSolution: values.workedSolution || null
 			};
 			await api.post('/api/cms/questions', payload);
-			message.success('Question created');
+			toast.success('Question created');
 
 			form.resetFields();
 			setShowOptionalFields(false);
@@ -590,7 +592,7 @@ export function AdminQuestions() {
 
 			loadQuestions();
 		} catch (e) {
-			message.error(e?.response?.data?.error || 'Failed (admin only)');
+			toast.error(e?.response?.data?.error || 'Failed (admin only)');
 		} finally {
 			setSubmitting(false);
 		}
@@ -601,11 +603,11 @@ export function AdminQuestions() {
 		if (!questionId) return;
 		try {
 			await api.delete(`/api/cms/questions/${questionId}`);
-			message.success('Question deleted');
+			toast.success('Question deleted');
 			loadQuestions();
 		} catch (e) {
 			const errMsg = e?.response?.data?.error || e?.message || 'Delete failed';
-			message.error(typeof errMsg === 'string' ? errMsg : 'Delete failed - question may be used in exams');
+			toast.error(typeof errMsg === 'string' ? errMsg : 'Delete failed - question may be used in exams');
 		}
 	};
 
@@ -639,7 +641,7 @@ export function AdminQuestions() {
 				});
 			}
 		} catch {
-			message.error('Failed to load question');
+			toast.error('Failed to load question');
 			setPreviewOpen(false);
 		} finally {
 			setPreviewLoading(false);
@@ -657,7 +659,7 @@ export function AdminQuestions() {
 			a.click();
 			window.URL.revokeObjectURL(url);
 		} catch {
-			message.error('Could not download template');
+			toast.error('Could not download template');
 		}
 	};
 
@@ -667,10 +669,10 @@ export function AdminQuestions() {
 			const payload = isExcel ? { xlsx: content } : { csv: content };
 			const { data } = await api.post('/api/cms/questions/bulk-upload', payload);
 			setBulkResult(data);
-			message.success(`Created ${data?.created ?? 0} questions`);
+			toast.success(`Created ${data?.created ?? 0} questions`);
 			loadQuestions();
 		} catch (e) {
-			message.error(e?.response?.data?.error || 'Upload failed');
+			toast.error(e?.response?.data?.error || 'Upload failed');
 		} finally {
 			setBulkUploading(false);
 		}
@@ -737,7 +739,7 @@ export function AdminQuestions() {
 				resolvedTopicIds = filtered.map(t => t.id);
 			}
 			if (resolvedTopicIds.length === 0) {
-				message.warning('No topics found for the selected filters. Please select at least one topic.');
+				toast.warning('No topics found for the selected filters. Please select at least one topic.');
 				setAiGenerateLoading(false);
 				return;
 			}
@@ -855,7 +857,7 @@ export function AdminQuestions() {
 
 			const { data } = await api.post('/api/cms/questions/generate-ai', payload, { timeout: 600000 });
 			console.log(data);
-			message.success(`Generated ${data?.created ?? 0} question(s)`);
+			toast.success(`Generated ${data?.created ?? 0} question(s)`);
 			setAiGenerateModalOpen(false);
 			setListTab('ai');
 			setPage(1);
@@ -865,7 +867,7 @@ export function AdminQuestions() {
 				|| e?.message
 				|| (typeof e === 'string' ? e : 'AI generation failed');
 			console.error('[AI Generate Error]', e);
-			message.error(errMsg, 8);
+			toast.error(errMsg, 8);
 		} finally {
 			setAiGenerateLoading(false);
 		}
@@ -955,14 +957,14 @@ export function AdminQuestions() {
 			return { ...prev, generated: gen };
 		});
 		setAiQuestionEdit(null);
-		message.success('Question updated in preview');
+		toast.success('Question updated in preview');
 	};
 
 	const acceptAiPreview = async (indices) => {
 		if (!aiPreview?.questionType || !aiPreview?.generated) return;
 		const toSend = indices || aiSelectedIndices;
 		if (!toSend || toSend.length === 0) {
-			message.warning('Select at least one question to add');
+			toast.warning('Select at least one question to add');
 			return;
 		}
 		try {
@@ -975,9 +977,9 @@ export function AdminQuestions() {
 			console.log(data);
 			const dupes = data?.skippedDuplicates || [];
 			if (dupes.length > 0) {
-				message.warning(`Saved ${data?.created ?? 0} question(s). ${dupes.length} duplicate(s) skipped.`);
+				toast.warning(`Saved ${data?.created ?? 0} question(s). ${dupes.length} duplicate(s) skipped.`);
 			} else {
-				message.success(`Saved ${data?.created ?? 0} AI question(s)`);
+				toast.success(`Saved ${data?.created ?? 0} AI question(s)`);
 			}
 			setAiPreviewOpen(false);
 			setAiGenerateModalOpen(false);
@@ -987,7 +989,7 @@ export function AdminQuestions() {
 			setPage(1);
 			loadQuestions();
 		} catch (e) {
-			message.error(e?.response?.data?.error || 'Failed to save generated questions');
+			toast.error(e?.response?.data?.error || 'Failed to save generated questions');
 		} finally {
 			setAiAcceptLoading(false);
 		}
@@ -1007,87 +1009,123 @@ export function AdminQuestions() {
 		});
 	}, [questions]);
 
-	const columns = [
-		{ 
-			title: 'Question', 
-			dataIndex: 'stem', 
-			ellipsis: true, 
-			render: (text, record) => {
+	const [rowSelection, setRowSelection] = useState({});
+	const selectedQuestions = useMemo(
+		() => Object.keys(rowSelection).map(id => bundledQuestions.find(q => q.id === id)).filter(Boolean),
+		[rowSelection, bundledQuestions]
+	);
+
+	const exportSelectedQuestions = () => {
+		if (!selectedQuestions.length) return;
+		const escape = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+		const rows = [
+			['Question', 'Type', 'Difficulty', 'Marks', 'Topics', 'Concepts', 'Created'],
+			...selectedQuestions.map(record => [
+				(record.vignetteText || record.stem || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+				record.type,
+				record.difficulty,
+				record.marks || 1,
+				(record.topics || []).map(topic => topic.name).join('; '),
+				(record.concepts || []).map(concept => concept.name).join('; '),
+				record.createdAt ? new Date(record.createdAt).toLocaleDateString() : ''
+			])
+		];
+		const csv = rows.map(row => row.map(escape).join(',')).join('\r\n');
+		const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8;' });
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement('a');
+		link.href = url;
+		link.download = `milven-questions-${Date.now()}.csv`;
+		link.click();
+		URL.revokeObjectURL(url);
+		toast.success(`Exported ${selectedQuestions.length} question${selectedQuestions.length === 1 ? '' : 's'}`);
+	};
+
+	const tableColumns = useMemo(() => [
+		{
+			accessorKey: 'stem',
+			header: 'Question',
+			size: 380,
+			minSize: 300,
+			enableSorting: false,
+			cell: ({ row }) => {
+				const record = row.original;
 				const isVignette = record._isVignetteBundle;
 				const isConstructedBundle = record._isConstructedBundle;
+				const raw = (isVignette || isConstructedBundle) && record.vignetteText ? record.vignetteText : (record.stem || '');
+				const plain = raw.replace(/<[^>]+>/g, '');
+				const base = plain.length > 80 ? `${plain.substring(0, 80)}...` : plain;
+				const text = isVignette
+					? `Vignette (${record._bundleCount || 1} question${(record._bundleCount || 1) > 1 ? 's' : ''}): ${base}`
+					: isConstructedBundle
+						? `Case Study (${record._bundleCount || 1} question${(record._bundleCount || 1) > 1 ? 's' : ''}): ${base}`
+						: base;
 				return (
-					<div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-						<div className="icon-badge-sm icon-badge-purple">
+					<div className="flex items-start gap-3">
+						<div className="icon-badge-sm icon-badge-purple flex-none">
 							<QuestionCircleOutlined style={{ fontSize: 14 }} />
 						</div>
-						<div style={{ flex: 1, minWidth: 0 }}>
-							<Typography.Text style={{ display: 'block', color: '#1e293b' }}>
-								{(() => {
-									// Prefer case-study description for bundles, otherwise fall back to question stem
-									const raw = (isVignette || isConstructedBundle) && record.vignetteText
-										? record.vignetteText
-										: (text || '');
-									const plain = raw.replace(/<[^>]+>/g, '');
-									const base = plain.length > 80 ? `${plain.substring(0, 80)}...` : plain;
-									if (isVignette) {
-										const count = record._bundleCount || record?._bundleCount || 1;
-										return `Vignette (${count} question${count > 1 ? 's' : ''}): ${base}`;
-									}
-									if (isConstructedBundle) {
-										const count = record._bundleCount || record?._bundleCount || 1;
-										return `Case Study (${count} question${count > 1 ? 's' : ''}): ${base}`;
-									}
-									return base;
-								})()}
-							</Typography.Text>
-							{record.qid && (
-								<Typography.Text type="secondary" style={{ fontSize: 11 }}>
-									ID: {record.qid}
-								</Typography.Text>
-							)}
+						<div className="min-w-0">
+							<Typography.Text style={{ display: 'block', color: '#1e293b' }}>{text}</Typography.Text>
+							{record.qid && <Typography.Text type="secondary" style={{ fontSize: 11 }}>ID: {record.qid}</Typography.Text>}
 						</div>
 					</div>
 				);
 			}
 		},
-		{ 
-			title: 'Type', 
-			dataIndex: 'type', 
-			width: 180, 
-			render: (v, record) => {
+		{
+			accessorKey: 'type',
+			header: 'Type',
+			size: 135,
+			minSize: 120,
+			enableSorting: false,
+			cell: ({ row }) => {
+				const record = row.original;
 				const iconMap = { MCQ: <CheckCircleOutlined />, VIGNETTE_MCQ: <BookOutlined />, CONSTRUCTED_RESPONSE: <EditOutlined /> };
 				return (
 					<Space size={6} wrap>
-						<Tag icon={iconMap[v]} color={v === 'MCQ' ? 'blue' : (v === 'VIGNETTE_MCQ' ? 'purple' : 'cyan')}>{v === 'CONSTRUCTED_RESPONSE' ? 'Constructed' : v}</Tag>
+						<Tag icon={iconMap[record.type]} color={record.type === 'MCQ' ? 'blue' : (record.type === 'VIGNETTE_MCQ' ? 'purple' : 'cyan')}>
+							{record.type === 'CONSTRUCTED_RESPONSE' ? 'Constructed' : record.type}
+						</Tag>
 						{record.isAiGenerated && <Tag icon={<RobotOutlined />} color="purple">AI</Tag>}
 					</Space>
 				);
 			}
 		},
-		{ 
-			title: 'Difficulty', 
-			dataIndex: 'difficulty', 
-			width: 120, 
-			render: (d) => <Tag color={d === 'EASY' ? 'success' : d === 'MEDIUM' ? 'warning' : 'error'}>{d}</Tag> 
+		{
+			accessorKey: 'difficulty',
+			header: 'Difficulty',
+			size: 105,
+			minSize: 95,
+			enableSorting: false,
+			cell: ({ row }) => (
+				<Tag color={row.original.difficulty === 'EASY' ? 'success' : row.original.difficulty === 'MEDIUM' ? 'warning' : 'error'}>
+					{row.original.difficulty}
+				</Tag>
+			)
 		},
-		{ 
-			title: 'Marks', 
-			dataIndex: 'marks', 
-			width: 90,
-			render: (v) => <Typography.Text strong style={{ color: '#3b82f6' }}>{v || 1}</Typography.Text>
+		{
+			accessorKey: 'marks',
+			header: 'Marks',
+			size: 70,
+			minSize: 60,
+			enableSorting: false,
+			cell: ({ row }) => <Typography.Text strong style={{ color: '#3b82f6' }}>{row.original.marks || 1}</Typography.Text>
 		},
-		{ 
-			title: 'Topic(s)', 
-			dataIndex: 'topics', 
-			width: 200,
-			ellipsis: true,
-			render: (topicsArr, record) => {
-				const arr = Array.isArray(topicsArr) && topicsArr.length > 0
-					? topicsArr
+		{
+			id: 'topics',
+			header: 'Topic(s)',
+			size: 165,
+			minSize: 140,
+			enableSorting: false,
+			cell: ({ row }) => {
+				const record = row.original;
+				const arr = Array.isArray(record.topics) && record.topics.length > 0
+					? record.topics
 					: (record.topicId ? [topics.find(t => t.id === record.topicId)].filter(Boolean) : []);
 				if (arr.length === 0) return <Tag>—</Tag>;
 				return (
-					<span style={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+					<span className="flex flex-wrap gap-0.5">
 						{arr.slice(0, 2).map(t => (
 							<Tag key={t.id} icon={<BookOutlined />} style={{ maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={t.name}>
 								{t.name.length > 18 ? `${t.name.substring(0, 18)}…` : t.name}
@@ -1099,15 +1137,16 @@ export function AdminQuestions() {
 			}
 		},
 		{
-			title: 'Concept(s)',
-			dataIndex: 'concepts',
-			width: 180,
-			ellipsis: true,
-			render: (conceptsArr) => {
-				const arr = Array.isArray(conceptsArr) ? conceptsArr : [];
+			id: 'concepts',
+			header: 'Concept(s)',
+			size: 145,
+			minSize: 120,
+			enableSorting: false,
+			cell: ({ row }) => {
+				const arr = Array.isArray(row.original.concepts) ? row.original.concepts : [];
 				if (arr.length === 0) return <Tag>—</Tag>;
 				return (
-					<span style={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
+					<span className="flex flex-wrap gap-0.5">
 						{arr.slice(0, 2).map(c => (
 							<Tag key={c.id} icon={<TagsOutlined />} color="purple" style={{ maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={c.name}>
 								{c.name.length > 16 ? `${c.name.substring(0, 16)}…` : c.name}
@@ -1118,42 +1157,47 @@ export function AdminQuestions() {
 				);
 			}
 		},
-		{ 
-			title: 'Created', 
-			dataIndex: 'createdAt', 
-			width: 120, 
-			render: v => v ? (
-				<span style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#64748b', fontSize: 12, whiteSpace: 'nowrap' }}>
+		{
+			accessorKey: 'createdAt',
+			header: 'Created',
+			size: 110,
+			minSize: 100,
+			enableSorting: false,
+			cell: ({ row }) => row.original.createdAt ? (
+				<span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#64748b]">
 					<CalendarOutlined />
-					{new Date(v).toLocaleDateString()}
+					{new Date(row.original.createdAt).toLocaleDateString()}
 				</span>
-			) : '-' 
+			) : '-'
 		},
 		{
-			title: 'Actions',
-			width: 140,
-			fixed: 'right',
-			render: (_, record) => (
+			id: 'actions',
+			header: 'Actions',
+			size: 125,
+			minSize: 115,
+			enableSorting: false,
+			enableHiding: false,
+			cell: ({ row }) => (
 				<Space size={8}>
 					<Tooltip title="Preview">
-						<button className="action-btn action-btn-view" onClick={() => openPreview(record)}>
+						<button className="action-btn action-btn-view" onClick={() => openPreview(row.original)}>
 							<EyeOutlined />
 						</button>
 					</Tooltip>
 					<Tooltip title="Edit">
-						<button className="action-btn action-btn-edit" onClick={() => navigate(`/admin/questions/${record.id}/edit`)}>
+						<button className="action-btn action-btn-edit" onClick={() => navigate(`/admin/questions/${row.original.id}/edit`)}>
 							<EditOutlined />
 						</button>
 					</Tooltip>
 					<Tooltip title="Delete">
-						<button className="action-btn action-btn-delete" onClick={() => deleteQuestion(record)}>
+						<button className="action-btn action-btn-delete" onClick={() => deleteQuestion(row.original)}>
 							<DeleteOutlined />
 						</button>
 					</Tooltip>
 				</Space>
 			)
 		}
-	];
+	], [topics, navigate]);
 
 	// Check if any filters are active
 	const hasActiveFilters = courseId || filterVolumeId || filterModuleId || (Array.isArray(topicId) ? topicId.length > 0 : topicId) || (Array.isArray(difficulty) ? difficulty.length > 0 : difficulty) || (Array.isArray(questionType) ? questionType.length > 0 : questionType) || wording;
@@ -1173,7 +1217,7 @@ export function AdminQuestions() {
 						Manage exam questions, bulk upload, and organize by topic
 					</Typography.Text>
 				</div>
-				<Space>
+				<Space wrap size={10}>
 					<Button 
 						icon={<DownloadOutlined />} 
 						onClick={downloadTemplate}
@@ -1398,37 +1442,50 @@ export function AdminQuestions() {
 				style={{ marginBottom: 0 }}
 			/>
 
-			{/* Questions Table */}
-			<Card className="modern-card">
-				<div style={{ marginBottom: 16 }}>
-					<Typography.Text type="secondary">
-						Showing <strong>{bundledQuestions.length}</strong> of <strong>{logicalTotal}</strong> questions
-					</Typography.Text>
-				</div>
-				<Table
-					rowKey="id"
+			{/* Questions Table — TanStack DataTable */}
+			<div>
+				<DataTable
+					columns={tableColumns}
+					data={bundledQuestions}
 					loading={loading}
-					dataSource={bundledQuestions}
-					columns={columns}
-					className="modern-table"
-					scroll={{ x: 1200 }}
-					pagination={{ 
-						current: page,
-						pageSize,
-						total,
-						showSizeChanger: true,
-						pageSizeOptions: ['10', '20', '50', '100'],
-						showTotal: (t) => `${t} questions`,
-						onChange: (newPage, newPageSize) => {
-							setPage(newPage);
-							if (newPageSize !== pageSize) {
-								setPageSize(newPageSize);
-								setPage(1);
-							}
+					getRowId={(row) => row.id}
+					manualPagination
+					pageCount={Math.max(1, Math.ceil(total / pageSize))}
+					pagination={{ pageIndex: Math.max(0, page - 1), pageSize }}
+					onPaginationChange={({ pageIndex, pageSize: nextSize }) => {
+						setRowSelection({});
+						if (nextSize !== pageSize) {
+							setPageSize(nextSize);
+							setPage(1);
+							return;
 						}
+						setPage(pageIndex + 1);
 					}}
+					totalRows={total}
+					searchValue={wording}
+					onSearchChange={(value) => { setWording(value); setPage(1); }}
+					searchPlaceholder="Search question text…"
+					enableSelection
+					rowSelection={rowSelection}
+					onRowSelectionChange={setRowSelection}
+					initialColumnVisibility={{ concepts: false, createdAt: false }}
+					stickyHeader
+					pageSizeOptions={[10, 20, 50, 100]}
+					emptyTitle="No questions match these filters"
+					emptyDescription="Adjust the filters or add a new question."
+					toolbar={
+						selectedQuestions.length > 0 ? (
+							<Button size="small" icon={<DownloadOutlined />} onClick={exportSelectedQuestions} style={{ borderRadius: 10 }}>
+								Export selected
+							</Button>
+						) : (
+							<span className="text-xs text-muted-foreground">
+								Showing {bundledQuestions.length} of {logicalTotal} questions
+							</span>
+						)
+					}
 				/>
-			</Card>
+			</div>
 
 			<Modal
 				title="Bulk Upload Questions (Excel/CSV)"
@@ -1439,7 +1496,7 @@ export function AdminQuestions() {
 				onOk={() => {
 					const csv = bulkForm.getFieldValue('csv');
 					const xlsx = bulkForm.getFieldValue('xlsx');
-					if (!csv && !xlsx) return message.error('Upload an Excel file or paste CSV content');
+					if (!csv && !xlsx) return toast.error('Upload an Excel file or paste CSV content');
 					if (xlsx) {
 						doBulkUpload(xlsx, true);
 					} else {

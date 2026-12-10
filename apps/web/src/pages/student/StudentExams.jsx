@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { message, Modal, Form, InputNumber, Select, Input, DatePicker, Popconfirm, Row, Col } from 'antd';
+import { Modal, Form, InputNumber, Select, Input, DatePicker, Popconfirm, Row, Col } from 'antd';
 import { FileTextOutlined, PlusOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { useNavigate } from 'react-router-dom';
@@ -11,9 +11,29 @@ import { Card as UiCard } from '../../components/ui/card';
 import { Input as UiInput } from '../../components/ui/input';
 import { Skeleton } from '../../components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '../../components/ui/toggle-group';
+import { MilvenChart } from '../../components/ui/milven-chart';
+import { DatePicker as MilvenDatePicker } from '../../components/ui/date-picker';
+import { SearchableSelect } from '../../components/ui/searchable-select';
+import { Form as RhfForm, FormField, FormItem, FormLabel, FormControl, FormMessage } from '../../components/ui/form';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { toast } from 'sonner';
+import { startOfDay } from 'date-fns';
 import './premium-practice-questions.css';
 
 const PRACTICE_PAGE_SIZE = 6;
+
+const PRACTICE_FORM_SCHEMA = z.object({
+	name: z.string().trim().max(120, 'Name is too long').optional().or(z.literal('')),
+	courseId: z.string().optional().or(z.literal('')),
+	difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().or(z.literal('')),
+	questionCount: z.coerce.number({ invalid_type_error: 'Enter a number' }).int('Use a whole number').min(1, 'At least 1 question').max(200, 'Maximum 200 questions'),
+	timeLimitMinutes: z.preprocess(
+		(value) => (value === '' || value === null || value === undefined || Number.isNaN(value) ? undefined : value),
+		z.coerce.number({ invalid_type_error: 'Enter a number' }).int('Use a whole number').min(5, 'Minimum 5 minutes').max(600, 'Maximum 600 minutes').optional()
+	)
+});
 
 function getQuestionTypeOptions(level) {
   if (level === 'LEVEL1') {
@@ -93,7 +113,10 @@ export function StudentExams() {
   const [practicePage, setPracticePage] = useState(1);
   const [practiceOpen, setPracticeOpen] = useState(false);
   const [practiceSubmitting, setPracticeSubmitting] = useState(false);
-  const [practiceForm] = Form.useForm();
+  const practiceForm = useForm({
+    resolver: zodResolver(PRACTICE_FORM_SCHEMA),
+    defaultValues: { name: '', courseId: undefined, difficulty: undefined, questionCount: 20, timeLimitMinutes: 60 }
+  });
   const [customExamOpen, setCustomExamOpen] = useState(false);
   const [customExamSubmitting, setCustomExamSubmitting] = useState(false);
   const [customExamForm] = Form.useForm();
@@ -103,6 +126,7 @@ export function StudentExams() {
   const [practiceExamCount, setPracticeExamCount] = useState(0);
   const [practiceFilter, setPracticeFilter] = useState('all');
   const [practiceSearch, setPracticeSearch] = useState('');
+  const [practiceFromDate, setPracticeFromDate] = useState(undefined);
   const navigate = useNavigate();
 
   const questionTypeOptions = useMemo(
@@ -210,6 +234,34 @@ export function StudentExams() {
     missed: practiceStats.missed
   }), [practiceExamItems.length, practiceStats]);
 
+  const scoreTrend = useMemo(() => {
+    return practiceExamItems
+      .filter(({ meta }) => meta.submitted && Number.isFinite(meta.score))
+      .map(({ exam, meta }) => {
+        const stamp = exam.latestAttempt?.submittedAt || exam.latestAttempt?.startedAt || exam.startAt || exam.createdAt;
+        return {
+          stamp: stamp ? new Date(stamp).getTime() : 0,
+          label: stamp ? new Date(stamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Exam',
+          score: meta.score
+        };
+      })
+      .sort((a, b) => a.stamp - b.stamp)
+      .slice(-10);
+  }, [practiceExamItems]);
+
+  const statusBreakdown = useMemo(() => {
+    const open = Math.max(0, practiceStats.total - practiceStats.completed - practiceStats.upcoming - practiceStats.inProgress - practiceStats.missed);
+    return [
+      { label: 'Completed', value: practiceStats.completed, color: '#16a34a' },
+      { label: 'Upcoming', value: practiceStats.upcoming, color: '#d97706' },
+      { label: 'In progress', value: practiceStats.inProgress, color: '#1d4ed8' },
+      { label: 'Missed', value: practiceStats.missed, color: '#ef4444' },
+      { label: 'Open', value: open, color: '#0891b2' }
+    ];
+  }, [practiceStats]);
+
+  const statusTotal = statusBreakdown.reduce((sum, item) => sum + item.value, 0);
+
   const filteredPracticeItems = useMemo(() => {
     const query = practiceSearch.trim().toLowerCase();
     return practiceExamItems.filter(({ exam, meta }) => {
@@ -218,9 +270,13 @@ export function StudentExams() {
       if (practiceFilter === 'in_progress' && !meta.inProgress) return false;
       if (practiceFilter === 'missed' && meta.status !== 'Missed') return false;
       if (query && !`${exam.name || ''} ${meta.status}`.toLowerCase().includes(query)) return false;
+      if (practiceFromDate) {
+        const stamp = meta.startDate || (exam.latestAttempt?.submittedAt ? new Date(exam.latestAttempt.submittedAt) : null) || (exam.createdAt ? new Date(exam.createdAt) : null);
+        if (!stamp || stamp < startOfDay(practiceFromDate)) return false;
+      }
       return true;
     });
-  }, [practiceExamItems, practiceFilter, practiceSearch]);
+  }, [practiceExamItems, practiceFilter, practiceSearch, practiceFromDate]);
 
   const practiceTotalPages = Math.max(1, Math.ceil(filteredPracticeItems.length / PRACTICE_PAGE_SIZE));
   const pagedPracticeItems = filteredPracticeItems.slice(
@@ -230,7 +286,7 @@ export function StudentExams() {
 
   useEffect(() => {
     setPracticePage(1);
-  }, [practiceFilter, practiceSearch]);
+  }, [practiceFilter, practiceSearch, practiceFromDate]);
 
   useEffect(() => {
     if (practicePage > practiceTotalPages) setPracticePage(practiceTotalPages);
@@ -262,9 +318,9 @@ export function StudentExams() {
       const { data } = await api.post(`/api/exams/${examId}/attempts`, {});
       const attemptId = data?.attempt?.id;
       if (attemptId) navigate(`/student/exams/take/${attemptId}`);
-      else message.error('Could not start exam');
+      else toast.error('Could not start exam');
     } catch (e) {
-      message.error(e?.response?.data?.error || 'Could not start exam');
+      toast.error(e?.response?.data?.error || 'Could not start exam');
     } finally {
       setStartingExamId(null);
     }
@@ -278,9 +334,9 @@ export function StudentExams() {
       const { data } = await api.post(`/api/exams/${examId}/attempts`, {});
       const attemptId = data?.attempt?.id;
       if (attemptId) navigate(`/student/exams/take/${attemptId}`);
-      else message.error('Could not start exam');
+      else toast.error('Could not start exam');
     } catch (e) {
-      message.error(e?.response?.data?.error || 'Could not start exam now');
+      toast.error(e?.response?.data?.error || 'Could not start exam now');
     } finally {
       setStartingExamId(null);
     }
@@ -289,7 +345,7 @@ export function StudentExams() {
   const deleteCustomExam = async (examId) => {
     try {
       await api.delete(`/api/exams/${examId}`);
-      message.success('Exam deleted');
+      toast.success('Exam deleted');
       // Refresh exams list
       const obj = {};
       try {
@@ -335,13 +391,12 @@ export function StudentExams() {
       } catch {}
       setExamsByCourse(obj);
     } catch (e) {
-      message.error(e?.response?.data?.error || 'Failed to delete exam');
+      toast.error(e?.response?.data?.error || 'Failed to delete exam');
     }
   };
 
-  const generatePractice = async () => {
+  const onGeneratePractice = async (values) => {
     try {
-      const values = await practiceForm.validateFields();
       setPracticeSubmitting(true);
       const payload = {
         courseId: values.courseId || undefined,
@@ -353,21 +408,20 @@ export function StudentExams() {
       const { data } = await api.post('/api/exams/practice', payload);
       const examId = data?.examId;
       if (!examId) {
-        message.error('Practice exam could not be created');
+        toast.error('Practice exam could not be created');
         return;
       }
       const attemptRes = await api.post(`/api/exams/${examId}/attempts`, {});
       const attemptId = attemptRes?.data?.attempt?.id;
       if (attemptId) {
         setPracticeOpen(false);
-        practiceForm.resetFields();
+        practiceForm.reset();
         navigate(`/student/exams/take/${attemptId}`);
         return;
       }
-      message.error('Practice exam created but could not start');
+      toast.error('Practice exam created but could not start');
     } catch (e) {
-      if (e?.errorFields) return;
-      message.error(e?.response?.data?.error || 'Could not generate practice exam');
+      toast.error(e?.response?.data?.error || 'Could not generate practice exam');
     } finally {
       setPracticeSubmitting(false);
     }
@@ -485,10 +539,23 @@ export function StudentExams() {
           <h1 className="font-academic-heading">Practice Questions</h1>
           <p>Build focused practice exams, review your performance and strengthen the areas that matter most.</p>
           {!hasOpenCustomExam ? (
-            <UiButton className="premium-generate-action" onClick={openCreateExamDialog}>
-              <Plus className="h-4 w-4" />
-              Generate Practice Exam
-            </UiButton>
+            <div className="flex flex-wrap items-center gap-3">
+              <UiButton className="premium-generate-action" onClick={openCreateExamDialog}>
+                <Plus className="h-4 w-4" />
+                Generate Practice Exam
+              </UiButton>
+              <UiButton
+                variant="outline"
+                className="h-10 rounded-xl border-[#cbd5e1] bg-white text-[#102540] hover:bg-[#f8fafc]"
+                onClick={() => {
+                  practiceForm.reset();
+                  setPracticeOpen(true);
+                }}
+              >
+                <Sparkles className="h-4 w-4 text-[#d4a72c]" />
+                Quick practice
+              </UiButton>
+            </div>
           ) : (
             <div className="premium-open-notice">
               <Clock3 className="h-4 w-4" />
@@ -534,6 +601,104 @@ export function StudentExams() {
         })}
       </section>
 
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]" aria-label="Practice performance analytics">
+        <UiCard className="border-border bg-white shadow-milven">
+          <div className="p-5">
+            <div className="mb-3 flex items-start justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-[#102540]">Score trend</p>
+                <p className="text-[11px] text-muted-foreground">Your last completed practice exams against the 70% target</p>
+              </div>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#eff6ff] text-[#1d4ed8]">
+                <TrendingUp className="h-4 w-4" />
+              </span>
+            </div>
+            {scoreTrend.length >= 2 ? (
+              <MilvenChart
+                type="area"
+                height={180}
+                ariaLabel="Practice exam score trend"
+                series={[
+                  { name: 'Score', data: scoreTrend.map(item => item.score) },
+                  { name: 'Target', data: scoreTrend.map(() => 70) }
+                ]}
+                options={{
+                  colors: ['#1d4ed8', '#16a34a'],
+                  stroke: { width: [2.5, 2], curve: 'smooth', dashArray: [0, 5] },
+                  fill: {
+                    type: ['gradient', 'solid'],
+                    gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.02, stops: [0, 100] },
+                    opacity: [0.35, 0]
+                  },
+                  markers: { size: 3.5, strokeWidth: 2, hover: { size: 6 } },
+                  xaxis: {
+                    categories: scoreTrend.map(item => item.label),
+                    labels: { style: { fontSize: '10px', colors: '#94a3b8' } },
+                    axisBorder: { show: false },
+                    axisTicks: { show: false }
+                  },
+                  yaxis: { min: 0, max: 100, labels: { formatter: value => `${Math.round(value)}%`, style: { fontSize: '10px', colors: '#94a3b8' } } },
+                  legend: { position: 'bottom', horizontalAlign: 'left', markers: { size: 5 }, itemMargin: { horizontal: 10 } },
+                  tooltip: { y: { formatter: value => `${value}%` } }
+                }}
+              />
+            ) : (
+              <div className="flex h-[180px] flex-col items-center justify-center gap-2 text-center">
+                <TrendingUp className="h-6 w-6 text-[#cbd5e1]" />
+                <p className="text-xs text-muted-foreground">Complete at least two practice exams to see your score trend.</p>
+              </div>
+            )}
+          </div>
+        </UiCard>
+
+        <UiCard className="border-border bg-white shadow-milven">
+          <div className="p-5">
+            <div className="mb-3 flex items-start justify-between gap-2">
+              <div>
+                <p className="text-sm font-semibold text-[#102540]">Exam status</p>
+                <p className="text-[11px] text-muted-foreground">A live breakdown of your practice library</p>
+              </div>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#f5f3ff] text-[#7c3aed]">
+                <LayoutGrid className="h-4 w-4" />
+              </span>
+            </div>
+            {statusTotal > 0 ? (
+              <MilvenChart
+                type="donut"
+                height={180}
+                ariaLabel="Practice exam status breakdown"
+                series={statusBreakdown.filter(item => item.value > 0).map(item => item.value)}
+                options={{
+                  labels: statusBreakdown.filter(item => item.value > 0).map(item => item.label),
+                  colors: statusBreakdown.filter(item => item.value > 0).map(item => item.color),
+                  stroke: { width: 2, colors: ['#ffffff'] },
+                  legend: { position: 'bottom', fontSize: '11px', markers: { size: 5 }, itemMargin: { horizontal: 8 } },
+                  plotOptions: {
+                    pie: {
+                      donut: {
+                        size: '68%',
+                        labels: {
+                          show: true,
+                          name: { fontSize: '11px', color: '#64748b' },
+                          value: { fontSize: '20px', fontWeight: 700, color: '#102540' },
+                          total: { show: true, label: 'Practice exams', fontSize: '11px', color: '#64748b' }
+                        }
+                      }
+                    }
+                  },
+                  tooltip: { y: { formatter: value => `${value} exam${value === 1 ? '' : 's'}` } }
+                }}
+              />
+            ) : (
+              <div className="flex h-[180px] flex-col items-center justify-center gap-2 text-center">
+                <Trophy className="h-6 w-6 text-[#cbd5e1]" />
+                <p className="text-xs text-muted-foreground">Your status breakdown appears once you create a practice exam.</p>
+              </div>
+            )}
+          </div>
+        </UiCard>
+      </section>
+
       <section className="premium-practice-library">
         <div className="premium-library-heading">
           <div>
@@ -555,6 +720,15 @@ export function StudentExams() {
               onChange={(event) => setPracticeSearch(event.target.value)}
               placeholder="Search practice exams..."
               aria-label="Search practice exams"
+            />
+          </div>
+          <div className="premium-date-field">
+            <MilvenDatePicker
+              value={practiceFromDate}
+              onChange={setPracticeFromDate}
+              placeholder="From date"
+              className="h-[38px] text-[13px]"
+              aria-label="Filter practice exams from date"
             />
           </div>
           <ToggleGroup
@@ -723,8 +897,8 @@ export function StudentExams() {
           </div>
         }
         open={practiceOpen}
-        onCancel={() => setPracticeOpen(false)}
-        onOk={generatePractice}
+        onCancel={() => { setPracticeOpen(false); practiceForm.reset(); }}
+        onOk={() => practiceForm.handleSubmit(onGeneratePractice)()}
         okText="Start Exam"
         confirmLoading={practiceSubmitting}
         destroyOnClose
@@ -734,41 +908,108 @@ export function StudentExams() {
         }}
         cancelButtonProps={{ style: { borderRadius: 10 } }}
       >
-        <Form
-          layout="vertical"
-          form={practiceForm}
-          initialValues={{ questionCount: 20, timeLimitMinutes: 60, difficulty: undefined, courseId: undefined }}
-        >
-          <Form.Item name="name" label="Name">
-            <Input placeholder="Optional" />
-          </Form.Item>
-          <Form.Item name="courseId" label="Course">
-            <Select
-              allowClear
-              placeholder="All enrolled courses"
-              options={(enrolled || []).map(c => ({ value: c.courseId, label: c.name }))}
-              showSearch
-              optionFilterProp="label"
+        <RhfForm {...practiceForm}>
+          <form onSubmit={practiceForm.handleSubmit(onGeneratePractice)} className="space-y-4">
+            <FormField
+              control={practiceForm.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <UiInput placeholder="Optional" {...field} value={field.value || ''} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </Form.Item>
-          <Form.Item name="difficulty" label="Difficulty">
-            <Select
-              allowClear
-              placeholder="Any"
-              options={[
-                { value: 'EASY', label: 'Easy' },
-                { value: 'MEDIUM', label: 'Medium' },
-                { value: 'HARD', label: 'Hard' }
-              ]}
+            <FormField
+              control={practiceForm.control}
+              name="courseId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Course</FormLabel>
+                  <FormControl>
+                    <SearchableSelect
+                      options={(enrolled || []).map(c => ({ value: c.courseId, label: c.name }))}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      placeholder="All enrolled courses"
+                      searchPlaceholder="Search courses…"
+                      emptyText="No enrolled courses found"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </Form.Item>
-          <Form.Item name="questionCount" label="No of Questions" rules={[{ required: true, message: 'Enter question count' }]}>
-            <InputNumber min={1} style={{ width: '100%' }} />
-          </Form.Item>
-          <Form.Item name="timeLimitMinutes" label="Time Limit (minutes)">
-            <InputNumber min={5} style={{ width: '100%' }} />
-          </Form.Item>
-        </Form>
+            <FormField
+              control={practiceForm.control}
+              name="difficulty"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Difficulty</FormLabel>
+                  <FormControl>
+                    <SearchableSelect
+                      options={[
+                        { value: 'EASY', label: 'Easy' },
+                        { value: 'MEDIUM', label: 'Medium' },
+                        { value: 'HARD', label: 'Hard' }
+                      ]}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      placeholder="Any difficulty"
+                      searchPlaceholder="Search difficulty…"
+                      emptyText="No difficulty found"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                control={practiceForm.control}
+                name="questionCount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>No of Questions</FormLabel>
+                    <FormControl>
+                      <UiInput
+                        type="number"
+                        min={1}
+                        max={200}
+                        {...field}
+                        onChange={(event) => field.onChange(event.target.value === '' ? '' : Number(event.target.value))}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={practiceForm.control}
+                name="timeLimitMinutes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Time Limit (minutes)</FormLabel>
+                    <FormControl>
+                      <UiInput
+                        type="number"
+                        min={5}
+                        max={600}
+                        {...field}
+                        onChange={(event) => field.onChange(event.target.value === '' ? '' : Number(event.target.value))}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <button type="submit" className="hidden" aria-hidden="true" tabIndex={-1} />
+          </form>
+        </RhfForm>
       </Modal>
 
       <Modal
@@ -806,7 +1047,7 @@ export function StudentExams() {
             try {
               // Double-check if there's an open custom exam before submitting
               if (hasOpenCustomExam) {
-                message.warning('You already have an open or pending custom exam. Please complete or delete it before creating a new one.');
+                toast.warning('You already have an open or pending custom exam. Please complete or delete it before creating a new one.');
                 return;
               }
               setCustomExamSubmitting(true);
@@ -839,13 +1080,13 @@ export function StudentExams() {
               });
               const examId = res?.data?.exam?.id;
               if (!examId) throw new Error('Exam not created');
-              message.success('Custom exam created successfully');
+              toast.success('Custom exam created successfully');
               setCustomExamOpen(false);
               customExamForm.resetFields();
               setTopics([]);
               await loadExams();
             } catch (e) {
-              message.error(e?.response?.data?.error || e?.message || 'Failed to create exam');
+              toast.error(e?.response?.data?.error || e?.message || 'Failed to create exam');
             } finally {
               setCustomExamSubmitting(false);
             }
