@@ -68,6 +68,7 @@ import StudentLearning from './pages/student/StudentLearning.jsx';
 import { Home } from './pages/Home.jsx';
 import { CoursesPage } from './pages/Courses.jsx';
 import { Careers } from './pages/Careers.jsx';
+import CareerGuidePage from './pages/CareerGuidePage.jsx';
 import { CourseDetail } from './pages/CourseDetail.jsx';
 import { AboutCfa } from './pages/AboutCfa.jsx';
 import { FormulaBook } from './pages/FormulaBook.jsx';
@@ -844,6 +845,7 @@ export default function App() {
 					<Route path="/course/:courseId" element={<CourseDetail />} />
 					<Route path="/videos" element={<Videos />} />
 					<Route path="/careers" element={<Careers />} />
+					<Route path="/careers/:slug" element={<CareerGuidePage />} />
 					<Route path="/about-cfa" element={<AboutCfa />} />
 					<Route path="/formula-book" element={<FormulaBook />} />
 					<Route path="/faq" element={<Faq />} />
