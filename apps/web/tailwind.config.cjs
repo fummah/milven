@@ -14,6 +14,10 @@ module.exports = {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],
+				heading: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'sans-serif']
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

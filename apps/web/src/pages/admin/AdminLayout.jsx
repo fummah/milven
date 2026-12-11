@@ -290,11 +290,11 @@ export default function AdminLayout() {
             height: `calc(100vh - ${HEADER_OFFSET + SIDER_TOP_GAP}px)`,
             overflow: 'auto',
             zIndex: 999,
-            background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)',
-            borderRight: '1px solid #e2e8f0',
+            background: '#FFFFFF',
+            borderRight: '1px solid #E2E8F0',
             boxShadow: '4px 0 24px rgba(0,0,0,0.03)'
           }}
-          className="admin-sider modern-sider"
+          className="admin-sider modern-sider bg-white border-r border-border"
         >
           {/* Sidebar Header */}
           <div style={{
@@ -316,7 +316,7 @@ export default function AdminLayout() {
               />
               {!collapsed && (
                 <div style={{ overflow: 'hidden' }}>
-                  <Typography.Text strong style={{ color: '#ffffff', fontSize: 15, display: 'block' }}>
+                  <Typography.Text strong className="font-heading" style={{ color: '#ffffff', fontSize: 15, display: 'block' }}>
                     MILVEN Admin
                   </Typography.Text>
                   <Typography.Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>

@@ -9,17 +9,17 @@ import './milven-ui.css';
 
 export function MilvenPageHeader({ title, subtitle, eyebrow = 'MILVEN ADMINISTRATION', icon, extra }) {
 	return (
-		<Card className="milven-page-header border-border bg-gradient-to-br from-white to-[#f8fbff] shadow-milven">
+		<Card className="milven-page-header border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
 			<div className="milven-page-header-main">
 				{icon && <div className="milven-page-header-icon">{icon}</div>}
 				<div className="milven-page-header-copy">
 					{eyebrow && (
-						<Badge className="milven-page-header-eyebrow border-[#e8d8a6] bg-[#fffaf0] text-[#a16207] hover:bg-[#fffaf0]">
+						<Badge className="milven-page-header-eyebrow border-[#e8d8a6] bg-[#fffaf0] text-[#a16207] hover:bg-[#fffaf0] font-heading font-bold tracking-[0.18em]">
 							{eyebrow}
 						</Badge>
 					)}
-					<h1 className="milven-page-header-title">{title}</h1>
-					{subtitle && <p className="milven-page-header-subtitle">{subtitle}</p>}
+					<h1 className="milven-page-header-title font-heading font-extrabold tracking-tight">{title}</h1>
+					{subtitle && <p className="milven-page-header-subtitle text-muted-foreground">{subtitle}</p>}
 				</div>
 			</div>
 			{extra && <div className="milven-page-header-extra">{extra}</div>}
@@ -29,14 +29,14 @@ export function MilvenPageHeader({ title, subtitle, eyebrow = 'MILVEN ADMINISTRA
 
 export function MilvenMetricCard({ title, value, icon, iconBg, loading, trend, suffix }) {
 	return (
-		<Card className="milven-metric-card border-border bg-white shadow-milven">
+		<Card className="milven-metric-card border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
 			<div className="milven-metric-body">
 				<div className="milven-metric-copy">
-					<span className="milven-metric-label">{title}</span>
+					<span className="milven-metric-label text-muted-foreground">{title}</span>
 					{loading ? (
 						<Skeleton className="mt-2 h-8 w-20" />
 					) : (
-						<strong className="milven-metric-value">
+						<strong className="milven-metric-value font-heading font-extrabold">
 							{value?.toLocaleString?.() ?? value ?? 0}
 							{suffix && <span className="milven-metric-suffix">{suffix}</span>}
 						</strong>
@@ -83,7 +83,7 @@ export function MilvenEmptyState({ title = 'Nothing here yet', description, acti
 export function MilvenSectionHeader({ title, actions, className = '' }) {
 	return (
 		<div className={cn('milven-section-header', className)}>
-			<div className="milven-section-header-title">{title}</div>
+			<div className="milven-section-header-title font-heading font-bold">{title}</div>
 			{actions ? <div className="milven-section-header-actions">{actions}</div> : null}
 		</div>
 	);
@@ -91,7 +91,7 @@ export function MilvenSectionHeader({ title, actions, className = '' }) {
 
 export function MilvenChartCard({ heading, title, desc, children, loading, className = '', size = 'small', status = 'profit' }) {
 	return (
-		<Card className={cn('milven-chart-card border-border bg-white shadow-milven', className)}>
+		<Card className={cn('milven-chart-card border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.05)]', className)}>
 			{heading ? <div className="milven-chart-card-heading">{heading}</div> : null}
 			{loading ? (
 				<Skeleton className="mx-5 mt-4 h-36 w-[calc(100%-2.5rem)]" />

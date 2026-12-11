@@ -25,13 +25,14 @@
 	font-display: swap;
 }
 :root {
-	--font-sans: 'Inter Variable', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+	--font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+	--font-heading: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', sans-serif;
 	--font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', Times, serif;
 	--brand: #102540;
-	--background: 214.3 46.7% 97.1%;
-	--foreground: 216.7 47.4% 14.9%;
+	--background: 213 36% 95%;
+	--foreground: 222.2 47.4% 11.2%;
 	--card: 0 0% 100%;
-	--card-foreground: 213.8 60% 15.7%;
+	--card-foreground: 222.2 47.4% 11.2%;
 	--popover: 0 0% 100%;
 	--popover-foreground: 213.8 60% 15.7%;
 	--primary: 213.8 60% 15.7%;
@@ -39,7 +40,7 @@
 	--secondary: 210 40% 96.1%;
 	--secondary-foreground: 213.8 60% 15.7%;
 	--muted: 210 40% 96.1%;
-	--muted-foreground: 215.4 16.3% 46.9%;
+	--muted-foreground: 215 19% 35%;
 	--accent: 43.9 66.1% 50.2%;
 	--accent-foreground: 213.8 60% 15.7%;
 	--destructive: 0 72.2% 50.6%;
@@ -56,6 +57,15 @@
 	--sidebar-accent-foreground: 0 0% 100%;
 	--sidebar-border: 215 30% 28%;
 	--sidebar-ring: 43.9 66.1% 50.2%;
+}
+
+@layer base {
+	body {
+		@apply font-sans bg-background text-foreground antialiased;
+	}
+	h1, h2, h3, h4 {
+		@apply font-heading;
+	}
 }
 
 /* Prevent pull-to-refresh / overscroll reload when scrolling to top (all pages) */
@@ -156,6 +166,7 @@ html {
 	padding: 0 16px;
 	line-height: 1;
 	white-space: nowrap;
+	font-family: var(--font-heading);
 	font-size: 14px;
 	font-weight: 600;
 	flex-shrink: 0;
@@ -327,13 +338,19 @@ body {
 	font-family: var(--font-sans);
 	font-size: 15px;
 	line-height: 1.55;
-	color: #102540;
-	background-color: #f5f7fb;
+	color: hsl(var(--foreground));
+	background-color: hsl(var(--background));
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4 {
+	font-family: var(--font-heading);
+	color: hsl(var(--foreground));
+	letter-spacing: -0.015em;
+}
+
+h5, h6 {
 	font-family: var(--font-sans);
-	color: #102540;
+	color: hsl(var(--foreground));
 	letter-spacing: -0.015em;
 }
 
@@ -373,7 +390,12 @@ h1, h2, h3, h4, h5, h6 {
 }
 .admin-sider .ant-menu-item-selected .ant-menu-title-content {
   color: var(--brand) !important;
-  font-weight: 600;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+.admin-sider .ant-menu-submenu-selected > .ant-menu-submenu-title .ant-menu-title-content {
+  font-family: var(--font-heading);
+  font-weight: 700;
 }
 .admin-sider .ant-menu-item {
   position: relative;
@@ -1203,7 +1225,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .modern-sider .ant-menu-item-selected a {
   color: #1d4ed8 !important;
-  font-weight: 600;
+  font-family: var(--font-heading);
+  font-weight: 700;
 }
 
 /* Submenu arrow */
@@ -1508,9 +1531,11 @@ ul.formula-variables-list li strong {
   letter-spacing: -0.03em;
 }
 .milven-admin-ui {
-  background:
-    radial-gradient(circle at 100% 0%, rgba(212, 167, 44, 0.06), transparent 28rem),
-    linear-gradient(180deg, #f8fafc 0%, #f4f7fb 100%);
+  background: hsl(var(--background));
+}
+.milven-admin-ui .page-header {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
 }
 .ant-table-wrapper .ant-table-thead > tr > th {
   background: #f8fafc !important;
@@ -1582,7 +1607,7 @@ ul.formula-variables-list li strong {
 }
 .student-sider .ant-menu-item-selected .ant-menu-title-content,
 .admin-sider .ant-menu-item-selected .ant-menu-title-content {
-  font-weight: 600;
+  font-weight: 700;
 }
 .ant-btn {
   font-family: var(--font-sans);

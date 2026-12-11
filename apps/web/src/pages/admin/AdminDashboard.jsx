@@ -61,7 +61,7 @@ const QuickActionCard = ({ to, icon, title, subtitle, gradient }) => (
           {React.cloneElement(icon, { style: { fontSize: 24, color: '#fff' } })}
         </div>
         <div>
-          <Typography.Text style={{ color: '#fff', fontSize: 16, fontWeight: 600, display: 'block' }}>
+          <Typography.Text className="font-heading font-bold" style={{ color: '#fff', fontSize: 16, fontWeight: 700, display: 'block' }}>
             {title}
           </Typography.Text>
           <Typography.Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13 }}>

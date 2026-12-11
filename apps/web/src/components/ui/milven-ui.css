@@ -18,8 +18,8 @@
 	padding: 18px 20px;
 	border: 1px solid var(--milven-ui-border, #e2e8f0);
 	border-radius: 16px;
-	background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
-	box-shadow: 0 1px 4px rgba(16, 36, 62, 0.03);
+	background: hsl(var(--card));
+	box-shadow: 0 1px 3px rgba(16, 36, 62, 0.03);
 }
 
 .milven-page-header-main {
@@ -49,26 +49,27 @@
 .milven-page-header-eyebrow {
 	margin-bottom: 3px;
 	color: #b7791f;
+	font-family: var(--font-heading);
 	font-size: 10px;
-	font-weight: 800;
-	letter-spacing: 1.4px;
+	font-weight: 700;
+	letter-spacing: 0.18em;
 	text-transform: uppercase;
 }
 
 .milven-page-header-title {
 	margin: 0;
 	color: var(--milven-ui-navy, #102540);
-	font-family: var(--font-sans);
+	font-family: var(--font-heading);
 	font-size: clamp(22px, 2.4vw, 28px);
-	font-weight: 600;
+	font-weight: 800;
 	line-height: 1.25;
-	letter-spacing: -0.015em;
+	letter-spacing: -0.025em;
 	overflow-wrap: anywhere;
 }
 
 .milven-page-header-subtitle {
 	margin: 4px 0 0;
-	color: var(--milven-ui-muted, #64748b);
+	color: hsl(var(--muted-foreground));
 	font-size: 13px;
 	line-height: 1.5;
 }
@@ -86,8 +87,8 @@
 	overflow: hidden;
 	border: 1px solid var(--milven-ui-border, #e2e8f0);
 	border-radius: 16px;
-	background: #fff;
-	box-shadow: 0 2px 8px rgba(16, 36, 62, 0.04);
+	background: hsl(var(--card));
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 	transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
@@ -111,7 +112,7 @@
 }
 
 .milven-metric-label {
-	color: var(--milven-ui-muted, #64748b);
+	color: hsl(var(--muted-foreground));
 	font-size: 12px;
 	font-weight: 600;
 	line-height: 1.35;
@@ -128,7 +129,7 @@
 
 .milven-metric-suffix {
 	margin-left: 3px;
-	color: var(--milven-ui-muted, #64748b);
+	color: hsl(var(--muted-foreground));
 	font-size: 14px;
 	font-weight: 600;
 }
@@ -313,7 +314,7 @@
 	gap: 12px;
 	margin: 2px 0 14px;
 	padding-bottom: 10px;
-	border-bottom: 1px solid #e2e8f0;
+	border-bottom: 1px solid #DCE3EC;
 }
 
 .milven-section-header::before {

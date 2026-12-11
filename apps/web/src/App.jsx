@@ -170,9 +170,9 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 				zIndex: 1000,
 				width: '100%'
 			}}
-			className={`milven-global-header ${scrolled ? 'bg-white/95 shadow-[0_6px_20px_rgba(16,37,64,0.10)]' : 'bg-white/90'} backdrop-blur supports-[backdrop-filter]:bg-white/70 border-b border-gray-100 transition-all duration-300`}
+			className={`milven-global-header bg-white ${scrolled ? 'shadow-[0_6px_20px_rgba(16,37,64,0.10)]' : ''} border-b border-border transition-all duration-300`}
 		>
-			<Link to="/" className="milven-header-logo" aria-label={`${brandName} home`}>
+			<Link to="/" className="milven-header-logo font-heading" aria-label={`${brandName} home`}>
 				<motion.img
 					src={logoUrl}
 					alt={brandName}
@@ -281,7 +281,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 							aria-label="Get Mobile App"
 							icon={<Smartphone size={18} />}
 							onClick={() => setMobileAppModalOpen(true)}
-							className="milven-app-button flex items-center gap-2 rounded-lg font-medium border-0 text-white transition-all"
+							className="milven-app-button flex items-center gap-2 rounded-lg font-medium border-0 text-white transition-all font-heading"
 							style={{
 								borderRadius: 8,
 								background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 30%, #6366f1 65%, #8b5cf6 100%)',
