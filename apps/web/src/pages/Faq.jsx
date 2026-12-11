@@ -1,8 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { Card, Collapse, Typography, Empty, Row, Col } from 'antd';
-import { QuestionCircleOutlined, CustomerServiceOutlined } from '@ant-design/icons';
-import { api } from '../lib/api';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import {
+	BookOpen,
+	CreditCard,
+	FileText,
+	GraduationCap,
+	Headset,
+	HelpCircle,
+	Mail,
+	Minus,
+	Plus,
+	Search,
+	SearchX,
+	Wrench,
+	X
+} from 'lucide-react';
+import { api } from '../lib/api';
+import { useSettings } from '../contexts/SettingsContext.jsx';
+import { Input } from '@/components/ui/input';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 const DOCUMENT_FAQS = [
 	{
@@ -195,6 +214,91 @@ const DOCUMENT_FAQS = [
 	}
 ];
 
+const CATEGORY_FILTERS = [
+	{ value: 'all', label: 'All Questions' },
+	{ value: 'General', label: 'General' },
+	{ value: 'CFA Courses', label: 'CFA Courses' },
+	{ value: 'Study Materials', label: 'Study Materials' },
+	{ value: 'Exams & Practice', label: 'Exams & Practice' },
+	{ value: 'Subscriptions & Payments', label: 'Subscriptions & Payments' },
+	{ value: 'Technical Support', label: 'Technical Support' }
+];
+
+const CATEGORY_META = {
+	General: { icon: HelpCircle, tone: 'border-[#fef3c7] bg-[#fffbeb] text-[#a16207]' },
+	'CFA Courses': { icon: GraduationCap, tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
+	'Study Materials': { icon: BookOpen, tone: 'border-[#ede9fe] bg-[#f5f3ff] text-[#7c3aed]' },
+	'Exams & Practice': { icon: FileText, tone: 'border-[#ffedd5] bg-[#fff7ed] text-[#c2410c]' },
+	'Subscriptions & Payments': { icon: CreditCard, tone: 'border-[#dcfce7] bg-[#f0fdf4] text-[#15803d]' },
+	'Technical Support': { icon: Wrench, tone: 'border-[#e2e8f0] bg-[#f8fafc] text-[#475569]' }
+};
+
+const CATEGORY_OVERRIDES = {
+	"What is the Milven Consulting CFA Student System?": "General",
+	"Who can use the system?": "General",
+	"What resources are available?": "General",
+	"Does the system cover all three CFA levels?": "General",
+	"Is the system a replacement for the CFA Institute curriculum?": "General",
+	"Does Milven Consulting guarantee that I will pass?": "General",
+	"How do I know which level's materials to use?": "CFA Courses",
+	"How are the materials organized?": "Study Materials",
+	"What are the volumes?": "Study Materials",
+	"What are the summary notes for?": "Study Materials",
+	"What are the slides for?": "Study Materials",
+	"What is the formula book?": "Study Materials",
+	"How should I use the practice questions?": "Exams & Practice",
+	"How should I use the mock exams?": "Exams & Practice",
+	"Should I start with questions or study notes?": "Exams & Practice",
+	"Do the materials follow the current CFA curriculum?": "CFA Courses",
+	"Can I use materials for a different CFA level?": "CFA Courses",
+	"How do I access the system?": "Technical Support",
+	"I have not received my login details. What should I do?": "Technical Support",
+	"I forgot my password. How do I reset it?": "Technical Support",
+	"My password reset link is not working. What can I do?": "Technical Support",
+	"Can I use the system on my phone or tablet?": "Technical Support",
+	"Can I use the system on more than one device?": "Technical Support",
+	"Can I share my account with another student?": "Technical Support",
+	"A page or resource is not loading. What should I do?": "Technical Support",
+	"I can sign in, but I cannot see my materials. What should I do?": "Technical Support",
+	"A file will not open or download. How can I fix this?": "Technical Support",
+	"The system is slow or keeps signing me out. What can I try?": "Technical Support",
+	"How do I report an error in a question or answer?": "Exams & Practice",
+	"How do I subscribe or purchase access?": "Subscriptions & Payments",
+	"How much does access cost?": "Subscriptions & Payments",
+	"What payment methods are accepted?": "Subscriptions & Payments",
+	"When will my access be activated after payment?": "Subscriptions & Payments",
+	"How long does access last?": "Subscriptions & Payments",
+	"Can I upgrade or change my CFA level after purchasing?": "Subscriptions & Payments",
+	"Can I cancel my purchase or request a refund?": "Subscriptions & Payments",
+	"I paid, but I have not received access. What should I do?": "Subscriptions & Payments",
+	"Can I download or print the materials?": "Study Materials",
+	"Can I copy, share or resell the materials?": "Study Materials",
+	"How should I plan my study using the system?": "General",
+	"How often should I practise questions?": "Exams & Practice",
+	"What should I do if I score poorly on a mock exam?": "Exams & Practice",
+	"Does the system include official CFA exam questions?": "Exams & Practice",
+	"Does the system register me for the CFA exam?": "CFA Courses",
+	"Can Milven advise me on exam registration or exam-day rules?": "CFA Courses",
+	"What information should I include when contacting support?": "Technical Support",
+	"How long does support take to respond?": "Technical Support"
+};
+
+const CATEGORY_KEYWORDS = [
+	{ category: 'Subscriptions & Payments', keywords: ['subscribe', 'purchase', 'payment', 'cost', 'refund', 'activation', 'access last', 'upgrade'] },
+	{ category: 'Technical Support', keywords: ['login', 'password', 'access the system', 'phone or tablet', 'device', 'not loading', 'cannot see my materials', 'file will not open', 'slow', 'signing me out', 'contacting support', 'support take'] },
+	{ category: 'Exams & Practice', keywords: ['practice questions', 'mock exam', 'official cfa exam questions', 'report an error in a question'] },
+	{ category: 'Study Materials', keywords: ['volumes', 'summary notes', 'slides', 'formula book', 'download or print', 'copy, share or resell', 'materials organized'] },
+	{ category: 'CFA Courses', keywords: ['which level', 'different cfa level', 'current cfa curriculum', 'register me for the cfa exam', 'exam registration', 'exam-day rules'] }
+];
+
+function categorizeFaq(item) {
+	const question = String(item?.question || '').trim();
+	if (CATEGORY_OVERRIDES[question]) return CATEGORY_OVERRIDES[question];
+	const text = `${question} ${item?.answer || ''}`.toLowerCase();
+	const match = CATEGORY_KEYWORDS.find((rule) => rule.keywords.some((keyword) => text.includes(keyword)));
+	return match?.category || 'General';
+}
+
 function mergeFaqs(documentFaqs, apiFaqs) {
 	const seen = new Set();
 	return [...documentFaqs, ...apiFaqs].reduce((items, item) => {
@@ -203,130 +307,309 @@ function mergeFaqs(documentFaqs, apiFaqs) {
 		const key = question.toLowerCase().replace(/\s+/g, ' ');
 		if (seen.has(key)) return items;
 		seen.add(key);
-		items.push({ question, answer: String(item?.answer || '') });
+		items.push({
+			question,
+			answer: String(item?.answer || ''),
+			category: item?.category || categorizeFaq(item)
+		});
 		return items;
 	}, []);
+}
+
+function escapeRegExp(value) {
+	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightText(text, tokens) {
+	if (!tokens.length) return text;
+	const pattern = new RegExp(`(${tokens.map(escapeRegExp).join('|')})`, 'gi');
+	return text.split(pattern).map((part, index) => {
+		const isMatch = tokens.some((token) => token.toLowerCase() === part.toLowerCase());
+		return isMatch ? (
+			<mark key={index} className="rounded-[3px] bg-[#fef3c7] px-0.5 text-[#102540]">{part}</mark>
+		) : part;
+	});
+}
+
+function FaqItem({ item, tokens, open, onOpenChange }) {
+	const meta = CATEGORY_META[item.category] || CATEGORY_META.General;
+	const Icon = meta.icon;
+
+	return (
+		<Collapsible open={open} onOpenChange={onOpenChange}>
+			<div
+				className={cn(
+					'faq-item rounded-xl border bg-white transition-all duration-200',
+					open ? 'border-[#c7d7ea] shadow-sm' : 'border-border hover:border-[#c7d7ea] hover:shadow-sm'
+				)}
+			>
+				<CollapsibleTrigger asChild>
+					<button type="button" className="flex w-full items-start gap-3 px-4 py-4 text-left sm:gap-3.5 sm:px-5">
+						<span className={cn('mt-0.5 flex h-9 w-9 flex-none items-center justify-center rounded-lg border', meta.tone)}>
+							<Icon className="h-4 w-4" aria-hidden="true" />
+						</span>
+						<span className="min-w-0 flex-1">
+							<span className="block text-[15px] font-semibold leading-snug text-[#102540] sm:text-[16px] md:text-[17px]">
+								{highlightText(item.question, tokens)}
+							</span>
+							<span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94a3b8]">
+								{item.category}
+							</span>
+						</span>
+						<span
+							className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full border border-border bg-[#f8fafc] text-[#102540]"
+							aria-hidden="true"
+						>
+							{open ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+						</span>
+					</button>
+				</CollapsibleTrigger>
+				<CollapsibleContent forceMount asChild>
+					<div
+						className={cn('grid transition-all duration-200 ease-out', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}
+						aria-hidden={!open}
+					>
+						<div className="overflow-hidden">
+							<div className="border-t border-[#eef2f7] px-4 pb-5 pt-4 sm:px-5 sm:pl-[4.4rem]">
+								<p className="max-w-[1000px] text-[15px] leading-[1.7] text-[#475569] md:text-[16px]">
+									{highlightText(item.answer, tokens)}
+								</p>
+							</div>
+						</div>
+					</div>
+				</CollapsibleContent>
+			</div>
+		</Collapsible>
+	);
 }
 
 export function Faq() {
 	const [faq, setFaq] = useState([]);
 	const [loading, setLoading] = useState(true);
+	const [searchQuery, setSearchQuery] = useState('');
+	const [activeCategory, setActiveCategory] = useState('all');
+	const [openItems, setOpenItems] = useState([]);
+	const { settings } = useSettings();
+	const supportEmail = settings?.['system.supportEmail'] || 'support@milven.finance';
 
 	useEffect(() => {
 		api.get('/api/settings/faq')
 			.then((res) => setFaq(mergeFaqs(DOCUMENT_FAQS, Array.isArray(res.data?.faq) ? res.data.faq : [])))
-			.catch(() => setFaq(DOCUMENT_FAQS))
+			.catch(() => setFaq(mergeFaqs(DOCUMENT_FAQS, [])))
 			.finally(() => setLoading(false));
 	}, []);
 
+	useEffect(() => {
+		setOpenItems([]);
+	}, [searchQuery, activeCategory]);
+
+	const queryTokens = useMemo(
+		() => searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean),
+		[searchQuery]
+	);
+
+	const searchFiltered = useMemo(() => {
+		if (!queryTokens.length) return faq;
+		return faq.filter((item) => {
+			const text = `${item.question} ${item.answer}`.toLowerCase();
+			return queryTokens.every((token) => text.includes(token));
+		});
+	}, [faq, queryTokens]);
+
+	const categoryCounts = useMemo(() => {
+		const counts = { all: searchFiltered.length };
+		for (const filter of CATEGORY_FILTERS) {
+			if (filter.value === 'all') continue;
+			counts[filter.value] = searchFiltered.filter((item) => item.category === filter.value).length;
+		}
+		return counts;
+	}, [searchFiltered]);
+
+	const filteredFaqs = useMemo(
+		() => (activeCategory === 'all' ? searchFiltered : searchFiltered.filter((item) => item.category === activeCategory)),
+		[searchFiltered, activeCategory]
+	);
+
+	const clearFilters = () => {
+		setSearchQuery('');
+		setActiveCategory('all');
+	};
+
+	const toggleItem = (question) => {
+		setOpenItems((previous) => (
+			previous.includes(question)
+				? previous.filter((item) => item !== question)
+				: [...previous, question]
+		));
+	};
+
 	return (
-		<div className="min-h-screen bg-gray-50/50">
-			{/* Hero */}
+		<div className="min-h-screen bg-background">
 			<section
-				className="relative overflow-hidden rounded-b-2xl px-6 py-14 md:py-16 text-center"
+				className="relative overflow-hidden rounded-b-3xl px-4 pb-12 pt-7 text-center md:pb-14 md:pt-8"
 				style={{
 					background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 50%, #2563eb 100%)',
-					color: '#fff',
-					boxShadow: '0 12px 40px rgba(16, 37, 64, 0.2)'
+					color: '#fff'
 				}}
 			>
+				<div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border border-[#d4a72c]/20" />
+				<div className="pointer-events-none absolute -left-16 bottom-0 h-48 w-48 rounded-full bg-[#d4a72c]/10 blur-3xl" />
 				<motion.div
-					initial={{ opacity: 0, y: 16 }}
+					initial={{ opacity: 0, y: 10 }}
 					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.5 }}
-					className="max-w-2xl mx-auto"
+					transition={{ duration: 0.4 }}
+					className="relative mx-auto max-w-4xl"
 				>
-					<div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/15 mb-5">
-						<QuestionCircleOutlined style={{ fontSize: 28 }} />
+					<p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#f2d27a]">
+						<BookOpen className="h-4 w-4" aria-hidden="true" />
+						MILVEN HELP CENTRE
+					</p>
+					<h1
+						className="font-academic-heading mt-2 leading-tight text-white"
+						style={{ fontSize: 'clamp(24px, 4.2vw, 42px)' }}
+					>
+						How can we help you?
+					</h1>
+					<p className="mx-auto mt-2 max-w-2xl text-[14px] leading-6 text-white/80 sm:text-[15px]">
+						Find answers to frequently asked questions about your CFA® preparation.
+					</p>
+					<div className="relative mx-auto mt-4 w-full max-w-2xl">
+						<Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#64748b]" aria-hidden="true" />
+						<Input
+							type="text"
+							value={searchQuery}
+							onChange={(event) => setSearchQuery(event.target.value)}
+							placeholder="Search frequently asked questions..."
+							aria-label="Search frequently asked questions"
+							autoComplete="off"
+							className="h-12 rounded-xl border-0 bg-white pl-12 pr-12 text-[15px] text-[#102540] shadow-[0_12px_30px_-18px_rgba(16,37,64,0.65)] placeholder:text-[#94a3b8] focus-visible:ring-2 focus-visible:ring-[#d4a72c]"
+						/>
+						{searchQuery && (
+							<button
+								type="button"
+								onClick={() => setSearchQuery('')}
+								aria-label="Clear search"
+								className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#64748b] transition-colors hover:bg-[#f1f5f9] hover:text-[#102540]"
+							>
+								<X className="h-4 w-4" />
+							</button>
+						)}
 					</div>
-					<Typography.Title level={1} style={{ color: '#fff', marginBottom: 8, fontWeight: 700 }}>
-						Frequently Asked Questions
-					</Typography.Title>
-					<Typography.Paragraph style={{ color: 'rgba(255,255,255,0.9)', fontSize: 17, marginBottom: 0 }}>
-						Find answers about our CFA® prep courses, study materials, practice exams, and support.
-					</Typography.Paragraph>
 				</motion.div>
 			</section>
 
-			{/* FAQ content */}
-			<section className="max-w-3xl mx-auto px-4 py-12 md:py-16">
-				<Card
-					loading={loading}
-					className="border-0 shadow-lg"
-					style={{ borderRadius: 20 }}
-					styles={{ body: { padding: loading ? 32 : 0 } }}
-				>
-					{faq.length === 0 && !loading ? (
-						<Empty
-							image={Empty.PRESENTED_IMAGE_SIMPLE}
-							description="No FAQs yet."
-							style={{ padding: 48 }}
-						/>
-					) : (
-						<Collapse
-							accordion
-							bordered={false}
-							className="faq-accordion"
-							items={faq.map((item, i) => ({
-								key: String(i),
-								label: (
-									<span className="font-medium text-gray-800" style={{ fontSize: 15 }}>
-										{item.question || 'Question'}
+			<section className="relative z-10 mx-auto -mt-6 w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
+				<div className="faq-categories rounded-2xl border border-border bg-white p-3 shadow-[0_12px_30px_-24px_rgba(16,37,64,0.55)]">
+					<ToggleGroup
+						type="single"
+						value={activeCategory}
+						onValueChange={(value) => value && setActiveCategory(value)}
+						className="flex flex-nowrap items-center justify-start gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
+						aria-label="Filter FAQs by category"
+					>
+						{CATEGORY_FILTERS.map((filter) => {
+							const count = categoryCounts[filter.value] ?? 0;
+							const active = activeCategory === filter.value;
+							return (
+								<ToggleGroupItem
+									key={filter.value}
+									value={filter.value}
+									aria-label={`${filter.label}, ${count} questions`}
+									className={cn(
+										'h-9 flex-none rounded-full border border-transparent px-3.5 text-[12px] font-semibold text-[#475569] transition-colors hover:bg-[#f1f5f9] data-[state=on]:border-[#102540] data-[state=on]:bg-[#102540] data-[state=on]:text-white',
+										active && 'shadow-sm'
+									)}
+								>
+									{filter.label}
+									<span className={cn('ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold', active ? 'bg-white/20 text-white' : 'bg-[#f1f5f9] text-[#64748b]')}>
+										{loading ? '…' : count}
 									</span>
-								),
-								children: (
-									<Typography.Paragraph
-										style={{ margin: 0, color: '#525252', lineHeight: 1.7, fontSize: 15 }}
-									>
-										{item.answer || ''}
-									</Typography.Paragraph>
-								),
-								style: {
-									background: '#fff',
-									borderRadius: 12,
-									marginBottom: 8,
-									border: '1px solid #e5e7eb',
-									overflow: 'hidden'
-								}
-							}))}
-							expandIconPosition="end"
-							style={{ background: 'transparent' }}
-						/>
-					)}
-				</Card>
+								</ToggleGroupItem>
+							);
+						})}
+					</ToggleGroup>
+				</div>
 			</section>
 
-			{/* Contact CTA */}
-			<section className="max-w-3xl mx-auto px-4 pb-20">
-				<Card
-					className="border-0 shadow-md"
-					style={{
-						borderRadius: 16,
-						background: 'linear-gradient(135deg, #f0f7ff 0%, #e6f4ff 100%)',
-						border: '1px solid #91caff'
-					}}
-					styles={{ body: { padding: 24 } }}
-				>
-					<Row gutter={16} align="middle">
-						<Col flex="none">
-							<div
-								className="inline-flex items-center justify-center w-12 h-12 rounded-xl"
-								style={{ background: '#102540', color: '#fff' }}
-							>
-								<CustomerServiceOutlined style={{ fontSize: 22 }} />
+			<section className="mx-auto mt-8 w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
+				<div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DCE3EC] pb-4">
+					<div>
+						<p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#a16207]">FAQ</p>
+						<h2 className="font-academic-heading text-2xl text-[#102540] md:text-3xl">Frequently Asked Questions</h2>
+					</div>
+					<span className="faq-count rounded-full bg-[#eff6ff] px-3 py-1.5 text-xs font-semibold text-[#1d4ed8]">
+						{loading ? 'Loading…' : `${filteredFaqs.length} question${filteredFaqs.length === 1 ? '' : 's'}`}
+					</span>
+				</div>
+				<span className="sr-only" aria-live="polite">
+					{loading ? 'Loading FAQs' : `${filteredFaqs.length} questions match your filters`}
+				</span>
+				<div className="mt-4 space-y-2.5">
+					{loading ? (
+						Array.from({ length: 5 }).map((_, index) => (
+							<div key={index} className="rounded-xl border border-border bg-white p-4">
+								<Skeleton className="h-5 w-2/3" />
+								<Skeleton className="mt-2 h-4 w-1/3" />
 							</div>
-						</Col>
-						<Col flex="auto">
-							<Typography.Title level={5} style={{ margin: 0, color: '#102540' }}>
-								Still have questions?
-							</Typography.Title>
-							<Typography.Text type="secondary">
-								Contact support for help with your account, courses, or certificates.
-							</Typography.Text>
-						</Col>
-					</Row>
-				</Card>
+						))
+					) : filteredFaqs.length === 0 ? (
+						<div className="faq-empty rounded-2xl border border-dashed border-[#cbd5e1] bg-white px-6 py-14 text-center">
+							<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#f1f5f9] text-[#64748b]">
+								<SearchX className="h-6 w-6" aria-hidden="true" />
+							</div>
+							<h3 className="mt-3 text-lg font-semibold text-[#102540]">No questions found</h3>
+							<p className="mx-auto mt-1 max-w-md text-sm text-[#64748b]">
+								Try a different search term or clear your filters to see all questions.
+							</p>
+							<button
+								type="button"
+								onClick={clearFilters}
+								className="mt-5 inline-flex h-9 items-center justify-center rounded-full bg-[#102540] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1b3a5b]"
+							>
+								Clear Filters
+							</button>
+						</div>
+					) : (
+						filteredFaqs.map((item) => (
+							<FaqItem
+								key={item.question}
+								item={item}
+								tokens={queryTokens}
+								open={openItems.includes(item.question)}
+								onOpenChange={() => toggleItem(item.question)}
+							/>
+						))
+					)}
+				</div>
+			</section>
+
+			<section className="faq-support mx-auto mt-12 w-full max-w-[1280px] px-4 pb-20 sm:px-6 lg:px-8">
+				<div
+					className="relative overflow-hidden rounded-2xl px-6 py-8 md:px-10"
+					style={{ background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 60%, #2563eb 100%)' }}
+				>
+					<div className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full border border-[#d4a72c]/25" />
+					<div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+						<div className="flex items-start gap-4">
+							<span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-white/10 text-[#f2d27a]">
+								<Headset className="h-6 w-6" aria-hidden="true" />
+							</span>
+							<div>
+								<h2 className="font-academic-heading text-2xl text-white">Still have questions?</h2>
+								<p className="mt-1 text-sm text-white/75">Our support team is here to help.</p>
+							</div>
+						</div>
+						<a
+							href={`mailto:${supportEmail}`}
+							className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#102540] shadow-sm transition-colors hover:bg-[#f8fafc]"
+						>
+							<Mail className="h-4 w-4" aria-hidden="true" />
+							Contact Support
+						</a>
+					</div>
+				</div>
 			</section>
 		</div>
 	);
 }
+
