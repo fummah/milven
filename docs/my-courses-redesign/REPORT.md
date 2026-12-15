@@ -39,8 +39,9 @@ Explore Other Courses displays the two remaining accessible courses from actual 
 
 ### Header and page structure
 
-- Compact navy gradient header with gold accent line, 44px graduation icon, gold `YOUR LEARNING JOURNEY` eyebrow, Source Serif 4 `My Courses` heading and the required supporting description.
-- Header height: **96.9px desktop**, **92.6px tablet**, **104.2px mobile** (within the 85–105px desktop target).
+- Compact navy gradient header with gold accent line, 44px gold `LineChart` icon, gold `YOUR LEARNING JOURNEY` eyebrow, Source Serif 4 `My Courses` heading and the required supporting description.
+- Refined header typography spacing: **6px** eyebrow-to-title gap, **8px** title-to-subtitle gap, title line-height **1.15**, subtitle line-height **1.45**, and modest **16px** desktop / **14px** mobile vertical padding.
+- Header height: **112.9px desktop**, **108.3px tablet**, **119.8px mobile** after the spacing refinement.
 - Section spacing: 18px from header to My Learning, 24px between My Learning and Explore Other Courses.
 - No oversized hero or full-width empty containers.
 
@@ -79,7 +80,7 @@ New reusable `MilvenCourseCover` component:
 ### Loading, empty and error states
 
 - Loading uses compact branded skeleton cards rather than an oversized spinner.
-- My Learning empty state: compact academic icon, `Start your learning journey`, supporting message and `Explore Courses` action.
+- My Learning empty state: compact `LineChart` icon, `Start your learning journey`, supporting message and `Explore Courses` action.
 - Search empty state: distinct `No courses match your search` message with clear-search action.
 - API errors use separate compact error panels with Retry buttons; loading, genuine empty and error states are visually and semantically distinct.
 
@@ -96,11 +97,11 @@ Same Chromium browser, same `test3@gmail.com` local data, identical viewport siz
 
 | Viewport | Header height before → after | Before layout | After columns / card width | My Learning cards | Explore cards | Horizontal overflow |
 | --- | ---: | --- | --- | ---: | ---: | --- |
-| 1920×1080 | 122.5 → **96.9px** | White header + 2 list sections | 4 × 360px | 1 | 2 | None |
-| 1440×900 | 122.5 → **96.9px** | White header + 2 list sections | 3 × 342px | 1 | 2 | None |
-| 1366×768 | 122.5 → **96.9px** | White header + 2 list sections | 3 × 317px | 1 | 2 | None |
-| 768×1024 | 115 → **92.6px** | White header + list rows | 2 × 339px | 1 | 2 | None |
-| 390×844 | 109 → **104.2px** | Stacked list rows | 1 × 342px | 1 | 2 | None |
+| 1920×1080 | 122.5 → **112.9px** | White header + 2 list sections | 4 × 360px | 1 | 2 | None |
+| 1440×900 | 122.5 → **112.9px** | White header + 2 list sections | 3 × 342px | 1 | 2 | None |
+| 1366×768 | 122.5 → **112.9px** | White header + 2 list sections | 3 × 317px | 1 | 2 | None |
+| 768×1024 | 115 → **108.3px** | White header + list rows | 2 × 339px | 1 | 2 | None |
+| 390×844 | 109 → **119.8px** | Stacked list rows | 1 × 342px | 1 | 2 | None |
 
 Control/content audit before → after:
 
@@ -145,14 +146,20 @@ Full-page captures:
 
 Raw metrics and interaction results: `before-metrics.json`, `after-metrics.json`.
 
+Header-spacing and `LineChart` icon refinement before/after captures and raw metrics: `header-refinement/`.
+
 ## Code and verification
 
-New/changed files:
+Changed files:
 
 - `apps/web/src/components/courses/MilvenCourseCover.jsx`
 - `apps/web/src/components/courses/milven-course-cover.css`
+- `apps/web/src/components/resources/StudentResourceSidebar.jsx`
 - `apps/web/src/lib/studentCourses.js`
+- `apps/web/src/pages/Faq.jsx`
 - `apps/web/src/pages/student/StudentCourses.jsx`
+- `apps/web/src/pages/student/StudentDashboard.jsx`
+- `apps/web/src/pages/student/StudentExams.jsx`
 - `apps/web/src/pages/student/student-courses.css`
 - `apps/web/test/myCoursesRedesign.test.mjs`
 - `apps/web/test/studentPortalCompact.test.mjs` (updated My Courses wrapper expectation)
@@ -167,6 +174,6 @@ Tests cover:
 - Level theme mapping and Milven cover assets/illustrations.
 - Header/section copy, search, empty states, card links, removed controls, preserved checkout/enrolment/search logic and responsive density rules.
 
-- Frontend tests: **126 passed**
+- Frontend tests: **127 passed**
 - Production build: **passed**
 - Deployed through the existing frontend-only CI/CD workflow.

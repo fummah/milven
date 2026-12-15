@@ -4,7 +4,7 @@ import { FileTextOutlined, PlusOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { ArrowUpRight, BookOpenCheck, CalendarDays, CheckCircle2, Clock3, GraduationCap, LayoutGrid, Loader2, Play, Plus, RotateCcw, Search, Sparkles, Timer, Trash2, TrendingUp, Trophy, XCircle } from 'lucide-react';
+import { ArrowUpRight, BookOpenCheck, CalendarDays, CheckCircle2, Clock3, LayoutGrid, LineChart, Loader2, Play, Plus, RotateCcw, Search, Sparkles, Timer, Trash2, TrendingUp, Trophy, XCircle } from 'lucide-react';
 import { Badge } from '../../components/ui/badge';
 import { Button as UiButton } from '../../components/ui/button';
 import { Card as UiCard } from '../../components/ui/card';
@@ -567,7 +567,7 @@ export function StudentExams() {
           <div className="premium-hero-orbit premium-hero-orbit-one" />
           <div className="premium-hero-orbit premium-hero-orbit-two" />
           <div className="premium-hero-seal">
-            <GraduationCap className="h-9 w-9" />
+            <LineChart className="h-9 w-9" />
           </div>
           <div className="premium-hero-float premium-hero-float-top">
             <TrendingUp className="h-4 w-4" />

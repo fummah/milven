@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import {
 	buildCourseStatusBadges,
 	buildUnifiedCourses,
@@ -15,6 +17,17 @@ const page = read('../src/pages/student/StudentCourses.jsx');
 const pageCss = read('../src/pages/student/student-courses.css');
 const cover = read('../src/components/courses/MilvenCourseCover.jsx');
 const coverCss = read('../src/components/courses/milven-course-cover.css');
+const resourceSidebar = read('../src/components/resources/StudentResourceSidebar.jsx');
+const dashboard = read('../src/pages/student/StudentDashboard.jsx');
+const exams = read('../src/pages/student/StudentExams.jsx');
+const faq = read('../src/pages/Faq.jsx');
+
+function collectSourceFiles(dir) {
+	return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+		const fullPath = join(dir, entry.name);
+		return entry.isDirectory() ? collectSourceFiles(fullPath) : [fullPath];
+	});
+}
 
 test('My Learning unifies enrolled and subscribed records by canonical course ID', () => {
 	const enrolled = [
@@ -133,6 +146,26 @@ test('My Courses header, section copy, search, empty state and card markup match
 	assert.doesNotMatch(page, />\s*Open\s*</);
 });
 
+test('finance-appropriate LineChart icons replace graduation caps across student and course UI', () => {
+	const sourceFiles = collectSourceFiles(fileURLToPath(new URL('../src', import.meta.url)));
+	const remainingGraduationCaps = sourceFiles.filter(file =>
+		/\bGraduationCap\b/.test(readFileSync(file, 'utf8'))
+	);
+	assert.deepEqual(remainingGraduationCaps, []);
+	assert.match(page, /LineChart/);
+	assert.match(page, /<LineChart size=\{22\} \/>/);
+	assert.match(page, /<LineChart size=\{20\} \/>/);
+	assert.doesNotMatch(page, /GraduationCap/);
+	assert.match(resourceSidebar, /LineChart/);
+	assert.doesNotMatch(resourceSidebar, /GraduationCap/);
+	assert.match(dashboard, /LineChart/);
+	assert.doesNotMatch(dashboard, /GraduationCap/);
+	assert.match(exams, /LineChart className="h-9 w-9"/);
+	assert.doesNotMatch(exams, /GraduationCap/);
+	assert.match(faq, /'CFA Courses': \{ icon: LineChart/);
+	assert.doesNotMatch(faq, /GraduationCap/);
+});
+
 test('search and subscription/checkout behaviour is preserved', () => {
 	assert.match(page, /api\.get\('\/api\/learning\/courses\/browse', \{ params: q \? \{ q \} : \{\} \}\)/);
 	assert.match(page, /api\.post\(`\/api\/learning\/courses\/\$\{course\.id\}\/enroll`\)/);
@@ -160,7 +193,11 @@ test('course covers use the existing Milven logo, actual title, navy-gold palett
 });
 
 test('My Courses layout uses balanced spacing, responsive grid and accessible card interactions', () => {
-	assert.match(pageCss, /\.student-courses-header\s*\{[^}]*min-height:\s*88px;[^}]*padding:\s*14px 20px/s);
+	assert.match(pageCss, /\.student-courses-header\s*\{[^}]*min-height:\s*96px;[^}]*padding:\s*16px 20px/s);
+	assert.match(pageCss, /\.student-courses-eyebrow\s*\{[^}]*margin:\s*0 0 6px;/s);
+	assert.match(pageCss, /\.student-courses-title\s*\{[^}]*margin:\s*0 0 8px;[^}]*line-height:\s*1\.15;/s);
+	assert.match(pageCss, /\.student-courses-subtitle\s*\{[^}]*line-height:\s*1\.45;/s);
+	assert.match(pageCss, /@media \(max-width: 767px\)\s*\{[\s\S]*\.student-courses-header\s*\{[^}]*min-height:\s*90px;[^}]*padding:\s*14px;/s);
 	assert.match(pageCss, /\.student-courses-header \+ \.student-courses-section\s*\{[^}]*margin-top:\s*18px/s);
 	assert.match(pageCss, /\.student-courses-section \+ \.student-courses-section\s*\{[^}]*margin-top:\s*24px/s);
 	assert.match(pageCss, /\.student-courses-section-head\s*\{[^}]*margin-bottom:\s*14px/s);

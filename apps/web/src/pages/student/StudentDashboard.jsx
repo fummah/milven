@@ -15,7 +15,7 @@ import { Card as UiCard } from '../../components/ui/card';
 import { Badge as UiBadge } from '../../components/ui/badge';
 import { toast } from 'sonner';
 import {
-  Gauge, Target, Clock3, GraduationCap, BookOpen, CircleHelp, FlaskConical, FunctionSquare,
+  Gauge, Target, Clock3, LineChart, BookOpen, CircleHelp, FlaskConical, FunctionSquare,
   StickyNote, Presentation, Sparkles, CalendarCheck2, ArrowUpRight, Layers3, PlayCircle, FileText
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -421,7 +421,7 @@ export function StudentDashboard() {
               value={analytics?.totalAttempts || 0}
               suffix="submitted"
               hint="Milestone target: 10 exams"
-              icon={<GraduationCap className="h-5 w-5" />}
+              icon={<LineChart className="h-5 w-5" />}
               tone="navy"
               progress={Math.min(100, ((analytics?.totalAttempts || 0) / 10) * 100)}
               footer="Continue learning"

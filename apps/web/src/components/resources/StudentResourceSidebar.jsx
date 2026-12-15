@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button, Skeleton } from 'antd';
 import { CloseOutlined, FolderOutlined } from '@ant-design/icons';
-import { ChevronDown, GraduationCap } from 'lucide-react';
+import { ChevronDown, LineChart } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button as ShadcnButton } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
@@ -99,7 +99,7 @@ export default function StudentResourceSidebar({
 					>
 						<SelectTrigger className="learning-sidebar-course-trigger" aria-label="Select course">
 							<span className="learning-sidebar-course-value">
-								<GraduationCap />
+								<LineChart />
 								<SelectValue placeholder={courses.length ? 'Select Course' : 'No accessible courses'} />
 							</span>
 						</SelectTrigger>

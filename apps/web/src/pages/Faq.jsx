@@ -4,8 +4,8 @@ import {
 	BookOpen,
 	CreditCard,
 	FileText,
-	GraduationCap,
 	Headset,
+	LineChart,
 	HelpCircle,
 	Mail,
 	Minus,
@@ -226,7 +226,7 @@ const CATEGORY_FILTERS = [
 
 const CATEGORY_META = {
 	General: { icon: HelpCircle, tone: 'border-[#fef3c7] bg-[#fffbeb] text-[#a16207]' },
-	'CFA Courses': { icon: GraduationCap, tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
+	'CFA Courses': { icon: LineChart, tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
 	'Study Materials': { icon: BookOpen, tone: 'border-[#ede9fe] bg-[#f5f3ff] text-[#7c3aed]' },
 	'Exams & Practice': { icon: FileText, tone: 'border-[#ffedd5] bg-[#fff7ed] text-[#c2410c]' },
 	'Subscriptions & Payments': { icon: CreditCard, tone: 'border-[#dcfce7] bg-[#f0fdf4] text-[#15803d]' },

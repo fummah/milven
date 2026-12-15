@@ -6,7 +6,7 @@ import {
 	Award,
 	BookOpen,
 	Compass,
-	GraduationCap,
+	LineChart,
 	RefreshCw,
 	Search,
 	X
@@ -315,7 +315,7 @@ export function StudentCourses() {
 		<div className="student-courses-page">
 			<header className="student-courses-header">
 				<div className="student-courses-header-icon" aria-hidden="true">
-					<GraduationCap size={22} />
+					<LineChart size={22} />
 				</div>
 				<div className="student-courses-header-copy">
 					<p className="student-courses-eyebrow">YOUR LEARNING JOURNEY</p>
@@ -351,7 +351,7 @@ export function StudentCourses() {
 				) : unifiedCourses.length === 0 ? (
 					<div className="student-courses-empty">
 						<div className="student-courses-empty-icon" aria-hidden="true">
-							<GraduationCap size={20} />
+							<LineChart size={20} />
 						</div>
 						<div className="student-courses-empty-copy">
 							<h3>Start your learning journey</h3>

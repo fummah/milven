@@ -1,0 +1,797 @@
+{
+  "capturedAt": "2026-12-15T17:35:43.203Z",
+  "base": "http://localhost:5173",
+  "commitUnderTest": "working-tree",
+  "viewports": {
+    "1920x1080": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollHeight": 1238,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "header": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 216.9,
+          "width": 1542,
+          "height": 112.9
+        },
+        "padding": "16px 20px",
+        "minHeight": "96px",
+        "borderRadius": "12px",
+        "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+        "boxShadow": "rgba(16, 37, 64, 0.55) 0px 10px 28px -22px"
+      },
+      "eyebrow": {
+        "marginTop": "0px",
+        "marginBottom": "6px",
+        "padding": "0px",
+        "fontSize": "10.5px",
+        "lineHeight": "13.125px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgb(245, 211, 122)",
+        "text": "YOUR LEARNING JOURNEY",
+        "rect": {
+          "x": 413,
+          "y": 121,
+          "top": 121,
+          "bottom": 134.1,
+          "width": 390.6,
+          "height": 13.1
+        }
+      },
+      "title": {
+        "marginTop": "0px",
+        "marginBottom": "8px",
+        "padding": "0px",
+        "fontSize": "28px",
+        "lineHeight": "32.2px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "text": "My Courses",
+        "rect": {
+          "x": 413,
+          "y": 140.1,
+          "top": 140.1,
+          "bottom": 172.3,
+          "width": 390.6,
+          "height": 32.2
+        }
+      },
+      "subtitle": {
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "padding": "0px",
+        "fontSize": "13.5px",
+        "lineHeight": "19.575px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgba(255, 255, 255, 0.78)",
+        "text": "Access your courses and explore new learning opportunities.",
+        "rect": {
+          "x": 413,
+          "y": 180.3,
+          "top": 180.3,
+          "bottom": 199.9,
+          "width": 390.6,
+          "height": 19.6
+        }
+      },
+      "gaps": {
+        "eyebrowToTitle": 6,
+        "titleToSubtitle": 8
+      },
+      "headerIcon": {
+        "rect": {
+          "x": 355,
+          "y": 138.4,
+          "top": 138.4,
+          "bottom": 182.4,
+          "width": 44,
+          "height": 44
+        },
+        "svgClass": "lucide lucide-chart-line",
+        "svgPathCount": 2,
+        "hasGraduationCap": false
+      },
+      "hasAnyGraduationCapInPage": false,
+      "learningGrid": {
+        "rect": {
+          "x": 334,
+          "y": 280.9,
+          "top": 280.9,
+          "bottom": 571.1,
+          "width": 1542,
+          "height": 290.2
+        },
+        "columns": "360px 360px 360px 360px"
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 334,
+          "y": 656.7,
+          "top": 656.7,
+          "bottom": 1026.3,
+          "width": 1542,
+          "height": 369.7
+        },
+        "columns": "360px 360px 360px 360px"
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 280.9,
+            "top": 280.9,
+            "bottom": 571.1,
+            "width": 360,
+            "height": 290.2
+          },
+          "title": "CFA III",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 656.7,
+            "top": 656.7,
+            "bottom": 1026.3,
+            "width": 360,
+            "height": 369.7
+          },
+          "title": "CFA II"
+        },
+        {
+          "rect": {
+            "x": 712,
+            "y": 656.7,
+            "top": 656.7,
+            "bottom": 1026.3,
+            "width": 360,
+            "height": 369.7
+          },
+          "title": "CFA I"
+        }
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe"
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 1092,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "header": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 216.9,
+          "width": 1062,
+          "height": 112.9
+        },
+        "padding": "16px 20px",
+        "minHeight": "96px",
+        "borderRadius": "12px",
+        "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+        "boxShadow": "rgba(16, 37, 64, 0.55) 0px 10px 28px -22px"
+      },
+      "eyebrow": {
+        "marginTop": "0px",
+        "marginBottom": "6px",
+        "padding": "0px",
+        "fontSize": "10.5px",
+        "lineHeight": "13.125px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgb(245, 211, 122)",
+        "text": "YOUR LEARNING JOURNEY",
+        "rect": {
+          "x": 413,
+          "y": 121,
+          "top": 121,
+          "bottom": 134.1,
+          "width": 390.6,
+          "height": 13.1
+        }
+      },
+      "title": {
+        "marginTop": "0px",
+        "marginBottom": "8px",
+        "padding": "0px",
+        "fontSize": "28px",
+        "lineHeight": "32.2px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "text": "My Courses",
+        "rect": {
+          "x": 413,
+          "y": 140.1,
+          "top": 140.1,
+          "bottom": 172.3,
+          "width": 390.6,
+          "height": 32.2
+        }
+      },
+      "subtitle": {
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "padding": "0px",
+        "fontSize": "13.5px",
+        "lineHeight": "19.575px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgba(255, 255, 255, 0.78)",
+        "text": "Access your courses and explore new learning opportunities.",
+        "rect": {
+          "x": 413,
+          "y": 180.3,
+          "top": 180.3,
+          "bottom": 199.9,
+          "width": 390.6,
+          "height": 19.6
+        }
+      },
+      "gaps": {
+        "eyebrowToTitle": 6,
+        "titleToSubtitle": 8
+      },
+      "headerIcon": {
+        "rect": {
+          "x": 355,
+          "y": 138.4,
+          "top": 138.4,
+          "bottom": 182.4,
+          "width": 44,
+          "height": 44
+        },
+        "svgClass": "lucide lucide-chart-line",
+        "svgPathCount": 2,
+        "hasGraduationCap": false
+      },
+      "hasAnyGraduationCapInPage": false,
+      "learningGrid": {
+        "rect": {
+          "x": 334,
+          "y": 280.9,
+          "top": 280.9,
+          "bottom": 561,
+          "width": 1062,
+          "height": 280.1
+        },
+        "columns": "342px 342px 342px"
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 334,
+          "y": 646.5,
+          "top": 646.5,
+          "bottom": 1006.1,
+          "width": 1062,
+          "height": 359.5
+        },
+        "columns": "342px 342px 342px"
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 280.9,
+            "top": 280.9,
+            "bottom": 561,
+            "width": 342,
+            "height": 280.1
+          },
+          "title": "CFA III",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 646.5,
+            "top": 646.5,
+            "bottom": 1006.1,
+            "width": 342,
+            "height": 359.5
+          },
+          "title": "CFA II"
+        },
+        {
+          "rect": {
+            "x": 694,
+            "y": 646.5,
+            "top": 646.5,
+            "bottom": 1006.1,
+            "width": 342,
+            "height": 359.5
+          },
+          "title": "CFA I"
+        }
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe"
+    },
+    "1366x768": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollHeight": 1091,
+      "scrollWidth": 1366,
+      "horizontalOverflow": false,
+      "header": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 216.9,
+          "width": 988,
+          "height": 112.9
+        },
+        "padding": "16px 20px",
+        "minHeight": "96px",
+        "borderRadius": "12px",
+        "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+        "boxShadow": "rgba(16, 37, 64, 0.55) 0px 10px 28px -22px"
+      },
+      "eyebrow": {
+        "marginTop": "0px",
+        "marginBottom": "6px",
+        "padding": "0px",
+        "fontSize": "10.5px",
+        "lineHeight": "13.125px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgb(245, 211, 122)",
+        "text": "YOUR LEARNING JOURNEY",
+        "rect": {
+          "x": 413,
+          "y": 121,
+          "top": 121,
+          "bottom": 134.1,
+          "width": 390.6,
+          "height": 13.1
+        }
+      },
+      "title": {
+        "marginTop": "0px",
+        "marginBottom": "8px",
+        "padding": "0px",
+        "fontSize": "28px",
+        "lineHeight": "32.2px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "text": "My Courses",
+        "rect": {
+          "x": 413,
+          "y": 140.1,
+          "top": 140.1,
+          "bottom": 172.3,
+          "width": 390.6,
+          "height": 32.2
+        }
+      },
+      "subtitle": {
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "padding": "0px",
+        "fontSize": "13.5px",
+        "lineHeight": "19.575px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgba(255, 255, 255, 0.78)",
+        "text": "Access your courses and explore new learning opportunities.",
+        "rect": {
+          "x": 413,
+          "y": 180.3,
+          "top": 180.3,
+          "bottom": 199.9,
+          "width": 390.6,
+          "height": 19.6
+        }
+      },
+      "gaps": {
+        "eyebrowToTitle": 6,
+        "titleToSubtitle": 8
+      },
+      "headerIcon": {
+        "rect": {
+          "x": 355,
+          "y": 138.4,
+          "top": 138.4,
+          "bottom": 182.4,
+          "width": 44,
+          "height": 44
+        },
+        "svgClass": "lucide lucide-chart-line",
+        "svgPathCount": 2,
+        "hasGraduationCap": false
+      },
+      "hasAnyGraduationCapInPage": false,
+      "learningGrid": {
+        "rect": {
+          "x": 334,
+          "y": 280.9,
+          "top": 280.9,
+          "bottom": 573.9,
+          "width": 988,
+          "height": 293
+        },
+        "columns": "317.328px 317.328px 317.328px"
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 334,
+          "y": 659.5,
+          "top": 659.5,
+          "bottom": 1005.1,
+          "width": 988,
+          "height": 345.7
+        },
+        "columns": "317.328px 317.328px 317.344px"
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 280.9,
+            "top": 280.9,
+            "bottom": 573.9,
+            "width": 317.3,
+            "height": 293
+          },
+          "title": "CFA III",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 659.5,
+            "top": 659.5,
+            "bottom": 1005.1,
+            "width": 317.3,
+            "height": 345.7
+          },
+          "title": "CFA II"
+        },
+        {
+          "rect": {
+            "x": 669.3,
+            "y": 659.5,
+            "top": 659.5,
+            "bottom": 1005.1,
+            "width": 317.3,
+            "height": 345.7
+          },
+          "title": "CFA I"
+        }
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe"
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 1197,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "header": {
+        "rect": {
+          "x": 36,
+          "y": 140,
+          "top": 140,
+          "bottom": 248.3,
+          "width": 696,
+          "height": 108.3
+        },
+        "padding": "16px 20px",
+        "minHeight": "96px",
+        "borderRadius": "12px",
+        "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+        "boxShadow": "rgba(16, 37, 64, 0.55) 0px 10px 28px -22px"
+      },
+      "eyebrow": {
+        "marginTop": "0px",
+        "marginBottom": "6px",
+        "padding": "0px",
+        "fontSize": "10.5px",
+        "lineHeight": "13.125px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgb(245, 211, 122)",
+        "text": "YOUR LEARNING JOURNEY",
+        "rect": {
+          "x": 115,
+          "y": 157,
+          "top": 157,
+          "bottom": 170.1,
+          "width": 390.6,
+          "height": 13.1
+        }
+      },
+      "title": {
+        "marginTop": "0px",
+        "marginBottom": "8px",
+        "padding": "0px",
+        "fontSize": "24px",
+        "lineHeight": "27.6px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "text": "My Courses",
+        "rect": {
+          "x": 115,
+          "y": 176.1,
+          "top": 176.1,
+          "bottom": 203.7,
+          "width": 390.6,
+          "height": 27.6
+        }
+      },
+      "subtitle": {
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "padding": "0px",
+        "fontSize": "13.5px",
+        "lineHeight": "19.575px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgba(255, 255, 255, 0.78)",
+        "text": "Access your courses and explore new learning opportunities.",
+        "rect": {
+          "x": 115,
+          "y": 211.7,
+          "top": 211.7,
+          "bottom": 231.3,
+          "width": 390.6,
+          "height": 19.6
+        }
+      },
+      "gaps": {
+        "eyebrowToTitle": 6,
+        "titleToSubtitle": 8
+      },
+      "headerIcon": {
+        "rect": {
+          "x": 57,
+          "y": 172.1,
+          "top": 172.1,
+          "bottom": 216.1,
+          "width": 44,
+          "height": 44
+        },
+        "svgClass": "lucide lucide-chart-line",
+        "svgPathCount": 2,
+        "hasGraduationCap": false
+      },
+      "hasAnyGraduationCapInPage": false,
+      "learningGrid": {
+        "rect": {
+          "x": 36,
+          "y": 312.3,
+          "top": 312.3,
+          "bottom": 617.5,
+          "width": 696,
+          "height": 305.3
+        },
+        "columns": "339px 339px"
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 36,
+          "y": 757.1,
+          "top": 757.1,
+          "bottom": 1115,
+          "width": 696,
+          "height": 357.9
+        },
+        "columns": "339px 339px"
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 36,
+            "y": 312.3,
+            "top": 312.3,
+            "bottom": 617.5,
+            "width": 339,
+            "height": 305.3
+          },
+          "title": "CFA III",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 36,
+            "y": 757.1,
+            "top": 757.1,
+            "bottom": 1115,
+            "width": 339,
+            "height": 357.9
+          },
+          "title": "CFA II"
+        },
+        {
+          "rect": {
+            "x": 393,
+            "y": 757.1,
+            "top": 757.1,
+            "bottom": 1115,
+            "width": 339,
+            "height": 357.9
+          },
+          "title": "CFA I"
+        }
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe"
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 1556,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "header": {
+        "rect": {
+          "x": 24,
+          "y": 128,
+          "top": 128,
+          "bottom": 247.8,
+          "width": 342,
+          "height": 119.8
+        },
+        "padding": "14px",
+        "minHeight": "90px",
+        "borderRadius": "12px",
+        "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+        "boxShadow": "rgba(16, 37, 64, 0.55) 0px 10px 28px -22px"
+      },
+      "eyebrow": {
+        "marginTop": "0px",
+        "marginBottom": "6px",
+        "padding": "0px",
+        "fontSize": "10.5px",
+        "lineHeight": "13.125px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgb(245, 211, 122)",
+        "text": "YOUR LEARNING JOURNEY",
+        "rect": {
+          "x": 88,
+          "y": 143,
+          "top": 143,
+          "bottom": 156.1,
+          "width": 263,
+          "height": 13.1
+        }
+      },
+      "title": {
+        "marginTop": "0px",
+        "marginBottom": "8px",
+        "padding": "0px",
+        "fontSize": "23px",
+        "lineHeight": "26.45px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "text": "My Courses",
+        "rect": {
+          "x": 88,
+          "y": 162.1,
+          "top": 162.1,
+          "bottom": 188.6,
+          "width": 263,
+          "height": 26.4
+        }
+      },
+      "subtitle": {
+        "marginTop": "0px",
+        "marginBottom": "0px",
+        "padding": "0px",
+        "fontSize": "12.5px",
+        "lineHeight": "18.125px",
+        "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+        "color": "rgba(255, 255, 255, 0.78)",
+        "text": "Access your courses and explore new learning opportunities.",
+        "rect": {
+          "x": 88,
+          "y": 196.6,
+          "top": 196.6,
+          "bottom": 232.8,
+          "width": 263,
+          "height": 36.3
+        }
+      },
+      "gaps": {
+        "eyebrowToTitle": 6,
+        "titleToSubtitle": 8
+      },
+      "headerIcon": {
+        "rect": {
+          "x": 39,
+          "y": 168.9,
+          "top": 168.9,
+          "bottom": 206.9,
+          "width": 38,
+          "height": 38
+        },
+        "svgClass": "lucide lucide-chart-line",
+        "svgPathCount": 2,
+        "hasGraduationCap": false
+      },
+      "hasAnyGraduationCapInPage": false,
+      "learningGrid": {
+        "rect": {
+          "x": 24,
+          "y": 311.8,
+          "top": 311.8,
+          "bottom": 591.9,
+          "width": 342,
+          "height": 280.1
+        },
+        "columns": "342px"
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 24,
+          "y": 748.5,
+          "top": 748.5,
+          "bottom": 1485.6,
+          "width": 342,
+          "height": 737.1
+        },
+        "columns": "342px"
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 311.8,
+            "top": 311.8,
+            "bottom": 591.9,
+            "width": 342,
+            "height": 280.1
+          },
+          "title": "CFA III",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 748.5,
+            "top": 748.5,
+            "bottom": 1108.1,
+            "width": 342,
+            "height": 359.5
+          },
+          "title": "CFA II"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 1126.1,
+            "top": 1126.1,
+            "bottom": 1485.6,
+            "width": 342,
+            "height": 359.5
+          },
+          "title": "CFA I"
+        }
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe"
+    }
+  }
+}
