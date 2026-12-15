@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ModuleNotesDrawer } from '../components/ModuleNotesDrawer.jsx';
 import { CompactAnswerGroup } from '../components/exam/CompactAnswerGroup.jsx';
 import { ExamInstructions } from '../components/exam/ExamInstructions.jsx';
+import ScientificCalculator from '../components/exam/ScientificCalculator.jsx';
 
 // Strip leading question numbers like "Question 2:", "Q2.", "Question 12 -", "Q.2:", etc.
 function stripQuestionNumber(text) {
@@ -397,98 +398,6 @@ function ModeSelectionModal({ visible, onSelect, examName }) {
 }
 
 const QUESTIONS_PER_PAGE = 10;
-
-function Calculator({ visible, onClose }) {
-	const [display, setDisplay] = useState('0');
-	const [prev, setPrev] = useState(null);
-	const [op, setOp] = useState(null);
-	const [waitingForOperand, setWaitingForOperand] = useState(false);
-
-	if (!visible) return null;
-
-	const inputDigit = (d) => {
-		if (waitingForOperand) {
-			setDisplay(String(d));
-			setWaitingForOperand(false);
-		} else {
-			setDisplay(display === '0' ? String(d) : display + d);
-		}
-	};
-
-	const inputDot = () => {
-		if (waitingForOperand) {
-			setDisplay('0.');
-			setWaitingForOperand(false);
-		} else if (!display.includes('.')) {
-			setDisplay(display + '.');
-		}
-	};
-
-	const clear = () => {
-		setDisplay('0');
-		setPrev(null);
-		setOp(null);
-		setWaitingForOperand(false);
-	};
-
-	const performOp = (nextOp) => {
-		const input = parseFloat(display);
-		if (prev == null) {
-			setPrev(input);
-		} else if (op) {
-			const result = op === '+' ? prev + input : op === '-' ? prev - input : op === '*' ? prev * input : op === '/' ? prev / input : input;
-			setDisplay(String(result));
-			setPrev(result);
-		}
-		setWaitingForOperand(true);
-		setOp(nextOp);
-	};
-
-	const calculate = () => {
-		if (!op || prev == null) return;
-		const input = parseFloat(display);
-		const result = op === '+' ? prev + input : op === '-' ? prev - input : op === '*' ? prev * input : op === '/' ? prev / input : input;
-		setDisplay(String(result));
-		setPrev(null);
-		setOp(null);
-		setWaitingForOperand(true);
-	};
-
-	const btnClass = "w-12 h-10 rounded-lg font-semibold transition-all hover:scale-105 active:scale-95";
-
-	return (
-		<motion.div
-			initial={{ opacity: 0, y: -10, scale: 0.95 }}
-			animate={{ opacity: 1, y: 0, scale: 1 }}
-			exit={{ opacity: 0, y: -10, scale: 0.95 }}
-			className="exam-calculator-panel"
-		>
-			<Card
-				size="small"
-				className="shadow-2xl border-0"
-				style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #102540 100%)', borderRadius: 16, width: 220 }}
-				styles={{ body: { padding: 12 } }}
-			>
-				<div className="bg-white/10 rounded-lg p-3 mb-3 text-right">
-					<Typography.Text className="text-2xl font-mono text-white">{display}</Typography.Text>
-				</div>
-				<div className="grid grid-cols-4 gap-1.5">
-					<button onClick={clear} className={`${btnClass} bg-red-500/80 text-white col-span-2`}>AC</button>
-					<button onClick={() => performOp('/')} className={`${btnClass} bg-amber-500/80 text-white`}>÷</button>
-					<button onClick={() => performOp('*')} className={`${btnClass} bg-amber-500/80 text-white`}>×</button>
-					{[7,8,9].map(n => <button key={n} onClick={() => inputDigit(n)} className={`${btnClass} bg-white/20 text-white`}>{n}</button>)}
-					<button onClick={() => performOp('-')} className={`${btnClass} bg-amber-500/80 text-white`}>−</button>
-					{[4,5,6].map(n => <button key={n} onClick={() => inputDigit(n)} className={`${btnClass} bg-white/20 text-white`}>{n}</button>)}
-					<button onClick={() => performOp('+')} className={`${btnClass} bg-amber-500/80 text-white`}>+</button>
-					{[1,2,3].map(n => <button key={n} onClick={() => inputDigit(n)} className={`${btnClass} bg-white/20 text-white`}>{n}</button>)}
-					<button onClick={calculate} className={`${btnClass} bg-emerald-500 text-white row-span-2`}>=</button>
-					<button onClick={() => inputDigit(0)} className={`${btnClass} bg-white/20 text-white col-span-2`}>0</button>
-					<button onClick={inputDot} className={`${btnClass} bg-white/20 text-white`}>.</button>
-				</div>
-			</Card>
-		</motion.div>
-	);
-}
 
 function formatRemaining(seconds) {
 	if (seconds == null || seconds < 0) return '0:00';
@@ -1388,7 +1297,7 @@ export function ExamTake() {
 								</motion.button>
 
 								<AnimatePresence>
-									{showCalc && <Calculator visible={showCalc} onClose={() => setShowCalc(false)} />}
+									{showCalc && <ScientificCalculator visible={showCalc} onClose={() => setShowCalc(false)} />}
 								</AnimatePresence>
 							</div>
 						</div>

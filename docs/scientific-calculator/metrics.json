@@ -1,0 +1,400 @@
+{
+  "capturedAt": "2026-12-15T18:54:48.829Z",
+  "layout": {
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "panel": {
+        "x": 1116,
+        "y": 176,
+        "width": 300,
+        "height": 514,
+        "right": 1416,
+        "bottom": 690
+      },
+      "card": {
+        "x": 1116,
+        "y": 176,
+        "width": 300,
+        "height": 514,
+        "right": 1416,
+        "bottom": 690,
+        "scrollHeight": 514,
+        "clientHeight": 514
+      },
+      "withinViewport": true,
+      "horizontalOverflow": false,
+      "buttonCount": 42,
+      "buttonHeights": [
+        32
+      ],
+      "buttonWidths": [
+        138,
+        67
+      ],
+      "gridGap": "4px",
+      "firstButtonGap": 4,
+      "displayHeight": 54,
+      "cardStyle": {
+        "backgroundImage": "linear-gradient(135deg, rgb(30, 58, 95) 0%, rgb(16, 37, 64) 100%)",
+        "borderRadius": "16px"
+      },
+      "buttonColors": {
+        "clear": "rgba(239, 68, 68, 0.8)",
+        "operator": "rgba(245, 158, 11, 0.8)",
+        "equals": "rgb(16, 185, 129)",
+        "number": "rgba(255, 255, 255, 0.2)",
+        "scientific": "rgba(255, 255, 255, 0.1)"
+      }
+    },
+    "1024x768": {
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "panel": {
+        "x": 700,
+        "y": 176,
+        "width": 300,
+        "height": 514,
+        "right": 1000,
+        "bottom": 690
+      },
+      "card": {
+        "x": 700,
+        "y": 176,
+        "width": 300,
+        "height": 514,
+        "right": 1000,
+        "bottom": 690,
+        "scrollHeight": 514,
+        "clientHeight": 514
+      },
+      "withinViewport": true,
+      "horizontalOverflow": false,
+      "buttonCount": 42,
+      "buttonHeights": [
+        32
+      ],
+      "buttonWidths": [
+        138,
+        67
+      ],
+      "gridGap": "4px",
+      "firstButtonGap": 4,
+      "displayHeight": 54,
+      "cardStyle": {
+        "backgroundImage": "linear-gradient(135deg, rgb(30, 58, 95) 0%, rgb(16, 37, 64) 100%)",
+        "borderRadius": "16px"
+      },
+      "buttonColors": {
+        "clear": "rgba(239, 68, 68, 0.8)",
+        "operator": "rgba(245, 158, 11, 0.8)",
+        "equals": "rgb(16, 185, 129)",
+        "number": "rgba(255, 255, 255, 0.2)",
+        "scientific": "rgba(255, 255, 255, 0.1)"
+      }
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "panel": {
+        "x": 444,
+        "y": 176,
+        "width": 300,
+        "height": 514,
+        "right": 744,
+        "bottom": 690
+      },
+      "card": {
+        "x": 444,
+        "y": 176,
+        "width": 300,
+        "height": 514,
+        "right": 744,
+        "bottom": 690,
+        "scrollHeight": 514,
+        "clientHeight": 514
+      },
+      "withinViewport": true,
+      "horizontalOverflow": false,
+      "buttonCount": 42,
+      "buttonHeights": [
+        32
+      ],
+      "buttonWidths": [
+        138,
+        67
+      ],
+      "gridGap": "4px",
+      "firstButtonGap": 4,
+      "displayHeight": 54,
+      "cardStyle": {
+        "backgroundImage": "linear-gradient(135deg, rgb(30, 58, 95) 0%, rgb(16, 37, 64) 100%)",
+        "borderRadius": "16px"
+      },
+      "buttonColors": {
+        "clear": "rgba(239, 68, 68, 0.8)",
+        "operator": "rgba(245, 158, 11, 0.8)",
+        "equals": "rgb(16, 185, 129)",
+        "number": "rgba(255, 255, 255, 0.2)",
+        "scientific": "rgba(255, 255, 255, 0.1)"
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "panel": {
+        "x": 66,
+        "y": 176,
+        "width": 300,
+        "height": 514,
+        "right": 366,
+        "bottom": 690
+      },
+      "card": {
+        "x": 66,
+        "y": 176,
+        "width": 300,
+        "height": 514,
+        "right": 366,
+        "bottom": 690,
+        "scrollHeight": 514,
+        "clientHeight": 514
+      },
+      "withinViewport": true,
+      "horizontalOverflow": false,
+      "buttonCount": 42,
+      "buttonHeights": [
+        32
+      ],
+      "buttonWidths": [
+        138,
+        67
+      ],
+      "gridGap": "4px",
+      "firstButtonGap": 4,
+      "displayHeight": 54,
+      "cardStyle": {
+        "backgroundImage": "linear-gradient(135deg, rgb(30, 58, 95) 0%, rgb(16, 37, 64) 100%)",
+        "borderRadius": "16px"
+      },
+      "buttonColors": {
+        "clear": "rgba(239, 68, 68, 0.8)",
+        "operator": "rgba(245, 158, 11, 0.8)",
+        "equals": "rgb(16, 185, 129)",
+        "number": "rgba(255, 255, 255, 0.2)",
+        "scientific": "rgba(255, 255, 255, 0.1)"
+      }
+    },
+    "390x667": {
+      "viewport": {
+        "width": 390,
+        "height": 667
+      },
+      "panel": {
+        "x": 66,
+        "y": 176,
+        "width": 300,
+        "height": 454,
+        "right": 366,
+        "bottom": 630
+      },
+      "card": {
+        "x": 66,
+        "y": 176,
+        "width": 300,
+        "height": 454,
+        "right": 366,
+        "bottom": 630,
+        "scrollHeight": 454,
+        "clientHeight": 454
+      },
+      "withinViewport": true,
+      "horizontalOverflow": false,
+      "buttonCount": 42,
+      "buttonHeights": [
+        28
+      ],
+      "buttonWidths": [
+        138,
+        67
+      ],
+      "gridGap": "4px",
+      "firstButtonGap": 4,
+      "displayHeight": 46,
+      "cardStyle": {
+        "backgroundImage": "linear-gradient(135deg, rgb(30, 58, 95) 0%, rgb(16, 37, 64) 100%)",
+        "borderRadius": "16px"
+      },
+      "buttonColors": {
+        "clear": "rgba(239, 68, 68, 0.8)",
+        "operator": "rgba(245, 158, 11, 0.8)",
+        "equals": "rgb(16, 185, 129)",
+        "number": "rgba(255, 255, 255, 0.2)",
+        "scientific": "rgba(255, 255, 255, 0.1)"
+      }
+    },
+    "360x640": {
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "panel": {
+        "x": 36,
+        "y": 176,
+        "width": 300,
+        "height": 436,
+        "right": 336,
+        "bottom": 612
+      },
+      "card": {
+        "x": 36,
+        "y": 176,
+        "width": 300,
+        "height": 436,
+        "right": 336,
+        "bottom": 612,
+        "scrollHeight": 454,
+        "clientHeight": 436
+      },
+      "withinViewport": true,
+      "horizontalOverflow": false,
+      "buttonCount": 42,
+      "buttonHeights": [
+        28
+      ],
+      "buttonWidths": [
+        138,
+        67
+      ],
+      "gridGap": "4px",
+      "firstButtonGap": 4,
+      "displayHeight": 46,
+      "cardStyle": {
+        "backgroundImage": "linear-gradient(135deg, rgb(30, 58, 95) 0%, rgb(16, 37, 64) 100%)",
+        "borderRadius": "16px"
+      },
+      "buttonColors": {
+        "clear": "rgba(239, 68, 68, 0.8)",
+        "operator": "rgba(245, 158, 11, 0.8)",
+        "equals": "rgb(16, 185, 129)",
+        "number": "rgba(255, 255, 255, 0.2)",
+        "scientific": "rgba(255, 255, 255, 0.1)"
+      }
+    },
+    "320x568": {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "panel": {
+        "x": 0,
+        "y": 176,
+        "width": 296,
+        "height": 364,
+        "right": 296,
+        "bottom": 540
+      },
+      "card": {
+        "x": 0,
+        "y": 176,
+        "width": 296,
+        "height": 364,
+        "right": 296,
+        "bottom": 540,
+        "scrollHeight": 454,
+        "clientHeight": 364
+      },
+      "withinViewport": true,
+      "horizontalOverflow": false,
+      "buttonCount": 42,
+      "buttonHeights": [
+        28
+      ],
+      "buttonWidths": [
+        136,
+        66
+      ],
+      "gridGap": "4px",
+      "firstButtonGap": 4,
+      "displayHeight": 46,
+      "cardStyle": {
+        "backgroundImage": "linear-gradient(135deg, rgb(30, 58, 95) 0%, rgb(16, 37, 64) 100%)",
+        "borderRadius": "16px"
+      },
+      "buttonColors": {
+        "clear": "rgba(239, 68, 68, 0.8)",
+        "operator": "rgba(245, 158, 11, 0.8)",
+        "equals": "rgb(16, 185, 129)",
+        "number": "rgba(255, 255, 255, 0.2)",
+        "scientific": "rgba(255, 255, 255, 0.1)"
+      }
+    }
+  },
+  "interactions": {
+    "precedence": "14",
+    "parentheses": "20",
+    "nestedParentheses": "24",
+    "decimal": "0.75",
+    "negative": "−3",
+    "sin": "0.5",
+    "cos": "0.5",
+    "tan": "1",
+    "asin": "30",
+    "acos": "60",
+    "atan": "45",
+    "log": "2",
+    "ln": "1",
+    "sqrt": "3",
+    "square": "25",
+    "cube": "8",
+    "power": "8",
+    "tenPower": "1000",
+    "ePower": "2.71828182846",
+    "reciprocal": "0.25",
+    "factorial": "120",
+    "numberThenSqrt": "3",
+    "numberThenSin": "0.5",
+    "numberThenTenPower": "1000",
+    "pi": "3.14159265359",
+    "euler": "2.71828182846",
+    "percent": "0.5",
+    "signToggle": "−5",
+    "ans": "9",
+    "multiStep": {
+      "first": "5",
+      "second": "20"
+    },
+    "backspaceButton": "124",
+    "radians": {
+      "mode": "RAD",
+      "value": "1",
+      "restoredMode": "DEG"
+    },
+    "divideByZero": "Cannot divide by zero",
+    "errorRecovery": "7",
+    "mathError": "Math error",
+    "clear": "0",
+    "keyboardScientificNotation": "1750",
+    "keyboardExpression": "20",
+    "keyboardBackspace": "95",
+    "keyboardNegative": "−3",
+    "ignoredInputKeystroke": {
+      "expression": "2+3",
+      "inputValue": ""
+    },
+    "ansAfterClear": "5",
+    "toggle": {
+      "hidden": true,
+      "reopened": true,
+      "initialDisplay": "0"
+    }
+  }
+}

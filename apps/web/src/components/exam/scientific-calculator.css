@@ -1,0 +1,71 @@
+.exam-calculator-panel .exam-calculator-card {
+	width: 300px;
+	max-width: calc(100vw - 24px);
+	max-height: calc(100vh - var(--milven-global-header-height, 64px) - 140px);
+	max-height: calc(100dvh - var(--milven-global-header-height, 64px) - 140px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.exam-calculator-panel .exam-calculator-display {
+	scrollbar-width: thin;
+}
+
+.exam-calculator-panel .exam-calculator-display-text {
+	line-height: 1.25;
+}
+
+.exam-calculator-panel .exam-calculator-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 4px;
+}
+
+.exam-calculator-panel .exam-calculator-utility-row,
+.exam-calculator-panel .exam-calculator-scientific-keys {
+	margin-bottom: 4px;
+}
+
+.exam-calculator-panel .exam-calc-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-width: 0;
+	height: 32px;
+	padding: 0 2px;
+	border: 0;
+	border-radius: 8px;
+	font-family: inherit;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+	cursor: pointer;
+	touch-action: manipulation;
+	user-select: none;
+}
+
+.exam-calculator-panel .exam-calc-btn--number {
+	font-size: 14px;
+}
+
+.exam-calculator-panel .exam-calc-btn--sci {
+	font-size: 10.5px;
+	letter-spacing: -0.01em;
+}
+
+.exam-calculator-panel .exam-calc-btn:focus-visible {
+	outline: 2px solid #f5d37a;
+	outline-offset: 1px;
+}
+
+@media (max-height: 760px) {
+	.exam-calculator-panel .exam-calculator-display {
+		margin-bottom: 8px;
+		padding: 8px 10px;
+	}
+
+	.exam-calculator-panel .exam-calc-btn {
+		height: 28px;
+	}
+}

@@ -8,6 +8,7 @@ const layout = read('../src/pages/student/StudentLayout.jsx');
 const indexCss = read('../src/index.css');
 const examTake = read('../src/pages/ExamTake.jsx');
 const examSpacing = read('../src/components/exam/exam-spacing.css');
+const scientificCalculator = read('../src/components/exam/ScientificCalculator.jsx');
 
 test('student exam take pages remove duplicate page padding and sit below the global header', () => {
 	assert.match(app, /const isExamTakePage = \/\^\\\/student\\\/\(\?:exam\|exams\\\/take\)\\\/\//);
@@ -97,7 +98,7 @@ test('sticky exam header accounts for the rendered global header height and stac
 	assert.match(examTake, /const header = document\.querySelector\('\.ant-layout-header\.milven-global-header'\);/);
 	assert.match(examTake, /new ResizeObserver\(updateHeaderOffset\)/);
 	assert.match(examTake, /document\.documentElement\.style\.setProperty\('--milven-global-header-height'/);
-	assert.match(examTake, /className="exam-calculator-panel"/);
+	assert.match(scientificCalculator, /className="exam-calculator-panel"/);
 	assert.match(app, /isExamTakePage \? \{ padding: 0, maxWidth: '100%', width: '100%', overflow: 'visible' \}/);
 	assert.match(indexCss, /\.student-portal-content\.student-portal-content-exam\s*\{[^}]*overflow:\s*visible !important;/s);
 });
