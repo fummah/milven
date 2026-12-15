@@ -16,6 +16,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../../lib/api';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
+import { CompactAnswerReview } from '../../components/exam/CompactAnswerGroup.jsx';
 import { AIHelpPanel } from '../../components/AIHelpPanel.jsx';
 import { ModuleNotesDrawer } from '../../components/ModuleNotesDrawer.jsx';
 
@@ -321,26 +322,18 @@ export default function StudentRevision() {
 														key: 'details',
 														label: <span className="text-slate-600 font-medium">View Details & Answer</span>,
 														children: (
-															<div className="space-y-4 pt-2">
-																{q?.options?.map((opt, optIdx) => {
-																	const letters = ['A', 'B', 'C', 'D', 'E'];
-																	return (
-																		<div 
-																			key={opt.id}
-																			className={`p-3 rounded-xl border ${opt.isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200'}`}
-																		>
-																			<div className="flex items-start gap-3">
-																				<span className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs ${opt.isCorrect ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}`}>
-																					{opt.isCorrect ? <CheckCircleOutlined /> : letters[optIdx]}
-																				</span>
-																				<div
-																					className={`prose max-w-none question-preview-content ${opt.isCorrect ? 'text-emerald-700 font-medium' : 'text-slate-600'}`}
-																					dangerouslySetInnerHTML={{ __html: formatProseWithMath(opt.text || '') }}
-																				/>
-																			</div>
-																		</div>
-																	);
-																})}
+															<div className="space-y-3 pt-2">
+																<CompactAnswerReview
+																	options={q?.options || []}
+																	correctId={(q?.options || []).find((option) => option.isCorrect)?.id}
+																	ariaLabel="Revision answer review"
+																	renderOption={(option) => (
+																		<span
+																			className="prose max-w-none question-preview-content"
+																			dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text || '') }}
+																		/>
+																	)}
+																/>
 
 																{q?.workedSolution && (
 																	<div className="p-4 bg-amber-50 rounded-xl border border-amber-200">

@@ -504,3 +504,21 @@
 @media (max-width: 767px) {
   .premium-date-field { width: 100%; min-width: 0; flex: 1 1 100%; }
 }
+
+/* Compact Student Portal practice listing */
+.premium-practice-page { gap: 16px; }
+.premium-practice-hero { padding: 24px 28px; gap: 20px; border-radius: 18px; }
+.premium-practice-hero h1 { font-size: clamp(30px, 3.2vw, 38px); }
+.premium-practice-hero p { margin: 8px 0 14px; font-size: 14px; line-height: 1.55; }
+.premium-practice-stats { gap: 10px; }
+.premium-stat-card { padding: 13px; gap: 10px; border-radius: 14px; }
+.premium-stat-copy strong { font-size: 24px; margin: 2px 0 0; }
+.premium-practice-library { gap: 12px; }
+.premium-library-heading { gap: 12px; }
+.premium-library-heading h2 { font-size: 22px; margin: 1px 0 3px; }
+.premium-library-heading p { font-size: 13px; }
+.premium-exam-controls { padding: 8px; gap: 8px; border-radius: 12px; }
+.premium-exam-grid { gap: 10px; }
+.premium-exam-card { padding: 14px; gap: 11px; border-radius: 14px; }
+.premium-exam-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 15px; }
+.premium-exam-title h3 { font-size: 15px; }

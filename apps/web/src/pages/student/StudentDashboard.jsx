@@ -326,7 +326,7 @@ export function StudentDashboard() {
               </div>
             </div>
             <Typography.Text strong style={{ display: 'block', marginBottom: 12, color: NAVY }}>Top courses to subscribe</Typography.Text>
-            <Row gutter={[16, 16]}>
+            <Row gutter={[12, 12]}>
               {browseCourses.length === 0 && <Col span={24}><Empty description="No courses available to subscribe" /></Col>}
               {browseCourses.map((course) => (
                 <Col xs={24} key={course.id}>
@@ -364,7 +364,7 @@ export function StudentDashboard() {
         </Space>
       ) : (
         /* ──────────── SUBSCRIBED — full dashboard ──────────── */
-        <Space direction="vertical" size={20} style={{ width: '100%' }}>
+        <Space direction="vertical" size={14} style={{ width: '100%' }}>
 
           {/* ── Header ──────────────────────────────────────── */}
           <MilvenPageHeader
@@ -375,7 +375,7 @@ export function StudentDashboard() {
           />
 
           {/* ═══════ ROW 1: KPI cards ═══════ */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <StatCard
               label="Exam Readiness"
               value={`${analytics?.readinessScore || 0}%`}
@@ -430,7 +430,7 @@ export function StudentDashboard() {
           </div>
 
           {/* ═══════ ROW 2: Resume Learning / Target Practice / Milestone+Mock ═══════ */}
-          <Row gutter={[16, 16]}>
+          <Row gutter={[12, 12]}>
             {/* Resume Learning */}
             <Col xs={24} md={8}>
               <Card style={{ borderRadius: 16, height: '100%', border: '1px solid #e5e7eb' }} styles={{ body: { padding: 20 } }}>
@@ -515,7 +515,7 @@ export function StudentDashboard() {
 
             {/* Right column: Next Milestone + Upcoming Mock */}
             <Col xs={24} md={8}>
-              <Space direction="vertical" size={16} style={{ width: '100%' }}>
+              <Space direction="vertical" size={12} style={{ width: '100%' }}>
                 {/* Next Milestone */}
                 <Card style={{
                   borderRadius: 16, border: 'none',
@@ -580,7 +580,7 @@ export function StudentDashboard() {
           </Row>
 
           {/* ═══════ ROW 3: Topic Performance / Performance Trends / Quick Access ═══════ */}
-          <Row gutter={[16, 16]}>
+          <Row gutter={[12, 12]}>
             {/* Topic Performance */}
             <Col xs={24} md={8}>
               <UiCard className="h-full border-border bg-white shadow-milven">

@@ -2,12 +2,13 @@ import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
-import { Card, Button, Typography, Space, message, Switch, InputNumber, Radio, Modal, Drawer, Tag, Divider, Progress, Tooltip, Alert, Collapse } from 'antd';
+import { Card, Button, Typography, Space, message, Switch, InputNumber, Modal, Drawer, Tag, Divider, Progress, Tooltip, Alert, Collapse } from 'antd';
 import { RichTextEditor } from '../components/RichTextEditor.jsx';
 import { AIHelpPanel } from '../components/AIHelpPanel.jsx';
 import { ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, TrophyOutlined, SendOutlined, CalculatorOutlined, BookOutlined, FireOutlined, ThunderboltOutlined, BulbOutlined, FileTextOutlined, PlusOutlined, StarOutlined, ExclamationCircleOutlined, RocketOutlined, SafetyOutlined, EyeOutlined, EyeInvisibleOutlined, LockOutlined, ExperimentOutlined, SnippetsOutlined, InfoCircleOutlined, PauseCircleOutlined } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ModuleNotesDrawer } from '../components/ModuleNotesDrawer.jsx';
+import { CompactAnswerGroup } from '../components/exam/CompactAnswerGroup.jsx';
 
 // Strip leading question numbers like "Question 2:", "Q2.", "Question 12 -", "Q.2:", etc.
 function stripQuestionNumber(text) {
@@ -1858,32 +1859,14 @@ export function ExamTake() {
 																			/>
 																		</div>
 																	) : (
-																		<Radio.Group
-																			value={subAns?.selectedOptionId ?? undefined}
-																			onChange={(e) => onSelectOption(subQ.id, e.target.value)}
-																			className="w-full"
-																		>
-																			<Space direction="vertical" size={12} className="w-full">
-																				{subQ?.options?.map((opt, optIdx) => {
-																					const letters = ['A','B','C','D','E','F'];
-																					return (
-																						<Radio
-																							key={opt.id}
-																							value={opt.id}
-																							className="w-full p-4 rounded-xl border border-slate-200 hover:bg-slate-50"
-																							style={{ display: 'flex', alignItems: 'flex-start' }}
-																						>
-																							<div className="flex items-start gap-3">
-																								<span className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-600">
-																									{letters[optIdx] || optIdx + 1}
-																								</span>
-																								<span className="pt-1 text-slate-700">{opt.text}</span>
-																							</div>
-																						</Radio>
-																					);
-																				})}
-																			</Space>
-																		</Radio.Group>
+																		<CompactAnswerGroup
+																			options={subQ?.options || []}
+																			value={subAns?.selectedOptionId}
+																			onChange={(optionId) => onSelectOption(subQ.id, optionId)}
+																			name={`sub-question-${subQ.id}`}
+																			ariaLabel={`Answer options for sub-question ${subGlobalIdx + 1}`}
+																			renderOption={(option) => <span>{option.text}</span>}
+																		/>
 																	)}
 
 																	<AnimatePresence>
@@ -1968,32 +1951,19 @@ export function ExamTake() {
 														/>
 													</div>
 												) : (
-													<Radio.Group
-														value={ans?.selectedOptionId ?? undefined}
-														onChange={(e) => onSelectOption(q.id, e.target.value)}
-														className="w-full"
-													>
-														<Space direction="vertical" size={12} className="w-full">
-															{q?.options?.map((opt, optIdx) => {
-																const letters = ['A','B','C','D','E','F'];
-																return (
-																	<Radio
-																		key={opt.id}
-																		value={opt.id}
-																		className="w-full p-4 rounded-xl border border-slate-200 hover:bg-slate-50"
-																		style={{ display: 'flex', alignItems: 'flex-start' }}
-																	>
-																		<div className="flex items-start gap-3">
-																			<span className="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm bg-slate-100 text-slate-600">
-																				{letters[optIdx] || optIdx + 1}
-																			</span>
-																			<span className="pt-1 text-slate-700 prose prose-sm max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(opt.text) }} />
-																		</div>
-																	</Radio>
-																);
-															})}
-														</Space>
-													</Radio.Group>
+													<CompactAnswerGroup
+														options={q?.options || []}
+														value={ans?.selectedOptionId}
+														onChange={(optionId) => onSelectOption(q.id, optionId)}
+														name={`question-${q.id}`}
+														ariaLabel={`Answer options for question ${displayNumber}`}
+														renderOption={(option) => (
+															<span
+																className="prose prose-sm max-w-none question-preview-content"
+																dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text) }}
+															/>
+														)}
+													/>
 												)}
 
 												<AnimatePresence>

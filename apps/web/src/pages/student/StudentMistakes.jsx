@@ -16,6 +16,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../../lib/api';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
+import { CompactAnswerGroup, CompactAnswerReview } from '../../components/exam/CompactAnswerGroup.jsx';
 import { AIHelpPanel } from '../../components/AIHelpPanel.jsx';
 import { useNavigate } from 'react-router-dom';
 
@@ -456,60 +457,34 @@ export default function StudentMistakes() {
 								dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.stem || '') }}
 							/>
 
-							<Radio.Group 
-								value={practiceAnswer}
-								onChange={e => !showPracticeResult && handlePracticeAnswer(e.target.value)}
-								className="w-full"
-								disabled={showPracticeResult}
-							>
-								<Space direction="vertical" size={12} className="w-full">
-									{practiceQuestion.options?.map((opt, idx) => {
-										const letters = ['A', 'B', 'C', 'D', 'E'];
-										const isSelected = practiceAnswer === opt.id;
-										const isCorrect = opt.isCorrect;
-										const showAsCorrect = showPracticeResult && isCorrect;
-										const showAsWrong = showPracticeResult && isSelected && !isCorrect;
-
-										return (
-											<Radio
-												key={opt.id}
-												value={opt.id}
-												className={`
-													w-full p-4 rounded-xl border-2 transition-all
-													${showAsCorrect
-														? 'border-emerald-400 bg-emerald-50'
-														: showAsWrong
-															? 'border-red-400 bg-red-50'
-															: isSelected
-																? 'border-blue-400 bg-blue-50'
-																: 'border-slate-200 hover:border-slate-300'
-													}
-												`}
-											>
-												<div className="flex items-center gap-3">
-													<span className={`
-														w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm
-														${showAsCorrect
-															? 'bg-emerald-500 text-white'
-															: showAsWrong
-																? 'bg-red-500 text-white'
-																: isSelected
-																	? 'bg-blue-500 text-white'
-																	: 'bg-slate-100 text-slate-600'
-														}
-													`}>
-														{showAsCorrect ? <CheckCircleOutlined /> : showAsWrong ? <CloseCircleOutlined /> : letters[idx]}
-													</span>
-													<div
-														className={`prose max-w-none question-preview-content ${showAsWrong ? 'text-red-700' : showAsCorrect ? 'text-emerald-700 font-medium' : 'text-slate-700'}`}
-														dangerouslySetInnerHTML={{ __html: formatProseWithMath(opt.text || '') }}
-													/>
-												</div>
-											</Radio>
-										);
-									})}
-								</Space>
-							</Radio.Group>
+							{showPracticeResult ? (
+								<CompactAnswerReview
+									options={practiceQuestion.options || []}
+									selectedId={practiceAnswer}
+									correctId={(practiceQuestion.options || []).find((option) => option.isCorrect)?.id}
+									ariaLabel="Practice answer review"
+									renderOption={(option) => (
+										<span
+											className="prose max-w-none question-preview-content"
+											dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text || '') }}
+										/>
+									)}
+								/>
+							) : (
+								<CompactAnswerGroup
+									options={practiceQuestion.options || []}
+									value={practiceAnswer}
+									onChange={handlePracticeAnswer}
+									name={`practice-question-${practiceQuestion.id}`}
+									ariaLabel="Practice answer options"
+									renderOption={(option) => (
+										<span
+											className="prose max-w-none question-preview-content"
+											dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text || '') }}
+										/>
+									)}
+								/>
+							)}
 
 							{/* Result & Explanation */}
 							{showPracticeResult && (

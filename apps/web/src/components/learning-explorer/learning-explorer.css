@@ -2181,3 +2181,87 @@
 		padding: 12px 13px 14px;
 	}
 }
+
+/* Compact Student Portal resource explorer rhythm */
+.learning-explorer-hero {
+	min-height: 124px;
+	max-height: 142px;
+	margin-bottom: 14px;
+	padding: 16px 24px;
+}
+.learning-explorer-hero.has-actions {
+	min-height: 136px;
+	padding: 18px 24px;
+	gap: 16px;
+}
+.learning-hero-copy h1 {
+	font-size: clamp(25px, 2.6vw, 33px);
+}
+.learning-hero-copy p {
+	margin-top: 5px;
+	font-size: 13.5px;
+}
+.learning-explorer-layout {
+	gap: 14px;
+}
+.learning-resource-grid {
+	gap: 12px;
+}
+.learning-resource-card {
+	border-radius: 13px;
+}
+.learning-resource-card-body {
+	padding: 10px 12px 12px;
+}
+.learning-card-title {
+	margin-top: 3px;
+}
+.learning-card-meta {
+	gap: 6px;
+	margin-top: 7px;
+}
+.learning-stats-grid {
+	gap: 10px;
+	margin-bottom: 12px;
+}
+.learning-stat-card {
+	padding: 11px 12px;
+}
+.learning-stat-value {
+	font-size: 19px;
+}
+.learning-sidebar {
+	padding: 12px;
+	gap: 10px;
+}
+.learning-sidebar-row {
+	min-height: 40px;
+	padding: 6px 8px;
+}
+.learning-sidebar-module {
+	min-height: 36px;
+	padding: 5px 8px;
+}
+.learning-resource-table .ant-table-cell {
+	padding-top: 9px !important;
+	padding-bottom: 9px !important;
+}
+.learning-resource-table .ant-pagination {
+	padding: 8px 12px;
+}
+
+@media (max-width: 767px) {
+	.learning-explorer-hero,
+	.learning-explorer-hero.has-actions {
+		min-height: 0;
+		max-height: none;
+		padding: 14px 16px;
+	}
+	.learning-center-hero {
+		min-height: 0;
+		padding: 14px 16px;
+	}
+	.learning-category-visual {
+		height: 96px;
+	}
+}

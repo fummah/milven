@@ -708,3 +708,54 @@
 	color: inherit;
 	text-decoration: none;
 }
+
+/* Compact Student Portal Learning Center rhythm */
+.learning-center-hero {
+	min-height: 132px;
+	margin-bottom: 14px;
+	padding: 15px 22px;
+	border-radius: 15px;
+}
+.learning-center-hero-copy h1 {
+	font-size: clamp(26px, 2.6vw, 34px);
+}
+.learning-center-hero-copy p {
+	margin-top: 6px;
+	font-size: 13.5px;
+	line-height: 1.5;
+}
+.learning-center-section-head {
+	margin-bottom: 10px;
+}
+.learning-center-section-head h2 {
+	font-size: clamp(19px, 1.9vw, 22px);
+}
+.learning-category-grid {
+	gap: 12px;
+}
+.learning-category-card {
+	border-radius: 14px;
+}
+.learning-category-visual {
+	height: 108px;
+}
+.learning-category-art {
+	height: 100px;
+}
+.learning-category-body {
+	padding: 12px 14px;
+}
+.learning-category-body h3 {
+	font-size: 15px;
+}
+.learning-category-body p {
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+.learning-center-continue {
+	margin-top: 16px;
+	padding: 14px;
+}
+.learning-center-continue-card {
+	padding: 12px 14px;
+}

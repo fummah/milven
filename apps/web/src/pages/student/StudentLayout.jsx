@@ -281,13 +281,13 @@ export default function StudentLayout() {
           </div>
 
           {/* Collapse Toggle Button */}
-          <div style={{ padding: '0 12px', marginBottom: 12 }}>
+          <div style={{ padding: '0 12px', marginBottom: 8 }}>
             <Button 
               type="text" 
               onClick={() => setCollapsed(!collapsed)}
               style={{
                 width: '100%',
-                height: 40,
+                height: 36,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: collapsed ? 'center' : 'flex-start',
@@ -323,9 +323,9 @@ export default function StudentLayout() {
         </Sider>
       )}
       <Layout style={{ marginLeft: siderWidth, minHeight: '100vh', minWidth: 0, transition: 'margin-left 0.2s ease' }}>
-        <Content className="student-portal-content" style={{ padding: isMobile ? 12 : 24, minWidth: 0 }}>
+        <Content className="student-portal-content" style={{ padding: isMobile ? 12 : 18, minWidth: 0 }}>
           {isMobile && (
-            <div style={{ marginBottom: 12 }}>
+            <div style={{ marginBottom: 8 }}>
               <Button 
                 onClick={() => setMobileOpen(true)}
                 icon={<MenuUnfoldOutlined />}

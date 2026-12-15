@@ -73,7 +73,7 @@ export function StatCard({
 				tabIndex={onClick ? 0 : undefined}
 				onClick={onClick}
 				onKeyDown={onClick ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onClick(event); } } : undefined}
-				className="block w-full p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93c5fd]"
+				className="block w-full p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93c5fd]"
 			>
 				<div className="flex items-start justify-between gap-3">
 					<div className="min-w-0">

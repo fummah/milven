@@ -180,7 +180,7 @@ export function StudentCourses() {
   };
 
   return (
-    <Space direction="vertical" size={24} style={{ width: '100%' }}>
+    <Space direction="vertical" size={14} className="student-courses-compact" style={{ width: '100%' }}>
       <MilvenPageHeader
         eyebrow="STUDENT PORTAL"
         title="My Courses"
@@ -209,7 +209,7 @@ export function StudentCourses() {
             <Typography.Text type="secondary">No enrollments yet</Typography.Text>
           </div>
         ) : (
-          <div style={{ padding: '8px 0' }}>
+          <div style={{ padding: '4px 0' }}>
             {enrolled.map((c) => {
               const inProgress = c.enrollmentStatus !== 'COMPLETED';
               return (
@@ -217,7 +217,7 @@ export function StudentCourses() {
                   key={c.courseId}
                   className="modern-list-item"
                   style={{
-                    margin: '8px 16px',
+                    margin: '6px 12px',
                     ...(inProgress && {
                       background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05))',
                       borderLeft: '4px solid #8b5cf6',
@@ -302,7 +302,7 @@ export function StudentCourses() {
         ) : (
           <div style={{ padding: '8px 0' }}>
             {subscribedCourses.map((c) => (
-              <div key={c.id} className="modern-list-item" style={{ margin: '8px 16px' }}>
+              <div key={c.id} className="modern-list-item" style={{ margin: '6px 12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1 }}>
                     <div className="icon-badge-sm icon-badge-green">
@@ -345,7 +345,7 @@ export function StudentCourses() {
             placeholder="Search courses..."
             prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
             allowClear
-            style={{ width: 260, borderRadius: 10 }}
+            style={{ width: 220, borderRadius: 10 }}
             onPressEnter={(e) => {
               setSearchQuery(e.target.value);
               loadBrowseCourses(e.target.value);
@@ -353,7 +353,7 @@ export function StudentCourses() {
           />
         }
         loading={browseLoading}
-        styles={{ body: { padding: 24 } }}
+        styles={{ body: { padding: 16 } }}
       >
         {(() => {
           const enrolledIds = new Set(enrolled.map((c) => c.courseId));
@@ -375,7 +375,7 @@ export function StudentCourses() {
             split
             renderItem={(c) => (
               <List.Item
-                style={{ padding: '12px 0' }}
+                style={{ padding: '8px 0' }}
                 actions={[
                   <Button
                     key="sub"

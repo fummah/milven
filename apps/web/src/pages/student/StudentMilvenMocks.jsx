@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Card, Typography, Tag, Button, Empty, Steps, message } from 'antd';
+import { Card, Typography, Tag, Button, Empty, message } from 'antd';
 import { SolutionOutlined, PlayCircleOutlined, RightOutlined, TrophyOutlined, ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, PauseCircleOutlined, StopOutlined } from '@ant-design/icons';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
 import { Button as UiButton } from '../../components/ui/button';
 import { Card as UiCard } from '../../components/ui/card';
 import { Skeleton } from '../../components/ui/skeleton';
+import { CompactSessionTimeline, CompactScoreStrip } from '../../components/exam/CompactMockSummary.jsx';
 
 const STATUS_CONFIG = {
   PENDING: { label: 'Not Started', color: '#6366f1', bg: '#eef2ff', icon: <ClockCircleOutlined /> },
@@ -93,13 +94,13 @@ export default function StudentMilvenMocks() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <Typography.Title level={2} className="!mb-1 flex items-center gap-3">
-            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center">
-              <SolutionOutlined className="text-white text-lg" />
+          <Typography.Title level={3} className="!mb-1 flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center">
+              <SolutionOutlined className="text-white text-base" />
             </span>
             Milven Mock Exams
           </Typography.Title>
@@ -131,7 +132,7 @@ export default function StudentMilvenMocks() {
 
       {/* Mock Exams List */}
       {loading && mockExams.length === 0 ? (
-        <div className="grid grid-cols-1 gap-5" aria-busy="true" aria-label="Loading mock exams">
+        <div className="grid grid-cols-1 gap-3" aria-busy="true" aria-label="Loading mock exams">
           {[0, 1].map((item) => (
             <UiCard key={item} className="overflow-hidden rounded-2xl border-slate-200 bg-white shadow-md">
               <div className="border-b border-slate-100 p-6">
@@ -156,7 +157,7 @@ export default function StudentMilvenMocks() {
         </div>
       ) : mockExams.length === 0 ? (
         loadError ? null : (
-          <Card className="border-0 shadow-md text-center py-16" style={{ borderRadius: 20 }}>
+          <Card className="border border-slate-200 text-center py-10 shadow-sm" style={{ borderRadius: 12 }}>
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
               description={
@@ -172,7 +173,7 @@ export default function StudentMilvenMocks() {
         )
       ) : (
         <AnimatePresence>
-          <div className="grid grid-cols-1 gap-5">
+          <div className="grid grid-cols-1 gap-3">
             {mockExams.map((mock, idx) => {
               const sc = STATUS_CONFIG[mock.status] || STATUS_CONFIG.PENDING;
               const lvl = mock.course?.level;
@@ -209,19 +210,18 @@ export default function StudentMilvenMocks() {
                   transition={{ delay: idx * 0.05 }}
                 >
                   <Card
-                    className="border-0 shadow-lg overflow-hidden"
-                    style={{ borderRadius: 20 }}
+                    className="overflow-hidden rounded-xl border border-slate-200 shadow-sm"
                     styles={{ body: { padding: 0 } }}
                   >
                     {/* Header bar */}
                     <div
-                      className="px-6 py-4 flex items-center justify-between"
-                      style={{ background: `linear-gradient(135deg, ${sc.color}15, ${sc.color}08)`, borderBottom: `2px solid ${sc.color}20` }}
+                      className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
+                      style={{ background: `linear-gradient(135deg, ${sc.color}12, ${sc.color}06)`, borderBottomColor: `${sc.color}25` }}
                     >
                       <div className="flex items-center gap-3">
                         <span className="text-lg" style={{ color: sc.color }}>{sc.icon}</span>
                         <div>
-                          <Typography.Text strong className="text-base block">{mock.title || mock.course?.name || 'Milven Mock Exam'}</Typography.Text>
+                          <Typography.Text strong className="text-sm block truncate">{mock.title || mock.course?.name || 'Milven Mock Exam'}</Typography.Text>
                           <Typography.Text className="text-xs text-slate-500">
                             {mock.course?.level} · Assigned {new Date(mock.createdAt).toLocaleDateString()}
                             {getScheduledByName(mock) ? ` by ${getScheduledByName(mock)}` : ''}
@@ -229,54 +229,39 @@ export default function StudentMilvenMocks() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <Tag style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #93c5fd', borderRadius: 20, fontWeight: 600 }}>
+                        <Tag className="!m-0 rounded-full px-2 py-0 text-[10px] font-semibold" style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #93c5fd' }}>
                           Milven Mock
                         </Tag>
-                        <Tag style={{ background: sc.bg, color: sc.color, border: `1px solid ${sc.color}40`, borderRadius: 20, fontWeight: 600 }}>
+                        <Tag className="!m-0 rounded-full px-2 py-0 text-[10px] font-semibold" style={{ background: sc.bg, color: sc.color, border: `1px solid ${sc.color}40` }}>
                           {sc.label}
                         </Tag>
                       </div>
                     </div>
 
                     {/* Body */}
-                    <div className="p-6">
+                    <div className={mock.status === 'CANCELLED' ? 'hidden' : 'p-4'}>
                       {/* Session progress stepper */}
-                      <Steps
-                        size="small"
-                        current={currentStep}
-                        status={mock.status === 'CANCELLED' ? 'error' : 'process'}
-                        className="mb-6"
-                        items={[
-                          { title: 'Session 1', description: `${s1Count} ${countLabel} · ${mock.session1Minutes} min` },
-                          { title: 'Break', description: `${mock.breakMinutes} min` },
-                          { title: 'Session 2', description: `${s2Count} ${countLabel} · ${mock.session2Minutes} min` },
-                          { title: 'Results' }
-                        ]}
-                      />
+                      {!['COMPLETED', 'CANCELLED'].includes(mock.status) && (
+                        <CompactSessionTimeline
+                          steps={[
+                            { title: 'S1', description: `${s1Count} ${countLabel} ? ${mock.session1Minutes} min` },
+                            { title: 'Break', description: `${mock.breakMinutes} min` },
+                            { title: 'S2', description: `${s2Count} ${countLabel} ? ${mock.session2Minutes} min` },
+                            { title: 'Results' }
+                          ]}
+                          current={currentStep}
+                        />
+                      )}
 
                       {/* Scores (if completed) */}
                       {mock.status === 'COMPLETED' && (
-                        <div className="grid grid-cols-3 gap-4 mb-6">
-                          <Card size="small" className="text-center" style={{ borderRadius: 12, background: '#f0fdf4', borderColor: '#86efac' }}>
-                            <Typography.Text className="text-xs text-slate-500 block">Session 1</Typography.Text>
-                            <Typography.Title level={4} className="!m-0" style={{ color: '#16a34a' }}>
-                              {mock.session1Score != null ? `${mock.session1Score}%` : '—'}
-                            </Typography.Title>
-                          </Card>
-                          <Card size="small" className="text-center" style={{ borderRadius: 12, background: '#eff6ff', borderColor: '#93c5fd' }}>
-                            <Typography.Text className="text-xs text-slate-500 block">Session 2</Typography.Text>
-                            <Typography.Title level={4} className="!m-0" style={{ color: '#2563eb' }}>
-                              {mock.session2Score != null ? `${mock.session2Score}%` : '—'}
-                            </Typography.Title>
-                          </Card>
-                          <Card size="small" className="text-center" style={{ borderRadius: 12, background: '#fefce8', borderColor: '#fde047' }}>
-                            <Typography.Text className="text-xs text-slate-500 block">Overall</Typography.Text>
-                            <Typography.Title level={4} className="!m-0" style={{ color: '#ca8a04' }}>
-                              <TrophyOutlined className="mr-1" />
-                              {mock.totalScore != null ? `${mock.totalScore}%` : '—'}
-                            </Typography.Title>
-                          </Card>
-                        </div>
+                        <CompactScoreStrip
+                          items={[
+                            { label: 'Session 1', value: mock.session1Score != null ? `${mock.session1Score}%` : '?', tone: 'text-emerald-600' },
+                            { label: 'Session 2', value: mock.session2Score != null ? `${mock.session2Score}%` : '?', tone: 'text-blue-600' },
+                            { label: 'Overall', value: mock.totalScore != null ? `${mock.totalScore}%` : '?', tone: 'text-amber-600' }
+                          ]}
+                        />
                       )}
 
                       {/* Availability window notice */}
@@ -286,14 +271,14 @@ export default function StudentMilvenMocks() {
                         const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
                         const notYet = from && now < from;
                         const expired = until && now > until;
-                        if (notYet) return <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm">Available from <strong>{from.toLocaleString()}</strong></div>;
-                        if (expired) return <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm">This exam expired on <strong>{until.toLocaleString()}</strong></div>;
-                        if (until) return <div className="mb-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-sm">Available until <strong>{until.toLocaleString()}</strong></div>;
+                        if (notYet) return <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">Available from <strong>{from.toLocaleString()}</strong></div>;
+                        if (expired) return <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">This exam expired on <strong>{until.toLocaleString()}</strong></div>;
+                        if (until) return <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700">Available until <strong>{until.toLocaleString()}</strong></div>;
                         return null;
                       })()}
 
                       {/* Action buttons */}
-                      <div className="flex items-center gap-3 flex-wrap">
+                      <div className="flex flex-wrap items-center gap-2">
                         {mock.status === 'PENDING' && (() => {
                           const now = new Date();
                           const from = mock.availableFrom ? new Date(mock.availableFrom) : null;
@@ -301,11 +286,10 @@ export default function StudentMilvenMocks() {
                           const locked = (from && now < from) || (until && now > until);
                           return (
                             <Button
-                              type="primary"
-                              size="large"
+                              type="primary"
                               icon={<PlayCircleOutlined />}
                               onClick={() => startSession(mock.id, 1)}
-                              className="rounded-xl"
+                              className="rounded-lg"
                               style={{ background: locked ? '#94a3b8' : 'linear-gradient(135deg, #3b82f6, #2563eb)' }}
                               disabled={locked}
                             >
@@ -315,11 +299,10 @@ export default function StudentMilvenMocks() {
                         })()}
                         {mock.status === 'BREAK' && (
                           <Button
-                            type="primary"
-                            size="large"
+                            type="primary"
                             icon={<PlayCircleOutlined />}
                             onClick={() => startSession(mock.id, 2)}
-                            className="rounded-xl"
+                            className="rounded-lg"
                             style={{ background: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' }}
                           >
                             Start Session 2
@@ -329,7 +312,7 @@ export default function StudentMilvenMocks() {
                           <Button
                             icon={<RightOutlined />}
                             onClick={() => navigate(`/student/exams/result/${mock.session1Exam.attempts[0].id}`)}
-                            className="rounded-xl"
+                            className="rounded-lg"
                           >
                             Session 1 Results
                           </Button>
@@ -338,7 +321,7 @@ export default function StudentMilvenMocks() {
                           <Button
                             icon={<RightOutlined />}
                             onClick={() => navigate(`/student/exams/result/${mock.session2Exam.attempts[0].id}`)}
-                            className="rounded-xl"
+                            className="rounded-lg"
                           >
                             Session 2 Results
                           </Button>
