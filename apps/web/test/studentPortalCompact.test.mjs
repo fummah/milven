@@ -71,7 +71,7 @@ test('student exam listings use compact cards, timelines and score strips', () =
 test('student dashboard, courses and navigation reduce spacing without scaling or shrinking text controls', () => {
 	assert.match(dashboard, /<Space direction="vertical" size=\{14\}/);
 	assert.match(dashboard, /<Row gutter=\{\[12, 12\]\}>/);
-	assert.match(courses, /<Space direction="vertical" size=\{14\}/);
+	assert.match(courses, /className="student-courses-page"/);
 	assert.match(layout, /padding: isMobile \? 12 : 18/);
 	assert.match(indexCss, /\.student-portal-content\s*\{[^}]*padding:\s*12px !important;/s);
 	assert.match(indexCss, /\.student-sider \.ant-menu-item,[\s\S]*min-height:\s*40px !important;/);

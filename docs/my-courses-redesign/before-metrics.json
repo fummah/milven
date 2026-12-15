@@ -1,0 +1,589 @@
+{
+  "mode": "before",
+  "base": "http://localhost:5173",
+  "capturedAt": "2026-12-15T14:22:01.573Z",
+  "viewports": {
+    "1920x1080": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollHeight": 1238,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 841.8,
+          "width": 1542,
+          "height": 737.8
+        },
+        "style": {
+          "display": "inline-flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 226.5,
+          "width": 1542,
+          "height": 122.5
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "18px 20px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "28px",
+        "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+        "color": "rgb(16, 37, 64)",
+        "rect": {
+          "x": 413,
+          "y": 149,
+          "top": 149,
+          "bottom": 184,
+          "width": 232.9,
+          "height": 35
+        }
+      },
+      "headerSubtitle": {
+        "text": "Your enrolled and subscribed courses",
+        "fontSize": "13px",
+        "color": "rgb(72, 86, 106)"
+      },
+      "headerEyebrow": {
+        "text": "STUDENT PORTAL",
+        "color": "rgb(161, 98, 7)"
+      },
+      "sectionHeadings": [],
+      "learningGrid": null,
+      "exploreGrid": null,
+      "learningCards": [],
+      "exploreCards": [],
+      "allCardCount": 0,
+      "oldRowCount": 2,
+      "buttonTexts": [
+        "Get Mobile App",
+        "Account",
+        "Continue Learning",
+        "Collapse Menu",
+        "Certificate",
+        "Open",
+        "Open",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "",
+      "exploreText": "",
+      "hasOpenButton": true,
+      "hasCertificateButton": true,
+      "hasProgressElement": true,
+      "hasRawLevelLabel": true,
+      "learningLink": null,
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 1669,
+          "y": 623.2,
+          "top": 623.2,
+          "bottom": 645.2,
+          "width": 162,
+          "height": 22
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [],
+      "coverCount": 0,
+      "rawBodySnippet": "My Home CFA Explore Courses Claim Your Certificates Find Jobs & Careers Get Mobile App Account Continue Learning Student Portal Learning Dashboard Collapse Menu Dashboard My Courses Learning Exams & Practice Performance Account & Billing STUDENT PORTAL My Courses Your enrolled and subscribed courses Enrolled Courses CFA III LEVEL3 In progress Passed 0% Certificate Open Subscribed Courses CFA III LEVEL3 Open Browse & Subscribe to Other Courses CFA II Level: LEVEL2 Testinf CFA II $800.00 One-off Subscribe CFA I Level: LEVEL1 Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 158,
+        "maxScroll": 158,
+        "lastCard": null
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 1058,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 841.8,
+          "width": 1062,
+          "height": 737.8
+        },
+        "style": {
+          "display": "inline-flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 226.5,
+          "width": 1062,
+          "height": 122.5
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "18px 20px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "28px",
+        "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+        "color": "rgb(16, 37, 64)",
+        "rect": {
+          "x": 413,
+          "y": 149,
+          "top": 149,
+          "bottom": 184,
+          "width": 232.9,
+          "height": 35
+        }
+      },
+      "headerSubtitle": {
+        "text": "Your enrolled and subscribed courses",
+        "fontSize": "13px",
+        "color": "rgb(72, 86, 106)"
+      },
+      "headerEyebrow": {
+        "text": "STUDENT PORTAL",
+        "color": "rgb(161, 98, 7)"
+      },
+      "sectionHeadings": [],
+      "learningGrid": null,
+      "exploreGrid": null,
+      "learningCards": [],
+      "exploreCards": [],
+      "allCardCount": 0,
+      "oldRowCount": 2,
+      "buttonTexts": [
+        "Get Mobile App",
+        "Account",
+        "Continue Learning",
+        "Collapse Menu",
+        "Certificate",
+        "Open",
+        "Open",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "",
+      "exploreText": "",
+      "hasOpenButton": true,
+      "hasCertificateButton": true,
+      "hasProgressElement": true,
+      "hasRawLevelLabel": true,
+      "learningLink": null,
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 1189,
+          "y": 623.2,
+          "top": 623.2,
+          "bottom": 645.2,
+          "width": 162,
+          "height": 22
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [],
+      "coverCount": 0,
+      "rawBodySnippet": "My Home CFA Explore Courses Claim Your Certificates Find Jobs & Careers Get Mobile App Account Continue Learning Student Portal Learning Dashboard Collapse Menu Dashboard My Courses Learning Exams & Practice Performance Account & Billing STUDENT PORTAL My Courses Your enrolled and subscribed courses Enrolled Courses CFA III LEVEL3 In progress Passed 0% Certificate Open Subscribed Courses CFA III LEVEL3 Open Browse & Subscribe to Other Courses CFA II Level: LEVEL2 Testinf CFA II $800.00 One-off Subscribe CFA I Level: LEVEL1 Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 158,
+        "maxScroll": 158,
+        "lastCard": null
+      }
+    },
+    "1366x768": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollHeight": 928,
+      "scrollWidth": 1366,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 841.8,
+          "width": 988,
+          "height": 737.8
+        },
+        "style": {
+          "display": "inline-flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 226.5,
+          "width": 988,
+          "height": 122.5
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "18px 20px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "28px",
+        "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+        "color": "rgb(16, 37, 64)",
+        "rect": {
+          "x": 413,
+          "y": 149,
+          "top": 149,
+          "bottom": 184,
+          "width": 232.9,
+          "height": 35
+        }
+      },
+      "headerSubtitle": {
+        "text": "Your enrolled and subscribed courses",
+        "fontSize": "13px",
+        "color": "rgb(72, 86, 106)"
+      },
+      "headerEyebrow": {
+        "text": "STUDENT PORTAL",
+        "color": "rgb(161, 98, 7)"
+      },
+      "sectionHeadings": [],
+      "learningGrid": null,
+      "exploreGrid": null,
+      "learningCards": [],
+      "exploreCards": [],
+      "allCardCount": 0,
+      "oldRowCount": 2,
+      "buttonTexts": [
+        "Get Mobile App",
+        "Account",
+        "Continue Learning",
+        "Collapse Menu",
+        "Certificate",
+        "Open",
+        "Open",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "",
+      "exploreText": "",
+      "hasOpenButton": true,
+      "hasCertificateButton": true,
+      "hasProgressElement": true,
+      "hasRawLevelLabel": true,
+      "learningLink": null,
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 1115,
+          "y": 623.2,
+          "top": 623.2,
+          "bottom": 645.2,
+          "width": 162,
+          "height": 22
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [],
+      "coverCount": 0,
+      "rawBodySnippet": "Get Mobile App Account Continue Learning Student Portal Learning Dashboard Collapse Menu Dashboard My Courses Learning Exams & Practice Performance Account & Billing STUDENT PORTAL My Courses Your enrolled and subscribed courses Enrolled Courses CFA III LEVEL3 In progress Passed 0% Certificate Open Subscribed Courses CFA III LEVEL3 Open Browse & Subscribe to Other Courses CFA II Level: LEVEL2 Testinf CFA II $800.00 One-off Subscribe CFA I Level: LEVEL1 Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 160,
+        "maxScroll": 160,
+        "lastCard": null
+      }
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 1182,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 36,
+          "y": 140,
+          "top": 140,
+          "bottom": 899.1,
+          "width": 696,
+          "height": 759.1
+        },
+        "style": {
+          "display": "inline-flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 36,
+          "y": 140,
+          "top": 140,
+          "bottom": 255,
+          "width": 696,
+          "height": 115
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "18px 20px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "22px",
+        "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+        "color": "rgb(16, 37, 64)",
+        "rect": {
+          "x": 115,
+          "y": 185,
+          "top": 185,
+          "bottom": 212.5,
+          "width": 232.9,
+          "height": 27.5
+        }
+      },
+      "headerSubtitle": {
+        "text": "Your enrolled and subscribed courses",
+        "fontSize": "13px",
+        "color": "rgb(72, 86, 106)"
+      },
+      "headerEyebrow": {
+        "text": "STUDENT PORTAL",
+        "color": "rgb(161, 98, 7)"
+      },
+      "sectionHeadings": [],
+      "learningGrid": null,
+      "exploreGrid": null,
+      "learningCards": [],
+      "exploreCards": [],
+      "allCardCount": 0,
+      "oldRowCount": 2,
+      "buttonTexts": [
+        "Get Mobile App",
+        "Account",
+        "Continue Learning",
+        "Menu",
+        "Certificate",
+        "Open",
+        "Open",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "",
+      "exploreText": "",
+      "hasOpenButton": true,
+      "hasCertificateButton": true,
+      "hasProgressElement": true,
+      "hasRawLevelLabel": true,
+      "learningLink": null,
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 525,
+          "y": 680.5,
+          "top": 680.5,
+          "bottom": 702.5,
+          "width": 162,
+          "height": 22
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [],
+      "coverCount": 0,
+      "rawBodySnippet": "Get Mobile App Account Menu STUDENT PORTAL My Courses Your enrolled and subscribed courses Enrolled Courses CFA III LEVEL3 In progress Passed 0% Certificate Open Subscribed Courses CFA III LEVEL3 Open Browse & Subscribe to Other Courses CFA II Level: LEVEL2 Testinf CFA II $800.00 One-off Subscribe CFA I Level: LEVEL1 Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 158,
+        "maxScroll": 158,
+        "lastCard": null
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 1159,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 24,
+          "y": 128,
+          "top": 128,
+          "bottom": 1089.1,
+          "width": 342,
+          "height": 961.1
+        },
+        "style": {
+          "display": "inline-flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 24,
+          "y": 128,
+          "top": 128,
+          "bottom": 237,
+          "width": 342,
+          "height": 109
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "15px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "22px",
+        "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+        "color": "rgb(16, 37, 64)",
+        "rect": {
+          "x": 98,
+          "y": 170,
+          "top": 170,
+          "bottom": 197.5,
+          "width": 232.9,
+          "height": 27.5
+        }
+      },
+      "headerSubtitle": {
+        "text": "Your enrolled and subscribed courses",
+        "fontSize": "13px",
+        "color": "rgb(72, 86, 106)"
+      },
+      "headerEyebrow": {
+        "text": "STUDENT PORTAL",
+        "color": "rgb(161, 98, 7)"
+      },
+      "sectionHeadings": [],
+      "learningGrid": null,
+      "exploreGrid": null,
+      "learningCards": [],
+      "exploreCards": [],
+      "allCardCount": 0,
+      "oldRowCount": 2,
+      "buttonTexts": [
+        "Menu",
+        "Certificate",
+        "Open",
+        "Open",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "",
+      "exploreText": "",
+      "hasOpenButton": true,
+      "hasCertificateButton": true,
+      "hasProgressElement": true,
+      "hasRawLevelLabel": true,
+      "learningLink": null,
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 159,
+          "y": 739.3,
+          "top": 739.3,
+          "bottom": 761.3,
+          "width": 162,
+          "height": 22
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [],
+      "coverCount": 0,
+      "rawBodySnippet": "Menu STUDENT PORTAL My Courses Your enrolled and subscribed courses Enrolled Courses CFA III LEVEL3 In progress Passed 0% Certificate Open Subscribed Courses CFA III LEVEL3 Open Browse & Subscribe to Other Courses CFA II Level: LEVEL2 Testinf CFA II $800.00 One-off Subscribe CFA I Level: LEVEL1 Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 315,
+        "maxScroll": 315,
+        "lastCard": null
+      }
+    }
+  }
+}

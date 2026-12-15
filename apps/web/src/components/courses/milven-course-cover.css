@@ -1,0 +1,178 @@
+.milven-course-cover {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-bottom: 1px solid rgba(212, 167, 44, 0.24);
+	color: #fff;
+	background:
+		radial-gradient(circle at 84% 14%, rgba(212, 167, 44, 0.2), transparent 42%),
+		linear-gradient(125deg, #0b1930 0%, #102540 48%, #1d3c68 100%);
+}
+
+.milven-course-cover.is-level2 {
+	background:
+		radial-gradient(circle at 82% 16%, rgba(126, 167, 255, 0.18), transparent 42%),
+		linear-gradient(125deg, #0b1930 0%, #10243e 46%, #1c426f 100%);
+}
+
+.milven-course-cover.is-level3 {
+	background:
+		radial-gradient(circle at 86% 18%, rgba(212, 167, 44, 0.22), transparent 40%),
+		linear-gradient(125deg, #0b1930 0%, #122845 50%, #223c5f 100%);
+}
+
+.milven-course-cover-glow {
+	position: absolute;
+	right: -14%;
+	bottom: -42%;
+	width: 58%;
+	height: 110%;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(37, 99, 235, 0.27), transparent 68%);
+	filter: blur(16px);
+	pointer-events: none;
+}
+
+.milven-course-cover.is-level3 .milven-course-cover-glow {
+	background: radial-gradient(circle, rgba(212, 167, 44, 0.22), transparent 68%);
+}
+
+.milven-course-cover::after {
+	content: '';
+	position: absolute;
+	inset: auto 18px 0;
+	height: 2px;
+	border-radius: 2px 2px 0 0;
+	background: linear-gradient(90deg, rgba(212, 167, 44, 0.9), rgba(212, 167, 44, 0));
+	pointer-events: none;
+}
+
+.milven-course-cover-top {
+	position: relative;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 12px 14px 0;
+}
+
+.milven-course-cover-logo {
+	display: block;
+	width: auto;
+	height: 21px;
+	max-width: 52%;
+	object-fit: contain;
+	filter: drop-shadow(0 2px 4px rgba(3, 10, 22, 0.18));
+}
+
+.milven-course-cover-theme {
+	display: inline-flex;
+	align-items: center;
+	max-width: 48%;
+	padding: 2px 7px;
+	overflow: hidden;
+	border: 1px solid rgba(212, 167, 44, 0.34);
+	border-radius: 999px;
+	background: rgba(7, 20, 39, 0.28);
+	color: #f5d37a;
+	font-size: 8px;
+	font-weight: 700;
+	line-height: 1.35;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.milven-course-cover-main {
+	position: relative;
+	z-index: 3;
+	display: flex;
+	flex: 1;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 6px;
+	min-height: 0;
+	padding: 6px 14px 13px;
+}
+
+.milven-course-cover-copy {
+	position: relative;
+	z-index: 2;
+	width: 66%;
+	min-width: 0;
+}
+
+.milven-course-cover-kicker {
+	display: block;
+	margin-bottom: 4px;
+	color: rgba(245, 211, 122, 0.86);
+	font-size: 8px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+}
+
+.milven-course-cover-title {
+	display: -webkit-box;
+	overflow: hidden;
+	color: #fff;
+	font-family: var(--font-serif);
+	font-size: clamp(24px, 2.8vw, 29px);
+	font-weight: 600;
+	line-height: 1.04;
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.milven-course-cover-visual {
+	position: absolute;
+	z-index: 1;
+	right: 7px;
+	bottom: 7px;
+	width: 45%;
+	max-width: 156px;
+	opacity: 0.9;
+	pointer-events: none;
+}
+
+.milven-course-cover-art {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.milven-course-cover-lines {
+	position: absolute;
+	z-index: 1;
+	left: 0;
+	right: 0;
+	bottom: -1px;
+	width: 100%;
+	height: 34%;
+	opacity: 0.72;
+	pointer-events: none;
+}
+
+@media (max-width: 639px) {
+	.milven-course-cover-title {
+		font-size: 27px;
+	}
+
+	.milven-course-cover-top {
+		padding: 11px 13px 0;
+	}
+
+	.milven-course-cover-main {
+		padding: 6px 13px 12px;
+	}
+}

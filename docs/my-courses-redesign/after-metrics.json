@@ -1,0 +1,1123 @@
+{
+  "mode": "after",
+  "base": "http://localhost:5173",
+  "capturedAt": "2026-12-15T14:38:17.107Z",
+  "viewports": {
+    "1920x1080": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollHeight": 1238,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 1010.4,
+          "width": 1542,
+          "height": 906.4
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 200.9,
+          "width": 1542,
+          "height": 96.9
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "14px 20px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "28px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "rect": {
+          "x": 413,
+          "y": 134.1,
+          "top": 134.1,
+          "bottom": 164.4,
+          "width": 390.6,
+          "height": 30.2
+        }
+      },
+      "headerSubtitle": {
+        "text": "Access your courses and explore new learning opportunities.",
+        "fontSize": "13.5px",
+        "color": "rgba(255, 255, 255, 0.78)"
+      },
+      "headerEyebrow": {
+        "text": "YOUR LEARNING JOURNEY",
+        "color": "rgb(245, 211, 122)"
+      },
+      "sectionHeadings": [
+        "My Learning",
+        "Explore Other Courses"
+      ],
+      "learningGrid": {
+        "rect": {
+          "x": 334,
+          "y": 264.9,
+          "top": 264.9,
+          "bottom": 555.1,
+          "width": 1542,
+          "height": 290.2
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "360px 360px 360px 360px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 334,
+          "y": 640.7,
+          "top": 640.7,
+          "bottom": 1010.4,
+          "width": 1542,
+          "height": 369.7
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "360px 360px 360px 360px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 264.9,
+            "top": 264.9,
+            "bottom": 555.1,
+            "width": 360,
+            "height": 290.2
+          },
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "tag": "A",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 640.7,
+            "top": 640.7,
+            "bottom": 1010.4,
+            "width": 360,
+            "height": 369.7
+          },
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        },
+        {
+          "rect": {
+            "x": 712,
+            "y": 640.7,
+            "top": 640.7,
+            "bottom": 1010.4,
+            "width": 360,
+            "height": 369.7
+          },
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        }
+      ],
+      "allCardCount": 3,
+      "oldRowCount": 0,
+      "buttonTexts": [
+        "Get Mobile App",
+        "Account",
+        "Continue Learning",
+        "Collapse Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressElement": false,
+      "hasRawLevelLabel": false,
+      "learningLink": {
+        "tag": "A",
+        "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+        "role": null,
+        "accessibleText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed"
+      },
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 1577,
+          "y": 587.7,
+          "top": 587.7,
+          "bottom": 625.7,
+          "width": 298,
+          "height": 38
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        }
+      ],
+      "coverCount": 3,
+      "rawBodySnippet": "My Home CFA Explore Courses Claim Your Certificates Find Jobs & Careers Get Mobile App Account Continue Learning Student Portal Learning Dashboard Collapse Menu Dashboard My Courses Learning Exams & Practice Performance Account & Billing YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities. My Learning PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed Explore Other Courses Take the next step in your professional development. VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 158,
+        "maxScroll": 158,
+        "lastCard": {
+          "top": 482.7,
+          "bottom": 852.4
+        }
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 1076,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 990.1,
+          "width": 1062,
+          "height": 886.1
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 200.9,
+          "width": 1062,
+          "height": 96.9
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "14px 20px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "28px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "rect": {
+          "x": 413,
+          "y": 134.1,
+          "top": 134.1,
+          "bottom": 164.4,
+          "width": 390.6,
+          "height": 30.2
+        }
+      },
+      "headerSubtitle": {
+        "text": "Access your courses and explore new learning opportunities.",
+        "fontSize": "13.5px",
+        "color": "rgba(255, 255, 255, 0.78)"
+      },
+      "headerEyebrow": {
+        "text": "YOUR LEARNING JOURNEY",
+        "color": "rgb(245, 211, 122)"
+      },
+      "sectionHeadings": [
+        "My Learning",
+        "Explore Other Courses"
+      ],
+      "learningGrid": {
+        "rect": {
+          "x": 334,
+          "y": 264.9,
+          "top": 264.9,
+          "bottom": 545,
+          "width": 1062,
+          "height": 280.1
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "342px 342px 342px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 334,
+          "y": 630.6,
+          "top": 630.6,
+          "bottom": 990.1,
+          "width": 1062,
+          "height": 359.5
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "342px 342px 342px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 264.9,
+            "top": 264.9,
+            "bottom": 545,
+            "width": 342,
+            "height": 280.1
+          },
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "tag": "A",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 630.6,
+            "top": 630.6,
+            "bottom": 990.1,
+            "width": 342,
+            "height": 359.5
+          },
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        },
+        {
+          "rect": {
+            "x": 694,
+            "y": 630.6,
+            "top": 630.6,
+            "bottom": 990.1,
+            "width": 342,
+            "height": 359.5
+          },
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        }
+      ],
+      "allCardCount": 3,
+      "oldRowCount": 0,
+      "buttonTexts": [
+        "Get Mobile App",
+        "Account",
+        "Continue Learning",
+        "Collapse Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressElement": false,
+      "hasRawLevelLabel": false,
+      "learningLink": {
+        "tag": "A",
+        "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+        "role": null,
+        "accessibleText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed"
+      },
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 1097,
+          "y": 577.6,
+          "top": 577.6,
+          "bottom": 615.6,
+          "width": 298,
+          "height": 38
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        }
+      ],
+      "coverCount": 3,
+      "rawBodySnippet": "My Home CFA Explore Courses Claim Your Certificates Find Jobs & Careers Get Mobile App Account Continue Learning Student Portal Learning Dashboard Collapse Menu Dashboard My Courses Learning Exams & Practice Performance Account & Billing YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities. My Learning PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed Explore Other Courses Take the next step in your professional development. VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 176,
+        "maxScroll": 176,
+        "lastCard": {
+          "top": 454.6,
+          "bottom": 814.1
+        }
+      }
+    },
+    "1366x768": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollHeight": 1075,
+      "scrollWidth": 1366,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 989.2,
+          "width": 988,
+          "height": 885.2
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 334,
+          "y": 104,
+          "top": 104,
+          "bottom": 200.9,
+          "width": 988,
+          "height": 96.9
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "14px 20px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "28px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "rect": {
+          "x": 413,
+          "y": 134.1,
+          "top": 134.1,
+          "bottom": 164.4,
+          "width": 390.6,
+          "height": 30.2
+        }
+      },
+      "headerSubtitle": {
+        "text": "Access your courses and explore new learning opportunities.",
+        "fontSize": "13.5px",
+        "color": "rgba(255, 255, 255, 0.78)"
+      },
+      "headerEyebrow": {
+        "text": "YOUR LEARNING JOURNEY",
+        "color": "rgb(245, 211, 122)"
+      },
+      "sectionHeadings": [
+        "My Learning",
+        "Explore Other Courses"
+      ],
+      "learningGrid": {
+        "rect": {
+          "x": 334,
+          "y": 264.9,
+          "top": 264.9,
+          "bottom": 558,
+          "width": 988,
+          "height": 293
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "317.328px 317.328px 317.328px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 334,
+          "y": 643.5,
+          "top": 643.5,
+          "bottom": 989.2,
+          "width": 988,
+          "height": 345.7
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "317.328px 317.328px 317.344px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 264.9,
+            "top": 264.9,
+            "bottom": 558,
+            "width": 317.3,
+            "height": 293
+          },
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "tag": "A",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 334,
+            "y": 643.5,
+            "top": 643.5,
+            "bottom": 989.2,
+            "width": 317.3,
+            "height": 345.7
+          },
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        },
+        {
+          "rect": {
+            "x": 669.3,
+            "y": 643.5,
+            "top": 643.5,
+            "bottom": 989.2,
+            "width": 317.3,
+            "height": 345.7
+          },
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        }
+      ],
+      "allCardCount": 3,
+      "oldRowCount": 0,
+      "buttonTexts": [
+        "Get Mobile App",
+        "Account",
+        "Continue Learning",
+        "Collapse Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressElement": false,
+      "hasRawLevelLabel": false,
+      "learningLink": {
+        "tag": "A",
+        "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+        "role": null,
+        "accessibleText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed"
+      },
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 1023,
+          "y": 590.5,
+          "top": 590.5,
+          "bottom": 628.5,
+          "width": 298,
+          "height": 38
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        }
+      ],
+      "coverCount": 3,
+      "rawBodySnippet": "Get Mobile App Account Continue Learning Student Portal Learning Dashboard Collapse Menu Dashboard My Courses Learning Exams & Practice Performance Account & Billing YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities. My Learning PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed Explore Other Courses Take the next step in your professional development. VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 307,
+        "maxScroll": 307,
+        "lastCard": {
+          "top": 336.5,
+          "bottom": 682.2
+        }
+      }
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 1182,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 36,
+          "y": 140,
+          "top": 140,
+          "bottom": 1099.3,
+          "width": 696,
+          "height": 959.3
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 36,
+          "y": 140,
+          "top": 140,
+          "bottom": 232.6,
+          "width": 696,
+          "height": 92.6
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "14px 20px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "24px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "rect": {
+          "x": 115,
+          "y": 170.1,
+          "top": 170.1,
+          "bottom": 196,
+          "width": 390.6,
+          "height": 25.9
+        }
+      },
+      "headerSubtitle": {
+        "text": "Access your courses and explore new learning opportunities.",
+        "fontSize": "13.5px",
+        "color": "rgba(255, 255, 255, 0.78)"
+      },
+      "headerEyebrow": {
+        "text": "YOUR LEARNING JOURNEY",
+        "color": "rgb(245, 211, 122)"
+      },
+      "sectionHeadings": [
+        "My Learning",
+        "Explore Other Courses"
+      ],
+      "learningGrid": {
+        "rect": {
+          "x": 36,
+          "y": 296.6,
+          "top": 296.6,
+          "bottom": 601.8,
+          "width": 696,
+          "height": 305.3
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "339px 339px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 36,
+          "y": 741.4,
+          "top": 741.4,
+          "bottom": 1099.3,
+          "width": 696,
+          "height": 357.9
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "339px 339px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 36,
+            "y": 296.6,
+            "top": 296.6,
+            "bottom": 601.8,
+            "width": 339,
+            "height": 305.3
+          },
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "tag": "A",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 36,
+            "y": 741.4,
+            "top": 741.4,
+            "bottom": 1099.3,
+            "width": 339,
+            "height": 357.9
+          },
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        },
+        {
+          "rect": {
+            "x": 393,
+            "y": 741.4,
+            "top": 741.4,
+            "bottom": 1099.3,
+            "width": 339,
+            "height": 357.9
+          },
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        }
+      ],
+      "allCardCount": 3,
+      "oldRowCount": 0,
+      "buttonTexts": [
+        "Get Mobile App",
+        "Account",
+        "Continue Learning",
+        "Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressElement": false,
+      "hasRawLevelLabel": false,
+      "learningLink": {
+        "tag": "A",
+        "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+        "role": null,
+        "accessibleText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed"
+      },
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 37,
+          "y": 688.4,
+          "top": 688.4,
+          "bottom": 726.4,
+          "width": 298,
+          "height": 38
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        }
+      ],
+      "coverCount": 3,
+      "rawBodySnippet": "Get Mobile App Account Menu YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities. My Learning PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed Explore Other Courses Take the next step in your professional development. VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 158,
+        "maxScroll": 158,
+        "lastCard": {
+          "top": 583.4,
+          "bottom": 941.3
+        }
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 1540,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "page": {
+        "rect": {
+          "x": 24,
+          "y": 128,
+          "top": 128,
+          "bottom": 1470,
+          "width": 342,
+          "height": 1342
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "header": {
+        "rect": {
+          "x": 24,
+          "y": 128,
+          "top": 128,
+          "bottom": 232.2,
+          "width": 342,
+          "height": 104.2
+        },
+        "style": {
+          "display": "flex",
+          "gridTemplateColumns": "none",
+          "padding": "12px 14px",
+          "borderRadius": "12px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "headerTitle": {
+        "text": "My Courses",
+        "fontSize": "23px",
+        "fontFamily": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif",
+        "color": "rgb(255, 255, 255)",
+        "rect": {
+          "x": 88,
+          "y": 156.1,
+          "top": 156.1,
+          "bottom": 181,
+          "width": 263,
+          "height": 24.8
+        }
+      },
+      "headerSubtitle": {
+        "text": "Access your courses and explore new learning opportunities.",
+        "fontSize": "12.5px",
+        "color": "rgba(255, 255, 255, 0.78)"
+      },
+      "headerEyebrow": {
+        "text": "YOUR LEARNING JOURNEY",
+        "color": "rgb(245, 211, 122)"
+      },
+      "sectionHeadings": [
+        "My Learning",
+        "Explore Other Courses"
+      ],
+      "learningGrid": {
+        "rect": {
+          "x": 24,
+          "y": 296.2,
+          "top": 296.2,
+          "bottom": 576.3,
+          "width": 342,
+          "height": 280.1
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "342px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "exploreGrid": {
+        "rect": {
+          "x": 24,
+          "y": 732.9,
+          "top": 732.9,
+          "bottom": 1470,
+          "width": 342,
+          "height": 737.1
+        },
+        "style": {
+          "display": "grid",
+          "gridTemplateColumns": "342px",
+          "padding": "0px",
+          "borderRadius": "0px",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "backgroundImage": "none",
+          "fontSize": "14px",
+          "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif"
+        }
+      },
+      "learningCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 296.2,
+            "top": 296.2,
+            "bottom": 576.3,
+            "width": 342,
+            "height": 280.1
+          },
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "tag": "A",
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+        }
+      ],
+      "exploreCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 732.9,
+            "top": 732.9,
+            "bottom": 1092.5,
+            "width": 342,
+            "height": 359.5
+          },
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 1110.5,
+            "top": 1110.5,
+            "bottom": 1470,
+            "width": 342,
+            "height": 359.5
+          },
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "tag": "ARTICLE"
+        }
+      ],
+      "allCardCount": 3,
+      "oldRowCount": 0,
+      "buttonTexts": [
+        "Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressElement": false,
+      "hasRawLevelLabel": false,
+      "learningLink": {
+        "tag": "A",
+        "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+        "role": null,
+        "accessibleText": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed"
+      },
+      "searchInput": {
+        "placeholder": "Search courses...",
+        "rect": {
+          "x": 25,
+          "y": 679.9,
+          "top": 679.9,
+          "bottom": 717.9,
+          "width": 340,
+          "height": 38
+        },
+        "type": "text"
+      },
+      "hasCoverLogo": [
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        },
+        {
+          "src": "/brand/logo-dark.svg",
+          "alt": ""
+        }
+      ],
+      "coverCount": 3,
+      "rawBodySnippet": "Menu YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities. My Learning PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed Explore Other Courses Take the next step in your professional development. VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe 2026 Milven Finance School",
+      "bottomState": {
+        "scrollY": 696,
+        "maxScroll": 696,
+        "lastCard": {
+          "top": 414.5,
+          "bottom": 774
+        }
+      }
+    }
+  },
+  "interactions": {
+    "initial": {
+      "learningLink": {
+        "tag": "A",
+        "href": "/student/learn/cmlth7223008hm6r9w6zgytyg"
+      },
+      "searchPlaceholder": "Search courses...",
+      "subscribeButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "myLearningCount": 1,
+      "exploreCount": 2,
+      "myLearningTitles": [
+        "PORTFOLIO STRATEGY"
+      ],
+      "exploreText": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe"
+    },
+    "focus": {
+      "isActive": true,
+      "isFocusVisible": true,
+      "isFocus": true,
+      "outline": "rgb(201, 162, 39) solid 2px",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px",
+      "outlineColor": "rgb(201, 162, 39)",
+      "cursor": "pointer"
+    },
+    "search": {
+      "clearBefore": true,
+      "afterSearchTitles": [
+        "CFA II"
+      ],
+      "afterClearTitles": [
+        "CFA II",
+        "CFA I"
+      ],
+      "inputValueAfterClear": ""
+    },
+    "navigation": {
+      "pathname": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+      "search": ""
+    }
+  }
+}
