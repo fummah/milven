@@ -1322,16 +1322,20 @@ export function ExamTake() {
 	};
 
 	const scrollToQuestion = (globalIdx) => {
+		const scrollTarget = () => {
+			const ref = questionRefs.current[globalIdx];
+			if (!ref) return;
+			const headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--milven-global-header-height')) || 64;
+			const toolbarHeight = document.querySelector('.exam-toolbar')?.getBoundingClientRect().height || 0;
+			const top = ref.getBoundingClientRect().top + window.scrollY - headerHeight - toolbarHeight - 12;
+			window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+		};
 		const targetPage = Math.floor(globalIdx / QUESTIONS_PER_PAGE);
 		if (targetPage !== currentPage) {
 			setCurrentPage(targetPage);
-			setTimeout(() => {
-				const ref = questionRefs.current[globalIdx];
-				if (ref) ref.scrollIntoView({ behavior: 'smooth', block: 'start' });
-			}, 100);
+			setTimeout(scrollTarget, 100);
 		} else {
-			const ref = questionRefs.current[globalIdx];
-			if (ref) ref.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			scrollTarget();
 		}
 	};
 
@@ -1814,7 +1818,7 @@ export function ExamTake() {
 
 												<div className="exam-case-body">
 													<div
-														className="exam-rich-text prose max-w-none text-[15px] leading-relaxed text-slate-800 md:text-base"
+														className="exam-case-text exam-rich-text prose max-w-none text-slate-800"
 														dangerouslySetInnerHTML={{ __html: formatProseWithMath(cleanVignetteHtml(vignetteText || q?.parent?.vignetteText || '')) }}
 													/>
 
@@ -1833,7 +1837,7 @@ export function ExamTake() {
 																>
 																	<div className="exam-question-head">
 																		<div
-																			className="exam-question-stem exam-rich-text prose max-w-none text-[15px] font-medium leading-relaxed text-slate-600 md:text-base"
+																			className="exam-question-stem exam-stem-text exam-rich-text prose max-w-none text-slate-600"
 																			dangerouslySetInnerHTML={{ __html: `<p>${toRoman(subQuestionIdx + 1)}) ${formatProseWithMath(fixNestedNumbering(examLevel === 'LEVEL1' ? stripLeadingVolumeTitle(stripQuestionNumber(subQ?.stem)) || '' : stripQuestionNumber(subQ?.stem) || ''))}</p>` }}
 																		/>
 																		{(answerSaveStates[subQ?.id] || subAnswered) && (
@@ -1934,7 +1938,7 @@ export function ExamTake() {
 
 											<div className="exam-question-card-body">
 												<div
-													className="exam-question-card-stem exam-rich-text prose max-w-none text-base font-medium leading-relaxed text-slate-800 md:text-[17px]"
+													className="exam-question-card-stem exam-stem-text exam-rich-text prose max-w-none text-slate-800"
 													dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(examLevel === 'LEVEL1' ? stripLeadingVolumeTitle(stripQuestionNumber(q?.stem)) || '' : stripQuestionNumber(q?.stem) || '')) }}
 												/>
 
