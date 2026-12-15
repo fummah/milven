@@ -1,0 +1,1339 @@
+{
+  "mode": "after",
+  "base": "http://localhost:5173",
+  "capturedAt": "2026-12-15T11:39:56.509Z",
+  "fixture": {
+    "title": "Milven Mock Examination — Level III",
+    "session1CaseStudies": 6,
+    "session2CaseStudies": 5,
+    "session1Marks": 72,
+    "session2Marks": 60
+  },
+  "viewports": {
+    "1920x1080": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollHeight": 1190,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 1920,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 290,
+          "y": 64,
+          "top": 64,
+          "bottom": 1144,
+          "width": 1630,
+          "height": 1080
+        },
+        "style": {
+          "padding": "8px 16px 16px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 417,
+        "y": 72,
+        "top": 72,
+        "bottom": 147,
+        "width": 1376,
+        "height": 75
+      },
+      "briefingHeaderStyle": {
+        "padding": "7px 16px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 415,
+        "y": 72,
+        "top": 72,
+        "bottom": 854.6,
+        "width": 1380,
+        "height": 782.6
+      },
+      "contentWidth": 1380,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 417,
+            "y": 157,
+            "top": 157,
+            "bottom": 355.9,
+            "width": 1376,
+            "height": 198.9
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 417,
+            "y": 365.9,
+            "top": 365.9,
+            "bottom": 548.6,
+            "width": 1376,
+            "height": 182.8
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 417,
+            "y": 558.6,
+            "top": 558.6,
+            "bottom": 800.6,
+            "width": 1376,
+            "height": 242
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 432,
+            "y": 196,
+            "top": 196,
+            "bottom": 342.9,
+            "width": 532,
+            "height": 146.9
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 980,
+            "y": 196,
+            "top": 196,
+            "bottom": 342.9,
+            "width": 798,
+            "height": 146.9
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 998,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 259,
+          "height": 47.8
+        },
+        {
+          "x": 1257,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 260,
+          "height": 47.8
+        },
+        {
+          "x": 1517,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 260,
+          "height": 47.8
+        }
+      ],
+      "tableRowHeights": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 417,
+        "y": 157,
+        "top": 157,
+        "bottom": 355.9,
+        "width": 1376,
+        "height": 198.9
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 483,
+          "y": 92.4,
+          "top": 92.4,
+          "bottom": 117.7,
+          "width": 353.3,
+          "height": 25.3
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "23px",
+          "lineHeight": "25.3px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 434,
+        "y": 90.5,
+        "top": 90.5,
+        "bottom": 128.5,
+        "width": 38,
+        "height": 38
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 432,
+        "y": 404.9,
+        "top": 404.9,
+        "bottom": 494.6,
+        "width": 668,
+        "height": 89.8
+      },
+      "footer": {
+        "x": 417,
+        "y": 810.6,
+        "top": 810.6,
+        "bottom": 854.6,
+        "width": 1376,
+        "height": 44
+      },
+      "footerStyle": {
+        "padding": "3px 12px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "8px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 417,
+        "y": 558.6,
+        "top": 558.6,
+        "bottom": 800.6,
+        "width": 1376,
+        "height": 242
+      },
+      "beginButton": {
+        "x": 1620.9,
+        "y": 814.6,
+        "top": 814.6,
+        "bottom": 850.6,
+        "width": 159.1,
+        "height": 36
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 36,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format General CFA format for reference Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response",
+      "maxScrollCheck": {
+        "scrollY": 110,
+        "maxScroll": 110,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 700.6,
+          "bottom": 744.6
+        },
+        "lastCardRect": {
+          "top": 448.6,
+          "bottom": 690.6
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:48"
+        }
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 1010,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 1440,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 290,
+          "y": 64,
+          "top": 64,
+          "bottom": 964,
+          "width": 1150,
+          "height": 900
+        },
+        "style": {
+          "padding": "8px 16px 16px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 308,
+        "y": 72,
+        "top": 72,
+        "bottom": 147,
+        "width": 1114,
+        "height": 75
+      },
+      "briefingHeaderStyle": {
+        "padding": "7px 16px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 306,
+        "y": 72,
+        "top": 72,
+        "bottom": 854.6,
+        "width": 1118,
+        "height": 782.6
+      },
+      "contentWidth": 1118,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 308,
+            "y": 157,
+            "top": 157,
+            "bottom": 355.9,
+            "width": 1114,
+            "height": 198.9
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 308,
+            "y": 365.9,
+            "top": 365.9,
+            "bottom": 548.6,
+            "width": 1114,
+            "height": 182.8
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 308,
+            "y": 558.6,
+            "top": 558.6,
+            "bottom": 800.6,
+            "width": 1114,
+            "height": 242
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 323,
+            "y": 196,
+            "top": 196,
+            "bottom": 342.9,
+            "width": 427.2,
+            "height": 146.9
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 766.2,
+            "y": 196,
+            "top": 196,
+            "bottom": 342.9,
+            "width": 640.8,
+            "height": 146.9
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 784.2,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 206.6,
+          "height": 47.8
+        },
+        {
+          "x": 990.8,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 207.6,
+          "height": 47.8
+        },
+        {
+          "x": 1198.4,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 207.6,
+          "height": 47.8
+        }
+      ],
+      "tableRowHeights": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 308,
+        "y": 157,
+        "top": 157,
+        "bottom": 355.9,
+        "width": 1114,
+        "height": 198.9
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 374,
+          "y": 92.4,
+          "top": 92.4,
+          "bottom": 117.7,
+          "width": 353.3,
+          "height": 25.3
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "23px",
+          "lineHeight": "25.3px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 325,
+        "y": 90.5,
+        "top": 90.5,
+        "bottom": 128.5,
+        "width": 38,
+        "height": 38
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 323,
+        "y": 404.9,
+        "top": 404.9,
+        "bottom": 494.6,
+        "width": 537,
+        "height": 89.8
+      },
+      "footer": {
+        "x": 308,
+        "y": 810.6,
+        "top": 810.6,
+        "bottom": 854.6,
+        "width": 1114,
+        "height": 44
+      },
+      "footerStyle": {
+        "padding": "3px 12px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "8px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 308,
+        "y": 558.6,
+        "top": 558.6,
+        "bottom": 800.6,
+        "width": 1114,
+        "height": 242
+      },
+      "beginButton": {
+        "x": 1249.9,
+        "y": 814.6,
+        "top": 814.6,
+        "bottom": 850.6,
+        "width": 159.1,
+        "height": 36
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 36,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format General CFA format for reference Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response",
+      "maxScrollCheck": {
+        "scrollY": 110,
+        "maxScroll": 110,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 700.6,
+          "bottom": 744.6
+        },
+        "lastCardRect": {
+          "top": 448.6,
+          "bottom": 690.6
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:43"
+        }
+      }
+    },
+    "1366x768": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollHeight": 917,
+      "scrollWidth": 1366,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 1366,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 290,
+          "y": 64,
+          "top": 64,
+          "bottom": 870.6,
+          "width": 1076,
+          "height": 806.6
+        },
+        "style": {
+          "padding": "8px 16px 16px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 308,
+        "y": 72,
+        "top": 72,
+        "bottom": 147,
+        "width": 1040,
+        "height": 75
+      },
+      "briefingHeaderStyle": {
+        "padding": "7px 16px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 306,
+        "y": 72,
+        "top": 72,
+        "bottom": 854.6,
+        "width": 1044,
+        "height": 782.6
+      },
+      "contentWidth": 1044,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 308,
+            "y": 157,
+            "top": 157,
+            "bottom": 355.9,
+            "width": 1040,
+            "height": 198.9
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 308,
+            "y": 365.9,
+            "top": 365.9,
+            "bottom": 548.6,
+            "width": 1040,
+            "height": 182.8
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 308,
+            "y": 558.6,
+            "top": 558.6,
+            "bottom": 800.6,
+            "width": 1040,
+            "height": 242
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 323,
+            "y": 196,
+            "top": 196,
+            "bottom": 342.9,
+            "width": 397.6,
+            "height": 146.9
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 736.6,
+            "y": 196,
+            "top": 196,
+            "bottom": 342.9,
+            "width": 596.4,
+            "height": 146.9
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 754.6,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 191.8,
+          "height": 47.8
+        },
+        {
+          "x": 946.4,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 192.8,
+          "height": 47.8
+        },
+        {
+          "x": 1139.2,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 192.8,
+          "height": 47.8
+        }
+      ],
+      "tableRowHeights": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 308,
+        "y": 157,
+        "top": 157,
+        "bottom": 355.9,
+        "width": 1040,
+        "height": 198.9
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 374,
+          "y": 92.4,
+          "top": 92.4,
+          "bottom": 117.7,
+          "width": 353.3,
+          "height": 25.3
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "23px",
+          "lineHeight": "25.3px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 325,
+        "y": 90.5,
+        "top": 90.5,
+        "bottom": 128.5,
+        "width": 38,
+        "height": 38
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 323,
+        "y": 404.9,
+        "top": 404.9,
+        "bottom": 494.6,
+        "width": 500,
+        "height": 89.8
+      },
+      "footer": {
+        "x": 308,
+        "y": 716,
+        "top": 716,
+        "bottom": 760,
+        "width": 1040,
+        "height": 44
+      },
+      "footerStyle": {
+        "padding": "3px 12px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "8px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 308,
+        "y": 558.6,
+        "top": 558.6,
+        "bottom": 800.6,
+        "width": 1040,
+        "height": 242
+      },
+      "beginButton": {
+        "x": 1175.9,
+        "y": 720,
+        "top": 720,
+        "bottom": 756,
+        "width": 159.1,
+        "height": 36
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 36,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format General CFA format for reference Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response",
+      "maxScrollCheck": {
+        "scrollY": 149,
+        "maxScroll": 149,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 661.6,
+          "bottom": 705.6
+        },
+        "lastCardRect": {
+          "top": 409.6,
+          "bottom": 651.6
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:37"
+        }
+      }
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 1175,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 768,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1129.4,
+          "width": 768,
+          "height": 1065.4
+        },
+        "style": {
+          "padding": "8px 10px 12px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 12,
+        "y": 72,
+        "top": 72,
+        "bottom": 147,
+        "width": 744,
+        "height": 75
+      },
+      "briefingHeaderStyle": {
+        "padding": "7px 16px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 10,
+        "y": 72,
+        "top": 72,
+        "bottom": 1117.4,
+        "width": 748,
+        "height": 1045.4
+      },
+      "contentWidth": 748,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 12,
+            "y": 157,
+            "top": 157,
+            "bottom": 376.2,
+            "width": 744,
+            "height": 219.2
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 12,
+            "y": 386.2,
+            "top": 386.2,
+            "bottom": 649,
+            "width": 744,
+            "height": 262.8
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 12,
+            "y": 659,
+            "top": 659,
+            "bottom": 1063.4,
+            "width": 744,
+            "height": 404.4
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 27,
+            "y": 196,
+            "top": 196,
+            "bottom": 363.2,
+            "width": 279.2,
+            "height": 167.2
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 322.2,
+            "y": 196,
+            "top": 196,
+            "bottom": 363.2,
+            "width": 418.8,
+            "height": 167.2
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 340.2,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 132.6,
+          "height": 47.8
+        },
+        {
+          "x": 472.8,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 133.6,
+          "height": 47.8
+        },
+        {
+          "x": 606.4,
+          "y": 218.2,
+          "top": 218.2,
+          "bottom": 266,
+          "width": 133.6,
+          "height": 47.8
+        }
+      ],
+      "tableRowHeights": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 12,
+        "y": 157,
+        "top": 157,
+        "bottom": 376.2,
+        "width": 744,
+        "height": 219.2
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 78,
+          "y": 92.4,
+          "top": 92.4,
+          "bottom": 117.7,
+          "width": 353.3,
+          "height": 25.3
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "23px",
+          "lineHeight": "25.3px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 29,
+        "y": 90.5,
+        "top": 90.5,
+        "bottom": 128.5,
+        "width": 38,
+        "height": 38
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 27,
+        "y": 453.4,
+        "top": 453.4,
+        "bottom": 578.2,
+        "width": 352,
+        "height": 124.9
+      },
+      "footer": {
+        "x": 12,
+        "y": 972,
+        "top": 972,
+        "bottom": 1016,
+        "width": 744,
+        "height": 44
+      },
+      "footerStyle": {
+        "padding": "3px 12px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "8px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 12,
+        "y": 659,
+        "top": 659,
+        "bottom": 1063.4,
+        "width": 744,
+        "height": 404.4
+      },
+      "beginButton": {
+        "x": 583.9,
+        "y": 976,
+        "top": 976,
+        "bottom": 1012,
+        "width": 159.1,
+        "height": 36
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 36,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format General CFA format for reference Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response",
+      "maxScrollCheck": {
+        "scrollY": 151,
+        "maxScroll": 151,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 922.4,
+          "bottom": 966.4
+        },
+        "lastCardRect": {
+          "top": 508,
+          "bottom": 912.4
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:32"
+        }
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 1697,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 390,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1650.7,
+          "width": 390,
+          "height": 1586.7
+        },
+        "style": {
+          "padding": "8px 10px 12px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 12,
+        "y": 72,
+        "top": 72,
+        "bottom": 161.8,
+        "width": 366,
+        "height": 89.8
+      },
+      "briefingHeaderStyle": {
+        "padding": "8px 11px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 10,
+        "y": 72,
+        "top": 72,
+        "bottom": 1638.7,
+        "width": 370,
+        "height": 1566.7
+      },
+      "contentWidth": 370,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 12,
+            "y": 171.8,
+            "top": 171.8,
+            "bottom": 574.6,
+            "width": 366,
+            "height": 402.8
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 12,
+            "y": 584.6,
+            "top": 584.6,
+            "bottom": 1050.2,
+            "width": 366,
+            "height": 465.6
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 12,
+            "y": 1060.2,
+            "top": 1060.2,
+            "bottom": 1566.2,
+            "width": 366,
+            "height": 506
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 25,
+            "y": 210.8,
+            "top": 210.8,
+            "bottom": 345.5,
+            "width": 340,
+            "height": 134.7
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 25,
+            "y": 352.5,
+            "top": 352.5,
+            "bottom": 561.6,
+            "width": 340,
+            "height": 209.2
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 26,
+          "y": 383.6,
+          "top": 383.6,
+          "bottom": 444.1,
+          "width": 112,
+          "height": 60.5
+        },
+        {
+          "x": 138,
+          "y": 383.6,
+          "top": 383.6,
+          "bottom": 444.1,
+          "width": 113,
+          "height": 60.5
+        },
+        {
+          "x": 251,
+          "y": 383.6,
+          "top": 383.6,
+          "bottom": 444.1,
+          "width": 113,
+          "height": 60.5
+        }
+      ],
+      "tableRowHeights": [
+        28,
+        28,
+        28,
+        28,
+        28,
+        28
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 12,
+        "y": 171.8,
+        "top": 171.8,
+        "bottom": 574.6,
+        "width": 366,
+        "height": 402.8
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 71,
+          "y": 93,
+          "top": 93,
+          "bottom": 115,
+          "width": 295,
+          "height": 22
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "20px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 24,
+        "y": 98.9,
+        "top": 98.9,
+        "bottom": 134.9,
+        "width": 36,
+        "height": 36
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 25,
+        "y": 688,
+        "top": 688,
+        "bottom": 811.8,
+        "width": 340,
+        "height": 123.8
+      },
+      "footer": {
+        "x": 12,
+        "y": 775.5,
+        "top": 775.5,
+        "bottom": 838,
+        "width": 366,
+        "height": 62.5
+      },
+      "footerStyle": {
+        "padding": "7px 9px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "6px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 12,
+        "y": 1060.2,
+        "top": 1060.2,
+        "bottom": 1566.2,
+        "width": 366,
+        "height": 506
+      },
+      "beginButton": {
+        "x": 218.9,
+        "y": 786.7,
+        "top": 786.7,
+        "bottom": 826.7,
+        "width": 149.1,
+        "height": 40
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 40,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response items. English answers based on ",
+      "maxScrollCheck": {
+        "scrollY": 853,
+        "maxScroll": 853,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 723.2,
+          "bottom": 785.7
+        },
+        "lastCardRect": {
+          "top": 207.2,
+          "bottom": 713.2
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:26"
+        }
+      }
+    }
+  }
+}

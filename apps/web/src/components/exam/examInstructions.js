@@ -106,6 +106,16 @@ export function getGeneralFormatInfo(level, { breakMinutes } = {}) {
 	if (level === 'LEVEL1') {
 		return {
 			title: 'CFA Level I Exam Format (General)',
+			stats: [
+				{ label: 'Sessions', value: '2' },
+				{ label: 'Questions per session', value: '90' },
+				{ label: 'Minutes per session', value: '135' }
+			],
+			bullets: [
+				'Multiple-choice questions delivered in timed sessions.',
+				'Candidates are advised to spend approximately 90 seconds per question.',
+				`Maximum break time between sessions is ${breakValue} minutes.`
+			],
 			paragraphs: [
 				'The CFA Level I exam consists of multiple-choice questions, divided into two timed sessions.',
 				`Candidates are advised to spend approximately 90 seconds per question. Maximum break time between sessions is ${breakValue} minutes.`
@@ -115,6 +125,15 @@ export function getGeneralFormatInfo(level, { breakMinutes } = {}) {
 	if (level === 'LEVEL2') {
 		return {
 			title: 'CFA Level II Exam Format (General)',
+			stats: [
+				{ label: 'Sessions', value: '2' },
+				{ label: 'Item sets per session', value: '11' },
+				{ label: 'Questions per item set', value: '4' }
+			],
+			bullets: [
+				'Total of 22 item sets across both sessions.',
+				'Each item set is based on a vignette.'
+			],
 			paragraphs: [
 				'The CFA Level II exam is standardized with 11 item sets for each session, for a total of 22 on the exam. Each vignette is followed by 4 questions.'
 			]
@@ -123,6 +142,19 @@ export function getGeneralFormatInfo(level, { breakMinutes } = {}) {
 	if (level === 'LEVEL3') {
 		return {
 			title: 'CFA Level III Exam Format (General)',
+			stats: [
+				{ label: 'Sessions', value: '2' },
+				{ label: 'Total case studies', value: '22' },
+				{ label: 'Points per case study', value: '12' }
+			],
+			bullets: [
+				'Each session has 11 case studies.',
+				'Two case studies (one per session) are not scored.',
+				'CFA Program curriculum topic areas are randomly placed on the exam.'
+			],
+			requirements: [
+				'English answers based on the vignette.'
+			],
 			paragraphs: [
 				'The Level III exam consists of 2 sessions with a mix of vignette-based multiple-choice item sets and constructed response (essay) case studies. Each session has 11 case studies (22 total across both sessions). Each case study is worth 12 points. Two case studies (one per session) are not scored.',
 				'All questions must be answered in English based on the information in the vignette. The CFA Program curriculum topic areas for Level III will be randomly placed on the exam.'
@@ -130,6 +162,50 @@ export function getGeneralFormatInfo(level, { breakMinutes } = {}) {
 		};
 	}
 	return null;
+}
+
+function splitConditionSentences(text) {
+	return text
+		.replace(/([.!?])\s+/g, '$1\n')
+		.split('\n')
+		.map(sentence => sentence.trim())
+		.filter(Boolean);
+}
+
+export function getExamConditionBullets(examConditions, level, generalFormat) {
+	if (!examConditions) return [];
+	let text = String(examConditions).replace(/\s+/g, ' ').trim();
+	text = text.replace(/^Level\s+(?:I|II|III)\s*[:\-–—]\s*/i, '').trim();
+	let bullets = [];
+	const normalized = text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+	const isStandardLevel3Conditions = normalized.includes('the exam consists of item sets and constructed response essay sets')
+		&& normalized.includes('both question types combine vignettes with accompanying multiple choice items for item sets and constructed response items for essay sets');
+
+	if (level === 'LEVEL3' && isStandardLevel3Conditions) {
+		bullets = [
+			'Vignette-based multiple-choice item sets.',
+			'Constructed response (essay) sets.',
+			'Both use case studies: multiple-choice or constructed-response items.'
+		];
+	} else {
+		for (const sentence of splitConditionSentences(text)) {
+			if (/\bwith an optional\s+/i.test(sentence)) {
+				const [main, rest] = sentence.split(/\s+with an optional\s+/i);
+				bullets.push(`${main.replace(/[.]$/, '')}.`);
+				bullets.push(`Optional ${rest.trim()}`);
+			} else {
+				bullets.push(sentence);
+			}
+		}
+	}
+
+	const requirements = generalFormat?.requirements || [];
+	for (const requirement of requirements) {
+		if (!bullets.some(bullet => bullet.toLowerCase().includes('english'))) {
+			bullets.push(requirement);
+		}
+	}
+	return bullets;
 }
 
 function getSessionStatus({ sessionNumber, currentSession, mock, attempt, sessionAttempt }) {

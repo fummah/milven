@@ -6,6 +6,7 @@ import {
 	ArrowRight,
 	BookOpen,
 	Calculator,
+	CheckCircle2,
 	Clock3,
 	FileText,
 	Info,
@@ -17,6 +18,7 @@ import {
 	buildConfiguredSummary,
 	buildSessionSummaries,
 	formatLevelLabel,
+	getExamConditionBullets,
 	getGeneralFormatInfo
 } from './examInstructions.js';
 import './exam-instructions.css';
@@ -67,6 +69,10 @@ export function ExamInstructions({
 	const breakMinutes = Number.isFinite(Number(mock?.breakMinutes)) ? Number(mock.breakMinutes) : 30;
 	const examConditions = mock?.course?.examConditions || null;
 	const generalFormat = getGeneralFormatInfo(level, { breakMinutes });
+	const conditionBullets = getExamConditionBullets(examConditions, level, generalFormat);
+	const formatBullets = examConditions
+		? (generalFormat?.bullets || [])
+		: [...(generalFormat?.requirements || []), ...(generalFormat?.bullets || [])];
 	const configuredSummary = buildConfiguredSummary(sessions, level);
 	const levelLabel = formatLevelLabel(level);
 	const examTitle = mock?.title || courseName || 'Mock Examination';
@@ -85,22 +91,27 @@ export function ExamInstructions({
 		{
 			icon: Clock3,
 			title: 'Time management',
-			text: 'Timer starts now; the session submits automatically when time expires.'
+			text: 'Timer runs now; auto-submits at time-up.'
 		},
 		{
 			icon: ListChecks,
 			title: 'Navigation and saving',
-			text: 'Use header pills, Previous and Next. Answers save automatically before submission.'
+			text: 'Pills and Previous/Next; answers auto-save.'
+		},
+		{
+			icon: CheckCircle2,
+			title: 'Answering questions',
+			text: 'Choose an option or type your response.'
 		},
 		{
 			icon: Calculator,
-			title: 'Calculator',
-			text: 'Open the built-in calculator from the examination header.'
+			title: 'Calculator usage',
+			text: 'Open the built-in calculator from the header.'
 		},
 		{
 			icon: Send,
-			title: 'Submission',
-			text: 'Use Submit Exam when finished; submitted answers cannot be changed.'
+			title: 'Submission instructions',
+			text: 'Submit Exam; answers cannot be changed.'
 		}
 	];
 
@@ -149,21 +160,39 @@ export function ExamInstructions({
 								{examConditions && (
 									<div className="exam-briefing-info-block">
 										<h3>
-											<Info size={16} aria-hidden="true" />
+											<Info size={15} aria-hidden="true" />
 											Exam Conditions
 										</h3>
-										<p>{examConditions}</p>
+										<ul className="exam-briefing-bullets">
+											{conditionBullets.map((bullet, index) => (
+												<li key={index}>{bullet}</li>
+											))}
+										</ul>
 									</div>
 								)}
 								{generalFormat && (
 									<div className="exam-briefing-info-block">
 										<h3>
-											<Info size={16} aria-hidden="true" />
+											<BookOpen size={15} aria-hidden="true" />
 											{generalFormat.title}
 										</h3>
-										{generalFormat.paragraphs.map((paragraph, index) => (
-											<p key={index}>{paragraph}</p>
-										))}
+										{generalFormat.stats?.length > 0 && (
+											<dl className="exam-briefing-stats" aria-label="General CFA format key figures">
+												{generalFormat.stats.map(stat => (
+													<div key={stat.label} className="exam-briefing-stat">
+														<dt>{stat.label}</dt>
+														<dd>{stat.value}</dd>
+													</div>
+												))}
+											</dl>
+										)}
+										{formatBullets.length > 0 && (
+											<ul className="exam-briefing-bullets">
+												{formatBullets.map((bullet, index) => (
+													<li key={index}>{bullet}</li>
+												))}
+											</ul>
+										)}
 									</div>
 								)}
 							</div>
@@ -211,12 +240,10 @@ export function ExamInstructions({
 											<dt>{session.countLabel}</dt>
 											<dd>{session.count == null ? '—' : session.count}</dd>
 										</div>
-										{level !== 'LEVEL1' && (
-											<div>
-												<dt>{session.pointsLabel}</dt>
-												<dd>{session.pointsPerItem != null ? `${session.pointsPerItem} points` : '—'}</dd>
-											</div>
-										)}
+										<div>
+											<dt>{session.pointsLabel}</dt>
+											<dd>{session.pointsPerItem != null ? `${session.pointsPerItem} points` : '—'}</dd>
+										</div>
 										<div>
 											<dt>Total available marks</dt>
 											<dd>{session.totalMarks != null ? session.totalMarks : '—'}</dd>
@@ -255,10 +282,11 @@ export function ExamInstructions({
 										return (
 											<div key={item.title} className="exam-guidance-item">
 												<span className="exam-guidance-item-icon" aria-hidden="true">
-													<Icon size={16} />
+													<Icon size={15} />
 												</span>
 												<div>
-													<p><strong>{item.title}:</strong> {item.text}</p>
+													<h3>{item.title}</h3>
+													<p>{item.text}</p>
 												</div>
 											</div>
 										);

@@ -7,6 +7,7 @@ import {
 	countAnswerItemSets,
 	countItemSets,
 	deriveMarkStats,
+	getExamConditionBullets,
 	getGeneralFormatInfo
 } from '../src/components/exam/examInstructions.js';
 
@@ -137,11 +138,61 @@ test('general CFA format text is separated and labelled as general', () => {
 	assert.equal(level3.title, 'CFA Level III Exam Format (General)');
 	assert.match(level3.paragraphs.join(' '), /11 case studies \(22 total across both sessions\)/);
 	assert.match(level3.paragraphs.join(' '), /answered in English/);
+	assert.deepEqual(level3.stats, [
+		{ label: 'Sessions', value: '2' },
+		{ label: 'Total case studies', value: '22' },
+		{ label: 'Points per case study', value: '12' }
+	]);
+	assert.match(level3.bullets.join(' '), /Each session has 11 case studies/);
+	assert.match(level3.bullets.join(' '), /not scored/);
+	assert.match(level3.bullets.join(' '), /curriculum topic areas are randomly placed/i);
+	assert.match(level3.requirements.join(' '), /English answers based on the vignette/);
+
 	const level2 = getGeneralFormatInfo('LEVEL2');
 	assert.match(level2.paragraphs.join(' '), /11 item sets for each session/);
+	assert.deepEqual(level2.stats.map(stat => stat.value), ['2', '11', '4']);
+	assert.match(level2.bullets.join(' '), /Total of 22 item sets/);
+	assert.match(level2.bullets.join(' '), /based on a vignette/);
+
 	const level1 = getGeneralFormatInfo('LEVEL1', { breakMinutes: 45 });
 	assert.match(level1.paragraphs.join(' '), /90 seconds per question/);
 	assert.match(level1.paragraphs.join(' '), /45 minutes/);
+	assert.deepEqual(level1.stats.map(stat => stat.value), ['2', '90', '135']);
+	assert.match(level1.bullets.join(' '), /90 seconds per question/);
+	assert.match(level1.bullets.join(' '), /45 minutes/);
+});
+
+test('exam conditions convert existing instructions into concise bullet points without inventing rules', () => {
+	const level3Format = getGeneralFormatInfo('LEVEL3', { breakMinutes: 30 });
+	const level3 = getExamConditionBullets(
+		'Level III : The exam consists of item sets and constructed response (essay) sets. Both question types combine vignettes with accompanying multiple-choice items for item sets and constructed response items for essay sets',
+		'LEVEL3',
+		level3Format
+	);
+	assert.equal(level3.length, 4);
+	assert.match(level3[0], /Vignette-based multiple-choice item sets/);
+	assert.match(level3[1], /Constructed response \(essay\) sets/);
+	assert.match(level3[2], /case studies/);
+	assert.match(level3[3], /English answers based on the vignette/);
+
+	const level1 = getExamConditionBullets(
+		'Two timed sessions of 135 minutes each with an optional break of up to 30 minutes. Each session contains 90 multiple-choice questions.',
+		'LEVEL1',
+		getGeneralFormatInfo('LEVEL1', { breakMinutes: 30 })
+	);
+	assert.deepEqual(level1, [
+		'Two timed sessions of 135 minutes each.',
+		'Optional break of up to 30 minutes.',
+		'Each session contains 90 multiple-choice questions.'
+	]);
+
+	const custom = getExamConditionBullets(
+		'Level III : The exam consists of item sets and constructed response (essay) sets. Candidates must present photo identification.',
+		'LEVEL3',
+		level3Format
+	);
+	assert.match(custom.join(' '), /photo identification/);
+	assert.match(custom.join(' '), /English answers based on the vignette/);
 });
 
 test('shared briefing component implements the compact header, consolidated cards and sticky action footer', () => {
@@ -155,6 +206,12 @@ test('shared briefing component implements the compact header, consolidated card
 	assert.match(component, /exam-session-panel/);
 	assert.match(component, /Session 2 break:/);
 	assert.match(component, /Examination Guidance/);
+	assert.match(component, /exam-briefing-bullets/);
+	assert.match(component, /exam-briefing-stats/);
+	assert.match(component, /exam-briefing-stat/);
+	assert.match(component, /Answering questions/);
+	assert.match(component, /Calculator usage/);
+	assert.match(component, /Submission instructions/);
 	assert.match(component, /exam-briefing-support-card/);
 	assert.match(component, /Question Distribution by Volume/);
 	assert.match(component, /className="exam-briefing-footer"/);
@@ -163,22 +220,33 @@ test('shared briefing component implements the compact header, consolidated card
 	assert.doesNotMatch(component, /const countItemSets\s*=/);
 
 	const headerRule = css.match(/\.exam-briefing-header\s*\{[^}]+\}/s)?.[0] || '';
-	assert.match(headerRule, /min-height:\s*78px/);
-	assert.match(headerRule, /padding:\s*9px 16px/);
+	assert.match(headerRule, /min-height:\s*75px/);
+	assert.match(headerRule, /padding:\s*7px 16px/);
 	assert.match(headerRule, /linear-gradient\(135deg, #102540 0%, #1b3a5b 55%, #234567 100%\)/);
 	assert.match(css, /\.exam-briefing-title\s*\{[^}]*font-size:\s*23px/s);
 	assert.match(css, /\.exam-briefing\s*\{[^}]*max-width:\s*1380px/s);
 	assert.match(css, /\.exam-briefing-page\s*\{[^}]*min-height:\s*calc\(100vh - var\(--milven-global-header-height,\s*64px\) - 8px\)/s);
 	assert.match(css, /\.exam-briefing-card\s*\{[^}]*padding:\s*12px;/s);
 	assert.match(css, /@media \(min-width: 640px\)\s*\{[\s\S]*\.exam-briefing-card\s*\{[^}]*padding:\s*12px 14px/s);
-	assert.match(css, /\.exam-briefing-info-block p\s*\{[^}]*font-size:\s*14px;[^}]*line-height:\s*1\.5/s);
+	assert.match(css, /\.exam-briefing-bullets li\s*\{[^}]*padding-left:\s*13px;[^}]*font-size:\s*14px;[^}]*line-height:\s*1\.45/s);
+	assert.match(css, /\.exam-briefing-bullets li::before\s*\{[^}]*width:\s*4\.5px;[^}]*height:\s*4\.5px;[^}]*background:\s*#c59a20/s);
+	assert.match(css, /\.exam-briefing-info-grid:not\(\.is-single\) \.exam-briefing-info-block \+ \.exam-briefing-info-block\s*\{[^}]*padding-left:\s*16px;[^}]*border-left:\s*1px solid #e2e8f0/s);
+	assert.match(css, /\.exam-briefing-info-block \+ \.exam-briefing-info-block\s*\{[^}]*border-top:\s*1px solid #e2e8f0/s);
+	assert.match(css, /\.exam-briefing-stat dd\s*\{[^}]*font-size:\s*21px/s);
+	assert.match(css, /\.exam-briefing-stat dt\s*\{[^}]*font-size:\s*11px/s);
+	assert.match(css, /\.exam-briefing-stat \+ \.exam-briefing-stat\s*\{[^}]*border-left:/s);
 	assert.match(css, /\.exam-session-panel\.is-current\s*\{[^}]*border-color:\s*#d4af37/s);
 	assert.match(css, /\.exam-session-facts\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
 	assert.match(css, /@media \(min-width: 768px\)\s*\{[\s\S]*\.exam-session-grid:not\(\.is-single\)\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
-	assert.match(css, /@media \(min-width: 1024px\)\s*\{[\s\S]*\.exam-briefing-support-card:not\(\.is-single\) \.exam-briefing-support-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
+	assert.match(css, /@media \(min-width: 1024px\)\s*\{[\s\S]*\.exam-briefing-support-card:not\(\.is-single\) \.exam-briefing-support-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 0\.92fr\) minmax\(0, 1\.08fr\)/s);
+	assert.match(css, /\.exam-briefing-table td\s*\{[^}]*height:\s*28px/s);
+	assert.match(css, /\.exam-briefing-table-weight,\s*\.exam-briefing-table-estimate\s*\{[^}]*text-align:\s*right !important/s);
 	assert.match(css, /\.exam-briefing-table th:first-child,\s*\.exam-briefing-table td:first-child\s*\{[^}]*white-space:\s*nowrap/s);
+	assert.match(css, /\.exam-guidance-item h3\s*\{[^}]*font-size:\s*14px/s);
+	assert.match(css, /\.exam-briefing-warning\s*\{[^}]*padding:\s*8px 10px/s);
 	assert.match(css, /\.exam-briefing-footer\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*8px/s);
 	assert.match(css, /\.exam-briefing-start-btn\.ant-btn\s*\{[^}]*height:\s*36px/s);
+	assert.match(css, /@media \(max-width: 899px\)\s*\{[\s\S]*\.exam-briefing-break-chip\s*\{[^}]*display:\s*none/s);
 	assert.match(css, /@media \(max-width: 639px\)\s*\{[\s\S]*\.exam-briefing-start-btn\.ant-btn\s*\{[^}]*height:\s*40px/s);
 });
 

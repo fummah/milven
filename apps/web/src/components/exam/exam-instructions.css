@@ -22,8 +22,8 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	min-height: 78px;
-	padding: 9px 16px;
+	min-height: 75px;
+	padding: 7px 16px;
 	overflow: hidden;
 	border: 1px solid rgba(212, 175, 55, 0.35);
 	border-radius: 10px;
@@ -147,7 +147,7 @@
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	margin-bottom: 5px;
+	margin-bottom: 2px;
 }
 
 .exam-briefing-card-head-sessions {
@@ -159,8 +159,8 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 26px;
-	height: 26px;
+	width: 24px;
+	height: 24px;
 	flex: none;
 	border: 1px solid rgba(184, 134, 11, 0.24);
 	border-radius: 7px;
@@ -172,7 +172,7 @@
 	margin: 0 !important;
 	color: #102540;
 	font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
-	font-size: 15.5px;
+	font-size: 16px;
 	font-weight: 700;
 	line-height: 1.25;
 	letter-spacing: -0.01em;
@@ -235,7 +235,17 @@
 .exam-briefing-info-grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 10px 16px;
+	gap: 0;
+}
+
+.exam-briefing-info-block {
+	min-width: 0;
+}
+
+.exam-briefing-info-block + .exam-briefing-info-block {
+	margin-top: 7px;
+	padding-top: 8px;
+	border-top: 1px solid #e2e8f0;
 }
 
 .exam-briefing-info-block h3 {
@@ -244,9 +254,9 @@
 	gap: 6px;
 	margin: 0 0 3px !important;
 	color: #102540;
-	font-size: 13.5px;
+	font-size: 14px;
 	font-weight: 600;
-	line-height: 1.35;
+	line-height: 1.3;
 }
 
 .exam-briefing-info-block h3 svg {
@@ -254,15 +264,73 @@
 	color: #b8860b;
 }
 
-.exam-briefing-info-block p {
-	margin: 0 0 6px !important;
-	color: #334155;
-	font-size: 14px;
-	line-height: 1.5;
+.exam-briefing-bullets {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
-.exam-briefing-info-block p:last-child {
-	margin-bottom: 0 !important;
+.exam-briefing-bullets li {
+	position: relative;
+	padding-left: 13px;
+	color: #334155;
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+.exam-briefing-bullets li::before {
+	content: '';
+	position: absolute;
+	top: 0.58em;
+	left: 0;
+	width: 4.5px;
+	height: 4.5px;
+	border-radius: 999px;
+	background: #c59a20;
+}
+
+.exam-briefing-stats {
+	display: flex;
+	margin: 0 0 7px;
+	overflow: hidden;
+	border: 1px solid #e6ebf2;
+	border-radius: 8px;
+	background: #f8fafc;
+}
+
+.exam-briefing-stat {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column-reverse;
+	justify-content: center;
+	gap: 0;
+	min-width: 0;
+	padding: 6px 8px;
+}
+
+.exam-briefing-stat + .exam-briefing-stat {
+	border-left: 1px solid #e6ebf2;
+}
+
+.exam-briefing-stat dt {
+	color: #64748b;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+.exam-briefing-stat dd {
+	margin: 0;
+	color: #102540;
+	font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
+	font-size: 21px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
 }
 
 .exam-session-grid {
@@ -273,7 +341,7 @@
 
 .exam-session-panel {
 	min-width: 0;
-	padding: 9px 11px;
+	padding: 8px 10px;
 	border: 1px solid #dce4ee;
 	border-radius: 9px;
 	background: #fff;
@@ -291,6 +359,7 @@
 	justify-content: space-between;
 	gap: 8px;
 	margin-bottom: 2px;
+	min-height: 22px;
 }
 
 .exam-session-title-wrap {
@@ -357,7 +426,7 @@
 	justify-content: space-between;
 	gap: 6px;
 	min-width: 0;
-	padding: 3px 0;
+	padding: 2px 0;
 	border-top: 1px solid #eef2f7;
 	line-height: 1.35;
 }
@@ -373,6 +442,7 @@
 	color: #102540;
 	font-size: 13.5px;
 	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 	text-align: right;
 }
 
@@ -411,15 +481,15 @@
 	display: flex;
 	align-items: flex-start;
 	gap: 8px;
-	margin-top: 8px;
-	padding: 6px 9px;
+	margin-top: 6px;
+	padding: 8px 10px;
 	border: 1px solid #f0dca6;
 	border-left: 3px solid #d4af37;
 	border-radius: 7px;
 	background: #fffaf0;
 	color: #6b4a00;
 	font-size: 12.5px;
-	line-height: 1.4;
+	line-height: 1.35;
 }
 
 .exam-briefing-warning svg {
@@ -441,13 +511,13 @@
 .exam-guidance-grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 7px 14px;
+	gap: 4px 14px;
 }
 
 .exam-guidance-item {
 	display: flex;
 	align-items: flex-start;
-	gap: 8px;
+	gap: 7px;
 	min-width: 0;
 }
 
@@ -455,25 +525,29 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 24px;
-	height: 24px;
+	width: 22px;
+	height: 22px;
 	flex: none;
 	margin-top: 1px;
+	border: 1px solid #e6ebf2;
 	border-radius: 6px;
-	background: #f1f5fa;
+	background: #f8fafc;
 	color: #102540;
+}
+
+.exam-guidance-item h3 {
+	margin: 0 0 1px !important;
+	color: #102540;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.25;
 }
 
 .exam-guidance-item p {
 	margin: 0 !important;
 	color: #475569;
 	font-size: 14px;
-	line-height: 1.5;
-}
-
-.exam-guidance-item strong {
-	color: #102540;
-	font-weight: 600;
+	line-height: 1.45;
 }
 
 .exam-briefing-table-wrap {
@@ -484,7 +558,7 @@
 	width: 100%;
 	min-width: 430px;
 	border-collapse: collapse;
-	font-size: 13px;
+	font-size: 13.5px;
 }
 
 .exam-briefing-table th:first-child,
@@ -493,13 +567,14 @@
 }
 
 .exam-briefing-table th {
+	height: 22px;
 	padding: 2px 8px;
 	border-bottom: 1px solid #e2e8f0;
 	background: #f8fafc;
 	color: #64748b;
 	font-size: 10.5px;
 	font-weight: 700;
-	line-height: 1.3;
+	line-height: 1.25;
 	letter-spacing: 0.04em;
 	text-align: left;
 	text-transform: uppercase;
@@ -507,10 +582,12 @@
 }
 
 .exam-briefing-table td {
-	padding: 2px 8px;
-	border-bottom: 1px solid #eef2f7;
+	height: 28px;
+	padding: 3px 8px;
+	border-bottom: 1px solid #e8edf4;
 	color: #334155;
 	line-height: 1.35;
+	vertical-align: middle;
 }
 
 .exam-briefing-table tbody tr:last-child td {
@@ -524,8 +601,14 @@
 
 .exam-briefing-table-weight,
 .exam-briefing-table-estimate {
-	width: 118px;
+	width: 104px;
+	text-align: right !important;
 	white-space: nowrap;
+}
+
+.exam-briefing-table-weight {
+	width: 86px;
+	font-variant-numeric: tabular-nums;
 }
 
 .exam-briefing-estimate-pill {
@@ -551,7 +634,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px;
-	padding: 6px 12px;
+	padding: 3px 12px;
 	border: 1px solid #d7e0ec;
 	border-radius: 10px;
 	background: rgba(255, 255, 255, 0.96);
@@ -625,7 +708,16 @@
 
 @media (min-width: 768px) {
 	.exam-briefing-info-grid:not(.is-single) {
-		grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+		column-gap: 16px;
+	}
+
+	.exam-briefing-info-grid:not(.is-single) .exam-briefing-info-block + .exam-briefing-info-block {
+		margin-top: 0;
+		padding-top: 0;
+		padding-left: 16px;
+		border-top: 0;
+		border-left: 1px solid #e2e8f0;
 	}
 
 	.exam-session-grid:not(.is-single) {
@@ -635,7 +727,7 @@
 
 @media (min-width: 1024px) {
 	.exam-briefing-support-card:not(.is-single) .exam-briefing-support-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
 		gap: 16px;
 		align-items: start;
 	}
@@ -643,6 +735,12 @@
 	.exam-briefing-support-card:not(.is-single) .exam-briefing-support-section + .exam-briefing-support-section {
 		padding-left: 16px;
 		border-left: 1px solid #eef2f7;
+	}
+}
+
+@media (max-width: 899px) {
+	.exam-briefing-break-chip {
+		display: none;
 	}
 }
 
@@ -667,17 +765,28 @@
 	}
 
 	.exam-briefing-header-meta,
-	.exam-briefing-reference-note,
-	.exam-briefing-break-chip {
+	.exam-briefing-reference-note {
 		display: none;
 	}
 
 	.exam-session-panel {
-		padding: 9px 10px;
+		padding: 8px 9px;
 	}
 
 	.exam-session-facts {
 		column-gap: 10px;
+	}
+
+	.exam-briefing-stat {
+		padding: 6px 7px;
+	}
+
+	.exam-briefing-stat dt {
+		font-size: 11px;
+	}
+
+	.exam-briefing-stat dd {
+		font-size: 20px;
 	}
 
 	.exam-session-facts > div {
