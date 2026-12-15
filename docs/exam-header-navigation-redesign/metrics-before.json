@@ -1,0 +1,1880 @@
+{
+  "mode": "before",
+  "capturedAt": "2026-12-15T09:36:42.662Z",
+  "routes": {
+    "1440x900": {
+      "exam-vignette": {
+        "scrollHeight": 1547,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "horizontalOverflow": false,
+        "globalHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 64,
+          "bottom": 64,
+          "right": 1440
+        },
+        "spaceAboveHeader": 40,
+        "appContentPadding": {
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "paddingLeft": "20px",
+          "paddingRight": "20px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1389.48px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "mainPadding": {
+          "paddingTop": "20px",
+          "paddingBottom": "20px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1235.69px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbar": {
+          "x": 334,
+          "y": 104,
+          "w": 1062,
+          "h": 121.8,
+          "bottom": 225.8,
+          "right": 1396
+        },
+        "toolbarStyle": {
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "121.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarText": "PRACTICE MODE\nLearn\nCFA II\nTime Left\n3:00:01\nItem Sets:\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n1/20\nSubmit Exam",
+        "toolbarRows": [
+          {
+            "x": 334,
+            "y": 104,
+            "w": 1062,
+            "h": 65.8,
+            "bottom": 169.8,
+            "right": 1396
+          },
+          {
+            "x": 334,
+            "y": 169.8,
+            "w": 1062,
+            "h": 52,
+            "bottom": 221.8,
+            "right": 1396
+          },
+          {
+            "x": 334,
+            "y": 221.8,
+            "w": 1062,
+            "h": 4,
+            "bottom": 225.8,
+            "right": 1396
+          }
+        ],
+        "toolbarTopStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "65.7969px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarNavStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "timerRect": {
+          "x": 1248.7,
+          "y": 110.4,
+          "w": 135.3,
+          "h": 52,
+          "bottom": 162.4,
+          "right": 1384
+        },
+        "timerStyle": {
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "paddingLeft": "10px",
+          "paddingRight": "10px",
+          "gap": "10px",
+          "minHeight": "auto",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "calcRect": null,
+        "submitRect": {
+          "x": 1241.8,
+          "y": 177.8,
+          "w": 142.2,
+          "h": 36,
+          "bottom": 213.8,
+          "right": 1384
+        },
+        "previousInHeader": 0,
+        "nextInHeader": 0,
+        "previousOutside": 0,
+        "nextOutside": 0,
+        "previousDisabled": null,
+        "nextDisabled": null,
+        "previousRect": null,
+        "nextRect": null,
+        "standaloneIndicatorOutside": 1,
+        "itemSetIndicatorInHeading": [],
+        "itemSetIndicatorOutsideTexts": [
+          "Item Set 1 of 20"
+        ],
+        "pillsScrollable": {
+          "scrollWidth": 864,
+          "clientWidth": 758,
+          "overflowX": "auto"
+        },
+        "card": {
+          "x": 350,
+          "y": 289.8,
+          "w": 1030,
+          "h": 1083.7,
+          "bottom": 1373.5
+        },
+        "cardHeading": {
+          "x": 351,
+          "y": 290.8,
+          "w": 1028,
+          "h": 40,
+          "bottom": 330.8,
+          "right": 1379
+        },
+        "cardHeadingText": "1 Case Study 1 Answered",
+        "cardHeadingStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "40px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "caseBody": {
+          "x": 351,
+          "y": 330.8,
+          "w": 1028,
+          "h": 1041.7,
+          "bottom": 1372.5,
+          "right": 1379
+        },
+        "caseBodyStyle": {
+          "paddingTop": "12px",
+          "paddingBottom": "10px",
+          "paddingLeft": "20px",
+          "paddingRight": "20px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1041.69px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "firstParagraph": {
+          "box": {
+            "y": 342.8,
+            "bottom": 365.3,
+            "h": 22.5
+          },
+          "text": {
+            "y": 343.8,
+            "bottom": 362.8
+          }
+        },
+        "toolbarToCard": 64,
+        "toolbarToCaseHeading": 65,
+        "toolbarToFirstParagraph": 117,
+        "headingToFirstParagraph": 12,
+        "totalBeforeFirstParagraph": 278.8,
+        "totalBeforeFirstParagraphText": 279.8,
+        "totalBeforeCaseHeading": 226.8,
+        "sticky": {
+          "toolbarY": 64,
+          "headerBottom": 64,
+          "overlap": 0,
+          "visible": true
+        }
+      },
+      "exam-single": {
+        "scrollHeight": 1627,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "horizontalOverflow": false,
+        "globalHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 1440,
+          "h": 64,
+          "bottom": 64,
+          "right": 1440
+        },
+        "spaceAboveHeader": 40,
+        "appContentPadding": {
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "paddingLeft": "20px",
+          "paddingRight": "20px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1468.8px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "mainPadding": {
+          "paddingTop": "20px",
+          "paddingBottom": "20px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1315px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbar": {
+          "x": 334,
+          "y": 104,
+          "w": 1062,
+          "h": 121.8,
+          "bottom": 225.8,
+          "right": 1396
+        },
+        "toolbarStyle": {
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "121.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarText": "PRACTICE MODE\nLearn\nCFA I\nTime Left\n3:00:00\nQuestions:\n1\n2\n3\n4\n5\n1/5\nSubmit Exam",
+        "toolbarRows": [
+          {
+            "x": 334,
+            "y": 104,
+            "w": 1062,
+            "h": 65.8,
+            "bottom": 169.8,
+            "right": 1396
+          },
+          {
+            "x": 334,
+            "y": 169.8,
+            "w": 1062,
+            "h": 52,
+            "bottom": 221.8,
+            "right": 1396
+          },
+          {
+            "x": 334,
+            "y": 221.8,
+            "w": 1062,
+            "h": 4,
+            "bottom": 225.8,
+            "right": 1396
+          }
+        ],
+        "toolbarTopStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "65.7969px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarNavStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "timerRect": {
+          "x": 1248.7,
+          "y": 110.4,
+          "w": 135.3,
+          "h": 52,
+          "bottom": 162.4,
+          "right": 1384
+        },
+        "timerStyle": {
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "paddingLeft": "10px",
+          "paddingRight": "10px",
+          "gap": "10px",
+          "minHeight": "auto",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "calcRect": null,
+        "submitRect": {
+          "x": 1241.8,
+          "y": 177.8,
+          "w": 142.2,
+          "h": 36,
+          "bottom": 213.8,
+          "right": 1384
+        },
+        "previousInHeader": 0,
+        "nextInHeader": 0,
+        "previousOutside": 0,
+        "nextOutside": 0,
+        "previousDisabled": null,
+        "nextDisabled": null,
+        "previousRect": null,
+        "nextRect": null,
+        "standaloneIndicatorOutside": 0,
+        "itemSetIndicatorInHeading": [],
+        "itemSetIndicatorOutsideTexts": [],
+        "pillsScrollable": {
+          "scrollWidth": 767,
+          "clientWidth": 767,
+          "overflowX": "auto"
+        },
+        "card": {
+          "x": 350,
+          "y": 289.8,
+          "w": 1030,
+          "h": 245.5,
+          "bottom": 535.3
+        },
+        "cardHeading": {
+          "x": 351,
+          "y": 290.8,
+          "w": 1028,
+          "h": 40,
+          "bottom": 330.8,
+          "right": 1379
+        },
+        "cardHeadingText": "1 Answered",
+        "cardHeadingStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "40px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "caseBody": null,
+        "caseBodyStyle": null,
+        "firstParagraph": {
+          "box": {
+            "y": 340.8,
+            "bottom": 408.3,
+            "h": 67.5
+          },
+          "text": {
+            "y": 341.8,
+            "bottom": 405.8
+          }
+        },
+        "toolbarToCard": 64,
+        "toolbarToCaseHeading": 65,
+        "toolbarToFirstParagraph": 115,
+        "headingToFirstParagraph": 10,
+        "totalBeforeFirstParagraph": 276.8,
+        "totalBeforeFirstParagraphText": 277.8,
+        "totalBeforeCaseHeading": 226.8,
+        "sticky": {
+          "toolbarY": 64,
+          "headerBottom": 64,
+          "overlap": 0,
+          "visible": true
+        }
+      }
+    },
+    "390x844": {
+      "exam-vignette": {
+        "scrollHeight": 2450,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "horizontalOverflow": false,
+        "globalHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64,
+          "right": 390
+        },
+        "spaceAboveHeader": 64,
+        "appContentPadding": {
+          "paddingTop": "12px",
+          "paddingBottom": "12px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "2316.3px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "mainPadding": {
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "2072.5px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbar": {
+          "x": 24,
+          "y": 128,
+          "w": 342,
+          "h": 179.8,
+          "bottom": 307.8,
+          "right": 366
+        },
+        "toolbarStyle": {
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "179.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarText": "PRACTICE MODE\nLearn\nCFA II\nTime Left\n3:00:00\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\nSubmit Exam",
+        "toolbarRows": [
+          {
+            "x": 24,
+            "y": 128,
+            "w": 342,
+            "h": 123.8,
+            "bottom": 251.8,
+            "right": 366
+          },
+          {
+            "x": 24,
+            "y": 251.8,
+            "w": 342,
+            "h": 52,
+            "bottom": 303.8,
+            "right": 366
+          },
+          {
+            "x": 24,
+            "y": 303.8,
+            "w": 342,
+            "h": 4,
+            "bottom": 307.8,
+            "right": 366
+          }
+        ],
+        "topRow": null,
+        "identity": null,
+        "title": null,
+        "titleStyle": null,
+        "label": null,
+        "navRow": null,
+        "toolbarTopStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "123.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarNavStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "timerRect": {
+          "x": 36,
+          "y": 192.8,
+          "w": 135.3,
+          "h": 52,
+          "bottom": 244.8,
+          "right": 171.3
+        },
+        "timerStyle": {
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "paddingLeft": "10px",
+          "paddingRight": "10px",
+          "gap": "10px",
+          "minHeight": "auto",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "calcRect": {
+          "x": 167.8,
+          "y": 259.8,
+          "w": 36,
+          "h": 36,
+          "bottom": 295.8,
+          "right": 203.8
+        },
+        "submitRect": {
+          "x": 211.8,
+          "y": 259.8,
+          "w": 142.2,
+          "h": 36,
+          "bottom": 295.8,
+          "right": 354
+        },
+        "previousInHeader": 0,
+        "nextInHeader": 0,
+        "previousOutside": 2,
+        "nextOutside": 2,
+        "previousDisabled": null,
+        "nextDisabled": null,
+        "previousRect": null,
+        "nextRect": null,
+        "standaloneIndicatorOutside": 1,
+        "itemSetIndicatorInHeading": [],
+        "itemSetIndicatorOutsideTexts": [
+          "Item Set 1 of 20"
+        ],
+        "pillsScrollable": null,
+        "card": {
+          "x": 40,
+          "y": 367.8,
+          "w": 310,
+          "h": 1908.5,
+          "bottom": 2276.3
+        },
+        "cardHeading": {
+          "x": 41,
+          "y": 368.8,
+          "w": 308,
+          "h": 40,
+          "bottom": 408.8,
+          "right": 349
+        },
+        "cardHeadingText": "1 Case Study 1 Answered",
+        "cardHeadingStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "40px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "caseBody": {
+          "x": 41,
+          "y": 408.8,
+          "w": 308,
+          "h": 1866.5,
+          "bottom": 2275.3,
+          "right": 349
+        },
+        "caseBodyStyle": {
+          "paddingTop": "12px",
+          "paddingBottom": "10px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1866.5px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "firstParagraph": {
+          "box": {
+            "y": 420.8,
+            "bottom": 443.3,
+            "h": 22.5
+          },
+          "text": {
+            "y": 421.8,
+            "bottom": 440.8
+          }
+        },
+        "toolbarToCard": 60,
+        "toolbarToCaseHeading": 61,
+        "toolbarToFirstParagraph": 113,
+        "headingToFirstParagraph": 12,
+        "totalBeforeFirstParagraph": 356.8,
+        "totalBeforeFirstParagraphText": 357.8,
+        "totalBeforeCaseHeading": 304.8,
+        "sticky": {
+          "toolbarY": 64,
+          "headerBottom": 64,
+          "overlap": 0,
+          "visible": true
+        }
+      },
+      "exam-single": {
+        "scrollHeight": 2211,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "horizontalOverflow": false,
+        "globalHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 64,
+          "bottom": 64,
+          "right": 390
+        },
+        "spaceAboveHeader": 64,
+        "appContentPadding": {
+          "paddingTop": "12px",
+          "paddingBottom": "12px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "2077.3px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "mainPadding": {
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1833.5px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbar": {
+          "x": 24,
+          "y": 128,
+          "w": 342,
+          "h": 179.8,
+          "bottom": 307.8,
+          "right": 366
+        },
+        "toolbarStyle": {
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "179.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarText": "PRACTICE MODE\nLearn\nCFA I\nTime Left\n3:00:00\n1\n2\n3\n4\n5\nSubmit Exam",
+        "toolbarRows": [
+          {
+            "x": 24,
+            "y": 128,
+            "w": 342,
+            "h": 123.8,
+            "bottom": 251.8,
+            "right": 366
+          },
+          {
+            "x": 24,
+            "y": 251.8,
+            "w": 342,
+            "h": 52,
+            "bottom": 303.8,
+            "right": 366
+          },
+          {
+            "x": 24,
+            "y": 303.8,
+            "w": 342,
+            "h": 4,
+            "bottom": 307.8,
+            "right": 366
+          }
+        ],
+        "topRow": null,
+        "identity": null,
+        "title": null,
+        "titleStyle": null,
+        "label": null,
+        "navRow": null,
+        "toolbarTopStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "123.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarNavStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "timerRect": {
+          "x": 36,
+          "y": 192.8,
+          "w": 135.3,
+          "h": 52,
+          "bottom": 244.8,
+          "right": 171.3
+        },
+        "timerStyle": {
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "paddingLeft": "10px",
+          "paddingRight": "10px",
+          "gap": "10px",
+          "minHeight": "auto",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "calcRect": {
+          "x": 167.8,
+          "y": 259.8,
+          "w": 36,
+          "h": 36,
+          "bottom": 295.8,
+          "right": 203.8
+        },
+        "submitRect": {
+          "x": 211.8,
+          "y": 259.8,
+          "w": 142.2,
+          "h": 36,
+          "bottom": 295.8,
+          "right": 354
+        },
+        "previousInHeader": 0,
+        "nextInHeader": 0,
+        "previousOutside": 2,
+        "nextOutside": 2,
+        "previousDisabled": null,
+        "nextDisabled": null,
+        "previousRect": null,
+        "nextRect": null,
+        "standaloneIndicatorOutside": 0,
+        "itemSetIndicatorInHeading": [],
+        "itemSetIndicatorOutsideTexts": [],
+        "pillsScrollable": null,
+        "card": {
+          "x": 40,
+          "y": 401.8,
+          "w": 310,
+          "h": 376,
+          "bottom": 777.8
+        },
+        "cardHeading": {
+          "x": 41,
+          "y": 402.8,
+          "w": 308,
+          "h": 40,
+          "bottom": 442.8,
+          "right": 349
+        },
+        "cardHeadingText": "1 Answered",
+        "cardHeadingStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "40px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "caseBody": null,
+        "caseBodyStyle": null,
+        "firstParagraph": {
+          "box": {
+            "y": 452.8,
+            "bottom": 632.8,
+            "h": 180
+          },
+          "text": {
+            "y": 453.8,
+            "bottom": 630.3
+          }
+        },
+        "toolbarToCard": 94,
+        "toolbarToCaseHeading": 95,
+        "toolbarToFirstParagraph": 145,
+        "headingToFirstParagraph": 10,
+        "totalBeforeFirstParagraph": 388.8,
+        "totalBeforeFirstParagraphText": 389.8,
+        "totalBeforeCaseHeading": 338.8,
+        "sticky": {
+          "toolbarY": 64,
+          "headerBottom": 64,
+          "overlap": 0,
+          "visible": true
+        }
+      }
+    },
+    "768x1024": {
+      "exam-vignette": {
+        "scrollHeight": 1730,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "horizontalOverflow": false,
+        "globalHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 768,
+          "h": 64,
+          "bottom": 64,
+          "right": 768
+        },
+        "spaceAboveHeader": 76,
+        "appContentPadding": {
+          "paddingTop": "12px",
+          "paddingBottom": "12px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1572.09px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "mainPadding": {
+          "paddingTop": "20px",
+          "paddingBottom": "20px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1386.3px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbar": {
+          "x": 36,
+          "y": 140,
+          "w": 696,
+          "h": 121.8,
+          "bottom": 261.8,
+          "right": 732
+        },
+        "toolbarStyle": {
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "121.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarText": "PRACTICE MODE\nLearn\nCFA II\nTime Left\n3:00:00\nItem Sets:\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n1/20\nSubmit Exam",
+        "toolbarRows": [
+          {
+            "x": 36,
+            "y": 140,
+            "w": 696,
+            "h": 65.8,
+            "bottom": 205.8,
+            "right": 732
+          },
+          {
+            "x": 36,
+            "y": 205.8,
+            "w": 696,
+            "h": 52,
+            "bottom": 257.8,
+            "right": 732
+          },
+          {
+            "x": 36,
+            "y": 257.8,
+            "w": 696,
+            "h": 4,
+            "bottom": 261.8,
+            "right": 732
+          }
+        ],
+        "topRow": null,
+        "identity": null,
+        "title": null,
+        "titleStyle": null,
+        "label": null,
+        "navRow": null,
+        "toolbarTopStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "65.7969px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarNavStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "timerRect": {
+          "x": 584.7,
+          "y": 146.4,
+          "w": 135.3,
+          "h": 52,
+          "bottom": 198.4,
+          "right": 720
+        },
+        "timerStyle": {
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "paddingLeft": "10px",
+          "paddingRight": "10px",
+          "gap": "10px",
+          "minHeight": "auto",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "calcRect": {
+          "x": 533.8,
+          "y": 213.8,
+          "w": 36,
+          "h": 36,
+          "bottom": 249.8,
+          "right": 569.8
+        },
+        "submitRect": {
+          "x": 577.8,
+          "y": 213.8,
+          "w": 142.2,
+          "h": 36,
+          "bottom": 249.8,
+          "right": 720
+        },
+        "previousInHeader": 0,
+        "nextInHeader": 0,
+        "previousOutside": 2,
+        "nextOutside": 2,
+        "previousDisabled": null,
+        "nextDisabled": null,
+        "previousRect": null,
+        "nextRect": null,
+        "standaloneIndicatorOutside": 1,
+        "itemSetIndicatorInHeading": [],
+        "itemSetIndicatorOutsideTexts": [
+          "Item Set 1 of 20"
+        ],
+        "pillsScrollable": null,
+        "card": {
+          "x": 52,
+          "y": 325.8,
+          "w": 664,
+          "h": 1234.3,
+          "bottom": 1560.1
+        },
+        "cardHeading": {
+          "x": 53,
+          "y": 326.8,
+          "w": 662,
+          "h": 40,
+          "bottom": 366.8,
+          "right": 715
+        },
+        "cardHeadingText": "1 Case Study 1 Answered",
+        "cardHeadingStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "40px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "caseBody": {
+          "x": 53,
+          "y": 366.8,
+          "w": 662,
+          "h": 1192.3,
+          "bottom": 1559.1,
+          "right": 715
+        },
+        "caseBodyStyle": {
+          "paddingTop": "12px",
+          "paddingBottom": "10px",
+          "paddingLeft": "20px",
+          "paddingRight": "20px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1192.3px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "firstParagraph": {
+          "box": {
+            "y": 378.8,
+            "bottom": 401.3,
+            "h": 22.5
+          },
+          "text": {
+            "y": 379.8,
+            "bottom": 398.8
+          }
+        },
+        "toolbarToCard": 64,
+        "toolbarToCaseHeading": 65,
+        "toolbarToFirstParagraph": 117,
+        "headingToFirstParagraph": 12,
+        "totalBeforeFirstParagraph": 314.8,
+        "totalBeforeFirstParagraphText": 315.8,
+        "totalBeforeCaseHeading": 262.8,
+        "sticky": {
+          "toolbarY": 64,
+          "headerBottom": 64,
+          "overlap": 0,
+          "visible": true
+        }
+      },
+      "exam-single": {
+        "scrollHeight": 1749,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "horizontalOverflow": false,
+        "globalHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 768,
+          "h": 64,
+          "bottom": 64,
+          "right": 768
+        },
+        "spaceAboveHeader": 76,
+        "appContentPadding": {
+          "paddingTop": "12px",
+          "paddingBottom": "12px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1590.8px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "mainPadding": {
+          "paddingTop": "20px",
+          "paddingBottom": "20px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1405px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbar": {
+          "x": 36,
+          "y": 140,
+          "w": 696,
+          "h": 121.8,
+          "bottom": 261.8,
+          "right": 732
+        },
+        "toolbarStyle": {
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "121.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarText": "PRACTICE MODE\nLearn\nCFA I\nTime Left\n3:00:00\nQuestions:\n1\n2\n3\n4\n5\n1/5\nSubmit Exam",
+        "toolbarRows": [
+          {
+            "x": 36,
+            "y": 140,
+            "w": 696,
+            "h": 65.8,
+            "bottom": 205.8,
+            "right": 732
+          },
+          {
+            "x": 36,
+            "y": 205.8,
+            "w": 696,
+            "h": 52,
+            "bottom": 257.8,
+            "right": 732
+          },
+          {
+            "x": 36,
+            "y": 257.8,
+            "w": 696,
+            "h": 4,
+            "bottom": 261.8,
+            "right": 732
+          }
+        ],
+        "topRow": null,
+        "identity": null,
+        "title": null,
+        "titleStyle": null,
+        "label": null,
+        "navRow": null,
+        "toolbarTopStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "65.7969px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarNavStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "timerRect": {
+          "x": 584.7,
+          "y": 146.4,
+          "w": 135.3,
+          "h": 52,
+          "bottom": 198.4,
+          "right": 720
+        },
+        "timerStyle": {
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "paddingLeft": "10px",
+          "paddingRight": "10px",
+          "gap": "10px",
+          "minHeight": "auto",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "calcRect": {
+          "x": 533.8,
+          "y": 213.8,
+          "w": 36,
+          "h": 36,
+          "bottom": 249.8,
+          "right": 569.8
+        },
+        "submitRect": {
+          "x": 577.8,
+          "y": 213.8,
+          "w": 142.2,
+          "h": 36,
+          "bottom": 249.8,
+          "right": 720
+        },
+        "previousInHeader": 0,
+        "nextInHeader": 0,
+        "previousOutside": 2,
+        "nextOutside": 2,
+        "previousDisabled": null,
+        "nextDisabled": null,
+        "previousRect": null,
+        "nextRect": null,
+        "standaloneIndicatorOutside": 0,
+        "itemSetIndicatorInHeading": [],
+        "itemSetIndicatorOutsideTexts": [],
+        "pillsScrollable": null,
+        "card": {
+          "x": 52,
+          "y": 325.8,
+          "w": 664,
+          "h": 268,
+          "bottom": 593.8
+        },
+        "cardHeading": {
+          "x": 53,
+          "y": 326.8,
+          "w": 662,
+          "h": 40,
+          "bottom": 366.8,
+          "right": 715
+        },
+        "cardHeadingText": "1 Answered",
+        "cardHeadingStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "40px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "caseBody": null,
+        "caseBodyStyle": null,
+        "firstParagraph": {
+          "box": {
+            "y": 376.8,
+            "bottom": 466.8,
+            "h": 90
+          },
+          "text": {
+            "y": 377.8,
+            "bottom": 464.3
+          }
+        },
+        "toolbarToCard": 64,
+        "toolbarToCaseHeading": 65,
+        "toolbarToFirstParagraph": 115,
+        "headingToFirstParagraph": 10,
+        "totalBeforeFirstParagraph": 312.8,
+        "totalBeforeFirstParagraphText": 313.8,
+        "totalBeforeCaseHeading": 262.8,
+        "sticky": {
+          "toolbarY": 64,
+          "headerBottom": 64,
+          "overlap": 0,
+          "visible": true
+        }
+      }
+    },
+    "1366x768": {
+      "exam-vignette": {
+        "scrollHeight": 1547,
+        "scrollWidth": 1366,
+        "innerWidth": 1366,
+        "horizontalOverflow": false,
+        "globalHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 1366,
+          "h": 64,
+          "bottom": 64,
+          "right": 1366
+        },
+        "spaceAboveHeader": 40,
+        "appContentPadding": {
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "paddingLeft": "20px",
+          "paddingRight": "20px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1389.48px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "mainPadding": {
+          "paddingTop": "20px",
+          "paddingBottom": "20px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1235.69px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbar": {
+          "x": 334,
+          "y": 104,
+          "w": 988,
+          "h": 121.8,
+          "bottom": 225.8,
+          "right": 1322
+        },
+        "toolbarStyle": {
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "121.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarText": "PRACTICE MODE\nLearn\nCFA II\nTime Left\n3:00:00\nItem Sets:\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n1/20\nSubmit Exam",
+        "toolbarRows": [
+          {
+            "x": 334,
+            "y": 104,
+            "w": 988,
+            "h": 65.8,
+            "bottom": 169.8,
+            "right": 1322
+          },
+          {
+            "x": 334,
+            "y": 169.8,
+            "w": 988,
+            "h": 52,
+            "bottom": 221.8,
+            "right": 1322
+          },
+          {
+            "x": 334,
+            "y": 221.8,
+            "w": 988,
+            "h": 4,
+            "bottom": 225.8,
+            "right": 1322
+          }
+        ],
+        "topRow": null,
+        "identity": null,
+        "title": null,
+        "titleStyle": null,
+        "label": null,
+        "navRow": null,
+        "toolbarTopStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "65.7969px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarNavStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "timerRect": {
+          "x": 1174.7,
+          "y": 110.4,
+          "w": 135.3,
+          "h": 52,
+          "bottom": 162.4,
+          "right": 1310
+        },
+        "timerStyle": {
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "paddingLeft": "10px",
+          "paddingRight": "10px",
+          "gap": "10px",
+          "minHeight": "auto",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "calcRect": {
+          "x": 1123.8,
+          "y": 177.8,
+          "w": 36,
+          "h": 36,
+          "bottom": 213.8,
+          "right": 1159.8
+        },
+        "submitRect": {
+          "x": 1167.8,
+          "y": 177.8,
+          "w": 142.2,
+          "h": 36,
+          "bottom": 213.8,
+          "right": 1310
+        },
+        "previousInHeader": 0,
+        "nextInHeader": 0,
+        "previousOutside": 2,
+        "nextOutside": 2,
+        "previousDisabled": null,
+        "nextDisabled": null,
+        "previousRect": null,
+        "nextRect": null,
+        "standaloneIndicatorOutside": 1,
+        "itemSetIndicatorInHeading": [],
+        "itemSetIndicatorOutsideTexts": [
+          "Item Set 1 of 20"
+        ],
+        "pillsScrollable": null,
+        "card": {
+          "x": 350,
+          "y": 289.8,
+          "w": 956,
+          "h": 1083.7,
+          "bottom": 1373.5
+        },
+        "cardHeading": {
+          "x": 351,
+          "y": 290.8,
+          "w": 954,
+          "h": 40,
+          "bottom": 330.8,
+          "right": 1305
+        },
+        "cardHeadingText": "1 Case Study 1 Answered",
+        "cardHeadingStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "40px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "caseBody": {
+          "x": 351,
+          "y": 330.8,
+          "w": 954,
+          "h": 1041.7,
+          "bottom": 1372.5,
+          "right": 1305
+        },
+        "caseBodyStyle": {
+          "paddingTop": "12px",
+          "paddingBottom": "10px",
+          "paddingLeft": "20px",
+          "paddingRight": "20px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1041.69px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "firstParagraph": {
+          "box": {
+            "y": 342.8,
+            "bottom": 365.3,
+            "h": 22.5
+          },
+          "text": {
+            "y": 343.8,
+            "bottom": 362.8
+          }
+        },
+        "toolbarToCard": 64,
+        "toolbarToCaseHeading": 65,
+        "toolbarToFirstParagraph": 117,
+        "headingToFirstParagraph": 12,
+        "totalBeforeFirstParagraph": 278.8,
+        "totalBeforeFirstParagraphText": 279.8,
+        "totalBeforeCaseHeading": 226.8,
+        "sticky": {
+          "toolbarY": 64,
+          "headerBottom": 64,
+          "overlap": 0,
+          "visible": true
+        }
+      },
+      "exam-single": {
+        "scrollHeight": 1649,
+        "scrollWidth": 1366,
+        "innerWidth": 1366,
+        "horizontalOverflow": false,
+        "globalHeader": {
+          "x": 0,
+          "y": 0,
+          "w": 1366,
+          "h": 64,
+          "bottom": 64,
+          "right": 1366
+        },
+        "spaceAboveHeader": 40,
+        "appContentPadding": {
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "paddingLeft": "20px",
+          "paddingRight": "20px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1491.3px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "mainPadding": {
+          "paddingTop": "20px",
+          "paddingBottom": "20px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "1337.5px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbar": {
+          "x": 334,
+          "y": 104,
+          "w": 988,
+          "h": 121.8,
+          "bottom": 225.8,
+          "right": 1322
+        },
+        "toolbarStyle": {
+          "paddingTop": "0px",
+          "paddingBottom": "0px",
+          "paddingLeft": "0px",
+          "paddingRight": "0px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "121.797px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarText": "PRACTICE MODE\nLearn\nCFA I\nTime Left\n3:00:00\nQuestions:\n1\n2\n3\n4\n5\n1/5\nSubmit Exam",
+        "toolbarRows": [
+          {
+            "x": 334,
+            "y": 104,
+            "w": 988,
+            "h": 65.8,
+            "bottom": 169.8,
+            "right": 1322
+          },
+          {
+            "x": 334,
+            "y": 169.8,
+            "w": 988,
+            "h": 52,
+            "bottom": 221.8,
+            "right": 1322
+          },
+          {
+            "x": 334,
+            "y": 221.8,
+            "w": 988,
+            "h": 4,
+            "bottom": 225.8,
+            "right": 1322
+          }
+        ],
+        "topRow": null,
+        "identity": null,
+        "title": null,
+        "titleStyle": null,
+        "label": null,
+        "navRow": null,
+        "toolbarTopStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "65.7969px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "toolbarNavStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "12px",
+          "paddingRight": "12px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "timerRect": {
+          "x": 1174.7,
+          "y": 110.4,
+          "w": 135.3,
+          "h": 52,
+          "bottom": 162.4,
+          "right": 1310
+        },
+        "timerStyle": {
+          "paddingTop": "4px",
+          "paddingBottom": "4px",
+          "paddingLeft": "10px",
+          "paddingRight": "10px",
+          "gap": "10px",
+          "minHeight": "auto",
+          "height": "52px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "calcRect": {
+          "x": 1123.8,
+          "y": 177.8,
+          "w": 36,
+          "h": 36,
+          "bottom": 213.8,
+          "right": 1159.8
+        },
+        "submitRect": {
+          "x": 1167.8,
+          "y": 177.8,
+          "w": 142.2,
+          "h": 36,
+          "bottom": 213.8,
+          "right": 1310
+        },
+        "previousInHeader": 0,
+        "nextInHeader": 0,
+        "previousOutside": 2,
+        "nextOutside": 2,
+        "previousDisabled": null,
+        "nextDisabled": null,
+        "previousRect": null,
+        "nextRect": null,
+        "standaloneIndicatorOutside": 0,
+        "itemSetIndicatorInHeading": [],
+        "itemSetIndicatorOutsideTexts": [],
+        "pillsScrollable": null,
+        "card": {
+          "x": 350,
+          "y": 289.8,
+          "w": 956,
+          "h": 245.5,
+          "bottom": 535.3
+        },
+        "cardHeading": {
+          "x": 351,
+          "y": 290.8,
+          "w": 954,
+          "h": 40,
+          "bottom": 330.8,
+          "right": 1305
+        },
+        "cardHeadingText": "1 Answered",
+        "cardHeadingStyle": {
+          "paddingTop": "6px",
+          "paddingBottom": "6px",
+          "paddingLeft": "16px",
+          "paddingRight": "16px",
+          "gap": "normal",
+          "minHeight": "0px",
+          "height": "40px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "marginTop": "0px",
+          "marginBottom": "0px"
+        },
+        "caseBody": null,
+        "caseBodyStyle": null,
+        "firstParagraph": {
+          "box": {
+            "y": 340.8,
+            "bottom": 408.3,
+            "h": 67.5
+          },
+          "text": {
+            "y": 341.8,
+            "bottom": 405.8
+          }
+        },
+        "toolbarToCard": 64,
+        "toolbarToCaseHeading": 65,
+        "toolbarToFirstParagraph": 115,
+        "headingToFirstParagraph": 10,
+        "totalBeforeFirstParagraph": 276.8,
+        "totalBeforeFirstParagraphText": 277.8,
+        "totalBeforeCaseHeading": 226.8,
+        "sticky": {
+          "toolbarY": 64,
+          "headerBottom": 64,
+          "overlap": 0,
+          "visible": true
+        }
+      }
+    }
+  }
+}

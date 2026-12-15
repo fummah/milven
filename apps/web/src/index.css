@@ -1709,6 +1709,14 @@ ul.formula-variables-list li strong {
     padding: 16px 20px !important;
   }
 }
+.student-portal-content.student-portal-content-exam {
+  padding: 8px 10px 12px !important;
+}
+@media (min-width: 992px) {
+  .student-portal-content.student-portal-content-exam {
+    padding: 8px 16px 16px !important;
+  }
+}
 .student-sider .ant-menu-item,
 .student-sider .ant-menu-submenu-title {
   min-height: 40px !important;

@@ -231,7 +231,8 @@
 }
 
 .exam-question-card-header {
-	padding: 6px 16px;
+	padding: 7px 14px;
+	gap: 8px;
 }
 
 .exam-question-card-body {
@@ -256,15 +257,230 @@
 }
 
 .exam-toolbar-top {
-	padding: 6px 12px;
+	padding: 8px 14px 6px;
 }
 
 .exam-toolbar-nav {
-	padding: 6px 12px;
+	padding: 6px 14px 8px;
+}
+
+.exam-toolbar-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 12px;
+	flex-wrap: wrap;
+	max-width: 1152px;
+	margin: 0 auto;
+}
+
+.exam-toolbar-nav-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 10px;
+	flex-wrap: wrap;
+	max-width: 1152px;
+	margin: 0 auto;
+}
+
+.exam-toolbar-identity {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.exam-toolbar-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	flex: none;
+	border-radius: 8px;
+}
+
+.exam-toolbar-label {
+	display: block;
+	white-space: nowrap;
+	color: rgba(255, 255, 255, 0.62);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+.exam-toolbar-mode-tag {
+	display: inline-flex !important;
+	flex: none;
+	align-items: center;
+	height: 16px !important;
+	margin: 0 !important;
+	padding: 0 6px !important;
+	font-size: 10px !important;
+	line-height: 16px !important;
+	font-weight: 600;
+}
+
+.exam-toolbar-title {
+	margin: 0 !important;
+	color: #fff !important;
+	font-size: 17px !important;
+	font-weight: 600 !important;
+	line-height: 1.15 !important;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: min(52vw, 520px);
 }
 
 .exam-toolbar-timer {
-	padding: 4px 10px;
+	padding: 3px 10px;
+	min-height: 0;
+}
+
+.exam-toolbar-pills {
+	flex: 1 1 160px;
+	min-width: 0;
+	overflow-x: auto;
+	padding: 0;
+}
+
+.exam-toolbar-pills-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: max-content;
+}
+
+.exam-toolbar-pills-label {
+	margin-right: 4px;
+	color: rgba(255, 255, 255, 0.6);
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+.exam-toolbar-actions {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	flex: 0 1 auto;
+	min-width: 0;
+	max-width: 100%;
+	flex-wrap: wrap;
+}
+
+.exam-toolbar-answered {
+	min-height: 26px;
+	padding: 3px 8px;
+	line-height: 1;
+}
+
+.exam-toolbar-icon-btn {
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+}
+
+.exam-nav-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 36px;
+	padding: 0 10px;
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.1);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+	transition: background 150ms ease, opacity 150ms ease;
+}
+
+.exam-nav-btn:hover:not(:disabled) {
+	background: rgba(255, 255, 255, 0.18);
+}
+
+.exam-nav-btn:disabled {
+	opacity: 0.42;
+	cursor: not-allowed;
+}
+
+.exam-submit-btn {
+	height: 36px;
+	padding: 0 12px;
+	border-radius: 8px;
+	font-size: 12px;
+}
+
+.exam-toolbar-progress {
+	height: 3px;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 640px) {
+	.exam-toolbar-title {
+		font-size: 18px !important;
+	}
+
+	.exam-toolbar-icon-btn {
+		width: 34px;
+		height: 34px;
+	}
+
+	.exam-nav-btn {
+		height: 34px;
+		padding: 0 11px;
+	}
+
+	.exam-submit-btn {
+		height: 34px;
+		padding: 0 14px;
+		font-size: 13px;
+	}
+}
+
+.exam-case-indicator {
+	flex: none;
+	color: rgba(255, 255, 255, 0.78);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.exam-question-card-header .exam-case-answered {
+	display: inline-flex !important;
+}
+
+@media (max-width: 639px) {
+	.exam-toolbar-row {
+		flex-wrap: nowrap;
+		gap: 8px;
+	}
+
+	.exam-toolbar-identity {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+	}
+
+	.exam-toolbar-title {
+		max-width: 100%;
+	}
+
+	.exam-toolbar-timer {
+		flex: none;
+	}
+
+	.exam-question-card-header .exam-case-answered {
+		display: none !important;
+	}
 }
 
 /* Review surfaces (results, mistakes, revision) */

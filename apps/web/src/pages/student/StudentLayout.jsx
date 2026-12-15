@@ -116,6 +116,7 @@ export default function StudentLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const isCompactLearningRoute = isCompactLearningPath(location.pathname);
+  const isExamTakeRoute = /^\/student\/(?:exam|exams\/take)\//.test(location.pathname);
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.lg;
   const manualOverridePath = useRef(null);
@@ -323,8 +324,8 @@ export default function StudentLayout() {
         </Sider>
       )}
       <Layout style={{ marginLeft: siderWidth, minHeight: '100vh', minWidth: 0, transition: 'margin-left 0.2s ease' }}>
-        <Content className="student-portal-content" style={{ padding: isMobile ? 12 : 18, minWidth: 0 }}>
-          {isMobile && (
+        <Content className={`student-portal-content${isExamTakeRoute ? ' student-portal-content-exam' : ''}`} style={{ padding: isMobile ? 12 : 18, minWidth: 0 }}>
+          {isMobile && !isExamTakeRoute && (
             <div style={{ marginBottom: 8 }}>
               <Button 
                 onClick={() => setMobileOpen(true)}

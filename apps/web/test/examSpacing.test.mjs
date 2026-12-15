@@ -84,8 +84,8 @@ test('exam toolbar sticks below the global header, avoids covering questions and
 	assert.match(examTake, /className="exam-toolbar-nav"/);
 	assert.match(examTake, /toolbarHeight/);
 	assert.match(examTake, /window\.scrollTo\(\{ top: Math\.max\(0, top\), behavior: 'smooth' \}\)/);
-	assert.match(examSpacing, /\.exam-toolbar-top\s*\{[^}]*padding:\s*6px 12px/s);
-	assert.match(examSpacing, /\.exam-toolbar-nav\s*\{[^}]*padding:\s*6px 12px/s);
+	assert.match(examSpacing, /\.exam-toolbar-top\s*\{[^}]*padding:\s*8px 14px 6px/s);
+	assert.match(examSpacing, /\.exam-toolbar-nav\s*\{[^}]*padding:\s*6px 14px 8px/s);
 });
 
 test('result, mistakes and revision review surfaces share the compact rich-text styling', () => {

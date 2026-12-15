@@ -5,7 +5,7 @@ import { cleanVignetteHtml, formatFormulaHtml, formatProseWithMath } from '../li
 import { Card, Button, Typography, Space, message, Switch, InputNumber, Modal, Drawer, Tag, Divider, Progress, Tooltip, Alert, Collapse } from 'antd';
 import { RichTextEditor } from '../components/RichTextEditor.jsx';
 import { AIHelpPanel } from '../components/AIHelpPanel.jsx';
-import { ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, TrophyOutlined, SendOutlined, CalculatorOutlined, BookOutlined, FireOutlined, ThunderboltOutlined, BulbOutlined, FileTextOutlined, PlusOutlined, StarOutlined, ExclamationCircleOutlined, RocketOutlined, SafetyOutlined, EyeOutlined, EyeInvisibleOutlined, LockOutlined, ExperimentOutlined, SnippetsOutlined, InfoCircleOutlined, PauseCircleOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, TrophyOutlined, SendOutlined, CalculatorOutlined, BookOutlined, FireOutlined, ThunderboltOutlined, BulbOutlined, FileTextOutlined, PlusOutlined, StarOutlined, ExclamationCircleOutlined, RocketOutlined, SafetyOutlined, EyeOutlined, EyeInvisibleOutlined, LockOutlined, ExperimentOutlined, SnippetsOutlined, InfoCircleOutlined, PauseCircleOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ModuleNotesDrawer } from '../components/ModuleNotesDrawer.jsx';
 import { CompactAnswerGroup } from '../components/exam/CompactAnswerGroup.jsx';
@@ -1451,25 +1451,25 @@ export function ExamTake() {
 					style={{
 						top: 'var(--milven-global-header-height, 64px)',
 						background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 40%, #234567 100%)',
-						boxShadow: '0 4px 20px rgba(16, 37, 64, 0.24)'
+						boxShadow: '0 2px 12px rgba(16, 37, 64, 0.2)'
 					}}
 				>
-					{/* Top Section: Course Name & Timer */}
+					{/* First row: exam identity and compact timer */}
 					<div className="exam-toolbar-top border-b border-white/10">
-						<div className="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-2.5">
-							<div className="flex items-center gap-3">
-								<div className="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-500 shadow-md">
+						<div className="exam-toolbar-row">
+							<div className="exam-toolbar-identity">
+								<div className="exam-toolbar-icon bg-gradient-to-br from-cyan-400 to-blue-500">
 									<BookOutlined className="text-white text-base" />
 								</div>
-								<div>
-									<div className="flex items-center gap-2">
-										<Typography.Text className="text-white/60 text-xs uppercase tracking-wider">
-											{mode === 'practice' ? 'Practice Mode' : mode === 'exam' ? 'Exam Mode' : 'Exam in Progress'}
-										</Typography.Text>
+								<div className="min-w-0">
+									<div className="flex items-center gap-1.5 leading-none">
+										<span className="exam-toolbar-label">
+											{mode === 'practice' ? 'Practice Mode' : mode === 'exam' ? 'Exam Mode' : 'Exam In Progress'}
+										</span>
 										{mode && (
-											<Tag 
-												className="border-0 text-xs rounded-full"
-												style={{ 
+											<Tag
+												className="exam-toolbar-mode-tag border-0 rounded-full"
+												style={{
 													background: mode === 'practice' ? 'rgba(34, 197, 94, 0.3)' : 'rgba(59, 130, 246, 0.3)',
 													color: 'white'
 												}}
@@ -1479,7 +1479,7 @@ export function ExamTake() {
 											</Tag>
 										)}
 									</div>
-									<Typography.Title level={5} className="!text-white !m-0 !text-base sm:!text-lg">
+									<Typography.Title level={5} className="exam-toolbar-title">
 										{courseName}
 									</Typography.Title>
 								</div>
@@ -1487,58 +1487,52 @@ export function ExamTake() {
 
 							{remainingSec != null && (
 								<motion.div
-									className="exam-toolbar-timer flex items-center gap-2.5 rounded-xl"
+									className="exam-toolbar-timer flex items-center gap-2 rounded-lg"
 									style={{ background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)' }}
 									animate={remainingSec <= 60 ? { scale: [1, 1.02, 1] } : {}}
 									transition={{ repeat: remainingSec <= 60 ? Infinity : 0, duration: 0.5 }}
 								>
-									<div className="relative">
-										<Progress
-											type="circle"
-											percent={timeProgress}
-											size={36}
-											strokeColor={getTimerColor()}
-											trailColor="rgba(255,255,255,0.2)"
-											format={() => (
-												<ClockCircleOutlined style={{ color: getTimerColor(), fontSize: 16 }} />
-											)}
-										/>
-									</div>
-									<div className="text-right">
-										<Typography.Text className="text-white/60 text-xs block">Time Left</Typography.Text>
-										<Typography.Text
-											className="text-lg font-bold font-mono"
-											style={{ color: getTimerColor() }}
-										>
+									<Progress
+										type="circle"
+										percent={timeProgress}
+										size={28}
+										strokeColor={getTimerColor()}
+										trailColor="rgba(255,255,255,0.2)"
+										format={() => <ClockCircleOutlined style={{ color: getTimerColor(), fontSize: 14 }} />}
+									/>
+									<div className="leading-none">
+										<span className="block text-[10px] leading-[1.15] text-white/60">Time Left</span>
+										<span className="block font-mono text-base font-bold leading-tight" style={{ color: getTimerColor() }}>
 											{formatRemaining(remainingSec)}
-										</Typography.Text>
+										</span>
 									</div>
 								</motion.div>
 							)}
 						</div>
 					</div>
 
-					{/* Bottom Section: Question Numbers & Actions */}
+					{/* Second row: item navigation and exam actions */}
 					<div className="exam-toolbar-nav">
-						<div className="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
-							{/* Question/Item-Set Number Pills */}
-							<div className="flex-1 overflow-x-auto py-1 thin-scrollbar">
-								<div className="flex items-center gap-2 min-w-max">
-									<Typography.Text className="text-white/60 text-xs mr-2 hidden sm:inline">
+						<div className="exam-toolbar-nav-row">
+							<div className="exam-toolbar-pills thin-scrollbar">
+								<div className="exam-toolbar-pills-row">
+									<span className="exam-toolbar-pills-label hidden sm:inline">
 										{navItems.some(n => n.type === 'vignette') ? 'Item Sets:' : 'Questions:'}
-									</Typography.Text>
+									</span>
 									{navItems.map((nav, i) => {
 										const isCurrent = nav.pageIdx === currentPage;
 										return (
 											<Tooltip key={i} title={`${nav.type === 'vignette' ? 'Item Set' : 'Question'} ${nav.label}${nav.isAnswered ? ' (Answered)' : ' (Not answered)'}`}>
 												<motion.button
-													whileHover={{ scale: 1.1 }}
+													type="button"
+													whileHover={{ scale: 1.06 }}
 													whileTap={{ scale: 0.95 }}
 													onClick={() => setCurrentPage(nav.pageIdx)}
+													aria-label={`${nav.type === 'vignette' ? 'Item Set' : 'Question'} ${nav.label}${nav.isAnswered ? ', answered' : ', not answered'}`}
 													className={`
 														w-8 h-8 rounded-lg text-xs font-semibold transition-all
 														${nav.isAnswered
-															? 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-lg shadow-emerald-500/30'
+															? 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-sm'
 															: isCurrent
 																? 'bg-white/20 text-white ring-2 ring-cyan-400'
 																: 'bg-white/10 text-white/70 hover:bg-white/20'
@@ -1553,22 +1547,23 @@ export function ExamTake() {
 								</div>
 							</div>
 
-							{/* Actions */}
-							<div className="flex items-center gap-2 relative">
-								<div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-white/80 text-sm">
-									<CheckCircleOutlined className="text-emerald-400" />
+							<div className="exam-toolbar-actions">
+								<div className="exam-toolbar-answered flex items-center gap-1.5 rounded-full bg-white/10 text-white/80 text-xs">
+									<CheckCircleOutlined className="text-emerald-400 text-xs" />
 									<span>{answeredNavCount}/{displayTotalItems}</span>
 								</div>
 
 								<Tooltip title="Calculator">
 									<motion.button
+										type="button"
+										aria-label="Calculator"
 										whileHover={{ scale: 1.05 }}
 										whileTap={{ scale: 0.95 }}
 										onClick={() => setShowCalc(!showCalc)}
 										className={`
-											w-9 h-9 rounded-lg flex items-center justify-center transition-all
+											exam-toolbar-icon-btn flex items-center justify-center transition-all
 											${showCalc
-												? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg'
+												? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm'
 												: 'bg-white/10 text-white hover:bg-white/20'
 											}
 										`}
@@ -1577,21 +1572,46 @@ export function ExamTake() {
 									</motion.button>
 								</Tooltip>
 
+								<button
+									type="button"
+									onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
+									disabled={currentPage <= 0}
+									aria-label="Previous"
+									className="exam-nav-btn"
+								>
+									<LeftOutlined />
+									<span className="hidden sm:inline">Previous</span>
+									<span className="sm:hidden">Prev</span>
+								</button>
+								<button
+									type="button"
+									onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
+									disabled={currentPage >= totalPages - 1}
+									aria-label="Next"
+									className="exam-nav-btn"
+								>
+									<span>Next</span>
+									<RightOutlined />
+								</button>
+
 								<motion.button
+									type="button"
 									whileHover={{ scale: 1.03 }}
 									whileTap={{ scale: 0.97 }}
 									onClick={submit}
 									disabled={timeUp}
+									aria-label={timeUp ? "Time's up" : 'Submit Exam'}
 									className={`
-										px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition-all
+										exam-submit-btn flex items-center gap-1.5 font-semibold transition-all
 										${timeUp
 											? 'bg-gray-400 text-white cursor-not-allowed'
-											: 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/40'
+											: 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-sm hover:shadow-md'
 										}
 									`}
 								>
 									<SendOutlined />
-									<span>{timeUp ? "Time's up" : 'Submit Exam'}</span>
+									<span className="hidden sm:inline">{timeUp ? "Time's up" : 'Submit Exam'}</span>
+									<span className="sm:hidden">{timeUp ? "Time's up" : 'Submit'}</span>
 								</motion.button>
 
 								<AnimatePresence>
@@ -1602,7 +1622,7 @@ export function ExamTake() {
 					</div>
 
 					{/* Progress Bar */}
-					<div className="h-1 bg-white/10">
+					<div className="exam-toolbar-progress">
 						<motion.div
 							className="h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400"
 							initial={{ width: 0 }}
@@ -1614,7 +1634,7 @@ export function ExamTake() {
 			)}
 
 			{/* Main Content */}
-			<div className="max-w-6xl mx-auto px-4 py-4 sm:py-5">
+			<div className="max-w-6xl mx-auto px-2.5 pb-4 pt-2 sm:px-3 sm:pt-2.5">
 				{isSubmitted ? (
 					hasConstructedPending ? (
 						<motion.div
@@ -1734,32 +1754,6 @@ export function ExamTake() {
 					)
 				) : hasQuestions ? (
 					<div className="exam-paper">
-						{/* Page indicator */}
-						<div className="flex items-center justify-between">
-							<Typography.Text className="text-slate-500">
-								{navItems.some(n => n.type === 'vignette')
-									? `Item Set ${currentPage + 1} of ${totalPages}`
-									: `Showing questions ${pageStartAnswerIndex + 1} - ${pageStartAnswerIndex + flatPageItems.length} of ${totalQuestions}`
-								}
-							</Typography.Text>
-							<Space>
-								<Button
-									disabled={currentPage <= 0}
-									onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
-									className="rounded-lg"
-								>
-									← Previous
-								</Button>
-								<Button
-									disabled={currentPage >= totalPages - 1}
-									onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
-									className="rounded-lg"
-								>
-									Next →
-								</Button>
-							</Space>
-						</div>
-
 						{(() => {
 							const renderedItems = [];
 							for (let idx = 0; idx < flatPageItems.length; idx += 1) {
@@ -1796,24 +1790,23 @@ export function ExamTake() {
 													ref={(el) => { questionRefs.current[globalIdx] = el; }}
 													className="exam-question-card-header flex items-center justify-between"
 													style={{
-														background: caseStudyAnswered
-															? 'linear-gradient(135deg, #059669 0%, #10b981 100%)'
-															: 'linear-gradient(135deg, #102540 0%, #1b3a5b 100%)'
+														background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 100%)'
 													}}
 												>
-													<div className="flex items-center gap-2.5">
-														<div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
-															<span className="text-white text-sm font-bold">{vignetteGroupNumber}</span>
+													<div className="flex min-w-0 items-center gap-2">
+														<div className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-md bg-white/20">
+															<span className="text-white text-xs font-bold">{vignetteGroupNumber}</span>
 														</div>
-														<Typography.Text className="text-white/90 text-sm font-semibold">
+														<Typography.Text className="whitespace-nowrap text-[15px] font-semibold leading-tight text-white/95">
 															Case Study {vignetteGroupNumber}
 														</Typography.Text>
 														{caseStudyAnswered && (
-															<Tag className="!m-0 rounded-full border-0 bg-white/20 !px-2 !py-0 !text-[11px] !leading-5 text-white">
+															<Tag className="exam-case-answered !m-0 rounded-full border-0 bg-white/20 !px-2 !py-0 !text-[11px] !leading-5 text-white">
 																<CheckCircleOutlined className="mr-1" /> Answered
 															</Tag>
 														)}
 													</div>
+													<span className="exam-case-indicator">Item Set {currentPage + 1} of {totalPages}</span>
 												</div>
 
 												<div className="exam-case-body">
@@ -1925,8 +1918,8 @@ export function ExamTake() {
 												}}
 											>
 												<div className="flex items-center gap-2.5">
-													<div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
-														<span className="text-white text-sm font-bold">{displayNumber}</span>
+													<div className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-md bg-white/20">
+														<span className="text-white text-xs font-bold">{displayNumber}</span>
 													</div>
 													<AnswerSaveStatus
 														status={answerSaveStates[q?.id]}
@@ -1991,30 +1984,6 @@ export function ExamTake() {
 							return renderedItems;
 						})()}
 
-						{/* Bottom Pagination */}
-						<div className="flex items-center justify-center gap-4 pt-4">
-							<Button
-								size="large"
-								disabled={currentPage <= 0}
-								onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
-								className="rounded-lg"
-							>
-								← Previous
-							</Button>
-							<div className="px-4 py-2 rounded-xl bg-slate-100">
-								<Typography.Text className="font-semibold">
-									Page {currentPage + 1} of {totalPages}
-								</Typography.Text>
-							</div>
-							<Button
-								size="large"
-								disabled={currentPage >= totalPages - 1}
-								onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
-								className="rounded-lg"
-							>
-								Next →
-							</Button>
-						</div>
 					</div>
 				) : (
 					<Card className="text-center p-8 border-0 shadow-lg" style={{ borderRadius: 20 }}>
