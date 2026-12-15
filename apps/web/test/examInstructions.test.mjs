@@ -221,9 +221,14 @@ test('shared briefing component implements the compact header, consolidated card
 
 	const headerRule = css.match(/\.exam-briefing-header\s*\{[^}]+\}/s)?.[0] || '';
 	assert.match(headerRule, /min-height:\s*75px/);
-	assert.match(headerRule, /padding:\s*7px 16px/);
+	assert.match(headerRule, /padding:\s*16px/);
 	assert.match(headerRule, /linear-gradient\(135deg, #102540 0%, #1b3a5b 55%, #234567 100%\)/);
-	assert.match(css, /\.exam-briefing-title\s*\{[^}]*font-size:\s*23px/s);
+	assert.match(css, /\.exam-briefing-header-main\s*\{[^}]*align-items:\s*center/s);
+	assert.match(css, /\.exam-briefing-header-icon\s*\{[^}]*align-items:\s*center;[^}]*justify-content:\s*center/s);
+	assert.match(css, /\.exam-briefing-title\s*\{[^}]*margin:\s*4px 0 6px !important;[^}]*font-size:\s*23px;[^}]*line-height:\s*1\.1/s);
+	assert.match(css, /\.exam-briefing-subtitle\s*\{[^}]*line-height:\s*1\.35/s);
+	assert.match(css, /\.exam-briefing-header-meta\s*\{[^}]*align-items:\s*center;[^}]*justify-content:\s*flex-end/s);
+	assert.match(css, /@media \(max-width: 639px\)\s*\{[\s\S]*\.exam-briefing-header\s*\{[^}]*min-height:\s*80px;[^}]*padding:\s*16px 11px/s);
 	assert.match(css, /\.exam-briefing\s*\{[^}]*max-width:\s*1380px/s);
 	assert.match(css, /\.exam-briefing-page\s*\{[^}]*min-height:\s*calc\(100vh - var\(--milven-global-header-height,\s*64px\) - 8px\)/s);
 	assert.match(css, /\.exam-briefing-stack\s*\{[^}]*gap:\s*16px/s);

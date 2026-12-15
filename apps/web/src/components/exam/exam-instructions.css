@@ -23,7 +23,7 @@
 	justify-content: space-between;
 	gap: 12px;
 	min-height: 75px;
-	padding: 7px 16px;
+	padding: 16px;
 	overflow: hidden;
 	border: 1px solid rgba(212, 175, 55, 0.35);
 	border-radius: 10px;
@@ -76,7 +76,7 @@
 }
 
 .exam-briefing-title {
-	margin: 1px 0 2px !important;
+	margin: 4px 0 6px !important;
 	color: #fff;
 	font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
 	font-size: 23px;
@@ -109,6 +109,7 @@
 
 .exam-briefing-header-meta {
 	display: flex;
+	align-items: center;
 	flex: none;
 	flex-wrap: wrap;
 	justify-content: flex-end;
@@ -748,7 +749,7 @@
 @media (max-width: 639px) {
 	.exam-briefing-header {
 		min-height: 80px;
-		padding: 8px 11px;
+		padding: 16px 11px;
 	}
 
 	.exam-briefing-header-icon {

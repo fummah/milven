@@ -1,0 +1,2229 @@
+{
+  "mode": "after",
+  "base": "http://localhost:5173",
+  "capturedAt": "2026-12-15T19:09:30.967Z",
+  "fixture": {
+    "title": "Milven Mock Examination — Level III",
+    "session1CaseStudies": 6,
+    "session2CaseStudies": 5,
+    "session1Marks": 72,
+    "session2Marks": 60
+  },
+  "viewports": {
+    "1920x1080": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollHeight": 1190,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 1920,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 290,
+          "y": 64,
+          "top": 64,
+          "bottom": 1144,
+          "width": 1630,
+          "height": 1080
+        },
+        "style": {
+          "padding": "8px 16px 16px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 417,
+        "y": 72,
+        "top": 72,
+        "bottom": 171.2,
+        "width": 1376,
+        "height": 99.2
+      },
+      "briefingHeaderStyle": {
+        "padding": "16px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 415,
+        "y": 72,
+        "top": 72,
+        "bottom": 1083.8,
+        "width": 1380,
+        "height": 1011.8
+      },
+      "contentWidth": 1380,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 417,
+            "y": 187.2,
+            "top": 187.2,
+            "bottom": 438.3,
+            "width": 1376,
+            "height": 251.1
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 417,
+            "y": 454.3,
+            "top": 454.3,
+            "bottom": 701.8,
+            "width": 1376,
+            "height": 247.5
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 417,
+            "y": 717.8,
+            "top": 717.8,
+            "bottom": 1013.8,
+            "width": 1376,
+            "height": 296
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 436,
+            "y": 240.2,
+            "top": 240.2,
+            "bottom": 421.3,
+            "width": 528.8,
+            "height": 181.1
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 980.8,
+            "y": 240.2,
+            "top": 240.2,
+            "bottom": 421.3,
+            "width": 793.2,
+            "height": 181.1
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 998.8,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 329.1,
+          "width": 257.4,
+          "height": 58.4
+        },
+        {
+          "x": 1256.2,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 329.1,
+          "width": 258.4,
+          "height": 58.4
+        },
+        {
+          "x": 1514.6,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 329.1,
+          "width": 258.4,
+          "height": 58.4
+        }
+      ],
+      "tableRowHeights": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 417,
+        "y": 187.2,
+        "top": 187.2,
+        "bottom": 438.3,
+        "width": 1376,
+        "height": 251.1
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 483,
+          "y": 104,
+          "top": 104,
+          "bottom": 129.3,
+          "width": 353.3,
+          "height": 25.3
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "23px",
+          "lineHeight": "25.3px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 434,
+        "y": 102.6,
+        "top": 102.6,
+        "bottom": 140.6,
+        "width": 38,
+        "height": 38
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 436,
+        "y": 507.3,
+        "top": 507.3,
+        "bottom": 633.3,
+        "width": 663,
+        "height": 126
+      },
+      "footer": {
+        "x": 417,
+        "y": 1018,
+        "top": 1018,
+        "bottom": 1072,
+        "width": 1376,
+        "height": 54
+      },
+      "footerStyle": {
+        "padding": "8px 14px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "8px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 417,
+        "y": 717.8,
+        "top": 717.8,
+        "bottom": 1013.8,
+        "width": 1376,
+        "height": 296
+      },
+      "beginButton": {
+        "x": 1618.9,
+        "y": 1027,
+        "top": 1027,
+        "bottom": 1063,
+        "width": 159.1,
+        "height": 36
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 36,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format General CFA format for reference Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response",
+      "headerDetails": {
+        "header": {
+          "rect": {
+            "x": 417,
+            "y": 72,
+            "top": 72,
+            "bottom": 171.2,
+            "width": 1376,
+            "height": 99.2,
+            "centerY": 121.6,
+            "centerX": 1105
+          },
+          "style": {
+            "padding": "16px",
+            "borderRadius": "10px",
+            "backgroundImage": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 55%, rgb(35, 69, 103) 100%)",
+            "alignItems": "center",
+            "justifyContent": "space-between",
+            "minHeight": "75px"
+          }
+        },
+        "icon": {
+          "rect": {
+            "x": 434,
+            "y": 102.6,
+            "top": 102.6,
+            "bottom": 140.6,
+            "width": 38,
+            "height": 38,
+            "centerY": 121.6,
+            "centerX": 453
+          },
+          "centerOffsetY": 0,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "center"
+          }
+        },
+        "eyebrow": {
+          "rect": {
+            "x": 483,
+            "y": 89,
+            "top": 89,
+            "bottom": 100,
+            "width": 353.3,
+            "height": 11,
+            "centerY": 94.5,
+            "centerX": 659.6
+          },
+          "style": {
+            "fontSize": "10px",
+            "lineHeight": "11px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "title": {
+          "rect": {
+            "x": 483,
+            "y": 104,
+            "top": 104,
+            "bottom": 129.3,
+            "width": 353.3,
+            "height": 25.3,
+            "centerY": 116.6,
+            "centerX": 659.6
+          },
+          "style": {
+            "fontSize": "23px",
+            "lineHeight": "25.3px",
+            "marginTop": "4px",
+            "marginBottom": "6px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "subtitle": {
+          "rect": {
+            "x": 483,
+            "y": 135.3,
+            "top": 135.3,
+            "bottom": 154.2,
+            "width": 353.3,
+            "height": 18.9,
+            "centerY": 144.7,
+            "centerX": 659.6
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "18.9px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgba(255, 255, 255, 0.78)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "normal"
+          }
+        },
+        "meta": {
+          "rect": {
+            "x": 1601.8,
+            "y": 110,
+            "top": 110,
+            "bottom": 133.2,
+            "width": 174.2,
+            "height": 23.2,
+            "centerY": 121.6,
+            "centerX": 1688.9
+          },
+          "centerOffsetY": 0,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flow-end"
+          }
+        },
+        "chips": [
+          {
+            "text": "Milven Mock",
+            "rect": {
+              "x": 1601.8,
+              "y": 110,
+              "top": 110,
+              "bottom": 133.2,
+              "width": 85.8,
+              "height": 23.2,
+              "centerY": 121.6,
+              "centerX": 1644.7
+            },
+            "centerOffsetY": 0
+          },
+          {
+            "text": "CFA Level III",
+            "rect": {
+              "x": 1693.6,
+              "y": 110,
+              "top": 110,
+              "bottom": 133.2,
+              "width": 82.4,
+              "height": 23.2,
+              "centerY": 121.6,
+              "centerX": 1734.8
+            },
+            "centerOffsetY": 0
+          }
+        ],
+        "gaps": {
+          "eyebrowToTitle": 4,
+          "titleToSubtitle": 6
+        }
+      },
+      "maxScrollCheck": {
+        "scrollY": 110,
+        "maxScroll": 110,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 919.8,
+          "bottom": 973.8
+        },
+        "lastCardRect": {
+          "top": 607.8,
+          "bottom": 903.8
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:51"
+        }
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 1146,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 1440,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 290,
+          "y": 64,
+          "top": 64,
+          "bottom": 1099.8,
+          "width": 1150,
+          "height": 1035.8
+        },
+        "style": {
+          "padding": "8px 16px 16px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 308,
+        "y": 72,
+        "top": 72,
+        "bottom": 171.2,
+        "width": 1114,
+        "height": 99.2
+      },
+      "briefingHeaderStyle": {
+        "padding": "16px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 306,
+        "y": 72,
+        "top": 72,
+        "bottom": 1083.8,
+        "width": 1118,
+        "height": 1011.8
+      },
+      "contentWidth": 1118,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 308,
+            "y": 187.2,
+            "top": 187.2,
+            "bottom": 438.3,
+            "width": 1114,
+            "height": 251.1
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 308,
+            "y": 454.3,
+            "top": 454.3,
+            "bottom": 701.8,
+            "width": 1114,
+            "height": 247.5
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 308,
+            "y": 717.8,
+            "top": 717.8,
+            "bottom": 1013.8,
+            "width": 1114,
+            "height": 296
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 327,
+            "y": 240.2,
+            "top": 240.2,
+            "bottom": 421.3,
+            "width": 424,
+            "height": 181.1
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 767,
+            "y": 240.2,
+            "top": 240.2,
+            "bottom": 421.3,
+            "width": 636,
+            "height": 181.1
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 785,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 329.1,
+          "width": 205,
+          "height": 58.4
+        },
+        {
+          "x": 990,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 329.1,
+          "width": 206,
+          "height": 58.4
+        },
+        {
+          "x": 1196,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 329.1,
+          "width": 206,
+          "height": 58.4
+        }
+      ],
+      "tableRowHeights": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 308,
+        "y": 187.2,
+        "top": 187.2,
+        "bottom": 438.3,
+        "width": 1114,
+        "height": 251.1
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 374,
+          "y": 104,
+          "top": 104,
+          "bottom": 129.3,
+          "width": 353.3,
+          "height": 25.3
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "23px",
+          "lineHeight": "25.3px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 325,
+        "y": 102.6,
+        "top": 102.6,
+        "bottom": 140.6,
+        "width": 38,
+        "height": 38
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 327,
+        "y": 507.3,
+        "top": 507.3,
+        "bottom": 633.3,
+        "width": 532,
+        "height": 126
+      },
+      "footer": {
+        "x": 308,
+        "y": 838,
+        "top": 838,
+        "bottom": 892,
+        "width": 1114,
+        "height": 54
+      },
+      "footerStyle": {
+        "padding": "8px 14px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "8px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 308,
+        "y": 717.8,
+        "top": 717.8,
+        "bottom": 1013.8,
+        "width": 1114,
+        "height": 296
+      },
+      "beginButton": {
+        "x": 1247.9,
+        "y": 847,
+        "top": 847,
+        "bottom": 883,
+        "width": 159.1,
+        "height": 36
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 36,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format General CFA format for reference Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response",
+      "headerDetails": {
+        "header": {
+          "rect": {
+            "x": 308,
+            "y": 72,
+            "top": 72,
+            "bottom": 171.2,
+            "width": 1114,
+            "height": 99.2,
+            "centerY": 121.6,
+            "centerX": 865
+          },
+          "style": {
+            "padding": "16px",
+            "borderRadius": "10px",
+            "backgroundImage": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 55%, rgb(35, 69, 103) 100%)",
+            "alignItems": "center",
+            "justifyContent": "space-between",
+            "minHeight": "75px"
+          }
+        },
+        "icon": {
+          "rect": {
+            "x": 325,
+            "y": 102.6,
+            "top": 102.6,
+            "bottom": 140.6,
+            "width": 38,
+            "height": 38,
+            "centerY": 121.6,
+            "centerX": 344
+          },
+          "centerOffsetY": 0,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "center"
+          }
+        },
+        "eyebrow": {
+          "rect": {
+            "x": 374,
+            "y": 89,
+            "top": 89,
+            "bottom": 100,
+            "width": 353.3,
+            "height": 11,
+            "centerY": 94.5,
+            "centerX": 550.6
+          },
+          "style": {
+            "fontSize": "10px",
+            "lineHeight": "11px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "title": {
+          "rect": {
+            "x": 374,
+            "y": 104,
+            "top": 104,
+            "bottom": 129.3,
+            "width": 353.3,
+            "height": 25.3,
+            "centerY": 116.6,
+            "centerX": 550.6
+          },
+          "style": {
+            "fontSize": "23px",
+            "lineHeight": "25.3px",
+            "marginTop": "4px",
+            "marginBottom": "6px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "subtitle": {
+          "rect": {
+            "x": 374,
+            "y": 135.3,
+            "top": 135.3,
+            "bottom": 154.2,
+            "width": 353.3,
+            "height": 18.9,
+            "centerY": 144.7,
+            "centerX": 550.6
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "18.9px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgba(255, 255, 255, 0.78)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "normal"
+          }
+        },
+        "meta": {
+          "rect": {
+            "x": 1230.8,
+            "y": 110,
+            "top": 110,
+            "bottom": 133.2,
+            "width": 174.2,
+            "height": 23.2,
+            "centerY": 121.6,
+            "centerX": 1317.9
+          },
+          "centerOffsetY": 0,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flow-end"
+          }
+        },
+        "chips": [
+          {
+            "text": "Milven Mock",
+            "rect": {
+              "x": 1230.8,
+              "y": 110,
+              "top": 110,
+              "bottom": 133.2,
+              "width": 85.8,
+              "height": 23.2,
+              "centerY": 121.6,
+              "centerX": 1273.7
+            },
+            "centerOffsetY": 0
+          },
+          {
+            "text": "CFA Level III",
+            "rect": {
+              "x": 1322.6,
+              "y": 110,
+              "top": 110,
+              "bottom": 133.2,
+              "width": 82.4,
+              "height": 23.2,
+              "centerY": 121.6,
+              "centerX": 1363.8
+            },
+            "centerOffsetY": 0
+          }
+        ],
+        "gaps": {
+          "eyebrowToTitle": 4,
+          "titleToSubtitle": 6
+        }
+      },
+      "maxScrollCheck": {
+        "scrollY": 246,
+        "maxScroll": 246,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 783.8,
+          "bottom": 837.8
+        },
+        "lastCardRect": {
+          "top": 471.8,
+          "bottom": 767.8
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:47"
+        }
+      }
+    },
+    "1366x768": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollHeight": 1159,
+      "scrollWidth": 1366,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 1366,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 290,
+          "y": 64,
+          "top": 64,
+          "bottom": 1113,
+          "width": 1076,
+          "height": 1049
+        },
+        "style": {
+          "padding": "8px 16px 16px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 308,
+        "y": 72,
+        "top": 72,
+        "bottom": 171.2,
+        "width": 1040,
+        "height": 99.2
+      },
+      "briefingHeaderStyle": {
+        "padding": "16px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 306,
+        "y": 72,
+        "top": 72,
+        "bottom": 1097,
+        "width": 1044,
+        "height": 1025
+      },
+      "contentWidth": 1044,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 308,
+            "y": 187.2,
+            "top": 187.2,
+            "bottom": 438.3,
+            "width": 1040,
+            "height": 251.1
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 308,
+            "y": 454.3,
+            "top": 454.3,
+            "bottom": 701.8,
+            "width": 1040,
+            "height": 247.5
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 308,
+            "y": 717.8,
+            "top": 717.8,
+            "bottom": 1027,
+            "width": 1040,
+            "height": 309.3
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 327,
+            "y": 240.2,
+            "top": 240.2,
+            "bottom": 421.3,
+            "width": 394.4,
+            "height": 181.1
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 737.4,
+            "y": 240.2,
+            "top": 240.2,
+            "bottom": 421.3,
+            "width": 591.6,
+            "height": 181.1
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 755.4,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 329.1,
+          "width": 190.2,
+          "height": 58.4
+        },
+        {
+          "x": 945.6,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 329.1,
+          "width": 191.2,
+          "height": 58.4
+        },
+        {
+          "x": 1136.8,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 329.1,
+          "width": 191.2,
+          "height": 58.4
+        }
+      ],
+      "tableRowHeights": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 308,
+        "y": 187.2,
+        "top": 187.2,
+        "bottom": 438.3,
+        "width": 1040,
+        "height": 251.1
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 374,
+          "y": 104,
+          "top": 104,
+          "bottom": 129.3,
+          "width": 353.3,
+          "height": 25.3
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "23px",
+          "lineHeight": "25.3px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 325,
+        "y": 102.6,
+        "top": 102.6,
+        "bottom": 140.6,
+        "width": 38,
+        "height": 38
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 327,
+        "y": 507.3,
+        "top": 507.3,
+        "bottom": 633.3,
+        "width": 495,
+        "height": 126
+      },
+      "footer": {
+        "x": 308,
+        "y": 706,
+        "top": 706,
+        "bottom": 760,
+        "width": 1040,
+        "height": 54
+      },
+      "footerStyle": {
+        "padding": "8px 14px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "8px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 308,
+        "y": 717.8,
+        "top": 717.8,
+        "bottom": 1027,
+        "width": 1040,
+        "height": 309.3
+      },
+      "beginButton": {
+        "x": 1173.9,
+        "y": 715,
+        "top": 715,
+        "bottom": 751,
+        "width": 159.1,
+        "height": 36
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 36,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format General CFA format for reference Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response",
+      "headerDetails": {
+        "header": {
+          "rect": {
+            "x": 308,
+            "y": 72,
+            "top": 72,
+            "bottom": 171.2,
+            "width": 1040,
+            "height": 99.2,
+            "centerY": 121.6,
+            "centerX": 828
+          },
+          "style": {
+            "padding": "16px",
+            "borderRadius": "10px",
+            "backgroundImage": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 55%, rgb(35, 69, 103) 100%)",
+            "alignItems": "center",
+            "justifyContent": "space-between",
+            "minHeight": "75px"
+          }
+        },
+        "icon": {
+          "rect": {
+            "x": 325,
+            "y": 102.6,
+            "top": 102.6,
+            "bottom": 140.6,
+            "width": 38,
+            "height": 38,
+            "centerY": 121.6,
+            "centerX": 344
+          },
+          "centerOffsetY": 0,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "center"
+          }
+        },
+        "eyebrow": {
+          "rect": {
+            "x": 374,
+            "y": 89,
+            "top": 89,
+            "bottom": 100,
+            "width": 353.3,
+            "height": 11,
+            "centerY": 94.5,
+            "centerX": 550.6
+          },
+          "style": {
+            "fontSize": "10px",
+            "lineHeight": "11px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "title": {
+          "rect": {
+            "x": 374,
+            "y": 104,
+            "top": 104,
+            "bottom": 129.3,
+            "width": 353.3,
+            "height": 25.3,
+            "centerY": 116.6,
+            "centerX": 550.6
+          },
+          "style": {
+            "fontSize": "23px",
+            "lineHeight": "25.3px",
+            "marginTop": "4px",
+            "marginBottom": "6px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "subtitle": {
+          "rect": {
+            "x": 374,
+            "y": 135.3,
+            "top": 135.3,
+            "bottom": 154.2,
+            "width": 353.3,
+            "height": 18.9,
+            "centerY": 144.7,
+            "centerX": 550.6
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "18.9px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgba(255, 255, 255, 0.78)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "normal"
+          }
+        },
+        "meta": {
+          "rect": {
+            "x": 1156.8,
+            "y": 110,
+            "top": 110,
+            "bottom": 133.2,
+            "width": 174.2,
+            "height": 23.2,
+            "centerY": 121.6,
+            "centerX": 1243.9
+          },
+          "centerOffsetY": 0,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flow-end"
+          }
+        },
+        "chips": [
+          {
+            "text": "Milven Mock",
+            "rect": {
+              "x": 1156.8,
+              "y": 110,
+              "top": 110,
+              "bottom": 133.2,
+              "width": 85.8,
+              "height": 23.2,
+              "centerY": 121.6,
+              "centerX": 1199.7
+            },
+            "centerOffsetY": 0
+          },
+          {
+            "text": "CFA Level III",
+            "rect": {
+              "x": 1248.6,
+              "y": 110,
+              "top": 110,
+              "bottom": 133.2,
+              "width": 82.4,
+              "height": 23.2,
+              "centerY": 121.6,
+              "centerX": 1289.8
+            },
+            "centerOffsetY": 0
+          }
+        ],
+        "gaps": {
+          "eyebrowToTitle": 4,
+          "titleToSubtitle": 6
+        }
+      },
+      "maxScrollCheck": {
+        "scrollY": 391,
+        "maxScroll": 391,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 652,
+          "bottom": 706
+        },
+        "lastCardRect": {
+          "top": 326.8,
+          "bottom": 636
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:43"
+        }
+      }
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 1465,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 768,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1419,
+          "width": 768,
+          "height": 1355
+        },
+        "style": {
+          "padding": "8px 10px 12px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 12,
+        "y": 72,
+        "top": 72,
+        "bottom": 171.2,
+        "width": 744,
+        "height": 99.2
+      },
+      "briefingHeaderStyle": {
+        "padding": "16px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 10,
+        "y": 72,
+        "top": 72,
+        "bottom": 1407,
+        "width": 748,
+        "height": 1335
+      },
+      "contentWidth": 748,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 12,
+            "y": 187.2,
+            "top": 187.2,
+            "bottom": 475,
+            "width": 744,
+            "height": 287.9
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 12,
+            "y": 491,
+            "top": 491,
+            "bottom": 817.8,
+            "width": 744,
+            "height": 326.8
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 12,
+            "y": 833.8,
+            "top": 833.8,
+            "bottom": 1337,
+            "width": 744,
+            "height": 503.3
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 31,
+            "y": 240.2,
+            "top": 240.2,
+            "bottom": 458,
+            "width": 276,
+            "height": 217.9
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 323,
+            "y": 240.2,
+            "top": 240.2,
+            "bottom": 458,
+            "width": 414,
+            "height": 217.9
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 341,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 343.5,
+          "width": 131,
+          "height": 72.8
+        },
+        {
+          "x": 472,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 343.5,
+          "width": 132,
+          "height": 72.8
+        },
+        {
+          "x": 604,
+          "y": 270.7,
+          "top": 270.7,
+          "bottom": 343.5,
+          "width": 132,
+          "height": 72.8
+        }
+      ],
+      "tableRowHeights": [
+        34,
+        34,
+        34,
+        34,
+        34,
+        34
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 12,
+        "y": 187.2,
+        "top": 187.2,
+        "bottom": 475,
+        "width": 744,
+        "height": 287.9
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 78,
+          "y": 104,
+          "top": 104,
+          "bottom": 129.3,
+          "width": 353.3,
+          "height": 25.3
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "23px",
+          "lineHeight": "25.3px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 29,
+        "y": 102.6,
+        "top": 102.6,
+        "bottom": 140.6,
+        "width": 38,
+        "height": 38
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 31,
+        "y": 572.2,
+        "top": 572.2,
+        "bottom": 731.8,
+        "width": 347,
+        "height": 159.6
+      },
+      "footer": {
+        "x": 12,
+        "y": 962,
+        "top": 962,
+        "bottom": 1016,
+        "width": 744,
+        "height": 54
+      },
+      "footerStyle": {
+        "padding": "8px 14px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "8px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 12,
+        "y": 833.8,
+        "top": 833.8,
+        "bottom": 1337,
+        "width": 744,
+        "height": 503.3
+      },
+      "beginButton": {
+        "x": 581.9,
+        "y": 971,
+        "top": 971,
+        "bottom": 1007,
+        "width": 159.1,
+        "height": 36
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 36,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format General CFA format for reference Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response",
+      "headerDetails": {
+        "header": {
+          "rect": {
+            "x": 12,
+            "y": 72,
+            "top": 72,
+            "bottom": 171.2,
+            "width": 744,
+            "height": 99.2,
+            "centerY": 121.6,
+            "centerX": 384
+          },
+          "style": {
+            "padding": "16px",
+            "borderRadius": "10px",
+            "backgroundImage": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 55%, rgb(35, 69, 103) 100%)",
+            "alignItems": "center",
+            "justifyContent": "space-between",
+            "minHeight": "75px"
+          }
+        },
+        "icon": {
+          "rect": {
+            "x": 29,
+            "y": 102.6,
+            "top": 102.6,
+            "bottom": 140.6,
+            "width": 38,
+            "height": 38,
+            "centerY": 121.6,
+            "centerX": 48
+          },
+          "centerOffsetY": 0,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "center"
+          }
+        },
+        "eyebrow": {
+          "rect": {
+            "x": 78,
+            "y": 89,
+            "top": 89,
+            "bottom": 100,
+            "width": 353.3,
+            "height": 11,
+            "centerY": 94.5,
+            "centerX": 254.6
+          },
+          "style": {
+            "fontSize": "10px",
+            "lineHeight": "11px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "title": {
+          "rect": {
+            "x": 78,
+            "y": 104,
+            "top": 104,
+            "bottom": 129.3,
+            "width": 353.3,
+            "height": 25.3,
+            "centerY": 116.6,
+            "centerX": 254.6
+          },
+          "style": {
+            "fontSize": "23px",
+            "lineHeight": "25.3px",
+            "marginTop": "4px",
+            "marginBottom": "6px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "subtitle": {
+          "rect": {
+            "x": 78,
+            "y": 135.3,
+            "top": 135.3,
+            "bottom": 154.2,
+            "width": 353.3,
+            "height": 18.9,
+            "centerY": 144.7,
+            "centerX": 254.6
+          },
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "18.9px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgba(255, 255, 255, 0.78)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "normal"
+          }
+        },
+        "meta": {
+          "rect": {
+            "x": 564.8,
+            "y": 110,
+            "top": 110,
+            "bottom": 133.2,
+            "width": 174.2,
+            "height": 23.2,
+            "centerY": 121.6,
+            "centerX": 651.9
+          },
+          "centerOffsetY": 0,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "flow-end"
+          }
+        },
+        "chips": [
+          {
+            "text": "Milven Mock",
+            "rect": {
+              "x": 564.8,
+              "y": 110,
+              "top": 110,
+              "bottom": 133.2,
+              "width": 85.8,
+              "height": 23.2,
+              "centerY": 121.6,
+              "centerX": 607.7
+            },
+            "centerOffsetY": 0
+          },
+          {
+            "text": "CFA Level III",
+            "rect": {
+              "x": 656.6,
+              "y": 110,
+              "top": 110,
+              "bottom": 133.2,
+              "width": 82.4,
+              "height": 23.2,
+              "centerY": 121.6,
+              "centerX": 697.8
+            },
+            "centerOffsetY": 0
+          }
+        ],
+        "gaps": {
+          "eyebrowToTitle": 4,
+          "titleToSubtitle": 6
+        }
+      },
+      "maxScrollCheck": {
+        "scrollY": 441,
+        "maxScroll": 441,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 912,
+          "bottom": 966
+        },
+        "lastCardRect": {
+          "top": 392.8,
+          "bottom": 896
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:41"
+        }
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 2060,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 390,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 2013.7,
+          "width": 390,
+          "height": 1949.7
+        },
+        "style": {
+          "padding": "8px 10px 12px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 12,
+        "y": 72,
+        "top": 72,
+        "bottom": 184.8,
+        "width": 366,
+        "height": 112.8
+      },
+      "briefingHeaderStyle": {
+        "padding": "16px 11px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "relative",
+        "bottom": "0px",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 10,
+        "y": 72,
+        "top": 72,
+        "bottom": 2001.7,
+        "width": 370,
+        "height": 1929.7
+      },
+      "contentWidth": 370,
+      "cardCount": 3,
+      "cardDetails": [
+        {
+          "title": "Examination Conditions & Format",
+          "rect": {
+            "x": 12,
+            "y": 200.8,
+            "top": 200.8,
+            "bottom": 684.2,
+            "width": 366,
+            "height": 483.4
+          }
+        },
+        {
+          "title": "Your Configured Examination",
+          "rect": {
+            "x": 12,
+            "y": 700.2,
+            "top": 700.2,
+            "bottom": 1240.8,
+            "width": 366,
+            "height": 540.6
+          }
+        },
+        {
+          "title": "Examination Guidance",
+          "rect": {
+            "x": 12,
+            "y": 1256.8,
+            "top": 1256.8,
+            "bottom": 1921.1,
+            "width": 366,
+            "height": 664.3
+          }
+        }
+      ],
+      "infoBlocks": [
+        {
+          "heading": "Exam Conditions",
+          "rect": {
+            "x": 29,
+            "y": 253.8,
+            "top": 253.8,
+            "bottom": 413.2,
+            "width": 332,
+            "height": 159.5
+          }
+        },
+        {
+          "heading": "CFA Level III Exam Format (General)",
+          "rect": {
+            "x": 29,
+            "y": 420.2,
+            "top": 420.2,
+            "bottom": 667.2,
+            "width": 332,
+            "height": 247
+          }
+        }
+      ],
+      "bulletCount": 7,
+      "statsCount": 3,
+      "statRects": [
+        {
+          "x": 30,
+          "y": 459.7,
+          "top": 459.7,
+          "bottom": 530.2,
+          "width": 109.3,
+          "height": 70.5
+        },
+        {
+          "x": 139.3,
+          "y": 459.7,
+          "top": 459.7,
+          "bottom": 530.2,
+          "width": 110.3,
+          "height": 70.5
+        },
+        {
+          "x": 249.7,
+          "y": 459.7,
+          "top": 459.7,
+          "bottom": 530.2,
+          "width": 110.3,
+          "height": 70.5
+        }
+      ],
+      "tableRowHeights": [
+        34,
+        34,
+        34,
+        50.8,
+        50.8,
+        34
+      ],
+      "footerFlowGap": null,
+      "firstCard": {
+        "x": 12,
+        "y": 200.8,
+        "top": 200.8,
+        "bottom": 684.2,
+        "width": 366,
+        "height": 483.4
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 71,
+          "y": 104,
+          "top": 104,
+          "bottom": 126,
+          "width": 295,
+          "height": 22
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "20px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 24,
+        "y": 110.4,
+        "top": 110.4,
+        "bottom": 146.4,
+        "width": 36,
+        "height": 36
+      },
+      "sessionPanelCount": 2,
+      "sessionPanel": {
+        "x": 29,
+        "y": 817.6,
+        "top": 817.6,
+        "bottom": 962.7,
+        "width": 332,
+        "height": 145.1
+      },
+      "footer": {
+        "x": 12,
+        "y": 773.5,
+        "top": 773.5,
+        "bottom": 838,
+        "width": 366,
+        "height": 64.5
+      },
+      "footerStyle": {
+        "padding": "8px 10px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "sticky",
+        "bottom": "6px",
+        "zIndex": "60"
+      },
+      "lastCard": {
+        "x": 12,
+        "y": 1256.8,
+        "top": 1256.8,
+        "bottom": 1921.1,
+        "width": 366,
+        "height": 664.3
+      },
+      "beginButton": {
+        "x": 217.9,
+        "y": 785.7,
+        "top": 785.7,
+        "bottom": 825.7,
+        "width": 149.1,
+        "height": 40
+      },
+      "beginButtonVisible": true,
+      "beginButtonHeight": 40,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "Examination Conditions & Format Exam Conditions Vignette-based multiple-choice item sets. Constructed response (essay) sets. Both use case studies: multiple-choice or constructed-response items. English answers based on ",
+      "headerDetails": {
+        "header": {
+          "rect": {
+            "x": 12,
+            "y": 72,
+            "top": 72,
+            "bottom": 184.8,
+            "width": 366,
+            "height": 112.8,
+            "centerY": 128.4,
+            "centerX": 195
+          },
+          "style": {
+            "padding": "16px 11px",
+            "borderRadius": "10px",
+            "backgroundImage": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 55%, rgb(35, 69, 103) 100%)",
+            "alignItems": "center",
+            "justifyContent": "space-between",
+            "minHeight": "80px"
+          }
+        },
+        "icon": {
+          "rect": {
+            "x": 24,
+            "y": 110.4,
+            "top": 110.4,
+            "bottom": 146.4,
+            "width": 36,
+            "height": 36,
+            "centerY": 128.4,
+            "centerX": 42
+          },
+          "centerOffsetY": 0,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "center"
+          }
+        },
+        "eyebrow": {
+          "rect": {
+            "x": 71,
+            "y": 89,
+            "top": 89,
+            "bottom": 100,
+            "width": 295,
+            "height": 11,
+            "centerY": 94.5,
+            "centerX": 218.5
+          },
+          "style": {
+            "fontSize": "10px",
+            "lineHeight": "11px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(240, 199, 94)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "title": {
+          "rect": {
+            "x": 71,
+            "y": 104,
+            "top": 104,
+            "bottom": 126,
+            "width": 295,
+            "height": 22,
+            "centerY": 115,
+            "centerX": 218.5
+          },
+          "style": {
+            "fontSize": "20px",
+            "lineHeight": "22px",
+            "marginTop": "4px",
+            "marginBottom": "6px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", sans-serif",
+            "display": "block",
+            "alignItems": "normal",
+            "justifyContent": "normal"
+          }
+        },
+        "subtitle": {
+          "rect": {
+            "x": 71,
+            "y": 132,
+            "top": 132,
+            "bottom": 167.8,
+            "width": 295,
+            "height": 35.8,
+            "centerY": 149.9,
+            "centerX": 218.5
+          },
+          "style": {
+            "fontSize": "13px",
+            "lineHeight": "16.9px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgba(255, 255, 255, 0.78)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "flex",
+            "alignItems": "center",
+            "justifyContent": "normal"
+          }
+        },
+        "meta": {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "top": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0,
+            "centerY": 0,
+            "centerX": 0
+          },
+          "centerOffsetY": -128.4,
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "22px",
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "padding": "0px",
+            "color": "rgb(255, 255, 255)",
+            "fontFamily": "\"Inter Variable\", Inter, system-ui, sans-serif",
+            "display": "none",
+            "alignItems": "center",
+            "justifyContent": "flow-end"
+          }
+        },
+        "chips": [
+          {
+            "text": "Milven Mock",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "top": 0,
+              "bottom": 0,
+              "width": 0,
+              "height": 0,
+              "centerY": 0,
+              "centerX": 0
+            },
+            "centerOffsetY": -128.4
+          },
+          {
+            "text": "CFA Level III",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "top": 0,
+              "bottom": 0,
+              "width": 0,
+              "height": 0,
+              "centerY": 0,
+              "centerX": 0
+            },
+            "centerOffsetY": -128.4
+          }
+        ],
+        "gaps": {
+          "eyebrowToTitle": 4,
+          "titleToSubtitle": 6
+        }
+      },
+      "maxScrollCheck": {
+        "scrollY": 1216,
+        "maxScroll": 1216,
+        "footerVisible": true,
+        "footerRect": {
+          "top": 721.1,
+          "bottom": 785.7
+        },
+        "lastCardRect": {
+          "top": 40.8,
+          "bottom": 705.1
+        },
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:39"
+        }
+      }
+    }
+  }
+}
