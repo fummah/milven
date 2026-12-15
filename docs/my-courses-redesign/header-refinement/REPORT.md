@@ -59,4 +59,4 @@ Icon sizes, containers, colours and placement are unchanged. `apps/web/test/myCo
 
 - Frontend tests: **127 passed** (`npm test` in `apps/web`)
 - Production build: **passed** (`npm run build` in `apps/web`)
-- Frontend-only deployment workflow: pending after push.
+- Deployed through the existing frontend-only CI/CD workflow; production returned HTTP 200 and served the updated CSS spacing rules (`6px` eyebrow gap, `8px` title gap, `1.15` title line-height, `16px 20px` header padding).
