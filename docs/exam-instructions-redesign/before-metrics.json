@@ -1,0 +1,724 @@
+{
+  "mode": "before",
+  "base": "http://localhost:5173",
+  "capturedAt": "2026-12-15T10:52:16.931Z",
+  "fixture": {
+    "title": "Milven Mock Examination — Level III",
+    "session1CaseStudies": 6,
+    "session2CaseStudies": 5,
+    "session1Marks": 72,
+    "session2Marks": 60
+  },
+  "viewports": {
+    "1920x1080": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollHeight": 1418,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 1920,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 290,
+          "y": 64,
+          "top": 64,
+          "bottom": 1371.8,
+          "width": 1630,
+          "height": 1307.8
+        },
+        "style": {
+          "padding": "8px 16px 16px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 737,
+        "y": 120,
+        "top": 120,
+        "bottom": 266,
+        "width": 736,
+        "height": 146
+      },
+      "briefingHeaderStyle": {
+        "padding": "0px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "static",
+        "bottom": "auto",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 721,
+        "y": 72,
+        "top": 72,
+        "bottom": 1355.8,
+        "width": 768,
+        "height": 1283.8
+      },
+      "contentWidth": 768,
+      "cardCount": 5,
+      "firstCard": {
+        "x": 737,
+        "y": 290,
+        "top": 290,
+        "bottom": 408,
+        "width": 736,
+        "height": 118
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 737,
+          "y": 200,
+          "top": 200,
+          "bottom": 238,
+          "width": 736,
+          "height": 38
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "30px",
+          "lineHeight": "38px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 1093,
+        "y": 140,
+        "top": 140,
+        "bottom": 164,
+        "width": 24,
+        "height": 24
+      },
+      "sessionPanelCount": 3,
+      "sessionPanel": {
+        "x": 737,
+        "y": 618,
+        "top": 618,
+        "bottom": 744,
+        "width": 360,
+        "height": 126
+      },
+      "footer": null,
+      "footerStyle": null,
+      "lastCard": null,
+      "beginButton": {
+        "x": 1010.8,
+        "y": 1227.8,
+        "top": 1227.8,
+        "bottom": 1279.8,
+        "width": 188.4,
+        "height": 52
+      },
+      "beginButtonVisible": false,
+      "beginButtonHeight": 52,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "",
+      "maxScrollCheck": {
+        "scrollY": 338,
+        "maxScroll": 338,
+        "footerVisible": false,
+        "footerRect": null,
+        "lastCardRect": null,
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:38"
+        }
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 1418,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 1440,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 290,
+          "y": 64,
+          "top": 64,
+          "bottom": 1371.8,
+          "width": 1150,
+          "height": 1307.8
+        },
+        "style": {
+          "padding": "8px 16px 16px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 497,
+        "y": 120,
+        "top": 120,
+        "bottom": 266,
+        "width": 736,
+        "height": 146
+      },
+      "briefingHeaderStyle": {
+        "padding": "0px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "static",
+        "bottom": "auto",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 481,
+        "y": 72,
+        "top": 72,
+        "bottom": 1355.8,
+        "width": 768,
+        "height": 1283.8
+      },
+      "contentWidth": 768,
+      "cardCount": 5,
+      "firstCard": {
+        "x": 497,
+        "y": 290,
+        "top": 290,
+        "bottom": 408,
+        "width": 736,
+        "height": 118
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 497,
+          "y": 200,
+          "top": 200,
+          "bottom": 238,
+          "width": 736,
+          "height": 38
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "30px",
+          "lineHeight": "38px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 853,
+        "y": 140,
+        "top": 140,
+        "bottom": 164,
+        "width": 24,
+        "height": 24
+      },
+      "sessionPanelCount": 3,
+      "sessionPanel": {
+        "x": 497,
+        "y": 618,
+        "top": 618,
+        "bottom": 744,
+        "width": 360,
+        "height": 126
+      },
+      "footer": null,
+      "footerStyle": null,
+      "lastCard": null,
+      "beginButton": {
+        "x": 770.8,
+        "y": 1227.8,
+        "top": 1227.8,
+        "bottom": 1279.8,
+        "width": 188.4,
+        "height": 52
+      },
+      "beginButtonVisible": false,
+      "beginButtonHeight": 52,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "",
+      "maxScrollCheck": {
+        "scrollY": 518,
+        "maxScroll": 518,
+        "footerVisible": false,
+        "footerRect": null,
+        "lastCardRect": null,
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:31"
+        }
+      }
+    },
+    "1366x768": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollHeight": 1418,
+      "scrollWidth": 1366,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 1366,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 290,
+          "y": 64,
+          "top": 64,
+          "bottom": 1371.8,
+          "width": 1076,
+          "height": 1307.8
+        },
+        "style": {
+          "padding": "8px 16px 16px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 460,
+        "y": 120,
+        "top": 120,
+        "bottom": 266,
+        "width": 736,
+        "height": 146
+      },
+      "briefingHeaderStyle": {
+        "padding": "0px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "static",
+        "bottom": "auto",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 444,
+        "y": 72,
+        "top": 72,
+        "bottom": 1355.8,
+        "width": 768,
+        "height": 1283.8
+      },
+      "contentWidth": 768,
+      "cardCount": 5,
+      "firstCard": {
+        "x": 460,
+        "y": 290,
+        "top": 290,
+        "bottom": 408,
+        "width": 736,
+        "height": 118
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 460,
+          "y": 200,
+          "top": 200,
+          "bottom": 238,
+          "width": 736,
+          "height": 38
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "30px",
+          "lineHeight": "38px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 816,
+        "y": 140,
+        "top": 140,
+        "bottom": 164,
+        "width": 24,
+        "height": 24
+      },
+      "sessionPanelCount": 3,
+      "sessionPanel": {
+        "x": 460,
+        "y": 618,
+        "top": 618,
+        "bottom": 744,
+        "width": 360,
+        "height": 126
+      },
+      "footer": null,
+      "footerStyle": null,
+      "lastCard": null,
+      "beginButton": {
+        "x": 733.8,
+        "y": 1227.8,
+        "top": 1227.8,
+        "bottom": 1279.8,
+        "width": 188.4,
+        "height": 52
+      },
+      "beginButtonVisible": false,
+      "beginButtonHeight": 52,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "",
+      "maxScrollCheck": {
+        "scrollY": 650,
+        "maxScroll": 650,
+        "footerVisible": false,
+        "footerRect": null,
+        "lastCardRect": null,
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:27"
+        }
+      }
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 1414,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 768,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1367.8,
+          "width": 768,
+          "height": 1303.8
+        },
+        "style": {
+          "padding": "8px 10px 12px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 26,
+        "y": 120,
+        "top": 120,
+        "bottom": 266,
+        "width": 716,
+        "height": 146
+      },
+      "briefingHeaderStyle": {
+        "padding": "0px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "static",
+        "bottom": "auto",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 10,
+        "y": 72,
+        "top": 72,
+        "bottom": 1355.8,
+        "width": 748,
+        "height": 1283.8
+      },
+      "contentWidth": 748,
+      "cardCount": 5,
+      "firstCard": {
+        "x": 26,
+        "y": 290,
+        "top": 290,
+        "bottom": 408,
+        "width": 716,
+        "height": 118
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 26,
+          "y": 200,
+          "top": 200,
+          "bottom": 238,
+          "width": 716,
+          "height": 38
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "30px",
+          "lineHeight": "38px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 372,
+        "y": 140,
+        "top": 140,
+        "bottom": 164,
+        "width": 24,
+        "height": 24
+      },
+      "sessionPanelCount": 3,
+      "sessionPanel": {
+        "x": 26,
+        "y": 618,
+        "top": 618,
+        "bottom": 744,
+        "width": 350,
+        "height": 126
+      },
+      "footer": null,
+      "footerStyle": null,
+      "lastCard": null,
+      "beginButton": {
+        "x": 289.8,
+        "y": 1227.8,
+        "top": 1227.8,
+        "bottom": 1279.8,
+        "width": 188.4,
+        "height": 52
+      },
+      "beginButtonVisible": false,
+      "beginButtonHeight": 52,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "",
+      "maxScrollCheck": {
+        "scrollY": 390,
+        "maxScroll": 390,
+        "footerVisible": false,
+        "footerRect": null,
+        "lastCardRect": null,
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:24"
+        }
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 2029,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "globalHeader": {
+        "x": 0,
+        "y": 0,
+        "top": 0,
+        "bottom": 64,
+        "width": 390,
+        "height": 64
+      },
+      "content": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1983,
+          "width": 390,
+          "height": 1919
+        },
+        "style": {
+          "padding": "8px 10px 12px",
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "briefingHeader": {
+        "x": 26,
+        "y": 104,
+        "top": 104,
+        "bottom": 250,
+        "width": 338,
+        "height": 146
+      },
+      "briefingHeaderStyle": {
+        "padding": "0px",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "position": "static",
+        "bottom": "auto",
+        "zIndex": "auto"
+      },
+      "main": {
+        "x": 10,
+        "y": 72,
+        "top": 72,
+        "bottom": 1971,
+        "width": 370,
+        "height": 1899
+      },
+      "contentWidth": 370,
+      "cardCount": 5,
+      "firstCard": {
+        "x": 26,
+        "y": 274,
+        "top": 274,
+        "bottom": 458,
+        "width": 338,
+        "height": 184
+      },
+      "title": {
+        "text": "Exam Instructions",
+        "rect": {
+          "x": 26,
+          "y": 184,
+          "top": 184,
+          "bottom": 222,
+          "width": 338,
+          "height": 38
+        },
+        "style": {
+          "padding": "0px",
+          "fontSize": "30px",
+          "lineHeight": "38px",
+          "position": "static",
+          "bottom": "auto",
+          "zIndex": "auto"
+        }
+      },
+      "headerIcon": {
+        "x": 183,
+        "y": 124,
+        "top": 124,
+        "bottom": 148,
+        "width": 24,
+        "height": 24
+      },
+      "sessionPanelCount": 3,
+      "sessionPanel": {
+        "x": 26,
+        "y": 822,
+        "top": 822,
+        "bottom": 948,
+        "width": 338,
+        "height": 126
+      },
+      "footer": null,
+      "footerStyle": null,
+      "lastCard": null,
+      "beginButton": {
+        "x": 100.8,
+        "y": 1843,
+        "top": 1843,
+        "bottom": 1895,
+        "width": 188.4,
+        "height": 52
+      },
+      "beginButtonVisible": false,
+      "beginButtonHeight": 52,
+      "sessionVisibleInitially": true,
+      "instructionsVisible": true,
+      "toolbarPresent": false,
+      "roomText": "",
+      "maxScrollCheck": {
+        "scrollY": 1185,
+        "maxScroll": 1185,
+        "footerVisible": false,
+        "footerRect": null,
+        "lastCardRect": null,
+        "overlap": 0
+      },
+      "startGate": {
+        "beforeClick": {
+          "instructions": true,
+          "toolbar": false
+        },
+        "afterClick": {
+          "instructions": false,
+          "toolbar": true,
+          "toolbarTitle": "CFA III",
+          "timer": "Time Left2:11:20"
+        }
+      }
+    }
+  }
+}
