@@ -236,7 +236,7 @@ export default function StudentMistakes() {
 					/>
 				</Card>
 			) : (
-				<div className="space-y-4">
+				<div className="space-y-3">
 					<AnimatePresence>
 						{paginatedMistakes.map((mistake, idx) => {
 							const q = mistake.question;
@@ -257,7 +257,7 @@ export default function StudentMistakes() {
 									>
 										{/* Header */}
 										<div 
-											className="px-5 py-3 flex items-center justify-between"
+											className="exam-question-card-header flex items-center justify-between"
 											style={{ background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)' }}
 										>
 											<div className="flex items-center gap-3">
@@ -304,22 +304,22 @@ export default function StudentMistakes() {
 										</div>
 
 										{/* Body */}
-										<div className="p-5">
+										<div className="p-4">
 											{/* Show vignette / case study when this question is part of a vignette */}
 											{q?.parent?.vignetteText && (
-												<div className="mb-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-													<Typography.Text className="text-slate-500 text-xs font-semibold uppercase tracking-wide block mb-2">
+												<div className="mb-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+													<Typography.Text className="text-slate-500 text-[11px] font-semibold uppercase tracking-wide block mb-1.5">
 														Case Study
 													</Typography.Text>
 													<div
-														className="text-slate-700 text-sm prose max-w-none question-preview-content"
+														className="exam-rich-text text-slate-700 text-sm prose max-w-none question-preview-content"
 														dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.parent.vignetteText || '') }}
 													/>
 												</div>
 											)}
 
 											<div
-												className="text-slate-800 font-medium mb-4 text-base prose max-w-none question-preview-content"
+												className="exam-rich-text text-slate-800 font-medium mb-3 text-base prose max-w-none question-preview-content"
 												dangerouslySetInnerHTML={{ __html: formatProseWithMath(q?.stem || '') }}
 											/>
 
@@ -451,9 +451,9 @@ export default function StudentMistakes() {
 							</div>
 						</div>
 
-						<div className="p-6">
+						<div className="p-4 sm:p-5">
 							<div
-								className="text-slate-800 font-medium text-base mb-6 prose max-w-none question-preview-content"
+								className="exam-rich-text text-slate-800 font-medium text-base mb-3 prose max-w-none question-preview-content"
 								dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.stem || '') }}
 							/>
 
@@ -465,7 +465,7 @@ export default function StudentMistakes() {
 									ariaLabel="Practice answer review"
 									renderOption={(option) => (
 										<span
-											className="prose max-w-none question-preview-content"
+											className="exam-rich-text prose max-w-none question-preview-content"
 											dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text || '') }}
 										/>
 									)}
@@ -479,7 +479,7 @@ export default function StudentMistakes() {
 									ariaLabel="Practice answer options"
 									renderOption={(option) => (
 										<span
-											className="prose max-w-none question-preview-content"
+											className="exam-rich-text prose max-w-none question-preview-content"
 											dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text || '') }}
 										/>
 									)}
@@ -491,9 +491,9 @@ export default function StudentMistakes() {
 								<motion.div
 									initial={{ opacity: 0, y: 10 }}
 									animate={{ opacity: 1, y: 0 }}
-									className="mt-6"
+									className="mt-4"
 								>
-									<div className={`p-4 rounded-xl ${practiceQuestion.options.find(o => o.id === practiceAnswer)?.isCorrect ? 'bg-emerald-50 border border-emerald-200' : 'bg-red-50 border border-red-200'}`}>
+									<div className={`p-3 rounded-xl ${practiceQuestion.options.find(o => o.id === practiceAnswer)?.isCorrect ? 'bg-emerald-50 border border-emerald-200' : 'bg-red-50 border border-red-200'}`}>
 										<div className="flex items-center gap-2 mb-2">
 											{practiceQuestion.options.find(o => o.id === practiceAnswer)?.isCorrect ? (
 												<>
@@ -509,32 +509,32 @@ export default function StudentMistakes() {
 										</div>
 										{practiceQuestion.workedSolution && (
 											<div
-												className="text-slate-600 text-sm prose max-w-none question-preview-content"
+												className="exam-rich-text text-slate-600 text-sm prose max-w-none question-preview-content"
 												dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.workedSolution || '') }}
 											/>
 										)}
 										{practiceQuestion.correctAnswerExplanation && (
-											<div className="mt-3">
+											<div className="mt-2">
 												<Typography.Text strong className="text-emerald-700 text-sm">Why the correct answer is correct</Typography.Text>
-												<div className="text-slate-600 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.correctAnswerExplanation) }} />
+												<div className="exam-rich-text text-slate-600 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.correctAnswerExplanation) }} />
 											</div>
 										)}
 										{practiceQuestion.incorrectOptionsExplanation && (
-											<div className="mt-3">
+											<div className="mt-2">
 												<Typography.Text strong className="text-rose-700 text-sm">Why the other options are incorrect</Typography.Text>
-												<div className="text-slate-600 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.incorrectOptionsExplanation) }} />
+												<div className="exam-rich-text text-slate-600 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.incorrectOptionsExplanation) }} />
 											</div>
 										)}
 										{practiceQuestion.commonMistake && (
-											<div className="mt-3">
+											<div className="mt-2">
 												<Typography.Text strong className="text-orange-700 text-sm">Common mistake</Typography.Text>
-												<div className="text-slate-600 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.commonMistake) }} />
+												<div className="exam-rich-text text-slate-600 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.commonMistake) }} />
 											</div>
 										)}
 										{practiceQuestion.conceptsTested && (
-											<div className="mt-3">
+											<div className="mt-2">
 												<Typography.Text strong className="text-sky-700 text-sm">Concepts tested</Typography.Text>
-												<div className="text-slate-600 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.conceptsTested) }} />
+												<div className="exam-rich-text text-slate-600 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.conceptsTested) }} />
 											</div>
 										)}
 										{!practiceQuestion.options.find(o => o.id === practiceAnswer)?.isCorrect && (
@@ -551,7 +551,7 @@ export default function StudentMistakes() {
 										type="primary"
 										block
 										onClick={() => setPracticeQuestion(null)}
-										className="mt-4 h-11 rounded-xl"
+										className="mt-3 h-11 rounded-xl"
 										style={{ background: '#102540' }}
 									>
 										Continue

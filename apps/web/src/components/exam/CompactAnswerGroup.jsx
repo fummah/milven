@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import './exam-spacing.css';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -39,7 +40,7 @@ export function CompactAnswerGroup({
 					<label
 						key={option.id}
 						className={cn(
-							'flex min-h-[44px] cursor-pointer items-start gap-3 border-b border-slate-200 px-3 py-2 transition-colors last:border-b-0 sm:px-4',
+							'flex min-h-[44px] cursor-pointer items-start gap-2 border-b border-slate-200 px-3 py-1.5 transition-colors last:border-b-0 sm:min-h-[40px] sm:py-2',
 							'focus-within:ring-2 focus-within:ring-inset focus-within:ring-[#93c5fd]',
 							selected ? 'bg-[#eff6ff]' : 'hover:bg-slate-50',
 							disabled && 'cursor-default'
@@ -63,10 +64,15 @@ export function CompactAnswerGroup({
 						>
 							{selected && <span className="h-2 w-2 rounded-full bg-[#1d4ed8]" />}
 						</span>
-						<span className="min-w-0 flex-1 text-[15px] leading-6 text-slate-700">
-							<span className={cn('mr-2 font-semibold', selected ? 'text-[#1d4ed8]' : 'text-[#102540]')}>
-								{LETTERS[index] || index + 1}.
-							</span>
+						<span
+							className={cn(
+								'w-[17px] flex-none text-[15px] font-semibold leading-6',
+								selected ? 'text-[#1d4ed8]' : 'text-[#102540]'
+							)}
+						>
+							{LETTERS[index] || index + 1}.
+						</span>
+						<span className="exam-option-text min-w-0 flex-1 text-[15px] leading-6 text-slate-700">
 							<OptionText option={option} renderOption={renderOption} />
 						</span>
 					</label>
@@ -99,7 +105,7 @@ export function CompactAnswerReview({
 					<div
 						key={option.id}
 						className={cn(
-							'flex min-h-[44px] items-start gap-3 border-b border-slate-200 px-3 py-2 last:border-b-0 sm:px-4',
+							'flex min-h-[44px] items-start gap-2 border-b border-slate-200 px-3 py-1.5 last:border-b-0 sm:min-h-[40px] sm:py-2',
 							correct ? 'bg-emerald-50/80' : wrongSelected ? 'bg-rose-50/80' : 'bg-white'
 						)}
 					>
@@ -112,13 +118,15 @@ export function CompactAnswerReview({
 						>
 							{correct ? <Check className="h-3 w-3" strokeWidth={3} /> : wrongSelected ? <X className="h-3 w-3" strokeWidth={3} /> : null}
 						</span>
+						<span className="w-[17px] flex-none text-[15px] font-semibold leading-6 text-[#102540]">
+							{LETTERS[index] || index + 1}.
+						</span>
 						<span
 							className={cn(
-								'min-w-0 flex-1 text-[15px] leading-6',
+								'exam-option-text min-w-0 flex-1 text-[15px] leading-6',
 								correct ? 'text-emerald-900' : wrongSelected ? 'text-rose-900' : 'text-slate-700'
 							)}
 						>
-							<span className="mr-2 font-semibold">{LETTERS[index] || index + 1}.</span>
 							<OptionText option={option} renderOption={renderOption} />
 							{correct && <span className="ml-2 text-xs font-semibold text-emerald-700">Correct</span>}
 							{wrongSelected && <span className="ml-2 text-xs font-semibold text-rose-700">Your answer</span>}

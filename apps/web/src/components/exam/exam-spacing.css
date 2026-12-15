@@ -1,0 +1,266 @@
+/*
+ * Shared examination content spacing.
+ * Single source of truth for case studies, question stems, answer groups,
+ * consecutive questions and rich-text exhibits in all exam surfaces.
+ */
+:root {
+	--milven-global-header-height: 64px;
+	--exam-space-case-to-divider: 10px;
+	--exam-space-divider-to-question: 14px;
+	--exam-space-question-to-options: 10px;
+	--exam-space-between-questions: 19px;
+	--exam-space-paragraph: 10px;
+	--exam-space-heading: 8px;
+	--exam-space-block: 14px;
+	--exam-space-section: 12px;
+}
+
+/* Paper-level rhythm: one gap owns spacing between cards and controls. */
+.exam-paper {
+	display: flex;
+	flex-direction: column;
+	gap: var(--exam-space-section);
+	width: 100%;
+}
+
+/* Case study / rich-text rendering */
+.exam-rich-text {
+	line-height: 1.55;
+	overflow-wrap: anywhere;
+}
+
+.exam-rich-text > :first-child {
+	margin-top: 0;
+}
+
+.exam-rich-text > :last-child {
+	margin-bottom: 0;
+}
+
+.exam-rich-text p {
+	margin: 0 0 var(--exam-space-paragraph);
+	line-height: 1.55;
+}
+
+.exam-rich-text p:empty,
+.exam-rich-text p:has(> br:only-child) {
+	display: none;
+}
+
+.exam-rich-text br + br {
+	display: none;
+}
+
+.exam-rich-text > :is(p, div, h1, h2, h3, h4, h5, h6, pre, table, ul, ol, blockquote, figure) + br,
+.exam-rich-text > br:first-child,
+.exam-rich-text > br:last-child {
+	display: none;
+}
+
+.exam-rich-text h1,
+.exam-rich-text h2,
+.exam-rich-text h3,
+.exam-rich-text h4,
+.exam-rich-text h5,
+.exam-rich-text h6 {
+	margin: 10px 0 var(--exam-space-heading);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.exam-rich-text h1 { font-size: 1.25em; }
+.exam-rich-text h2 { font-size: 1.15em; }
+.exam-rich-text h3 { font-size: 1.08em; }
+.exam-rich-text h4,
+.exam-rich-text h5,
+.exam-rich-text h6 { font-size: 1em; }
+
+.exam-rich-text ul,
+.exam-rich-text ol {
+	margin: 0 0 var(--exam-space-paragraph);
+	padding-left: 1.4em;
+}
+
+.exam-rich-text li {
+	margin: 2px 0;
+	line-height: 1.55;
+}
+
+.exam-rich-text li > p {
+	margin-bottom: 4px;
+}
+
+.exam-rich-text table {
+	margin: var(--exam-space-block) 0;
+	border-collapse: collapse;
+	width: auto;
+	max-width: 100%;
+}
+
+.exam-rich-text pre {
+	margin: var(--exam-space-block) 0;
+	padding: 9px 11px;
+	overflow-x: auto;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	background: #f8fafc;
+	font-size: 0.875em;
+	line-height: 1.45;
+	white-space: pre;
+}
+
+.exam-rich-text figure,
+.exam-rich-text img {
+	margin: var(--exam-space-block) 0;
+	max-width: 100%;
+}
+
+.exam-rich-text hr {
+	margin: 10px 0;
+	border: 0;
+	border-top: 1px solid #e2e8f0;
+}
+
+.exam-rich-text blockquote {
+	margin: 10px 0;
+	padding-left: 12px;
+	border-left: 3px solid #cbd5e1;
+}
+
+.exam-rich-text .katex-display {
+	margin: 10px 0;
+}
+
+.exam-rich-text .katex {
+	font-size: 1em;
+}
+
+/* Option text never contributes paragraph margins to a row. */
+.exam-option-text p {
+	margin: 0;
+}
+
+.exam-option-text > :first-child {
+	margin-top: 0;
+}
+
+.exam-option-text > :last-child {
+	margin-bottom: 0;
+}
+
+/* Active exam: case study -> divider -> first question */
+.exam-case-body {
+	padding: 14px 16px 12px;
+}
+
+@media (min-width: 640px) {
+	.exam-case-body {
+		padding: 16px 20px 12px;
+	}
+}
+
+.exam-case-divider {
+	height: 1px;
+	margin-top: var(--exam-space-case-to-divider);
+	border: 0;
+	background: #e2e8f0;
+}
+
+.exam-question-block {
+	padding-top: var(--exam-space-divider-to-question);
+}
+
+.exam-question-block + .exam-question-block {
+	margin-top: 6px;
+	padding-top: 12px;
+	border-top: 1px solid #e2e8f0;
+}
+
+.exam-question-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: var(--exam-space-question-to-options);
+}
+
+.exam-question-stem {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.exam-question-status {
+	flex: 0 0 auto;
+	line-height: 0;
+}
+
+.exam-question-status .ant-tag {
+	margin: 0;
+	padding: 0 7px;
+	font-size: 11px;
+	line-height: 20px;
+}
+
+/* Single-question exam cards */
+.exam-question-card-wrap {
+	min-width: 0;
+}
+
+.exam-question-card-header {
+	padding: 8px 16px;
+}
+
+.exam-question-card-body {
+	padding: 12px 16px 6px;
+}
+
+@media (min-width: 640px) {
+	.exam-question-card-body {
+		padding: 12px 20px 6px;
+	}
+}
+
+.exam-question-card-stem {
+	margin-bottom: var(--exam-space-question-to-options);
+}
+
+/* Compact exam toolbar sits below the fixed global header. */
+.exam-toolbar {
+	position: sticky;
+	top: var(--milven-global-header-height, 64px);
+	z-index: 50;
+}
+
+.exam-toolbar-top {
+	padding: 7px 12px;
+}
+
+.exam-toolbar-nav {
+	padding: 7px 12px;
+}
+
+.exam-toolbar-timer {
+	padding: 5px 11px;
+}
+
+/* Review surfaces (results, mistakes, revision) */
+.exam-review-card .ant-card-body {
+	padding: 0;
+}
+
+.exam-result-nav {
+	top: var(--milven-global-header-height, 64px);
+}
+
+.exam-review-section {
+	padding: 12px 14px;
+}
+
+.exam-review-question {
+	padding: 14px 16px;
+}
+
+.exam-review-answer-box {
+	margin-top: 10px;
+	padding: 12px;
+}

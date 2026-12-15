@@ -1,0 +1,3630 @@
+{
+  "mode": "before",
+  "capturedAt": "2026-12-15T08:05:42.671Z",
+  "routes": {
+    "1440x900": {
+      "exam-vignette": {
+        "scrollHeight": 2536,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": {
+              "x": 334,
+              "y": 104,
+              "w": 1062,
+              "h": 163,
+              "bottom": 267,
+              "right": 1396
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 64,
+              "bottom": 64,
+              "right": 1440
+            }
+          },
+          "scrolled": {
+            "toolbar": {
+              "x": 334,
+              "y": 420,
+              "w": 1062,
+              "h": 163,
+              "bottom": 583,
+              "right": 1396
+            },
+            "header": {
+              "x": 0,
+              "y": 420,
+              "w": 1440,
+              "h": 64,
+              "bottom": 484,
+              "right": 1440
+            }
+          },
+          "overlap": 64,
+          "visible": false
+        },
+        "card": {
+          "x": 350,
+          "y": 343,
+          "w": 1030,
+          "h": 1983.2,
+          "bottom": 2326.2,
+          "right": 1380
+        },
+        "caseStudy": {
+          "rect": {
+            "x": 374,
+            "y": 439,
+            "w": 982,
+            "h": 784,
+            "bottom": 1223,
+            "right": 1356
+          },
+          "htmlStart": "<p><strong>Economics</strong></p><br><p><strong>TOTAL POINT VALUE OF THIS QUESTION SET IS 12 POINTS</strong></p><br><br><p>Elena Rodriguez, CFA, is an economic ",
+          "pCount": 6,
+          "pGaps": [
+            28,
+            56,
+            56,
+            56,
+            252
+          ],
+          "lastParagraph": {
+            "y": 1170,
+            "bottom": 1219,
+            "h": 49,
+            "w": 960.1
+          },
+          "lastParagraphStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "pre": {
+            "x": 374,
+            "y": 971,
+            "w": 982,
+            "h": 140,
+            "bottom": 1111,
+            "right": 1356
+          },
+          "preMargin": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "preGapBefore": -252
+        },
+        "divider": {
+          "x": 374,
+          "y": 1247,
+          "w": 982,
+          "h": 1,
+          "bottom": 1248,
+          "right": 1356
+        },
+        "caseToDivider": 24,
+        "optionGroupCount": 4,
+        "firstQuestion": {
+          "wrap": {
+            "x": 374,
+            "y": 1248,
+            "w": 982,
+            "h": 244.8,
+            "bottom": 1492.8,
+            "right": 1356
+          },
+          "stem": {
+            "x": 374,
+            "y": 1312.8,
+            "w": 982,
+            "h": 24,
+            "bottom": 1336.8,
+            "right": 1356
+          },
+          "stemContent": {
+            "y": 1312.8,
+            "bottom": 1336.8,
+            "h": 24,
+            "w": 621.2
+          },
+          "stemStyle": {
+            "marginTop": "0px",
+            "marginBottom": "24px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "24px",
+            "fontSize": "16px"
+          },
+          "answerGroup": {
+            "x": 374,
+            "y": 1360.8,
+            "w": 982,
+            "h": 132,
+            "bottom": 1492.8,
+            "right": 1356
+          },
+          "answerGroupStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "22px",
+            "fontSize": "14px"
+          }
+        },
+        "dividerToQuestion": 64.8,
+        "questionToOptions": 24,
+        "answerRows": [
+          44,
+          44,
+          44
+        ],
+        "answerGroupHeight": 132,
+        "nextQuestionStem": {
+          "x": 374,
+          "y": 1558.6,
+          "w": 982,
+          "h": 24,
+          "bottom": 1582.6,
+          "right": 1356
+        },
+        "nextQuestionStemContent": {
+          "y": 1558.6,
+          "bottom": 1582.6,
+          "h": 24,
+          "w": 678.4
+        },
+        "lastAnswerToNextQuestion": 65.8,
+        "nextWrap": {
+          "x": 374,
+          "y": 1492.8,
+          "w": 982,
+          "h": 269.8,
+          "bottom": 1762.6,
+          "right": 1356
+        },
+        "nextWrapStyle": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "24px",
+          "paddingBottom": "24px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        },
+        "groups": [
+          {
+            "i": 0,
+            "wrap": {
+              "x": 374,
+              "y": 1248,
+              "w": 982,
+              "h": 244.8,
+              "bottom": 1492.8,
+              "right": 1356
+            },
+            "stem": {
+              "x": 374,
+              "y": 1312.8,
+              "w": 982,
+              "h": 24,
+              "bottom": 1336.8,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 1360.8,
+              "w": 982,
+              "h": 132,
+              "bottom": 1492.8,
+              "right": 1356
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 1,
+            "wrap": {
+              "x": 374,
+              "y": 1492.8,
+              "w": 982,
+              "h": 269.8,
+              "bottom": 1762.6,
+              "right": 1356
+            },
+            "stem": {
+              "x": 374,
+              "y": 1558.6,
+              "w": 982,
+              "h": 24,
+              "bottom": 1582.6,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 1606.6,
+              "w": 982,
+              "h": 132,
+              "bottom": 1738.6,
+              "right": 1356
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 2,
+            "wrap": {
+              "x": 374,
+              "y": 1762.6,
+              "w": 982,
+              "h": 269.8,
+              "bottom": 2032.4,
+              "right": 1356
+            },
+            "stem": {
+              "x": 374,
+              "y": 1828.4,
+              "w": 982,
+              "h": 24,
+              "bottom": 1852.4,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 1876.4,
+              "w": 982,
+              "h": 132,
+              "bottom": 2008.4,
+              "right": 1356
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 3,
+            "wrap": {
+              "x": 374,
+              "y": 2032.4,
+              "w": 982,
+              "h": 269.8,
+              "bottom": 2302.2,
+              "right": 1356
+            },
+            "stem": {
+              "x": 374,
+              "y": 2098.2,
+              "w": 982,
+              "h": 24,
+              "bottom": 2122.2,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 2146.2,
+              "w": 982,
+              "h": 132,
+              "bottom": 2278.2,
+              "right": 1356
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          }
+        ],
+        "itemSetHeight": 1983.2,
+        "bodyPadding": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        }
+      },
+      "exam-single": {
+        "scrollHeight": 2417,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": {
+              "x": 334,
+              "y": 104,
+              "w": 1062,
+              "h": 163,
+              "bottom": 267,
+              "right": 1396
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 64,
+              "bottom": 64,
+              "right": 1440
+            }
+          },
+          "scrolled": {
+            "toolbar": {
+              "x": 334,
+              "y": 420,
+              "w": 1062,
+              "h": 163,
+              "bottom": 583,
+              "right": 1396
+            },
+            "header": {
+              "x": 0,
+              "y": 420,
+              "w": 1440,
+              "h": 64,
+              "bottom": 484,
+              "right": 1440
+            }
+          },
+          "overlap": 64,
+          "visible": false
+        },
+        "card": {
+          "x": 350,
+          "y": 343,
+          "w": 1030,
+          "h": 360,
+          "bottom": 703,
+          "right": 1380
+        },
+        "caseStudy": {
+          "rect": {
+            "x": 374,
+            "y": 439,
+            "w": 982,
+            "h": 84,
+            "bottom": 523,
+            "right": 1356
+          },
+          "htmlStart": "<p>FastLine Telecommunications operates in a highly competitive market. The company needs to determine its breakeven point for a new product. If the fixed costs",
+          "pCount": 1,
+          "pGaps": [],
+          "lastParagraph": {
+            "y": 442,
+            "bottom": 519,
+            "h": 77,
+            "w": 967.2
+          },
+          "lastParagraphStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "pre": null,
+          "preMargin": null,
+          "preGapBefore": null
+        },
+        "divider": null,
+        "optionGroupCount": 1,
+        "firstQuestion": {
+          "wrap": {
+            "x": 350,
+            "y": 415,
+            "w": 1030,
+            "h": 288,
+            "bottom": 703,
+            "right": 1380
+          },
+          "stem": {
+            "x": 374,
+            "y": 439,
+            "w": 982,
+            "h": 84,
+            "bottom": 523,
+            "right": 1356
+          },
+          "stemContent": {
+            "y": 439,
+            "bottom": 523,
+            "h": 84,
+            "w": 982
+          },
+          "stemStyle": {
+            "marginTop": "0px",
+            "marginBottom": "24px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "answerGroup": {
+            "x": 374,
+            "y": 547,
+            "w": 982,
+            "h": 132,
+            "bottom": 679,
+            "right": 1356
+          },
+          "answerGroupStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "22px",
+            "fontSize": "14px"
+          }
+        },
+        "questionToOptions": 24,
+        "answerRows": [
+          44,
+          44,
+          44
+        ],
+        "answerGroupHeight": 132,
+        "groups": [
+          {
+            "i": 0,
+            "wrap": {
+              "x": 350,
+              "y": 415,
+              "w": 1030,
+              "h": 288,
+              "bottom": 703,
+              "right": 1380
+            },
+            "stem": {
+              "x": 374,
+              "y": 439,
+              "w": 982,
+              "h": 84,
+              "bottom": 523,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 547,
+              "w": 982,
+              "h": 132,
+              "bottom": 679,
+              "right": 1356
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          }
+        ],
+        "itemSetHeight": 360,
+        "bodyPadding": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        },
+        "questionCards": [
+          {
+            "rect": {
+              "x": 350,
+              "y": 343,
+              "w": 1030,
+              "h": 360,
+              "bottom": 703,
+              "right": 1380
+            },
+            "stem": {
+              "x": 374,
+              "y": 439,
+              "w": 982,
+              "h": 84,
+              "bottom": 523,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 547,
+              "w": 982,
+              "h": 132,
+              "bottom": 679,
+              "right": 1356
+            }
+          },
+          {
+            "rect": {
+              "x": 350,
+              "y": 747,
+              "w": 1030,
+              "h": 304,
+              "bottom": 1051,
+              "right": 1380
+            },
+            "stem": {
+              "x": 374,
+              "y": 843,
+              "w": 982,
+              "h": 28,
+              "bottom": 871,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 895,
+              "w": 982,
+              "h": 132,
+              "bottom": 1027,
+              "right": 1356
+            }
+          },
+          {
+            "rect": {
+              "x": 350,
+              "y": 1095,
+              "w": 1030,
+              "h": 360,
+              "bottom": 1455,
+              "right": 1380
+            },
+            "stem": {
+              "x": 374,
+              "y": 1191,
+              "w": 982,
+              "h": 84,
+              "bottom": 1275,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 1299,
+              "w": 982,
+              "h": 132,
+              "bottom": 1431,
+              "right": 1356
+            }
+          },
+          {
+            "rect": {
+              "x": 350,
+              "y": 1499,
+              "w": 1030,
+              "h": 332,
+              "bottom": 1831,
+              "right": 1380
+            },
+            "stem": {
+              "x": 374,
+              "y": 1595,
+              "w": 982,
+              "h": 56,
+              "bottom": 1651,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 1675,
+              "w": 982,
+              "h": 132,
+              "bottom": 1807,
+              "right": 1356
+            }
+          },
+          {
+            "rect": {
+              "x": 350,
+              "y": 1875,
+              "w": 1030,
+              "h": 332,
+              "bottom": 2207,
+              "right": 1380
+            },
+            "stem": {
+              "x": 374,
+              "y": 1971,
+              "w": 982,
+              "h": 56,
+              "bottom": 2027,
+              "right": 1356
+            },
+            "group": {
+              "x": 374,
+              "y": 2051,
+              "w": 982,
+              "h": 132,
+              "bottom": 2183,
+              "right": 1356
+            }
+          }
+        ],
+        "lastAnswerToNextQuestion": 164,
+        "cardGap": 44
+      },
+      "exam-result": {
+        "scrollHeight": 6743,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "horizontalOverflow": false,
+        "toolbar": null,
+        "cardCount": 11,
+        "summaryCard": {
+          "x": 124,
+          "y": 164,
+          "w": 1272,
+          "h": 195,
+          "bottom": 359,
+          "right": 1396
+        },
+        "questionCard": {
+          "x": 124,
+          "y": 423,
+          "w": 1272,
+          "h": 1083.3,
+          "bottom": 1506.3,
+          "right": 1396
+        },
+        "stem": {
+          "x": 192,
+          "y": 443,
+          "w": 1100,
+          "h": 22,
+          "bottom": 465,
+          "right": 1292
+        },
+        "stemContent": {
+          "y": 443,
+          "bottom": 465,
+          "h": 22,
+          "w": 1100
+        },
+        "answerBox": {
+          "x": 148,
+          "y": 491,
+          "w": 1228,
+          "h": 82,
+          "bottom": 573,
+          "right": 1376
+        },
+        "questionToAnswer": 26,
+        "caseProse": {
+          "x": 191,
+          "y": 534,
+          "w": 1100,
+          "h": 22,
+          "bottom": 556,
+          "right": 1291
+        },
+        "caseParagraphGaps": [],
+        "firstQuestionRow": {
+          "x": 124,
+          "y": 423,
+          "w": 1272,
+          "h": 1083.3,
+          "bottom": 1506.3,
+          "right": 1396
+        }
+      },
+      "mistakes": {
+        "scrollHeight": 2538,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "horizontalOverflow": false,
+        "cards": 11,
+        "firstCard": {
+          "x": 334,
+          "y": 194,
+          "w": 343.3,
+          "h": 102,
+          "bottom": 296,
+          "right": 677.3
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "practiceModal": {
+          "modal": {
+            "w": 600,
+            "h": 437
+          },
+          "optionGroup": {
+            "w": 504,
+            "h": 173
+          },
+          "rows": [
+            44,
+            65,
+            64
+          ]
+        }
+      },
+      "revision": {
+        "scrollHeight": 1058,
+        "scrollWidth": 1440,
+        "innerWidth": 1440,
+        "horizontalOverflow": false,
+        "cards": 5,
+        "firstCard": {
+          "x": 334,
+          "y": 194,
+          "w": 253.5,
+          "h": 102,
+          "bottom": 296,
+          "right": 587.5
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "expanded": {
+          "fieldset": {
+            "w": 990,
+            "h": 132
+          },
+          "rows": [
+            44,
+            44,
+            44
+          ],
+          "collapse": {
+            "w": 1022,
+            "h": 442
+          },
+          "scrollHeight": 1149
+        }
+      }
+    },
+    "1366x768": {
+      "exam-vignette": {
+        "scrollHeight": 2536,
+        "scrollWidth": 1366,
+        "innerWidth": 1366,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": {
+              "x": 334,
+              "y": 104,
+              "w": 988,
+              "h": 163,
+              "bottom": 267,
+              "right": 1322
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1366,
+              "h": 64,
+              "bottom": 64,
+              "right": 1366
+            }
+          },
+          "scrolled": {
+            "toolbar": {
+              "x": 334,
+              "y": 420,
+              "w": 988,
+              "h": 163,
+              "bottom": 583,
+              "right": 1322
+            },
+            "header": {
+              "x": 0,
+              "y": 420,
+              "w": 1366,
+              "h": 64,
+              "bottom": 484,
+              "right": 1366
+            }
+          },
+          "overlap": 64,
+          "visible": false
+        },
+        "card": {
+          "x": 350,
+          "y": 343,
+          "w": 956,
+          "h": 1983.2,
+          "bottom": 2326.2,
+          "right": 1306
+        },
+        "caseStudy": {
+          "rect": {
+            "x": 374,
+            "y": 439,
+            "w": 908,
+            "h": 784,
+            "bottom": 1223,
+            "right": 1282
+          },
+          "htmlStart": "<p><strong>Economics</strong></p><br><p><strong>TOTAL POINT VALUE OF THIS QUESTION SET IS 12 POINTS</strong></p><br><br><p>Elena Rodriguez, CFA, is an economic ",
+          "pCount": 6,
+          "pGaps": [
+            28,
+            56,
+            56,
+            56,
+            252
+          ],
+          "lastParagraph": {
+            "y": 1170,
+            "bottom": 1219,
+            "h": 49,
+            "w": 871.7
+          },
+          "lastParagraphStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "pre": {
+            "x": 374,
+            "y": 971,
+            "w": 908,
+            "h": 140,
+            "bottom": 1111,
+            "right": 1282
+          },
+          "preMargin": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "preGapBefore": -252
+        },
+        "divider": {
+          "x": 374,
+          "y": 1247,
+          "w": 908,
+          "h": 1,
+          "bottom": 1248,
+          "right": 1282
+        },
+        "caseToDivider": 24,
+        "optionGroupCount": 4,
+        "firstQuestion": {
+          "wrap": {
+            "x": 374,
+            "y": 1248,
+            "w": 908,
+            "h": 244.8,
+            "bottom": 1492.8,
+            "right": 1282
+          },
+          "stem": {
+            "x": 374,
+            "y": 1312.8,
+            "w": 908,
+            "h": 24,
+            "bottom": 1336.8,
+            "right": 1282
+          },
+          "stemContent": {
+            "y": 1312.8,
+            "bottom": 1336.8,
+            "h": 24,
+            "w": 621.2
+          },
+          "stemStyle": {
+            "marginTop": "0px",
+            "marginBottom": "24px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "24px",
+            "fontSize": "16px"
+          },
+          "answerGroup": {
+            "x": 374,
+            "y": 1360.8,
+            "w": 908,
+            "h": 132,
+            "bottom": 1492.8,
+            "right": 1282
+          },
+          "answerGroupStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "22px",
+            "fontSize": "14px"
+          }
+        },
+        "dividerToQuestion": 64.8,
+        "questionToOptions": 24,
+        "answerRows": [
+          44,
+          44,
+          44
+        ],
+        "answerGroupHeight": 132,
+        "nextQuestionStem": {
+          "x": 374,
+          "y": 1558.6,
+          "w": 908,
+          "h": 24,
+          "bottom": 1582.6,
+          "right": 1282
+        },
+        "nextQuestionStemContent": {
+          "y": 1558.6,
+          "bottom": 1582.6,
+          "h": 24,
+          "w": 678.4
+        },
+        "lastAnswerToNextQuestion": 65.8,
+        "nextWrap": {
+          "x": 374,
+          "y": 1492.8,
+          "w": 908,
+          "h": 269.8,
+          "bottom": 1762.6,
+          "right": 1282
+        },
+        "nextWrapStyle": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "24px",
+          "paddingBottom": "24px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        },
+        "groups": [
+          {
+            "i": 0,
+            "wrap": {
+              "x": 374,
+              "y": 1248,
+              "w": 908,
+              "h": 244.8,
+              "bottom": 1492.8,
+              "right": 1282
+            },
+            "stem": {
+              "x": 374,
+              "y": 1312.8,
+              "w": 908,
+              "h": 24,
+              "bottom": 1336.8,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 1360.8,
+              "w": 908,
+              "h": 132,
+              "bottom": 1492.8,
+              "right": 1282
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 1,
+            "wrap": {
+              "x": 374,
+              "y": 1492.8,
+              "w": 908,
+              "h": 269.8,
+              "bottom": 1762.6,
+              "right": 1282
+            },
+            "stem": {
+              "x": 374,
+              "y": 1558.6,
+              "w": 908,
+              "h": 24,
+              "bottom": 1582.6,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 1606.6,
+              "w": 908,
+              "h": 132,
+              "bottom": 1738.6,
+              "right": 1282
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 2,
+            "wrap": {
+              "x": 374,
+              "y": 1762.6,
+              "w": 908,
+              "h": 269.8,
+              "bottom": 2032.4,
+              "right": 1282
+            },
+            "stem": {
+              "x": 374,
+              "y": 1828.4,
+              "w": 908,
+              "h": 24,
+              "bottom": 1852.4,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 1876.4,
+              "w": 908,
+              "h": 132,
+              "bottom": 2008.4,
+              "right": 1282
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 3,
+            "wrap": {
+              "x": 374,
+              "y": 2032.4,
+              "w": 908,
+              "h": 269.8,
+              "bottom": 2302.2,
+              "right": 1282
+            },
+            "stem": {
+              "x": 374,
+              "y": 2098.2,
+              "w": 908,
+              "h": 24,
+              "bottom": 2122.2,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 2146.2,
+              "w": 908,
+              "h": 132,
+              "bottom": 2278.2,
+              "right": 1282
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          }
+        ],
+        "itemSetHeight": 1983.2,
+        "bodyPadding": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        }
+      },
+      "exam-single": {
+        "scrollHeight": 2417,
+        "scrollWidth": 1366,
+        "innerWidth": 1366,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": {
+              "x": 334,
+              "y": 104,
+              "w": 988,
+              "h": 163,
+              "bottom": 267,
+              "right": 1322
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 1366,
+              "h": 64,
+              "bottom": 64,
+              "right": 1366
+            }
+          },
+          "scrolled": {
+            "toolbar": {
+              "x": 334,
+              "y": 420,
+              "w": 988,
+              "h": 163,
+              "bottom": 583,
+              "right": 1322
+            },
+            "header": {
+              "x": 0,
+              "y": 420,
+              "w": 1366,
+              "h": 64,
+              "bottom": 484,
+              "right": 1366
+            }
+          },
+          "overlap": 64,
+          "visible": false
+        },
+        "card": {
+          "x": 350,
+          "y": 343,
+          "w": 956,
+          "h": 360,
+          "bottom": 703,
+          "right": 1306
+        },
+        "caseStudy": {
+          "rect": {
+            "x": 374,
+            "y": 439,
+            "w": 908,
+            "h": 84,
+            "bottom": 523,
+            "right": 1282
+          },
+          "htmlStart": "<p>FastLine Telecommunications operates in a highly competitive market. The company needs to determine its breakeven point for a new product. If the fixed costs",
+          "pCount": 1,
+          "pGaps": [],
+          "lastParagraph": {
+            "y": 442,
+            "bottom": 519,
+            "h": 77,
+            "w": 897.8
+          },
+          "lastParagraphStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "pre": null,
+          "preMargin": null,
+          "preGapBefore": null
+        },
+        "divider": null,
+        "optionGroupCount": 1,
+        "firstQuestion": {
+          "wrap": {
+            "x": 350,
+            "y": 415,
+            "w": 956,
+            "h": 288,
+            "bottom": 703,
+            "right": 1306
+          },
+          "stem": {
+            "x": 374,
+            "y": 439,
+            "w": 908,
+            "h": 84,
+            "bottom": 523,
+            "right": 1282
+          },
+          "stemContent": {
+            "y": 439,
+            "bottom": 523,
+            "h": 84,
+            "w": 908
+          },
+          "stemStyle": {
+            "marginTop": "0px",
+            "marginBottom": "24px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "answerGroup": {
+            "x": 374,
+            "y": 547,
+            "w": 908,
+            "h": 132,
+            "bottom": 679,
+            "right": 1282
+          },
+          "answerGroupStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "22px",
+            "fontSize": "14px"
+          }
+        },
+        "questionToOptions": 24,
+        "answerRows": [
+          44,
+          44,
+          44
+        ],
+        "answerGroupHeight": 132,
+        "groups": [
+          {
+            "i": 0,
+            "wrap": {
+              "x": 350,
+              "y": 415,
+              "w": 956,
+              "h": 288,
+              "bottom": 703,
+              "right": 1306
+            },
+            "stem": {
+              "x": 374,
+              "y": 439,
+              "w": 908,
+              "h": 84,
+              "bottom": 523,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 547,
+              "w": 908,
+              "h": 132,
+              "bottom": 679,
+              "right": 1282
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          }
+        ],
+        "itemSetHeight": 360,
+        "bodyPadding": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        },
+        "questionCards": [
+          {
+            "rect": {
+              "x": 350,
+              "y": 343,
+              "w": 956,
+              "h": 360,
+              "bottom": 703,
+              "right": 1306
+            },
+            "stem": {
+              "x": 374,
+              "y": 439,
+              "w": 908,
+              "h": 84,
+              "bottom": 523,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 547,
+              "w": 908,
+              "h": 132,
+              "bottom": 679,
+              "right": 1282
+            }
+          },
+          {
+            "rect": {
+              "x": 350,
+              "y": 747,
+              "w": 956,
+              "h": 304,
+              "bottom": 1051,
+              "right": 1306
+            },
+            "stem": {
+              "x": 374,
+              "y": 843,
+              "w": 908,
+              "h": 28,
+              "bottom": 871,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 895,
+              "w": 908,
+              "h": 132,
+              "bottom": 1027,
+              "right": 1282
+            }
+          },
+          {
+            "rect": {
+              "x": 350,
+              "y": 1095,
+              "w": 956,
+              "h": 360,
+              "bottom": 1455,
+              "right": 1306
+            },
+            "stem": {
+              "x": 374,
+              "y": 1191,
+              "w": 908,
+              "h": 84,
+              "bottom": 1275,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 1299,
+              "w": 908,
+              "h": 132,
+              "bottom": 1431,
+              "right": 1282
+            }
+          },
+          {
+            "rect": {
+              "x": 350,
+              "y": 1499,
+              "w": 956,
+              "h": 332,
+              "bottom": 1831,
+              "right": 1306
+            },
+            "stem": {
+              "x": 374,
+              "y": 1595,
+              "w": 908,
+              "h": 56,
+              "bottom": 1651,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 1675,
+              "w": 908,
+              "h": 132,
+              "bottom": 1807,
+              "right": 1282
+            }
+          },
+          {
+            "rect": {
+              "x": 350,
+              "y": 1875,
+              "w": 956,
+              "h": 332,
+              "bottom": 2207,
+              "right": 1306
+            },
+            "stem": {
+              "x": 374,
+              "y": 1971,
+              "w": 908,
+              "h": 56,
+              "bottom": 2027,
+              "right": 1282
+            },
+            "group": {
+              "x": 374,
+              "y": 2051,
+              "w": 908,
+              "h": 132,
+              "bottom": 2183,
+              "right": 1282
+            }
+          }
+        ],
+        "lastAnswerToNextQuestion": 164,
+        "cardGap": 44
+      },
+      "exam-result": {
+        "scrollHeight": 6743,
+        "scrollWidth": 1366,
+        "innerWidth": 1366,
+        "horizontalOverflow": false,
+        "toolbar": null,
+        "cardCount": 11,
+        "summaryCard": {
+          "x": 124,
+          "y": 164,
+          "w": 1198,
+          "h": 195,
+          "bottom": 359,
+          "right": 1322
+        },
+        "questionCard": {
+          "x": 124,
+          "y": 423,
+          "w": 1198,
+          "h": 1083.3,
+          "bottom": 1506.3,
+          "right": 1322
+        },
+        "stem": {
+          "x": 192,
+          "y": 443,
+          "w": 1100,
+          "h": 22,
+          "bottom": 465,
+          "right": 1292
+        },
+        "stemContent": {
+          "y": 443,
+          "bottom": 465,
+          "h": 22,
+          "w": 1100
+        },
+        "answerBox": {
+          "x": 148,
+          "y": 491,
+          "w": 1154,
+          "h": 82,
+          "bottom": 573,
+          "right": 1302
+        },
+        "questionToAnswer": 26,
+        "caseProse": {
+          "x": 191,
+          "y": 534,
+          "w": 1094,
+          "h": 22,
+          "bottom": 556,
+          "right": 1285
+        },
+        "caseParagraphGaps": [],
+        "firstQuestionRow": {
+          "x": 124,
+          "y": 423,
+          "w": 1198,
+          "h": 1083.3,
+          "bottom": 1506.3,
+          "right": 1322
+        }
+      },
+      "mistakes": {
+        "scrollHeight": 2562,
+        "scrollWidth": 1366,
+        "innerWidth": 1366,
+        "horizontalOverflow": false,
+        "cards": 11,
+        "firstCard": {
+          "x": 334,
+          "y": 194,
+          "w": 318.7,
+          "h": 102,
+          "bottom": 296,
+          "right": 652.7
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "practiceModal": {
+          "modal": {
+            "w": 600,
+            "h": 437
+          },
+          "optionGroup": {
+            "w": 504,
+            "h": 173
+          },
+          "rows": [
+            44,
+            65,
+            64
+          ]
+        }
+      },
+      "revision": {
+        "scrollHeight": 926,
+        "scrollWidth": 1366,
+        "innerWidth": 1366,
+        "horizontalOverflow": false,
+        "cards": 5,
+        "firstCard": {
+          "x": 334,
+          "y": 194,
+          "w": 235,
+          "h": 102,
+          "bottom": 296,
+          "right": 569
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "expanded": {
+          "fieldset": {
+            "w": 916,
+            "h": 132
+          },
+          "rows": [
+            44,
+            44,
+            44
+          ],
+          "collapse": {
+            "w": 948,
+            "h": 38
+          },
+          "scrollHeight": 926
+        }
+      }
+    },
+    "768x1024": {
+      "exam-vignette": {
+        "scrollHeight": 2780,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": {
+              "x": 36,
+              "y": 140,
+              "w": 696,
+              "h": 163,
+              "bottom": 303,
+              "right": 732
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 768,
+              "h": 64,
+              "bottom": 64,
+              "right": 768
+            }
+          },
+          "scrolled": {
+            "toolbar": {
+              "x": 36,
+              "y": 420,
+              "w": 696,
+              "h": 163,
+              "bottom": 583,
+              "right": 732
+            },
+            "header": {
+              "x": 0,
+              "y": 420,
+              "w": 768,
+              "h": 64,
+              "bottom": 484,
+              "right": 768
+            }
+          },
+          "overlap": 64,
+          "visible": false
+        },
+        "card": {
+          "x": 52,
+          "y": 379,
+          "w": 664,
+          "h": 2195.2,
+          "bottom": 2574.2,
+          "right": 716
+        },
+        "caseStudy": {
+          "rect": {
+            "x": 76,
+            "y": 475,
+            "w": 616,
+            "h": 924,
+            "bottom": 1399,
+            "right": 692
+          },
+          "htmlStart": "<p><strong>Economics</strong></p><br><p><strong>TOTAL POINT VALUE OF THIS QUESTION SET IS 12 POINTS</strong></p><br><br><p>Elena Rodriguez, CFA, is an economic ",
+          "pCount": 6,
+          "pGaps": [
+            28,
+            56,
+            56,
+            56,
+            252
+          ],
+          "lastParagraph": {
+            "y": 1318,
+            "bottom": 1395,
+            "h": 77,
+            "w": 560.8
+          },
+          "lastParagraphStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "pre": {
+            "x": 76,
+            "y": 1119,
+            "w": 616,
+            "h": 140,
+            "bottom": 1259,
+            "right": 692
+          },
+          "preMargin": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "preGapBefore": -280
+        },
+        "divider": {
+          "x": 76,
+          "y": 1423,
+          "w": 616,
+          "h": 1,
+          "bottom": 1424,
+          "right": 692
+        },
+        "caseToDivider": 24,
+        "optionGroupCount": 4,
+        "firstQuestion": {
+          "wrap": {
+            "x": 76,
+            "y": 1424,
+            "w": 616,
+            "h": 268.8,
+            "bottom": 1692.8,
+            "right": 692
+          },
+          "stem": {
+            "x": 76,
+            "y": 1488.8,
+            "w": 616,
+            "h": 48,
+            "bottom": 1536.8,
+            "right": 692
+          },
+          "stemContent": {
+            "y": 1488.8,
+            "bottom": 1536.8,
+            "h": 48,
+            "w": 616
+          },
+          "stemStyle": {
+            "marginTop": "0px",
+            "marginBottom": "24px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "24px",
+            "fontSize": "16px"
+          },
+          "answerGroup": {
+            "x": 76,
+            "y": 1560.8,
+            "w": 616,
+            "h": 132,
+            "bottom": 1692.8,
+            "right": 692
+          },
+          "answerGroupStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "22px",
+            "fontSize": "14px"
+          }
+        },
+        "dividerToQuestion": 64.8,
+        "questionToOptions": 24,
+        "answerRows": [
+          44,
+          44,
+          44
+        ],
+        "answerGroupHeight": 132,
+        "nextQuestionStem": {
+          "x": 76,
+          "y": 1758.6,
+          "w": 616,
+          "h": 48,
+          "bottom": 1806.6,
+          "right": 692
+        },
+        "nextQuestionStemContent": {
+          "y": 1758.6,
+          "bottom": 1806.6,
+          "h": 48,
+          "w": 616
+        },
+        "lastAnswerToNextQuestion": 65.8,
+        "nextWrap": {
+          "x": 76,
+          "y": 1692.8,
+          "w": 616,
+          "h": 293.8,
+          "bottom": 1986.6,
+          "right": 692
+        },
+        "nextWrapStyle": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "24px",
+          "paddingBottom": "24px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        },
+        "groups": [
+          {
+            "i": 0,
+            "wrap": {
+              "x": 76,
+              "y": 1424,
+              "w": 616,
+              "h": 268.8,
+              "bottom": 1692.8,
+              "right": 692
+            },
+            "stem": {
+              "x": 76,
+              "y": 1488.8,
+              "w": 616,
+              "h": 48,
+              "bottom": 1536.8,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 1560.8,
+              "w": 616,
+              "h": 132,
+              "bottom": 1692.8,
+              "right": 692
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 1,
+            "wrap": {
+              "x": 76,
+              "y": 1692.8,
+              "w": 616,
+              "h": 293.8,
+              "bottom": 1986.6,
+              "right": 692
+            },
+            "stem": {
+              "x": 76,
+              "y": 1758.6,
+              "w": 616,
+              "h": 48,
+              "bottom": 1806.6,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 1830.6,
+              "w": 616,
+              "h": 132,
+              "bottom": 1962.6,
+              "right": 692
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 2,
+            "wrap": {
+              "x": 76,
+              "y": 1986.6,
+              "w": 616,
+              "h": 293.8,
+              "bottom": 2280.4,
+              "right": 692
+            },
+            "stem": {
+              "x": 76,
+              "y": 2052.4,
+              "w": 616,
+              "h": 48,
+              "bottom": 2100.4,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 2124.4,
+              "w": 616,
+              "h": 132,
+              "bottom": 2256.4,
+              "right": 692
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 3,
+            "wrap": {
+              "x": 76,
+              "y": 2280.4,
+              "w": 616,
+              "h": 269.8,
+              "bottom": 2550.2,
+              "right": 692
+            },
+            "stem": {
+              "x": 76,
+              "y": 2346.2,
+              "w": 616,
+              "h": 24,
+              "bottom": 2370.2,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 2394.2,
+              "w": 616,
+              "h": 132,
+              "bottom": 2526.2,
+              "right": 692
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          }
+        ],
+        "itemSetHeight": 2195.2,
+        "bodyPadding": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        }
+      },
+      "exam-single": {
+        "scrollHeight": 2561,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": {
+              "x": 36,
+              "y": 140,
+              "w": 696,
+              "h": 163,
+              "bottom": 303,
+              "right": 732
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 768,
+              "h": 64,
+              "bottom": 64,
+              "right": 768
+            }
+          },
+          "scrolled": {
+            "toolbar": {
+              "x": 36,
+              "y": 420,
+              "w": 696,
+              "h": 163,
+              "bottom": 583,
+              "right": 732
+            },
+            "header": {
+              "x": 0,
+              "y": 420,
+              "w": 768,
+              "h": 64,
+              "bottom": 484,
+              "right": 768
+            }
+          },
+          "overlap": 64,
+          "visible": false
+        },
+        "card": {
+          "x": 52,
+          "y": 379,
+          "w": 664,
+          "h": 388,
+          "bottom": 767,
+          "right": 716
+        },
+        "caseStudy": {
+          "rect": {
+            "x": 76,
+            "y": 475,
+            "w": 616,
+            "h": 112,
+            "bottom": 587,
+            "right": 692
+          },
+          "htmlStart": "<p>FastLine Telecommunications operates in a highly competitive market. The company needs to determine its breakeven point for a new product. If the fixed costs",
+          "pCount": 1,
+          "pGaps": [],
+          "lastParagraph": {
+            "y": 478,
+            "bottom": 583,
+            "h": 105,
+            "w": 613
+          },
+          "lastParagraphStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "pre": null,
+          "preMargin": null,
+          "preGapBefore": null
+        },
+        "divider": null,
+        "optionGroupCount": 1,
+        "firstQuestion": {
+          "wrap": {
+            "x": 52,
+            "y": 451,
+            "w": 664,
+            "h": 316,
+            "bottom": 767,
+            "right": 716
+          },
+          "stem": {
+            "x": 76,
+            "y": 475,
+            "w": 616,
+            "h": 112,
+            "bottom": 587,
+            "right": 692
+          },
+          "stemContent": {
+            "y": 475,
+            "bottom": 587,
+            "h": 112,
+            "w": 616
+          },
+          "stemStyle": {
+            "marginTop": "0px",
+            "marginBottom": "24px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "answerGroup": {
+            "x": 76,
+            "y": 611,
+            "w": 616,
+            "h": 132,
+            "bottom": 743,
+            "right": 692
+          },
+          "answerGroupStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "22px",
+            "fontSize": "14px"
+          }
+        },
+        "questionToOptions": 24,
+        "answerRows": [
+          44,
+          44,
+          44
+        ],
+        "answerGroupHeight": 132,
+        "groups": [
+          {
+            "i": 0,
+            "wrap": {
+              "x": 52,
+              "y": 451,
+              "w": 664,
+              "h": 316,
+              "bottom": 767,
+              "right": 716
+            },
+            "stem": {
+              "x": 76,
+              "y": 475,
+              "w": 616,
+              "h": 112,
+              "bottom": 587,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 611,
+              "w": 616,
+              "h": 132,
+              "bottom": 743,
+              "right": 692
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          }
+        ],
+        "itemSetHeight": 388,
+        "bodyPadding": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        },
+        "questionCards": [
+          {
+            "rect": {
+              "x": 52,
+              "y": 379,
+              "w": 664,
+              "h": 388,
+              "bottom": 767,
+              "right": 716
+            },
+            "stem": {
+              "x": 76,
+              "y": 475,
+              "w": 616,
+              "h": 112,
+              "bottom": 587,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 611,
+              "w": 616,
+              "h": 132,
+              "bottom": 743,
+              "right": 692
+            }
+          },
+          {
+            "rect": {
+              "x": 52,
+              "y": 811,
+              "w": 664,
+              "h": 332,
+              "bottom": 1143,
+              "right": 716
+            },
+            "stem": {
+              "x": 76,
+              "y": 907,
+              "w": 616,
+              "h": 56,
+              "bottom": 963,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 987,
+              "w": 616,
+              "h": 132,
+              "bottom": 1119,
+              "right": 692
+            }
+          },
+          {
+            "rect": {
+              "x": 52,
+              "y": 1187,
+              "w": 664,
+              "h": 388,
+              "bottom": 1575,
+              "right": 716
+            },
+            "stem": {
+              "x": 76,
+              "y": 1283,
+              "w": 616,
+              "h": 112,
+              "bottom": 1395,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 1419,
+              "w": 616,
+              "h": 132,
+              "bottom": 1551,
+              "right": 692
+            }
+          },
+          {
+            "rect": {
+              "x": 52,
+              "y": 1619,
+              "w": 664,
+              "h": 360,
+              "bottom": 1979,
+              "right": 716
+            },
+            "stem": {
+              "x": 76,
+              "y": 1715,
+              "w": 616,
+              "h": 84,
+              "bottom": 1799,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 1823,
+              "w": 616,
+              "h": 132,
+              "bottom": 1955,
+              "right": 692
+            }
+          },
+          {
+            "rect": {
+              "x": 52,
+              "y": 2023,
+              "w": 664,
+              "h": 332,
+              "bottom": 2355,
+              "right": 716
+            },
+            "stem": {
+              "x": 76,
+              "y": 2119,
+              "w": 616,
+              "h": 56,
+              "bottom": 2175,
+              "right": 692
+            },
+            "group": {
+              "x": 76,
+              "y": 2199,
+              "w": 616,
+              "h": 132,
+              "bottom": 2331,
+              "right": 692
+            }
+          }
+        ],
+        "lastAnswerToNextQuestion": 164,
+        "cardGap": 44
+      },
+      "exam-result": {
+        "scrollHeight": 7149,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "horizontalOverflow": false,
+        "toolbar": null,
+        "cardCount": 11,
+        "summaryCard": {
+          "x": 36,
+          "y": 200,
+          "w": 696,
+          "h": 195,
+          "bottom": 395,
+          "right": 732
+        },
+        "questionCard": {
+          "x": 36,
+          "y": 459,
+          "w": 696,
+          "h": 1159.3,
+          "bottom": 1618.3,
+          "right": 732
+        },
+        "stem": {
+          "x": 104,
+          "y": 479,
+          "w": 608,
+          "h": 44,
+          "bottom": 523,
+          "right": 712
+        },
+        "stemContent": {
+          "y": 479,
+          "bottom": 523,
+          "h": 44,
+          "w": 608
+        },
+        "answerBox": {
+          "x": 60,
+          "y": 539,
+          "w": 652,
+          "h": 82,
+          "bottom": 621,
+          "right": 712
+        },
+        "questionToAnswer": 16,
+        "caseProse": {
+          "x": 103,
+          "y": 582,
+          "w": 592,
+          "h": 22,
+          "bottom": 604,
+          "right": 695
+        },
+        "caseParagraphGaps": [],
+        "firstQuestionRow": {
+          "x": 36,
+          "y": 459,
+          "w": 696,
+          "h": 1159.3,
+          "bottom": 1618.3,
+          "right": 732
+        }
+      },
+      "mistakes": {
+        "scrollHeight": 2786,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "horizontalOverflow": false,
+        "cards": 11,
+        "firstCard": {
+          "x": 36,
+          "y": 230,
+          "w": 221.3,
+          "h": 102,
+          "bottom": 332,
+          "right": 257.3
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "practiceModal": {
+          "modal": {
+            "w": 120,
+            "h": 87
+          },
+          "optionGroup": {
+            "w": 101,
+            "h": 35
+          },
+          "rows": [
+            9,
+            13,
+            13
+          ]
+        }
+      },
+      "revision": {
+        "scrollHeight": 1182,
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "horizontalOverflow": false,
+        "cards": 5,
+        "firstCard": {
+          "x": 36,
+          "y": 230,
+          "w": 162,
+          "h": 124,
+          "bottom": 354,
+          "right": 198
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "expanded": {
+          "fieldset": {
+            "w": 624,
+            "h": 153
+          },
+          "rows": [
+            44,
+            65,
+            44
+          ],
+          "collapse": {
+            "w": 656,
+            "h": 507
+          },
+          "scrollHeight": 1292
+        }
+      }
+    },
+    "390x844": {
+      "exam-vignette": {
+        "scrollHeight": 3293,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": {
+              "x": 24,
+              "y": 128,
+              "w": 342,
+              "h": 223.8,
+              "bottom": 351.8,
+              "right": 366
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 64,
+              "bottom": 64,
+              "right": 390
+            }
+          },
+          "scrolled": {
+            "toolbar": {
+              "x": 24,
+              "y": 420,
+              "w": 342,
+              "h": 223.8,
+              "bottom": 643.8,
+              "right": 366
+            },
+            "header": {
+              "x": 0,
+              "y": 420,
+              "w": 390,
+              "h": 64,
+              "bottom": 484,
+              "right": 390
+            }
+          },
+          "overlap": 64,
+          "visible": false
+        },
+        "card": {
+          "x": 40,
+          "y": 427.8,
+          "w": 310,
+          "h": 2651.2,
+          "bottom": 3079,
+          "right": 350
+        },
+        "caseStudy": {
+          "rect": {
+            "x": 64,
+            "y": 527.8,
+            "w": 262,
+            "h": 1200,
+            "bottom": 1727.8,
+            "right": 326
+          },
+          "htmlStart": "<p><strong>Economics</strong></p><br><p><strong>TOTAL POINT VALUE OF THIS QUESTION SET IS 12 POINTS</strong></p><br><br><p>Elena Rodriguez, CFA, is an economic ",
+          "pCount": 6,
+          "pGaps": [
+            24,
+            48,
+            48,
+            48,
+            216
+          ],
+          "lastParagraph": {
+            "y": 1585.8,
+            "bottom": 1725.8,
+            "h": 140,
+            "w": 261.4
+          },
+          "lastParagraphStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "24px",
+            "fontSize": "16px"
+          },
+          "pre": {
+            "x": 64,
+            "y": 1415.8,
+            "w": 262,
+            "h": 120,
+            "bottom": 1535.8,
+            "right": 326
+          },
+          "preMargin": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "24px",
+            "fontSize": "16px"
+          },
+          "preGapBefore": -312
+        },
+        "divider": {
+          "x": 64,
+          "y": 1751.8,
+          "w": 262,
+          "h": 1,
+          "bottom": 1752.8,
+          "right": 326
+        },
+        "caseToDivider": 24,
+        "optionGroupCount": 4,
+        "firstQuestion": {
+          "wrap": {
+            "x": 64,
+            "y": 1752.8,
+            "w": 262,
+            "h": 280.8,
+            "bottom": 2033.6,
+            "right": 326
+          },
+          "stem": {
+            "x": 64,
+            "y": 1817.6,
+            "w": 262,
+            "h": 60,
+            "bottom": 1877.6,
+            "right": 326
+          },
+          "stemContent": {
+            "y": 1817.6,
+            "bottom": 1877.6,
+            "h": 60,
+            "w": 262
+          },
+          "stemStyle": {
+            "marginTop": "0px",
+            "marginBottom": "24px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "20px",
+            "fontSize": "14px"
+          },
+          "answerGroup": {
+            "x": 64,
+            "y": 1901.6,
+            "w": 262,
+            "h": 132,
+            "bottom": 2033.6,
+            "right": 326
+          },
+          "answerGroupStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "22px",
+            "fontSize": "14px"
+          }
+        },
+        "dividerToQuestion": 64.8,
+        "questionToOptions": 24,
+        "answerRows": [
+          44,
+          44,
+          44
+        ],
+        "answerGroupHeight": 132,
+        "nextQuestionStem": {
+          "x": 64,
+          "y": 2099.4,
+          "w": 262,
+          "h": 60,
+          "bottom": 2159.4,
+          "right": 326
+        },
+        "nextQuestionStemContent": {
+          "y": 2099.4,
+          "bottom": 2159.4,
+          "h": 60,
+          "w": 262
+        },
+        "lastAnswerToNextQuestion": 65.8,
+        "nextWrap": {
+          "x": 64,
+          "y": 2033.6,
+          "w": 262,
+          "h": 346.8,
+          "bottom": 2380.4,
+          "right": 326
+        },
+        "nextWrapStyle": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "24px",
+          "paddingBottom": "24px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        },
+        "groups": [
+          {
+            "i": 0,
+            "wrap": {
+              "x": 64,
+              "y": 1752.8,
+              "w": 262,
+              "h": 280.8,
+              "bottom": 2033.6,
+              "right": 326
+            },
+            "stem": {
+              "x": 64,
+              "y": 1817.6,
+              "w": 262,
+              "h": 60,
+              "bottom": 1877.6,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 1901.6,
+              "w": 262,
+              "h": 132,
+              "bottom": 2033.6,
+              "right": 326
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          },
+          {
+            "i": 1,
+            "wrap": {
+              "x": 64,
+              "y": 2033.6,
+              "w": 262,
+              "h": 346.8,
+              "bottom": 2380.4,
+              "right": 326
+            },
+            "stem": {
+              "x": 64,
+              "y": 2099.4,
+              "w": 262,
+              "h": 60,
+              "bottom": 2159.4,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 2183.4,
+              "w": 262,
+              "h": 173,
+              "bottom": 2356.4,
+              "right": 326
+            },
+            "rows": [
+              65,
+              44,
+              64
+            ]
+          },
+          {
+            "i": 2,
+            "wrap": {
+              "x": 64,
+              "y": 2380.4,
+              "w": 262,
+              "h": 367.8,
+              "bottom": 2748.2,
+              "right": 326
+            },
+            "stem": {
+              "x": 64,
+              "y": 2446.2,
+              "w": 262,
+              "h": 60,
+              "bottom": 2506.2,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 2530.2,
+              "w": 262,
+              "h": 194,
+              "bottom": 2724.2,
+              "right": 326
+            },
+            "rows": [
+              65,
+              65,
+              64
+            ]
+          },
+          {
+            "i": 3,
+            "wrap": {
+              "x": 64,
+              "y": 2748.2,
+              "w": 262,
+              "h": 306.8,
+              "bottom": 3055,
+              "right": 326
+            },
+            "stem": {
+              "x": 64,
+              "y": 2814,
+              "w": 262,
+              "h": 40,
+              "bottom": 2854,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 2878,
+              "w": 262,
+              "h": 153,
+              "bottom": 3031,
+              "right": 326
+            },
+            "rows": [
+              65,
+              44,
+              44
+            ]
+          }
+        ],
+        "itemSetHeight": 2651.2,
+        "bodyPadding": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        }
+      },
+      "exam-single": {
+        "scrollHeight": 3184,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": {
+              "x": 24,
+              "y": 128,
+              "w": 342,
+              "h": 223.8,
+              "bottom": 351.8,
+              "right": 366
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 64,
+              "bottom": 64,
+              "right": 390
+            }
+          },
+          "scrolled": {
+            "toolbar": {
+              "x": 24,
+              "y": 420,
+              "w": 342,
+              "h": 223.8,
+              "bottom": 643.8,
+              "right": 366
+            },
+            "header": {
+              "x": 0,
+              "y": 420,
+              "w": 390,
+              "h": 64,
+              "bottom": 484,
+              "right": 390
+            }
+          },
+          "overlap": 64,
+          "visible": false
+        },
+        "card": {
+          "x": 40,
+          "y": 461.8,
+          "w": 310,
+          "h": 556,
+          "bottom": 1017.8,
+          "right": 350
+        },
+        "caseStudy": {
+          "rect": {
+            "x": 64,
+            "y": 557.8,
+            "w": 262,
+            "h": 280,
+            "bottom": 837.8,
+            "right": 326
+          },
+          "htmlStart": "<p>FastLine Telecommunications operates in a highly competitive market. The company needs to determine its breakeven point for a new product. If the fixed costs",
+          "pCount": 1,
+          "pGaps": [],
+          "lastParagraph": {
+            "y": 560.8,
+            "bottom": 833.8,
+            "h": 273,
+            "w": 255.5
+          },
+          "lastParagraphStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "pre": null,
+          "preMargin": null,
+          "preGapBefore": null
+        },
+        "divider": null,
+        "optionGroupCount": 1,
+        "firstQuestion": {
+          "wrap": {
+            "x": 40,
+            "y": 533.8,
+            "w": 310,
+            "h": 484,
+            "bottom": 1017.8,
+            "right": 350
+          },
+          "stem": {
+            "x": 64,
+            "y": 557.8,
+            "w": 262,
+            "h": 280,
+            "bottom": 837.8,
+            "right": 326
+          },
+          "stemContent": {
+            "y": 557.8,
+            "bottom": 837.8,
+            "h": 280,
+            "w": 262
+          },
+          "stemStyle": {
+            "marginTop": "0px",
+            "marginBottom": "24px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "answerGroup": {
+            "x": 64,
+            "y": 861.8,
+            "w": 262,
+            "h": 132,
+            "bottom": 993.8,
+            "right": 326
+          },
+          "answerGroupStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "22px",
+            "fontSize": "14px"
+          }
+        },
+        "questionToOptions": 24,
+        "answerRows": [
+          44,
+          44,
+          44
+        ],
+        "answerGroupHeight": 132,
+        "groups": [
+          {
+            "i": 0,
+            "wrap": {
+              "x": 40,
+              "y": 533.8,
+              "w": 310,
+              "h": 484,
+              "bottom": 1017.8,
+              "right": 350
+            },
+            "stem": {
+              "x": 64,
+              "y": 557.8,
+              "w": 262,
+              "h": 280,
+              "bottom": 837.8,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 861.8,
+              "w": 262,
+              "h": 132,
+              "bottom": 993.8,
+              "right": 326
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          }
+        ],
+        "itemSetHeight": 556,
+        "bodyPadding": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        },
+        "questionCards": [
+          {
+            "rect": {
+              "x": 40,
+              "y": 461.8,
+              "w": 310,
+              "h": 556,
+              "bottom": 1017.8,
+              "right": 350
+            },
+            "stem": {
+              "x": 64,
+              "y": 557.8,
+              "w": 262,
+              "h": 280,
+              "bottom": 837.8,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 861.8,
+              "w": 262,
+              "h": 132,
+              "bottom": 993.8,
+              "right": 326
+            }
+          },
+          {
+            "rect": {
+              "x": 40,
+              "y": 1061.8,
+              "w": 310,
+              "h": 388,
+              "bottom": 1449.8,
+              "right": 350
+            },
+            "stem": {
+              "x": 64,
+              "y": 1157.8,
+              "w": 262,
+              "h": 112,
+              "bottom": 1269.8,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 1293.8,
+              "w": 262,
+              "h": 132,
+              "bottom": 1425.8,
+              "right": 326
+            }
+          },
+          {
+            "rect": {
+              "x": 40,
+              "y": 1493.8,
+              "w": 310,
+              "h": 556,
+              "bottom": 2049.8,
+              "right": 350
+            },
+            "stem": {
+              "x": 64,
+              "y": 1589.8,
+              "w": 262,
+              "h": 280,
+              "bottom": 1869.8,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 1893.8,
+              "w": 262,
+              "h": 132,
+              "bottom": 2025.8,
+              "right": 326
+            }
+          },
+          {
+            "rect": {
+              "x": 40,
+              "y": 2093.8,
+              "w": 310,
+              "h": 416,
+              "bottom": 2509.8,
+              "right": 350
+            },
+            "stem": {
+              "x": 64,
+              "y": 2189.8,
+              "w": 262,
+              "h": 140,
+              "bottom": 2329.8,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 2353.8,
+              "w": 262,
+              "h": 132,
+              "bottom": 2485.8,
+              "right": 326
+            }
+          },
+          {
+            "rect": {
+              "x": 40,
+              "y": 2553.8,
+              "w": 310,
+              "h": 416,
+              "bottom": 2969.8,
+              "right": 350
+            },
+            "stem": {
+              "x": 64,
+              "y": 2649.8,
+              "w": 262,
+              "h": 140,
+              "bottom": 2789.8,
+              "right": 326
+            },
+            "group": {
+              "x": 64,
+              "y": 2813.8,
+              "w": 262,
+              "h": 132,
+              "bottom": 2945.8,
+              "right": 326
+            }
+          }
+        ],
+        "lastAnswerToNextQuestion": 164,
+        "cardGap": 44
+      },
+      "exam-result": {
+        "scrollHeight": 8869,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "horizontalOverflow": false,
+        "toolbar": null,
+        "cardCount": 11,
+        "summaryCard": {
+          "x": 24,
+          "y": 184,
+          "w": 342,
+          "h": 283,
+          "bottom": 467,
+          "right": 366
+        },
+        "questionCard": {
+          "x": 24,
+          "y": 571,
+          "w": 342,
+          "h": 1433.3,
+          "bottom": 2004.3,
+          "right": 366
+        },
+        "stem": {
+          "x": 88,
+          "y": 587,
+          "w": 262,
+          "h": 66,
+          "bottom": 653,
+          "right": 350
+        },
+        "stemContent": {
+          "y": 587,
+          "bottom": 653,
+          "h": 66,
+          "w": 262
+        },
+        "answerBox": {
+          "x": 44,
+          "y": 669,
+          "w": 306,
+          "h": 104,
+          "bottom": 773,
+          "right": 350
+        },
+        "questionToAnswer": 16,
+        "caseProse": {
+          "x": 87,
+          "y": 712,
+          "w": 246,
+          "h": 44,
+          "bottom": 756,
+          "right": 333
+        },
+        "caseParagraphGaps": [],
+        "firstQuestionRow": {
+          "x": 24,
+          "y": 571,
+          "w": 342,
+          "h": 1433.3,
+          "bottom": 2004.3,
+          "right": 366
+        }
+      },
+      "mistakes": {
+        "scrollHeight": 3790,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "horizontalOverflow": false,
+        "cards": 11,
+        "firstCard": {
+          "x": 24,
+          "y": 266,
+          "w": 342,
+          "h": 102,
+          "bottom": 368,
+          "right": 366
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "practiceModal": {
+          "modal": {
+            "w": 374,
+            "h": 578
+          },
+          "optionGroup": {
+            "w": 278,
+            "h": 242
+          },
+          "rows": [
+            65,
+            89,
+            88
+          ]
+        }
+      },
+      "revision": {
+        "scrollHeight": 1165,
+        "scrollWidth": 390,
+        "innerWidth": 390,
+        "horizontalOverflow": false,
+        "cards": 5,
+        "firstCard": {
+          "x": 24,
+          "y": 266,
+          "w": 342,
+          "h": 102,
+          "bottom": 368,
+          "right": 366
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "expanded": {
+          "fieldset": {
+            "w": 270,
+            "h": 314
+          },
+          "rows": [
+            89,
+            137,
+            88
+          ],
+          "collapse": {
+            "w": 302,
+            "h": 858
+          },
+          "scrollHeight": 2023
+        }
+      }
+    },
+    "320x568": {
+      "exam-vignette": {
+        "scrollHeight": 568,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": null,
+            "header": null
+          },
+          "scrolled": {
+            "toolbar": null,
+            "header": null
+          },
+          "overlap": null,
+          "visible": null
+        },
+        "card": null
+      },
+      "exam-single": {
+        "scrollHeight": 3808,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "horizontalOverflow": false,
+        "toolbar": {
+          "before": {
+            "toolbar": {
+              "x": 24,
+              "y": 128,
+              "w": 272,
+              "h": 223.8,
+              "bottom": 351.8,
+              "right": 296
+            },
+            "header": {
+              "x": 0,
+              "y": 0,
+              "w": 320,
+              "h": 64,
+              "bottom": 64,
+              "right": 320
+            }
+          },
+          "scrolled": {
+            "toolbar": {
+              "x": 24,
+              "y": 420,
+              "w": 272,
+              "h": 223.8,
+              "bottom": 643.8,
+              "right": 296
+            },
+            "header": {
+              "x": 0,
+              "y": 420,
+              "w": 320,
+              "h": 64,
+              "bottom": 484,
+              "right": 320
+            }
+          },
+          "overlap": 64,
+          "visible": false
+        },
+        "card": {
+          "x": 40,
+          "y": 505.8,
+          "w": 240,
+          "h": 696,
+          "bottom": 1201.8,
+          "right": 280
+        },
+        "caseStudy": {
+          "rect": {
+            "x": 64,
+            "y": 601.8,
+            "w": 192,
+            "h": 420,
+            "bottom": 1021.8,
+            "right": 256
+          },
+          "htmlStart": "<p>FastLine Telecommunications operates in a highly competitive market. The company needs to determine its breakeven point for a new product. If the fixed costs",
+          "pCount": 1,
+          "pGaps": [],
+          "lastParagraph": {
+            "y": 604.8,
+            "bottom": 1017.8,
+            "h": 413,
+            "w": 188.3
+          },
+          "lastParagraphStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "pre": null,
+          "preMargin": null,
+          "preGapBefore": null
+        },
+        "divider": null,
+        "optionGroupCount": 1,
+        "firstQuestion": {
+          "wrap": {
+            "x": 40,
+            "y": 577.8,
+            "w": 240,
+            "h": 624,
+            "bottom": 1201.8,
+            "right": 280
+          },
+          "stem": {
+            "x": 64,
+            "y": 601.8,
+            "w": 192,
+            "h": 420,
+            "bottom": 1021.8,
+            "right": 256
+          },
+          "stemContent": {
+            "y": 601.8,
+            "bottom": 1021.8,
+            "h": 420,
+            "w": 192
+          },
+          "stemStyle": {
+            "marginTop": "0px",
+            "marginBottom": "24px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "28px",
+            "fontSize": "18px"
+          },
+          "answerGroup": {
+            "x": 64,
+            "y": 1045.8,
+            "w": 192,
+            "h": 132,
+            "bottom": 1177.8,
+            "right": 256
+          },
+          "answerGroupStyle": {
+            "marginTop": "0px",
+            "marginBottom": "0px",
+            "paddingTop": "0px",
+            "paddingBottom": "0px",
+            "lineHeight": "22px",
+            "fontSize": "14px"
+          }
+        },
+        "questionToOptions": 24,
+        "answerRows": [
+          44,
+          44,
+          44
+        ],
+        "answerGroupHeight": 132,
+        "groups": [
+          {
+            "i": 0,
+            "wrap": {
+              "x": 40,
+              "y": 577.8,
+              "w": 240,
+              "h": 624,
+              "bottom": 1201.8,
+              "right": 280
+            },
+            "stem": {
+              "x": 64,
+              "y": 601.8,
+              "w": 192,
+              "h": 420,
+              "bottom": 1021.8,
+              "right": 256
+            },
+            "group": {
+              "x": 64,
+              "y": 1045.8,
+              "w": 192,
+              "h": 132,
+              "bottom": 1177.8,
+              "right": 256
+            },
+            "rows": [
+              44,
+              44,
+              44
+            ]
+          }
+        ],
+        "itemSetHeight": 696,
+        "bodyPadding": {
+          "marginTop": "0px",
+          "marginBottom": "0px",
+          "paddingTop": "16px",
+          "paddingBottom": "16px",
+          "lineHeight": "22px",
+          "fontSize": "14px"
+        },
+        "questionCards": [
+          {
+            "rect": {
+              "x": 40,
+              "y": 505.8,
+              "w": 240,
+              "h": 696,
+              "bottom": 1201.8,
+              "right": 280
+            },
+            "stem": {
+              "x": 64,
+              "y": 601.8,
+              "w": 192,
+              "h": 420,
+              "bottom": 1021.8,
+              "right": 256
+            },
+            "group": {
+              "x": 64,
+              "y": 1045.8,
+              "w": 192,
+              "h": 132,
+              "bottom": 1177.8,
+              "right": 256
+            }
+          },
+          {
+            "rect": {
+              "x": 40,
+              "y": 1245.8,
+              "w": 240,
+              "h": 416,
+              "bottom": 1661.8,
+              "right": 280
+            },
+            "stem": {
+              "x": 64,
+              "y": 1341.8,
+              "w": 192,
+              "h": 140,
+              "bottom": 1481.8,
+              "right": 256
+            },
+            "group": {
+              "x": 64,
+              "y": 1505.8,
+              "w": 192,
+              "h": 132,
+              "bottom": 1637.8,
+              "right": 256
+            }
+          },
+          {
+            "rect": {
+              "x": 40,
+              "y": 1705.8,
+              "w": 240,
+              "h": 668,
+              "bottom": 2373.8,
+              "right": 280
+            },
+            "stem": {
+              "x": 64,
+              "y": 1801.8,
+              "w": 192,
+              "h": 392,
+              "bottom": 2193.8,
+              "right": 256
+            },
+            "group": {
+              "x": 64,
+              "y": 2217.8,
+              "w": 192,
+              "h": 132,
+              "bottom": 2349.8,
+              "right": 256
+            }
+          },
+          {
+            "rect": {
+              "x": 40,
+              "y": 2417.8,
+              "w": 240,
+              "h": 500,
+              "bottom": 2917.8,
+              "right": 280
+            },
+            "stem": {
+              "x": 64,
+              "y": 2513.8,
+              "w": 192,
+              "h": 224,
+              "bottom": 2737.8,
+              "right": 256
+            },
+            "group": {
+              "x": 64,
+              "y": 2761.8,
+              "w": 192,
+              "h": 132,
+              "bottom": 2893.8,
+              "right": 256
+            }
+          },
+          {
+            "rect": {
+              "x": 40,
+              "y": 2961.8,
+              "w": 240,
+              "h": 500,
+              "bottom": 3461.8,
+              "right": 280
+            },
+            "stem": {
+              "x": 64,
+              "y": 3057.8,
+              "w": 192,
+              "h": 224,
+              "bottom": 3281.8,
+              "right": 256
+            },
+            "group": {
+              "x": 64,
+              "y": 3305.8,
+              "w": 192,
+              "h": 132,
+              "bottom": 3437.8,
+              "right": 256
+            }
+          }
+        ],
+        "lastAnswerToNextQuestion": 164,
+        "cardGap": 44
+      },
+      "exam-result": {
+        "scrollHeight": 10011,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "horizontalOverflow": false,
+        "toolbar": null,
+        "cardCount": 11,
+        "summaryCard": {
+          "x": 24,
+          "y": 184,
+          "w": 272,
+          "h": 299,
+          "bottom": 483,
+          "right": 296
+        },
+        "questionCard": {
+          "x": 24,
+          "y": 587,
+          "w": 272,
+          "h": 1627.3,
+          "bottom": 2214.3,
+          "right": 296
+        },
+        "stem": {
+          "x": 88,
+          "y": 603,
+          "w": 192,
+          "h": 88,
+          "bottom": 691,
+          "right": 280
+        },
+        "stemContent": {
+          "y": 603,
+          "bottom": 691,
+          "h": 88,
+          "w": 192
+        },
+        "answerBox": {
+          "x": 44,
+          "y": 707,
+          "w": 236,
+          "h": 104,
+          "bottom": 811,
+          "right": 280
+        },
+        "questionToAnswer": 16,
+        "caseProse": {
+          "x": 87,
+          "y": 750,
+          "w": 176,
+          "h": 44,
+          "bottom": 794,
+          "right": 263
+        },
+        "caseParagraphGaps": [],
+        "firstQuestionRow": {
+          "x": 24,
+          "y": 587,
+          "w": 272,
+          "h": 1627.3,
+          "bottom": 2214.3,
+          "right": 296
+        }
+      },
+      "mistakes": {
+        "scrollHeight": 4340,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "horizontalOverflow": false,
+        "cards": 11,
+        "firstCard": {
+          "x": 24,
+          "y": 288,
+          "w": 272,
+          "h": 102,
+          "bottom": 390,
+          "right": 296
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "practiceModal": {
+          "modal": {
+            "w": 304,
+            "h": 722
+          },
+          "optionGroup": {
+            "w": 208,
+            "h": 338
+          },
+          "rows": [
+            89,
+            137,
+            112
+          ]
+        }
+      },
+      "revision": {
+        "scrollHeight": 1189,
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "horizontalOverflow": false,
+        "cards": 5,
+        "firstCard": {
+          "x": 24,
+          "y": 266,
+          "w": 272,
+          "h": 102,
+          "bottom": 368,
+          "right": 296
+        },
+        "optionGroup": null,
+        "answerRows": [],
+        "expanded": {
+          "fieldset": {
+            "w": 200,
+            "h": 386
+          },
+          "rows": [
+            113,
+            161,
+            112
+          ],
+          "collapse": {
+            "w": 232,
+            "h": 1062
+          },
+          "scrollHeight": 2251
+        }
+      }
+    }
+  }
+}

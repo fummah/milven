@@ -22,6 +22,7 @@ import {
 } from '@ant-design/icons';
 import { ModuleNotesDrawer } from '../components/ModuleNotesDrawer.jsx';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
+import '../components/exam/exam-spacing.css';
 
 // Fix nested numbering: convert inner roman numerals (i., ii., iii.) to a), b), c) etc.
 function fixNestedNumbering(text) {
@@ -50,11 +51,11 @@ function ReviewDetails({ question }) {
 	].filter(([, value]) => value);
 	if (!fields.length) return null;
 	return (
-		<div className="space-y-3">
+		<div className="space-y-2">
 			{fields.map(([label, value]) => (
-				<div key={label} className="p-4 rounded-lg bg-slate-50 border border-slate-200">
+				<div key={label} className="p-3 rounded-lg bg-slate-50 border border-slate-200">
 					<Typography.Text strong className="text-slate-800 text-sm">{label}</Typography.Text>
-					<div className="prose prose-sm question-preview-content text-slate-700 max-w-none mt-1" dangerouslySetInnerHTML={{ __html: formatProseWithMath(value) }} />
+					<div className="exam-rich-text prose prose-sm question-preview-content text-slate-700 max-w-none mt-1" dangerouslySetInnerHTML={{ __html: formatProseWithMath(value) }} />
 				</div>
 			))}
 		</div>
@@ -459,7 +460,7 @@ export function ExamResult() {
 					/* ========== SELF-MARKING MODE (paginated) ========== */
 					<div>
 						{/* Navigation pills – sub-question level */}
-						<div className="mb-4 p-3 rounded-xl bg-white border border-slate-200 shadow-sm sticky top-0 z-10">
+						<div className="exam-result-nav mb-3 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm sticky z-10">
 							<div className="flex items-center gap-2 mb-2">
 								<Typography.Text strong className="text-slate-600 text-xs uppercase tracking-wide">Questions</Typography.Text>
 								<Typography.Text className="text-slate-400 text-xs">({answerGroups.reduce((sum, g) => sum + g.answers.length, 0)} total sub-questions)</Typography.Text>
@@ -496,37 +497,37 @@ export function ExamResult() {
 							return (
 								<Card
 									key={group.parentId || group.caseStudyNum}
-									className="overflow-hidden rounded-xl border-0 shadow-lg"
-									styles={{ body: { padding: 0 }, wrapper: { borderRadius: 20 } }}
+									className="exam-review-card overflow-hidden rounded-xl border border-slate-200 shadow-sm"
+									styles={{ body: { padding: 0 }, wrapper: { borderRadius: 14 } }}
 								>
 									{isVignette && (
 										<>
-											<div className="px-6 py-4" style={{ background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 100%)' }}>
+											<div className="exam-question-card-header" style={{ background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 100%)' }}>
 												<div className="flex items-center gap-3">
-													<div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-														<span className="text-white font-bold">{group.caseStudyNum}</span>
+													<div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
+														<span className="text-white text-sm font-bold">{group.caseStudyNum}</span>
 													</div>
-													<Typography.Text className="text-white/90 font-semibold">
+													<Typography.Text className="text-sm font-semibold text-white/90">
 														Case Study {group.caseStudyNum}
 													</Typography.Text>
-													<Tag className="bg-white/20 text-white border-0 rounded-full ml-auto">
+													<Tag className="!m-0 ml-auto rounded-full border-0 bg-white/20 !px-2 !py-0 !text-[11px] !leading-5 text-white">
 														<EditOutlined className="mr-1" /> Self-Marking
 													</Tag>
 												</div>
 											</div>
-											<div className="p-4 bg-slate-50 border-b border-slate-200">
-												<div className="prose prose-sm max-w-none text-slate-700" dangerouslySetInnerHTML={{ __html: formatProseWithMath(group.vignetteText || '') }} />
+											<div className="px-4 py-3 bg-slate-50 border-b border-slate-200">
+												<div className="exam-rich-text prose prose-sm max-w-none text-slate-700" dangerouslySetInnerHTML={{ __html: formatProseWithMath(group.vignetteText || '') }} />
 											</div>
 										</>
 									)}
 									{!isVignette && (
-										<div className="px-6 py-3 border-b border-slate-200 bg-slate-50">
+										<div className="exam-question-card-header border-b border-slate-200 bg-slate-50">
 											<div className="flex items-center gap-2">
-												<div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
-													<span className="text-white font-bold text-sm">{group.caseStudyNum}</span>
+												<div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center">
+													<span className="text-white text-xs font-bold">{group.caseStudyNum}</span>
 												</div>
 												<Typography.Text strong className="text-slate-700">Question {group.caseStudyNum}</Typography.Text>
-												<Tag className="bg-purple-100 text-purple-700 border-0 rounded-full ml-auto"><EditOutlined className="mr-1" /> Self-Marking</Tag>
+												<Tag className="!m-0 ml-auto rounded-full border-0 bg-purple-100 !px-2 !py-0 !text-[11px] !leading-5 text-purple-700"><EditOutlined className="mr-1" /> Self-Marking</Tag>
 											</div>
 										</div>
 									)}
@@ -547,11 +548,11 @@ export function ExamResult() {
 											if (!constructed) {
 												const correct = a.isCorrect === true;
 												return (
-													<div key={a.id} className="p-6">
+													<div key={a.id} className="exam-review-question">
 														<div className="flex items-start gap-3 mb-2">
 															<div className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-slate-500">{toRoman(subIdx + 1)}</div>
 															<div className="flex-1">
-																<div className="prose prose-sm text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(a?.question?.stem || '')) }} />
+																<div className="exam-rich-text prose prose-sm text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(a?.question?.stem || '')) }} />
 																<div className="mt-2">{correct ? <Tag color="green"><CheckCircleOutlined /> Correct</Tag> : <Tag color="red"><CloseCircleOutlined /> Incorrect</Tag>}</div>
 															</div>
 														</div>
@@ -560,26 +561,26 @@ export function ExamResult() {
 											}
 
 											return (
-												<div key={a.id} className="p-6">
-													<div className="flex items-start gap-3 mb-4">
+												<div key={a.id} className="exam-review-question">
+													<div className="flex items-start gap-3 mb-2">
 														<div className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-indigo-600">{toRoman(subIdx + 1)}</div>
 														<div className="flex-1">
-															<div className="prose prose-sm text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(a?.question?.stem || '')) }} />
+															<div className="exam-rich-text prose prose-sm text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(a?.question?.stem || '')) }} />
 															<Tag color="blue" className="mt-1">{maxMarks} point{maxMarks !== 1 ? 's' : ''}</Tag>
 														</div>
 													</div>
-													<div className="p-4 rounded-lg bg-blue-50 border border-blue-200 mb-4">
+													<div className="p-3 rounded-lg border border-blue-200 bg-blue-50 mb-3">
 														<Typography.Text strong className="text-blue-800 text-xs uppercase tracking-wide block mb-1">Your Answer</Typography.Text>
-														<div className="text-slate-800 whitespace-pre-wrap prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: safeHtml(yourText) || '—' }} />
+														<div className="exam-rich-text text-slate-800 whitespace-pre-wrap prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: safeHtml(yourText) || '—' }} />
 													</div>
 													{/* Curriculum Reference, LOS & Context */}
 													{(los || traceSection || tracePage || a?.question?.topic?.name) && (
-														<div className="p-4 rounded-xl border-2 border-purple-200 bg-purple-50/60 mb-4">
+														<div className="p-3 rounded-xl border-2 border-purple-200 bg-purple-50/60 mb-3">
 															<div className="flex items-center gap-2 mb-3">
 																<div className="w-6 h-6 rounded-md bg-purple-600 flex items-center justify-center"><FileTextOutlined className="text-white text-xs" /></div>
 																<Typography.Text strong className="text-purple-900 text-sm">Curriculum Reference & LOS</Typography.Text>
 															</div>
-															<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+															<div className="grid grid-cols-1 gap-2 md:grid-cols-2">
 																{los && (
 																	<div className="col-span-full p-2.5 rounded-lg bg-white border border-purple-100">
 																		<Typography.Text className="text-purple-700 text-xs font-semibold uppercase tracking-wide block mb-1">Learning Outcome Statement (LOS)</Typography.Text>
@@ -620,35 +621,35 @@ export function ExamResult() {
 													)}
 
 													{/* Model Answer & Marking Guidelines */}
-													<div className="space-y-3 mb-4">
+													<div className="space-y-2.5 mb-3">
 														{modelAnswer && (
-															<div className="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-200">
+															<div className="p-3 rounded-xl border-2 border-emerald-200 bg-emerald-50">
 																<div className="flex items-center gap-2 mb-2"><BulbOutlined className="text-emerald-600" /><Typography.Text strong className="text-emerald-800 text-sm">Model Answer / Expected Output</Typography.Text></div>
-																<div className="text-slate-700 text-sm prose prose-sm max-w-none whitespace-pre-wrap question-preview-content formula-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(modelAnswer) }} />
+																<div className="exam-rich-text text-slate-700 text-sm prose prose-sm max-w-none whitespace-pre-wrap question-preview-content formula-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(modelAnswer) }} />
 															</div>
 														)}
 														{guidelines && (
-															<div className="p-4 rounded-xl bg-amber-50 border-2 border-amber-200">
+															<div className="p-3 rounded-xl border-2 border-amber-200 bg-amber-50">
 																<div className="flex items-center gap-2 mb-2"><RocketOutlined className="text-amber-600" /><Typography.Text strong className="text-amber-800 text-sm">Marking Guidelines</Typography.Text></div>
-																<div className="text-slate-700 text-sm prose prose-sm max-w-none whitespace-pre-wrap question-preview-content formula-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(guidelines) }} />
+																<div className="exam-rich-text text-slate-700 text-sm prose prose-sm max-w-none whitespace-pre-wrap question-preview-content formula-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(guidelines) }} />
 															</div>
 														)}
 														{kf && (
-															<div className="p-4 rounded-xl bg-blue-50 border-2 border-blue-200">
+															<div className="p-3 rounded-xl border-2 border-blue-200 bg-blue-50">
 																<div className="flex items-center gap-2 mb-2"><CalculatorOutlined className="text-blue-600" /><Typography.Text strong className="text-blue-800 text-sm">Key Formula(s)</Typography.Text></div>
-																<div className="prose prose-sm max-w-none text-slate-700" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(kf) }} />
+																<div className="exam-rich-text prose prose-sm max-w-none text-slate-700" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(kf) }} />
 															</div>
 														)}
 														{ws && (
-															<div className="p-4 rounded-xl bg-green-50 border-2 border-green-200">
+															<div className="p-3 rounded-xl border-2 border-green-200 bg-green-50">
 																<div className="flex items-center gap-2 mb-2"><BulbOutlined className="text-green-600" /><Typography.Text strong className="text-green-800 text-sm">Worked Solution</Typography.Text></div>
-																<div className="prose prose-sm max-w-none text-slate-700 whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: formatProseWithMath(ws) }} />
+																<div className="exam-rich-text prose prose-sm max-w-none text-slate-700 whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: formatProseWithMath(ws) }} />
 															</div>
 														)}
 														<ReviewDetails question={a?.question} />
 													</div>
-													<div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-														<Typography.Text strong className="text-slate-700 block mb-3">Score this answer:</Typography.Text>
+													<div className="p-3 rounded-xl border border-slate-200 bg-slate-50">
+														<Typography.Text strong className="text-slate-700 block mb-2">Score this answer:</Typography.Text>
 														<div className="flex items-center gap-3 flex-wrap">
 															<Button type={grade?.choice === 'Y' ? 'primary' : 'default'} onClick={() => setGrade(a.id, 'Y', maxMarks)} style={grade?.choice === 'Y' ? { background: '#16a34a', borderColor: '#16a34a' } : {}} className="rounded-lg font-semibold min-w-[80px]">Y ({maxMarks}/{maxMarks})</Button>
 															<Button type={grade?.choice === 'N' ? 'primary' : 'default'} danger={grade?.choice === 'N'} onClick={() => setGrade(a.id, 'N', maxMarks)} className="rounded-lg font-semibold min-w-[80px]">N (0/{maxMarks})</Button>
@@ -673,7 +674,7 @@ export function ExamResult() {
 						})()}
 
 						{/* Pagination controls */}
-						<div className="flex items-center justify-between mt-6">
+						<div className="flex items-center justify-between mt-4">
 							<Button
 								icon={<LeftOutlined />}
 								onClick={() => { setSelfMarkPage(p => Math.max(0, p - 1)); scrollToTop(); }}
@@ -710,27 +711,27 @@ export function ExamResult() {
 					</div>
 				) : (
 					/* ========== NORMAL RESULTS VIEW (grouped by case study) ========== */
-					<Space direction="vertical" size={14} style={{ width: '100%' }}>
+					<div className="exam-paper">
 						{answerGroups.map((group) => {
 							const isVignette = group.type === 'vignette';
 							return (
 								<Card
 									key={group.parentId || group.caseStudyNum}
-									className="overflow-hidden rounded-xl border-0 shadow-lg"
-									styles={{ body: { padding: 0 }, wrapper: { borderRadius: 20 } }}
+									className="exam-review-card overflow-hidden rounded-xl border border-slate-200 shadow-sm"
+									styles={{ body: { padding: 0 }, wrapper: { borderRadius: 14 } }}
 								>
 									{isVignette && (
 										<>
-											<div className="px-6 py-4" style={{ background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 100%)' }}>
+											<div className="exam-question-card-header" style={{ background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 100%)' }}>
 												<div className="flex items-center gap-3">
-													<div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-														<span className="text-white font-bold">{group.caseStudyNum}</span>
+													<div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
+														<span className="text-white text-sm font-bold">{group.caseStudyNum}</span>
 													</div>
-													<Typography.Text className="text-white/90 font-semibold">Case Study {group.caseStudyNum}</Typography.Text>
+													<Typography.Text className="text-sm font-semibold text-white/90">Case Study {group.caseStudyNum}</Typography.Text>
 												</div>
 											</div>
-											<div className="p-6 bg-slate-50 border-b border-slate-200">
-												<div className="prose prose-sm max-w-none text-slate-700" dangerouslySetInnerHTML={{ __html: formatProseWithMath(group.vignetteText || '') }} />
+											<div className="px-4 py-3 bg-slate-50 border-b border-slate-200">
+												<div className="exam-rich-text prose prose-sm max-w-none text-slate-700" dangerouslySetInnerHTML={{ __html: formatProseWithMath(group.vignetteText || '') }} />
 											</div>
 										</>
 									)}
@@ -750,32 +751,32 @@ export function ExamResult() {
 											const marksAwarded = a?.marksAwarded;
 
 											return (
-												<div key={a.id || subIdx} className="p-4 sm:p-5" style={{ borderLeftWidth: 4, borderLeftColor: correct ? '#22c55e' : (constructed && marksAwarded == null ? '#eab308' : '#ef4444') }}>
-													<div className="flex items-start gap-3 mb-3">
-														<div className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white font-semibold bg-slate-600">{toRoman(subIdx + 1)}</div>
+												<div key={a.id || subIdx} className="exam-review-question" style={{ borderLeftWidth: 4, borderLeftColor: correct ? '#22c55e' : (constructed && marksAwarded == null ? '#eab308' : '#ef4444') }}>
+													<div className="flex items-start gap-3 mb-2">
+														<div className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-slate-600">{toRoman(subIdx + 1)}</div>
 														<div className="flex-1 min-w-0">
-															<div className="prose prose-sm question-preview-content text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(a?.question?.stem || '')) }} />
+															<div className="exam-rich-text prose prose-sm question-preview-content text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(a?.question?.stem || '')) }} />
 														</div>
 													</div>
-													<div className="mt-4 p-4 rounded-lg bg-slate-50 border border-slate-200">
+													<div className="exam-review-answer-box rounded-lg bg-slate-50 border border-slate-200">
 														<div className="flex items-start gap-2">
 															{constructed ? (marksAwarded != null ? <CheckCircleOutlined className="text-green-600 mt-0.5 text-lg flex-shrink-0" /> : <Tag color="gold" className="flex-shrink-0">Pending</Tag>) : correct ? <CheckCircleOutlined className="text-green-600 mt-0.5 text-lg flex-shrink-0" /> : <CloseCircleOutlined className="text-red-500 mt-0.5 text-lg flex-shrink-0" />}
 															<div className="flex-1 min-w-0">
 																<Typography.Text type="secondary" className="text-xs uppercase tracking-wide">Your answer</Typography.Text>
-																{constructed ? <div className="mt-1 text-slate-800 whitespace-pre-wrap">{yourText}</div> : <div className="mt-1 prose prose-sm question-preview-content max-w-none" dangerouslySetInnerHTML={{ __html: safeHtml(yourText) || '—' }} />}
+																{constructed ? <div className="mt-1 text-slate-800 whitespace-pre-wrap">{yourText}</div> : <div className="exam-rich-text mt-1 prose prose-sm question-preview-content max-w-none" dangerouslySetInnerHTML={{ __html: safeHtml(yourText) || '—' }} />}
 															</div>
 														</div>
 													</div>
 													{constructed && marksAwarded != null && (<div className="mt-3 flex items-center gap-2"><Tag color="green">Points: {marksAwarded} / {maxMarks}</Tag></div>)}
 													{!constructed && !correct && correctText && (
-														<div className="mt-3 p-4 rounded-lg bg-emerald-50 border border-emerald-200">
+														<div className="mt-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200">
 															<Typography.Text strong className="text-emerald-800 text-sm">Correct answer</Typography.Text>
-															<div className="mt-1 prose prose-sm question-preview-content text-emerald-900 max-w-none" dangerouslySetInnerHTML={{ __html: safeHtml(correctText) }} />
+															<div className="exam-rich-text mt-1 prose prose-sm question-preview-content text-emerald-900 max-w-none" dangerouslySetInnerHTML={{ __html: safeHtml(correctText) }} />
 														</div>
 													)}
 													{failed && (
-														<div className="mt-3 p-4 rounded-lg bg-slate-50 border border-slate-200">
-															<Typography.Text strong className="text-slate-700 text-xs uppercase tracking-wide block mb-3">Additional Info</Typography.Text>
+														<div className="mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200">
+															<Typography.Text strong className="text-slate-700 text-xs uppercase tracking-wide block mb-2">Additional Info</Typography.Text>
 															<Space direction="vertical" size={12} style={{ width: '100%' }}>
 																{a?.question?.los && (
 																	<div>
@@ -816,26 +817,26 @@ export function ExamResult() {
 													)}
 													{failed && (<AIHelpPanel questionId={a?.question?.id} selectedOptionId={a?.selectedOptionId} selectedOptionText={a?.selectedOption?.text} textAnswer={constructed ? a?.textAnswer : undefined} mode="result_review" />)}
 													{failed && aiHints[a.id]?.hint && !hasExplanation && (
-														<div className="mt-4 p-4 rounded-xl border border-violet-200 bg-violet-50/80">
+														<div className="mt-2.5 p-3 rounded-xl border border-violet-200 bg-violet-50/80">
 															<div className="flex items-center gap-2 mb-2"><RobotOutlined className="text-violet-600" /><Typography.Text strong className="text-violet-800">AI hint</Typography.Text></div>
 															<div className="text-slate-800 text-sm">{aiHints[a.id].hint}</div>
 														</div>
 													)}
 													{hasExplanation && (
-														<div className="mt-4">
+														<div className="mt-2.5">
 															{failed ? (
 																<div className="rounded-xl border-2 border-amber-200 bg-amber-50/80 overflow-hidden">
 																	<div className="px-4 py-2 bg-amber-100 border-b border-amber-200 flex items-center gap-2"><RocketOutlined className="text-amber-700" /><Typography.Text strong className="text-amber-900">Learn from this question</Typography.Text></div>
-																	<div className="p-4 space-y-4">
+																	<div className="p-3 space-y-3">
 																		{(traceSection || tracePage) && (<div><Typography.Text strong className="text-purple-700 text-sm">Reference</Typography.Text><div className="text-slate-700 mt-1">{traceSection && <span>{traceSection}</span>}{traceSection && tracePage && <span>, </span>}{tracePage && <span>Page {tracePage}</span>}</div></div>)}
-																		{keyFormulas && (<div><div className="flex items-center gap-2 mb-2"><CalculatorOutlined className="text-blue-600" /><Typography.Text strong className="text-blue-800">Key Formula(s)</Typography.Text></div><div className="prose prose-sm question-preview-content p-4 rounded-lg bg-blue-50/80 border border-blue-200 text-slate-800 max-w-none" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(keyFormulas) }} /></div>)}
-																		{workedSolution && (<div><div className="flex items-center gap-2 mb-2"><BulbOutlined className="text-green-600" /><Typography.Text strong className="text-green-800">Worked Solution</Typography.Text></div><div className="prose prose-sm question-preview-content p-4 rounded-lg bg-green-50/80 border border-green-200 text-slate-800 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(workedSolution) }} /></div>)}
+																		{keyFormulas && (<div><div className="flex items-center gap-2 mb-2"><CalculatorOutlined className="text-blue-600" /><Typography.Text strong className="text-blue-800">Key Formula(s)</Typography.Text></div><div className="exam-rich-text prose prose-sm question-preview-content p-3 rounded-lg bg-blue-50/80 border border-blue-200 text-slate-800 max-w-none" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(keyFormulas) }} /></div>)}
+																		{workedSolution && (<div><div className="flex items-center gap-2 mb-2"><BulbOutlined className="text-green-600" /><Typography.Text strong className="text-green-800">Worked Solution</Typography.Text></div><div className="exam-rich-text prose prose-sm question-preview-content p-3 rounded-lg bg-green-50/80 border border-green-200 text-slate-800 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(workedSolution) }} /></div>)}
 																									<ReviewDetails question={a?.question} />
 																		{aiHints[a.id]?.hint && (<div><div className="flex items-center gap-2 mb-2"><RobotOutlined className="text-violet-600" /><Typography.Text strong className="text-violet-800">AI hint</Typography.Text></div><div className="p-4 rounded-lg bg-violet-50/80 border border-violet-200 text-slate-800 text-sm">{aiHints[a.id].hint}</div></div>)}
 																	</div>
 																</div>
 															) : (
-																<Collapse size="small" className="bg-slate-50 rounded-lg border border-slate-200" items={[{ key: 'explanation', label: (<span className="flex items-center gap-2"><BulbOutlined className="text-slate-500" /><Typography.Text>View explanation</Typography.Text></span>), children: (<Space direction="vertical" size={12} style={{ width: '100%' }}>{(traceSection || tracePage) && (<div><Typography.Text strong className="text-purple-700 text-sm">Reference</Typography.Text><div className="text-slate-600 mt-1">{traceSection && <span>{traceSection}</span>}{traceSection && tracePage && <span>, </span>}{tracePage && <span>Page {tracePage}</span>}</div></div>)}{keyFormulas && (<div><Typography.Text strong className="text-blue-700 text-sm">Key Formula(s)</Typography.Text><div className="prose prose-sm question-preview-content mt-1 p-3 rounded bg-blue-50/50 border border-blue-100" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(keyFormulas) }} /></div>)}{workedSolution && (<div><Typography.Text strong className="text-green-700 text-sm">Worked Solution</Typography.Text><div className="prose prose-sm question-preview-content mt-1 p-3 rounded bg-green-50/50 border border-green-100" dangerouslySetInnerHTML={{ __html: formatProseWithMath(workedSolution) }} /></div>)}<ReviewDetails question={a?.question} /></Space>) }]} />
+																<Collapse size="small" className="bg-slate-50 rounded-lg border border-slate-200" items={[{ key: 'explanation', label: (<span className="flex items-center gap-2"><BulbOutlined className="text-slate-500" /><Typography.Text>View explanation</Typography.Text></span>), children: (<Space direction="vertical" size={12} style={{ width: '100%' }}>{(traceSection || tracePage) && (<div><Typography.Text strong className="text-purple-700 text-sm">Reference</Typography.Text><div className="text-slate-600 mt-1">{traceSection && <span>{traceSection}</span>}{traceSection && tracePage && <span>, </span>}{tracePage && <span>Page {tracePage}</span>}</div></div>)}{keyFormulas && (<div><Typography.Text strong className="text-blue-700 text-sm">Key Formula(s)</Typography.Text><div className="exam-rich-text prose prose-sm question-preview-content mt-1 p-3 rounded bg-blue-50/50 border border-blue-100" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(keyFormulas) }} /></div>)}{workedSolution && (<div><Typography.Text strong className="text-green-700 text-sm">Worked Solution</Typography.Text><div className="exam-rich-text prose prose-sm question-preview-content mt-1 p-3 rounded bg-green-50/50 border border-green-100" dangerouslySetInnerHTML={{ __html: formatProseWithMath(workedSolution) }} /></div>)}<ReviewDetails question={a?.question} /></Space>) }]} />
 															)}
 														</div>
 													)}
@@ -847,10 +848,10 @@ export function ExamResult() {
 							);
 						})}
 
-					</Space>
+					</div>
 				)}
 
-				<div className="mt-8 flex justify-center">
+				<div className="mt-5 flex justify-center">
 					<Button
 						type="primary"
 						size="large"

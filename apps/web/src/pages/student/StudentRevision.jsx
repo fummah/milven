@@ -237,7 +237,7 @@ export default function StudentRevision() {
 					/>
 				</Card>
 			) : (
-				<div className="space-y-4">
+				<div className="space-y-3">
 					<AnimatePresence>
 						{paginatedEntries.map((entry, idx) => {
 							const q = entry.question;
@@ -259,7 +259,7 @@ export default function StudentRevision() {
 									>
 										{/* Header */}
 										<div 
-											className="px-5 py-3 flex items-center justify-between"
+											className="exam-question-card-header flex items-center justify-between"
 											style={{ background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)' }}
 										>
 											<div className="flex items-center gap-3">
@@ -308,9 +308,9 @@ export default function StudentRevision() {
 										</div>
 
 										{/* Body */}
-										<div className="p-5">
+										<div className="p-4">
 											<div
-												className="text-slate-800 font-medium mb-4 text-base prose max-w-none question-preview-content"
+												className="exam-rich-text text-slate-800 font-medium mb-3 text-base prose max-w-none question-preview-content"
 												dangerouslySetInnerHTML={{ __html: formatProseWithMath(q?.stem || '') }}
 											/>
 
@@ -322,53 +322,53 @@ export default function StudentRevision() {
 														key: 'details',
 														label: <span className="text-slate-600 font-medium">View Details & Answer</span>,
 														children: (
-															<div className="space-y-3 pt-2">
+															<div className="space-y-2.5 pt-1">
 																<CompactAnswerReview
 																	options={q?.options || []}
 																	correctId={(q?.options || []).find((option) => option.isCorrect)?.id}
 																	ariaLabel="Revision answer review"
 																	renderOption={(option) => (
 																		<span
-																			className="prose max-w-none question-preview-content"
+																			className="exam-rich-text prose max-w-none question-preview-content"
 																			dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text || '') }}
 																		/>
 																	)}
 																/>
 
 																{q?.workedSolution && (
-																	<div className="p-4 bg-amber-50 rounded-xl border border-amber-200">
+																	<div className="p-3 bg-amber-50 rounded-xl border border-amber-200">
 																		<div className="flex items-center gap-2 mb-2">
 																			<BulbOutlined className="text-amber-500" />
 																			<Typography.Text className="text-amber-700 font-semibold text-sm">Worked Solution</Typography.Text>
 																		</div>
 																		<div
-																			className="text-slate-700 prose max-w-none question-preview-content"
+																			className="exam-rich-text text-slate-700 prose max-w-none question-preview-content"
 																			dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.workedSolution || '') }}
 																		/>
 																	</div>
 																)}
 																{q?.correctAnswerExplanation && (
-																	<div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+																	<div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
 																		<Typography.Text className="text-emerald-700 font-semibold text-sm block mb-2">Why the Correct Answer Is Correct</Typography.Text>
-																		<div className="text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.correctAnswerExplanation) }} />
+																		<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.correctAnswerExplanation) }} />
 																	</div>
 																)}
 																{q?.incorrectOptionsExplanation && (
-																	<div className="p-4 bg-rose-50 rounded-xl border border-rose-200">
+																	<div className="p-3 bg-rose-50 rounded-xl border border-rose-200">
 																		<Typography.Text className="text-rose-700 font-semibold text-sm block mb-2">Why the Other Options Are Incorrect</Typography.Text>
-																		<div className="text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.incorrectOptionsExplanation) }} />
+																		<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.incorrectOptionsExplanation) }} />
 																	</div>
 																)}
 																{q?.commonMistake && (
-																	<div className="p-4 bg-orange-50 rounded-xl border border-orange-200">
+																	<div className="p-3 bg-orange-50 rounded-xl border border-orange-200">
 																		<Typography.Text className="text-orange-700 font-semibold text-sm block mb-2">Common Mistake</Typography.Text>
-																		<div className="text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.commonMistake) }} />
+																		<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.commonMistake) }} />
 																	</div>
 																)}
 																{q?.conceptsTested && (
-																	<div className="p-4 bg-sky-50 rounded-xl border border-sky-200">
+																	<div className="p-3 bg-sky-50 rounded-xl border border-sky-200">
 																		<Typography.Text className="text-sky-700 font-semibold text-sm block mb-2">Concepts Tested</Typography.Text>
-																		<div className="text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.conceptsTested) }} />
+																		<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.conceptsTested) }} />
 																	</div>
 																)}
 

@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
-import { formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
+import { cleanVignetteHtml, formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
 import { Card, Button, Typography, Space, message, Switch, InputNumber, Modal, Drawer, Tag, Divider, Progress, Tooltip, Alert, Collapse } from 'antd';
 import { RichTextEditor } from '../components/RichTextEditor.jsx';
 import { AIHelpPanel } from '../components/AIHelpPanel.jsx';
@@ -1443,18 +1443,19 @@ export function ExamTake() {
 			{/* Sticky Header */}
 			{!isSubmitted && (
 				<div
-					className="sticky top-0 z-50 backdrop-blur-xl"
+					className="exam-toolbar sticky z-50 backdrop-blur-xl"
 					style={{
+						top: 'var(--milven-global-header-height, 64px)',
 						background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 40%, #234567 100%)',
-						boxShadow: '0 4px 30px rgba(16, 37, 64, 0.3)'
+						boxShadow: '0 4px 20px rgba(16, 37, 64, 0.24)'
 					}}
 				>
 					{/* Top Section: Course Name & Timer */}
-					<div className="px-4 py-3 border-b border-white/10">
-						<div className="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-3">
+					<div className="exam-toolbar-top border-b border-white/10">
+						<div className="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-2.5">
 							<div className="flex items-center gap-3">
-								<div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-500 shadow-lg">
-									<BookOutlined className="text-white text-lg" />
+								<div className="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-500 shadow-md">
+									<BookOutlined className="text-white text-base" />
 								</div>
 								<div>
 									<div className="flex items-center gap-2">
@@ -1482,7 +1483,7 @@ export function ExamTake() {
 
 							{remainingSec != null && (
 								<motion.div
-									className="flex items-center gap-3 px-4 py-2 rounded-2xl"
+									className="exam-toolbar-timer flex items-center gap-2.5 rounded-xl"
 									style={{ background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)' }}
 									animate={remainingSec <= 60 ? { scale: [1, 1.02, 1] } : {}}
 									transition={{ repeat: remainingSec <= 60 ? Infinity : 0, duration: 0.5 }}
@@ -1491,7 +1492,7 @@ export function ExamTake() {
 										<Progress
 											type="circle"
 											percent={timeProgress}
-											size={44}
+											size={36}
 											strokeColor={getTimerColor()}
 											trailColor="rgba(255,255,255,0.2)"
 											format={() => (
@@ -1502,7 +1503,7 @@ export function ExamTake() {
 									<div className="text-right">
 										<Typography.Text className="text-white/60 text-xs block">Time Left</Typography.Text>
 										<Typography.Text
-											className="text-xl font-bold font-mono"
+											className="text-lg font-bold font-mono"
 											style={{ color: getTimerColor() }}
 										>
 											{formatRemaining(remainingSec)}
@@ -1514,8 +1515,8 @@ export function ExamTake() {
 					</div>
 
 					{/* Bottom Section: Question Numbers & Actions */}
-					<div className="px-4 py-4">
-						<div className="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">
+					<div className="exam-toolbar-nav">
+						<div className="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
 							{/* Question/Item-Set Number Pills */}
 							<div className="flex-1 overflow-x-auto py-1 thin-scrollbar">
 								<div className="flex items-center gap-2 min-w-max">
@@ -1561,14 +1562,14 @@ export function ExamTake() {
 										whileTap={{ scale: 0.95 }}
 										onClick={() => setShowCalc(!showCalc)}
 										className={`
-											w-10 h-10 rounded-xl flex items-center justify-center transition-all
+											w-9 h-9 rounded-lg flex items-center justify-center transition-all
 											${showCalc
 												? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-lg'
 												: 'bg-white/10 text-white hover:bg-white/20'
 											}
 										`}
 									>
-										<CalculatorOutlined className="text-lg" />
+										<CalculatorOutlined className="text-base" />
 									</motion.button>
 								</Tooltip>
 
@@ -1578,7 +1579,7 @@ export function ExamTake() {
 									onClick={submit}
 									disabled={timeUp}
 									className={`
-										px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-all
+										px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 transition-all
 										${timeUp
 											? 'bg-gray-400 text-white cursor-not-allowed'
 											: 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/40'
@@ -1609,7 +1610,7 @@ export function ExamTake() {
 			)}
 
 			{/* Main Content */}
-			<div className="max-w-6xl mx-auto px-4 py-6">
+			<div className="max-w-6xl mx-auto px-4 py-4 sm:py-5">
 				{isSubmitted ? (
 					hasConstructedPending ? (
 						<motion.div
@@ -1728,7 +1729,7 @@ export function ExamTake() {
 						</motion.div>
 					)
 				) : hasQuestions ? (
-					<Space direction="vertical" size={20} className="w-full">
+					<div className="exam-paper">
 						{/* Page indicator */}
 						<div className="flex items-center justify-between">
 							<Typography.Text className="text-slate-500">
@@ -1781,69 +1782,70 @@ export function ExamTake() {
 											initial={{ opacity: 0, y: 20 }}
 											animate={{ opacity: 1, y: 0 }}
 											transition={{ delay: idx * 0.05 }}
-											className="mb-6"
+											className="exam-question-card-wrap"
 										>
 											<Card
-												className={`border-0 shadow-lg hover:shadow-xl transition-all overflow-hidden ${caseStudyAnswered ? 'ring-2 ring-emerald-400/50' : ''}`}
-												style={{ borderRadius: 20 }}
+												className={`exam-vignette-card overflow-hidden rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all ${caseStudyAnswered ? 'ring-2 ring-emerald-400/50' : ''}`}
 												styles={{ body: { padding: 0 } }}
 											>
 												<div
 													ref={(el) => { questionRefs.current[globalIdx] = el; }}
-													className="px-6 py-4 flex items-center justify-between"
+													className="exam-question-card-header flex items-center justify-between"
 													style={{
 														background: caseStudyAnswered
 															? 'linear-gradient(135deg, #059669 0%, #10b981 100%)'
 															: 'linear-gradient(135deg, #102540 0%, #1b3a5b 100%)'
 													}}
 												>
-													<div className="flex items-center gap-3">
-														<div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-															<span className="text-white font-bold">{vignetteGroupNumber}</span>
+													<div className="flex items-center gap-2.5">
+														<div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
+															<span className="text-white text-sm font-bold">{vignetteGroupNumber}</span>
 														</div>
-														<Typography.Text className="text-white/90 font-semibold">
+														<Typography.Text className="text-white/90 text-sm font-semibold">
 															Case Study {vignetteGroupNumber}
 														</Typography.Text>
 														{caseStudyAnswered && (
-															<Tag className="bg-white/20 text-white border-0 rounded-full">
+															<Tag className="!m-0 rounded-full border-0 bg-white/20 !px-2 !py-0 !text-[11px] !leading-5 text-white">
 																<CheckCircleOutlined className="mr-1" /> Answered
 															</Tag>
 														)}
 													</div>
 												</div>
 
-												<div className="p-6">
+												<div className="exam-case-body">
 													<div
-														className="text-slate-800 text-base md:text-lg prose max-w-none"
-														dangerouslySetInnerHTML={{ __html: formatProseWithMath(vignetteText || q?.parent?.vignetteText || '') }}
+														className="exam-rich-text prose max-w-none text-[15px] leading-relaxed text-slate-800 md:text-base"
+														dangerouslySetInnerHTML={{ __html: formatProseWithMath(cleanVignetteHtml(vignetteText || q?.parent?.vignetteText || '')) }}
 													/>
 
-													<div className="mt-6 border-t border-slate-200" />
+													<div className="exam-case-divider" role="separator" />
 
-													<div className="divide-y divide-slate-200">
+													<div className="exam-question-list">
 														{vignetteItems.map(({ ans: subAns, q: subQ, globalIdx: subGlobalIdx, subIdx: subQuestionIdx }, subRenderIdx) => {
 															const subConstructed = subQ?.type === 'CONSTRUCTED_RESPONSE';
 															const subAnswered = isAnswerConfirmed(subAns);
 
 															return (
-																<div
+																																<div
 																	key={subQ?.id || subGlobalIdx}
 																	ref={(el) => { questionRefs.current[subGlobalIdx] = el; }}
-																	className={subRenderIdx === 0 ? 'pt-6' : 'py-6'}
+																	className="exam-question-block"
 																>
-																	<div className="flex items-center justify-between gap-3 mb-4">
-																		<AnswerSaveStatus
-																			status={answerSaveStates[subQ?.id]}
-																			answered={subAnswered}
-																			onRetry={() => retryAnswerSave(subQ, subAns)}
+																	<div className="exam-question-head">
+																		<div
+																			className="exam-question-stem exam-rich-text prose max-w-none text-[15px] font-medium leading-relaxed text-slate-600 md:text-base"
+																			dangerouslySetInnerHTML={{ __html: `<p>${toRoman(subQuestionIdx + 1)}) ${formatProseWithMath(fixNestedNumbering(examLevel === 'LEVEL1' ? stripLeadingVolumeTitle(stripQuestionNumber(subQ?.stem)) || '' : stripQuestionNumber(subQ?.stem) || ''))}</p>` }}
 																		/>
+																		{(answerSaveStates[subQ?.id] || subAnswered) && (
+																			<div className="exam-question-status">
+																				<AnswerSaveStatus
+																					status={answerSaveStates[subQ?.id]}
+																					answered={subAnswered}
+																					onRetry={() => retryAnswerSave(subQ, subAns)}
+																				/>
+																			</div>
+																		)}
 																	</div>
-
-																<div
-  className="text-sm md:text-base text-slate-500 font-medium mb-6 prose max-w-none"
-  style={{ display: "flex" }}
-  dangerouslySetInnerHTML={{ __html: `<p>${toRoman(subQuestionIdx + 1)}) ${formatProseWithMath(fixNestedNumbering(examLevel === 'LEVEL1' ? stripLeadingVolumeTitle(stripQuestionNumber(subQ?.stem)) || '' : stripQuestionNumber(subQ?.stem) || ''))}</p>` }}
-/>
 
 																	{subConstructed ? (
 																		<div className="flex flex-col">
@@ -1898,30 +1900,29 @@ export function ExamTake() {
 								const displayNumber = String(globalIdx + 1);
 
 								renderedItems.push(
-									<motion.div
+																		<motion.div
 										key={q?.id || globalIdx}
 										ref={(el) => { questionRefs.current[globalIdx] = el; }}
 										initial={{ opacity: 0, y: 20 }}
 										animate={{ opacity: 1, y: 0 }}
 										transition={{ delay: idx * 0.05 }}
-										className="mb-6"
+										className="exam-question-card-wrap"
 									>
 										<Card
-											className={`border-0 shadow-lg hover:shadow-xl transition-all overflow-hidden ${isAnswered ? 'ring-2 ring-emerald-400/50' : ''}`}
-											style={{ borderRadius: 20 }}
+											className={`exam-question-card overflow-hidden rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all ${isAnswered ? 'ring-2 ring-emerald-400/50' : ''}`}
 											styles={{ body: { padding: 0 } }}
 										>
 											<div
-												className="px-6 py-4 flex items-center justify-between"
+												className="exam-question-card-header flex items-center justify-between"
 												style={{
 													background: isAnswered
 														? 'linear-gradient(135deg, #059669 0%, #10b981 100%)'
 														: 'linear-gradient(135deg, #102540 0%, #1b3a5b 100%)'
 												}}
 											>
-												<div className="flex items-center gap-3">
-													<div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-														<span className="text-white font-bold">{displayNumber}</span>
+												<div className="flex items-center gap-2.5">
+													<div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
+														<span className="text-white text-sm font-bold">{displayNumber}</span>
 													</div>
 													<AnswerSaveStatus
 														status={answerSaveStates[q?.id]}
@@ -1931,9 +1932,9 @@ export function ExamTake() {
 												</div>
 											</div>
 
-											<div className="p-6">
+											<div className="exam-question-card-body">
 												<div
-													className="text-lg text-slate-800 font-medium mb-6 prose max-w-none"
+													className="exam-question-card-stem exam-rich-text prose max-w-none text-base font-medium leading-relaxed text-slate-800 md:text-[17px]"
 													dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(examLevel === 'LEVEL1' ? stripLeadingVolumeTitle(stripQuestionNumber(q?.stem)) || '' : stripQuestionNumber(q?.stem) || '')) }}
 												/>
 
@@ -1959,7 +1960,7 @@ export function ExamTake() {
 														ariaLabel={`Answer options for question ${displayNumber}`}
 														renderOption={(option) => (
 															<span
-																className="prose prose-sm max-w-none question-preview-content"
+																className="exam-rich-text prose prose-sm max-w-none question-preview-content"
 																dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text) }}
 															/>
 														)}
@@ -2010,7 +2011,7 @@ export function ExamTake() {
 								Next →
 							</Button>
 						</div>
-					</Space>
+					</div>
 				) : (
 					<Card className="text-center p-8 border-0 shadow-lg" style={{ borderRadius: 20 }}>
 						<ThunderboltOutlined className="text-5xl text-slate-300 mb-4" />
