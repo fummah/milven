@@ -13,7 +13,7 @@
 .exam-briefing-stack {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: 16px;
 }
 
 .exam-briefing-header {
@@ -136,7 +136,7 @@
 }
 
 .exam-briefing-card {
-	padding: 12px;
+	padding: 16px;
 	border: 1px solid #dfe6ef;
 	border-radius: 10px;
 	background: #fff;
@@ -147,7 +147,7 @@
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	margin-bottom: 2px;
+	margin-bottom: 12px;
 }
 
 .exam-briefing-card-head-sessions {
@@ -173,7 +173,7 @@
 	color: #102540;
 	font-family: var(--font-heading, 'Plus Jakarta Sans', sans-serif);
 	font-size: 16px;
-	font-weight: 700;
+	font-weight: 600;
 	line-height: 1.25;
 	letter-spacing: -0.01em;
 }
@@ -251,10 +251,10 @@
 .exam-briefing-info-block h3 {
 	display: flex;
 	align-items: center;
-	gap: 6px;
-	margin: 0 0 3px !important;
+	gap: 8px;
+	margin: 0 0 10px !important;
 	color: #102540;
-	font-size: 14px;
+	font-size: 15px;
 	font-weight: 600;
 	line-height: 1.3;
 }
@@ -267,7 +267,7 @@
 .exam-briefing-bullets {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 6px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -275,16 +275,16 @@
 
 .exam-briefing-bullets li {
 	position: relative;
-	padding-left: 13px;
+	padding-left: 14px;
 	color: #334155;
 	font-size: 14px;
-	line-height: 1.45;
+	line-height: 1.6;
 }
 
 .exam-briefing-bullets li::before {
 	content: '';
 	position: absolute;
-	top: 0.58em;
+	top: 0.62em;
 	left: 0;
 	width: 4.5px;
 	height: 4.5px;
@@ -294,7 +294,7 @@
 
 .exam-briefing-stats {
 	display: flex;
-	margin: 0 0 7px;
+	margin: 0 0 12px;
 	overflow: hidden;
 	border: 1px solid #e6ebf2;
 	border-radius: 8px;
@@ -306,9 +306,9 @@
 	flex: 1 1 0;
 	flex-direction: column-reverse;
 	justify-content: center;
-	gap: 0;
+	gap: 2px;
 	min-width: 0;
-	padding: 6px 8px;
+	padding: 10px 12px;
 }
 
 .exam-briefing-stat + .exam-briefing-stat {
@@ -317,7 +317,7 @@
 
 .exam-briefing-stat dt {
 	color: #64748b;
-	font-size: 11px;
+	font-size: 11.5px;
 	font-weight: 600;
 	line-height: 1.25;
 }
@@ -336,12 +336,12 @@
 .exam-session-grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 10px;
+	gap: 12px;
 }
 
 .exam-session-panel {
 	min-width: 0;
-	padding: 8px 10px;
+	padding: 12px 14px;
 	border: 1px solid #dce4ee;
 	border-radius: 9px;
 	background: #fff;
@@ -358,7 +358,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	margin-bottom: 2px;
+	margin-bottom: 10px;
 	min-height: 22px;
 }
 
@@ -393,7 +393,7 @@
 .exam-session-title-wrap h3 {
 	margin: 0 !important;
 	color: #102540;
-	font-size: 14.5px;
+	font-size: 15px;
 	font-weight: 600;
 	line-height: 1.25;
 }
@@ -422,13 +422,14 @@
 
 .exam-session-facts > div {
 	display: flex;
-	align-items: baseline;
+	align-items: center;
 	justify-content: space-between;
 	gap: 6px;
 	min-width: 0;
-	padding: 2px 0;
+	min-height: 34px;
+	padding: 6px 0;
 	border-top: 1px solid #eef2f7;
-	line-height: 1.35;
+	line-height: 1.4;
 }
 
 .exam-session-facts dt {
@@ -481,15 +482,15 @@
 	display: flex;
 	align-items: flex-start;
 	gap: 8px;
-	margin-top: 6px;
-	padding: 8px 10px;
+	margin-top: 12px;
+	padding: 10px 12px;
 	border: 1px solid #f0dca6;
 	border-left: 3px solid #d4af37;
 	border-radius: 7px;
 	background: #fffaf0;
 	color: #6b4a00;
 	font-size: 12.5px;
-	line-height: 1.35;
+	line-height: 1.4;
 }
 
 .exam-briefing-warning svg {
@@ -501,23 +502,27 @@
 .exam-briefing-support-grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 12px;
+	gap: 16px;
 }
 
 .exam-briefing-support-section {
 	min-width: 0;
 }
 
+.exam-briefing-support-section[aria-labelledby="exam-breakdown-heading"] .exam-briefing-card-head {
+	margin-bottom: 10px;
+}
+
 .exam-guidance-grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 4px 14px;
+	gap: 12px 14px;
 }
 
 .exam-guidance-item {
 	display: flex;
 	align-items: flex-start;
-	gap: 7px;
+	gap: 8px;
 	min-width: 0;
 }
 
@@ -536,9 +541,9 @@
 }
 
 .exam-guidance-item h3 {
-	margin: 0 0 1px !important;
+	margin: 0 0 4px !important;
 	color: #102540;
-	font-size: 14px;
+	font-size: 15px;
 	font-weight: 600;
 	line-height: 1.25;
 }
@@ -547,7 +552,7 @@
 	margin: 0 !important;
 	color: #475569;
 	font-size: 14px;
-	line-height: 1.45;
+	line-height: 1.5;
 }
 
 .exam-briefing-table-wrap {
@@ -556,19 +561,14 @@
 
 .exam-briefing-table {
 	width: 100%;
-	min-width: 430px;
+	min-width: 520px;
 	border-collapse: collapse;
 	font-size: 13.5px;
 }
 
-.exam-briefing-table th:first-child,
-.exam-briefing-table td:first-child {
-	white-space: nowrap;
-}
-
 .exam-briefing-table th {
-	height: 22px;
-	padding: 2px 8px;
+	height: 24px;
+	padding: 4px 8px;
 	border-bottom: 1px solid #e2e8f0;
 	background: #f8fafc;
 	color: #64748b;
@@ -582,11 +582,11 @@
 }
 
 .exam-briefing-table td {
-	height: 28px;
-	padding: 3px 8px;
+	height: 34px;
+	padding: 6px 8px;
 	border-bottom: 1px solid #e8edf4;
 	color: #334155;
-	line-height: 1.35;
+	line-height: 1.4;
 	vertical-align: middle;
 }
 
@@ -634,8 +634,9 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px;
-	padding: 3px 12px;
-	border: 1px solid #d7e0ec;
+	padding: 8px 14px;
+	border: 1px solid #dbe3ee;
+	border-top-color: #cbd5e1;
 	border-radius: 10px;
 	background: rgba(255, 255, 255, 0.96);
 	box-shadow: 0 10px 24px -18px rgba(16, 37, 64, 0.55);
@@ -698,7 +699,7 @@
 
 @media (min-width: 640px) {
 	.exam-briefing-card {
-		padding: 12px 14px;
+		padding: 16px 18px;
 	}
 
 	.exam-guidance-grid {
@@ -727,7 +728,7 @@
 
 @media (min-width: 1024px) {
 	.exam-briefing-support-card:not(.is-single) .exam-briefing-support-grid {
-		grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+		grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
 		gap: 16px;
 		align-items: start;
 	}
@@ -770,15 +771,15 @@
 	}
 
 	.exam-session-panel {
-		padding: 8px 9px;
+		padding: 12px;
 	}
 
 	.exam-session-facts {
-		column-gap: 10px;
+		column-gap: 12px;
 	}
 
 	.exam-briefing-stat {
-		padding: 6px 7px;
+		padding: 10px 10px;
 	}
 
 	.exam-briefing-stat dt {
@@ -792,8 +793,10 @@
 	.exam-session-facts > div {
 		flex-direction: column;
 		align-items: flex-start;
+		justify-content: center;
 		gap: 0;
-		padding: 4px 0;
+		min-height: 34px;
+		padding: 5px 0;
 	}
 
 	.exam-session-facts dt {
@@ -809,7 +812,7 @@
 	.exam-briefing-footer {
 		bottom: 6px;
 		gap: 8px;
-		padding: 7px 9px;
+		padding: 8px 10px;
 	}
 
 	.exam-briefing-footer-copy {
