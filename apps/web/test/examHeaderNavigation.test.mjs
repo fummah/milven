@@ -11,7 +11,7 @@ const examSpacing = read('../src/components/exam/exam-spacing.css');
 
 test('student exam take pages remove duplicate page padding and sit below the global header', () => {
 	assert.match(app, /const isExamTakePage = \/\^\\\/student\\\/\(\?:exam\|exams\\\/take\)\\\/\//);
-	assert.match(app, /isFullScreenViewer \|\| isExamTakePage \? \{ padding: 0/);
+	assert.match(app, /isExamTakePage \? \{ padding: 0, maxWidth: '100%', width: '100%', overflow: 'visible' \}/);
 	assert.match(layout, /const isExamTakeRoute = \/\^\\\/student\\\/\(\?:exam\|exams\\\/take\)\\\/\//);
 	assert.match(layout, /student-portal-content-exam/);
 	assert.match(layout, /\{isMobile && !isExamTakeRoute && \(/);
@@ -85,4 +85,19 @@ test('toolbar scroll-to-question clears both global header and sticky toolbar', 
 	assert.match(examTake, /const headerHeight = parseFloat\(getComputedStyle\(document\.documentElement\)\.getPropertyValue\('--milven-global-header-height'\)\) \|\| 64;/);
 	assert.match(examTake, /const toolbarHeight = document\.querySelector\('\.exam-toolbar'\)\?\.getBoundingClientRect\(\)\.height \|\| 0;/);
 	assert.match(examTake, /window\.scrollTo\(\{ top: Math\.max\(0, top\), behavior: 'smooth' \}\)/);
+});
+
+test('sticky exam header accounts for the rendered global header height and stacks above question content', () => {
+	assert.match(examSpacing, /\.exam-toolbar\s*\{[^}]*position:\s*-webkit-sticky;[^}]*position:\s*sticky;[^}]*top:\s*var\(--milven-global-header-height,\s*64px\);[^}]*z-index:\s*900;/s);
+	assert.match(examSpacing, /\.exam-workspace\s*\{[^}]*overflow:\s*visible;/s);
+	assert.match(examSpacing, /\.exam-calculator-panel\s*\{[^}]*position:\s*absolute;[^}]*top:\s*100%;[^}]*right:\s*12px;[^}]*z-index:\s*950;/s);
+	assert.doesNotMatch(examSpacing, /\.exam-toolbar-actions\s*\{[^}]*position:\s*relative/s);
+	assert.match(examSpacing, /\.exam-question-block,[\s\S]*scroll-margin-top:\s*calc\(var\(--milven-global-header-height,\s*64px\) \+ var\(--exam-toolbar-clearance,\s*112px\)\)/s);
+	assert.match(examTake, /className="exam-workspace min-h-screen/);
+	assert.match(examTake, /const header = document\.querySelector\('\.ant-layout-header\.milven-global-header'\);/);
+	assert.match(examTake, /new ResizeObserver\(updateHeaderOffset\)/);
+	assert.match(examTake, /document\.documentElement\.style\.setProperty\('--milven-global-header-height'/);
+	assert.match(examTake, /className="exam-calculator-panel"/);
+	assert.match(app, /isExamTakePage \? \{ padding: 0, maxWidth: '100%', width: '100%', overflow: 'visible' \}/);
+	assert.match(indexCss, /\.student-portal-content\.student-portal-content-exam\s*\{[^}]*overflow:\s*visible !important;/s);
 });

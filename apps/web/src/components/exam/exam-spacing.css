@@ -250,10 +250,40 @@
 }
 
 /* Compact exam toolbar sits below the fixed global header. */
+.exam-workspace {
+	overflow: visible;
+}
+
 .exam-toolbar {
+	position: -webkit-sticky;
 	position: sticky;
 	top: var(--milven-global-header-height, 64px);
-	z-index: 50;
+	z-index: 900;
+	isolation: isolate;
+}
+
+.exam-calculator-panel {
+	position: absolute;
+	top: 100%;
+	right: 12px;
+	z-index: 950;
+	margin-top: 8px;
+}
+
+.exam-question-block,
+.exam-question-card-wrap,
+.exam-question-card,
+.exam-vignette-card {
+	scroll-margin-top: calc(var(--milven-global-header-height, 64px) + var(--exam-toolbar-clearance, 112px));
+}
+
+@media (max-width: 639px) {
+	.exam-question-block,
+	.exam-question-card-wrap,
+	.exam-question-card,
+	.exam-vignette-card {
+		--exam-toolbar-clearance: 152px;
+	}
 }
 
 .exam-toolbar-top {
@@ -363,7 +393,6 @@
 }
 
 .exam-toolbar-actions {
-	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;

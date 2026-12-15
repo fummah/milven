@@ -1711,10 +1711,12 @@ ul.formula-variables-list li strong {
 }
 .student-portal-content.student-portal-content-exam {
   padding: 8px 10px 12px !important;
+  overflow: visible !important;
 }
 @media (min-width: 992px) {
   .student-portal-content.student-portal-content-exam {
     padding: 8px 16px 16px !important;
+    overflow: visible !important;
   }
 }
 .student-sider .ant-menu-item,

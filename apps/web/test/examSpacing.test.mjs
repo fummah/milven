@@ -78,7 +78,7 @@ test('compact answer rows maintain aligned wrapped text and dense target heights
 test('exam toolbar sticks below the global header, avoids covering questions and stays compact', () => {
 	assert.match(examSpacing, /--milven-global-header-height:\s*64px/);
 	assert.match(examSpacing, /\.exam-toolbar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*var\(--milven-global-header-height,\s*64px\)/s);
-	assert.match(examTake, /className="exam-toolbar sticky z-50 backdrop-blur-xl"/);
+	assert.match(examTake, /className="exam-toolbar sticky backdrop-blur-xl"/);
 	assert.match(examTake, /top:\s*'var\(--milven-global-header-height, 64px\)'/);
 	assert.match(examTake, /className="exam-toolbar-top border-b border-white\/10"/);
 	assert.match(examTake, /className="exam-toolbar-nav"/);

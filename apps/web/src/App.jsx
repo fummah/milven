@@ -830,7 +830,7 @@ export default function App() {
 				</div>
 			</div>
 			)}
-			<Content className={isMarketingPage ? 'public-marketing-content' : ''} style={isFullScreenViewer || isExamTakePage ? { padding: 0, maxWidth: '100%', width: '100%' } : { padding: screens.md ? '24px' : '12px', maxWidth: '100%', margin: '0 auto', width: '100%' }}>
+			<Content className={isMarketingPage ? 'public-marketing-content' : ''} style={isFullScreenViewer ? { padding: 0, maxWidth: '100%', width: '100%' } : isExamTakePage ? { padding: 0, maxWidth: '100%', width: '100%', overflow: 'visible' } : { padding: screens.md ? '24px' : '12px', maxWidth: '100%', margin: '0 auto', width: '100%' }}>
 				<Suspense fallback={<RouteFallback />}>
 				<Routes>
 					<Route path="/" element={<Home />} />

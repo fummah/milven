@@ -460,7 +460,7 @@ function Calculator({ visible, onClose }) {
 			initial={{ opacity: 0, y: -10, scale: 0.95 }}
 			animate={{ opacity: 1, y: 0, scale: 1 }}
 			exit={{ opacity: 0, y: -10, scale: 0.95 }}
-			className="absolute top-full right-0 mt-2 z-50"
+			className="exam-calculator-panel"
 		>
 			<Card
 				size="small"
@@ -574,6 +574,26 @@ export function ExamTake() {
 	const [showSession2Prompt, setShowSession2Prompt] = useState(false);
 	const [breakExpiresAt, setBreakExpiresAt] = useState(null);
 	const [breakNow, setBreakNow] = useState(() => Date.now());
+
+	// Keep the sticky exam header offset aligned with the actual rendered global header height.
+	useEffect(() => {
+		const header = document.querySelector('.ant-layout-header.milven-global-header');
+		if (!header) return undefined;
+		const updateHeaderOffset = () => {
+			const height = header.getBoundingClientRect().height;
+			if (height > 0) {
+				document.documentElement.style.setProperty('--milven-global-header-height', `${Math.round(height)}px`);
+			}
+		};
+		updateHeaderOffset();
+		const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHeaderOffset) : null;
+		observer?.observe(header);
+		window.addEventListener('resize', updateHeaderOffset);
+		return () => {
+			observer?.disconnect();
+			window.removeEventListener('resize', updateHeaderOffset);
+		};
+	}, []);
 
 	// Break countdown timer
 	useEffect(() => {
@@ -975,7 +995,7 @@ export function ExamTake() {
 		const currentSessionNum = parseInt(mockSession, 10) || 1;
 
 		return (
-			<div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
+			<div className="exam-workspace min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
 				<div className="max-w-3xl mx-auto px-4 py-8 sm:py-12">
 					<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
 						{/* Header */}
@@ -1443,11 +1463,11 @@ export function ExamTake() {
 	};
 
 	return (
-		<div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
+		<div className="exam-workspace min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
 			{/* Sticky Header */}
 			{!isSubmitted && (
 				<div
-					className="exam-toolbar sticky z-50 backdrop-blur-xl"
+					className="exam-toolbar sticky backdrop-blur-xl"
 					style={{
 						top: 'var(--milven-global-header-height, 64px)',
 						background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 40%, #234567 100%)',
