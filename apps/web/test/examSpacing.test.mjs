@@ -10,6 +10,8 @@ const examResult = read(`../src/pages/ExamResult.jsx`);
 const examReviewList = read(`../src/components/exam/ExamReviewList.jsx`);
 const mistakes = read(`../src/pages/student/StudentMistakes.jsx`);
 const revision = read(`../src/pages/student/StudentRevision.jsx`);
+const compactReview = read(`../src/components/exam/CompactReviewLayout.jsx`);
+const reviewGroups = read(`../src/lib/reviewGroups.js`);
 
 test('shared examination spacing tokens cover the required compact scale', () => {
 	for (const token of [
@@ -98,8 +100,13 @@ test('result, mistakes and revision review surfaces share the compact rich-text 
 	assert.match(examReviewList, /className="exam-paper"/);
 	assert.match(examReviewList, /<AIHelpPanel/);
 	assert.match(examReviewList, /<MilvenNotesButton/);
-	assert.match(mistakes, /exam-question-card-header/);
+	assert.match(mistakes, /CompactReviewQuestionHeader/);
+	assert.match(mistakes, /CompactReviewCaseStudy/);
 	assert.match(mistakes, /exam-rich-text/);
-	assert.match(revision, /exam-question-card-header/);
+	assert.match(revision, /CompactReviewQuestionHeader/);
+	assert.match(revision, /CompactReviewCaseStudy/);
 	assert.match(revision, /exam-rich-text/);
+	assert.match(compactReview, /exam-question-card-header compact-question-header/);
+	assert.match(compactReview, /compact-review-case-study/);
+	assert.match(reviewGroups, /groupReviewEntries/);
 });

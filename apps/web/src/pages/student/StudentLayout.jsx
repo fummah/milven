@@ -33,6 +33,7 @@ const { Content } = Layout;
 const isLearningPreviewPath = (pathname) => pathname.startsWith('/student/learn/') || pathname === '/student/learning';
 const isResourceExplorerPath = (pathname) => /^\/student\/(slides|module-notes|formula-book|summary-sheets)(\/|$)/.test(pathname);
 const isExamResultPath = (pathname) => /^\/student\/(?:exams\/result|mock-exams\/[^/]+\/results)(\/|$)/.test(pathname);
+const isCompactReviewPath = (pathname) => /^\/student\/(?:mistakes|revision)$/.test(pathname);
 const isCompactLearningPath = (pathname) => isLearningPreviewPath(pathname) || isResourceExplorerPath(pathname) || isExamResultPath(pathname);
 
 const icon = (Icon, size = 18) => <Icon size={size} strokeWidth={1.75} aria-hidden="true" />;
@@ -179,6 +180,7 @@ export default function StudentLayout() {
 	const location = useLocation();
 	const navigate = useNavigate();
 	const isCompactLearningRoute = isCompactLearningPath(location.pathname);
+	const isCompactReviewRoute = isCompactReviewPath(location.pathname);
 	const isExamTakeRoute = /^\/student\/(?:exam|exams\/take)\//.test(location.pathname);
 	const screens = Grid.useBreakpoint();
 	const isMobile = !screens.lg;
@@ -329,7 +331,7 @@ export default function StudentLayout() {
 				</MilvenStudentSidebar>
 			)}
 			<Layout style={{ marginLeft: siderWidth, minHeight: '100vh', minWidth: 0, transition: 'margin-left 0.2s ease' }}>
-				<Content className={`student-portal-content${location.pathname === '/student/courses' ? ' student-portal-content-courses' : ''}${isExamTakeRoute ? ' student-portal-content-exam' : ''}`} style={{ padding: isMobile ? 12 : 18, minWidth: 0 }}>
+				<Content className={`student-portal-content${location.pathname === '/student/courses' ? ' student-portal-content-courses' : ''}${isCompactReviewRoute ? ' student-portal-content-review' : ''}${isExamTakeRoute ? ' student-portal-content-exam' : ''}`} style={{ padding: isMobile ? 12 : 18, minWidth: 0 }}>
 					{isMobile && !isExamTakeRoute && (
 						<div className="student-mobile-menu-bar" style={{ marginBottom: 10 }}>
 							<Button

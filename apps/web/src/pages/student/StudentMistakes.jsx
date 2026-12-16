@@ -1,25 +1,32 @@
-import { useEffect, useState } from 'react';
-import { Card, Typography, Button, Space, Tag, Empty, Spin, Modal, Radio, Progress, message, Tooltip, Tabs, Pagination } from 'antd';
-import { 
-	ExclamationCircleOutlined, 
-	ReloadOutlined, 
-	DeleteOutlined, 
-	CheckCircleOutlined, 
+import { useEffect, useMemo, useState } from 'react';
+import { Button, Typography, Space, Modal, Radio, message, Tooltip, Pagination, Tag } from 'antd';
+import {
+	ExclamationCircleOutlined,
+	ReloadOutlined,
+	DeleteOutlined,
+	CheckCircleOutlined,
 	CloseCircleOutlined,
 	RocketOutlined,
-	BookOutlined,
-	BulbOutlined,
-	TrophyOutlined,
-	FireOutlined,
-	ClockCircleOutlined
+	ClockCircleOutlined,
+	FireOutlined
 } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../../lib/api';
-import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
+import { formatProseWithMath } from '../../lib/formatFormula';
 import { CompactAnswerGroup, CompactAnswerReview } from '../../components/exam/CompactAnswerGroup.jsx';
+import {
+	CompactReviewEmpty,
+	CompactReviewHeader,
+	CompactReviewLoading,
+	CompactReviewQuestionHeader,
+	CompactReviewStats,
+	CompactReviewTabs,
+	CompactReviewCaseStudy
+} from '../../components/exam/CompactReviewLayout.jsx';
 import { AIHelpPanel } from '../../components/AIHelpPanel.jsx';
 import { MilvenNotesButton } from '../../components/MilvenNotesButton.jsx';
 import { hasMilvenNotesAcademicContext } from '../../lib/milvenNotes';
+import { groupReviewEntries, paginateReviewGroups } from '../../lib/reviewGroups';
 import { useNavigate } from 'react-router-dom';
 
 const MISTAKES_PAGE_SIZE = 8;
@@ -88,38 +95,41 @@ export default function StudentMistakes() {
 	const handlePracticeAnswer = async (optionId) => {
 		setPracticeAnswer(optionId);
 		setShowPracticeResult(true);
-		
+
 		const isCorrect = practiceQuestion?.options?.find(o => o.id === optionId)?.isCorrect;
-		
+
 		// Mark as retested
 		try {
 			await api.put(`/api/exams/mistakes/${practiceQuestion.id}/retest`, { correct: isCorrect });
 			// Update local state
-			setMistakes(prev => prev.map(m => 
-				m.questionId === practiceQuestion.id 
+			setMistakes(prev => prev.map(m =>
+				m.questionId === practiceQuestion.id
 					? { ...m, retested: true, retestedCorrect: isCorrect }
 					: m
 			));
 		} catch {}
 	};
 
-	const filteredMistakes = activeTab === 'all' 
-		? mistakes 
-		: activeTab === 'unreviewed' 
+	const filteredMistakes = activeTab === 'all'
+		? mistakes
+		: activeTab === 'unreviewed'
 			? mistakes.filter(m => !m.retested)
 			: mistakes.filter(m => m.retested);
 
-	useEffect(() => {
-		const totalPages = Math.max(1, Math.ceil(filteredMistakes.length / MISTAKES_PAGE_SIZE));
-		if (currentPage > totalPages) {
-			setCurrentPage(totalPages);
-		}
-	}, [filteredMistakes.length, currentPage]);
-
-	const paginatedMistakes = filteredMistakes.slice(
-		(currentPage - 1) * MISTAKES_PAGE_SIZE,
-		currentPage * MISTAKES_PAGE_SIZE
+	const groupedMistakes = useMemo(
+		() => groupReviewEntries(filteredMistakes),
+		[filteredMistakes]
 	);
+	const reviewPages = useMemo(
+		() => paginateReviewGroups(groupedMistakes, MISTAKES_PAGE_SIZE),
+		[groupedMistakes]
+	);
+	const totalPages = Math.max(1, reviewPages.length);
+	const paginatedGroups = reviewPages[currentPage - 1] || [];
+
+	useEffect(() => {
+		if (currentPage > totalPages) setCurrentPage(totalPages);
+	}, [currentPage, totalPages]);
 
 	const difficultyColors = {
 		EASY: { bg: '#dcfce7', text: '#166534', border: '#86efac' },
@@ -127,249 +137,183 @@ export default function StudentMistakes() {
 		HARD: { bg: '#fee2e2', text: '#991b1b', border: '#fca5a5' }
 	};
 
+	const statsItems = [
+		{ key: 'total', label: 'Total Mistakes', value: stats.total, icon: <CloseCircleOutlined />, tone: 'red' },
+		{ key: 'pending', label: 'Pending Review', value: stats.unreviewedCount, icon: <ClockCircleOutlined />, tone: 'amber' },
+		{ key: 'reviewed', label: 'Reviewed', value: stats.total - stats.unreviewedCount, icon: <CheckCircleOutlined />, tone: 'green' }
+	];
+
+	const tabItems = [
+		{ key: 'all', label: `All (${mistakes.length})` },
+		{ key: 'unreviewed', label: `Pending (${stats.unreviewedCount})` },
+		{ key: 'reviewed', label: `Reviewed (${stats.total - stats.unreviewedCount})` }
+	];
+
 	return (
-		<div className="space-y-6">
-			{/* Header */}
-			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-				<div>
-					<Typography.Title level={2} className="!mb-1 flex items-center gap-3">
-						<span className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center">
-							<ExclamationCircleOutlined className="text-white text-lg" />
-						</span>
-						My Mistakes
-					</Typography.Title>
-					<Typography.Text className="text-slate-500">
-						Review and retest questions you got wrong
-					</Typography.Text>
-				</div>
-				<Space>
-					<Button 
-						icon={<ReloadOutlined />} 
-						onClick={loadMistakes}
-						className="rounded-xl"
-					>
-						Refresh
-					</Button>
-					<Button 
-						type="primary"
-						icon={<RocketOutlined />}
-						onClick={() => setRetestModalOpen(true)}
-						disabled={stats.unreviewedCount === 0}
-						className="rounded-xl"
-						style={{ background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }}
-					>
-						Start Retest ({stats.unreviewedCount})
-					</Button>
-				</Space>
-			</div>
+		<div className="compact-review-page mistakes-page">
+			<CompactReviewHeader
+				icon={<ExclamationCircleOutlined />}
+				tone="red"
+				title="My Mistakes"
+				description="Review and retest questions you got wrong"
+				actions={(
+					<Space size={8}>
+						<Button
+							icon={<ReloadOutlined />}
+							onClick={loadMistakes}
+							className="compact-review-action-btn"
+						>
+							Refresh
+						</Button>
+						<Button
+							type="primary"
+							icon={<RocketOutlined />}
+							onClick={() => setRetestModalOpen(true)}
+							disabled={stats.unreviewedCount === 0}
+							className="compact-review-action-btn compact-review-primary-btn"
+						>
+							Start Retest ({stats.unreviewedCount})
+						</Button>
+					</Space>
+				)}
+			/>
 
-			{/* Stats Cards */}
-			<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-				<Card className="border-0 shadow-md" style={{ borderRadius: 16 }}>
-					<div className="flex items-center gap-4">
-						<div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
-							<CloseCircleOutlined className="text-white text-xl" />
-						</div>
-						<div>
-							<Typography.Text className="text-slate-500 text-sm">Total Mistakes</Typography.Text>
-							<Typography.Title level={3} className="!m-0">{stats.total}</Typography.Title>
-						</div>
-					</div>
-				</Card>
-				<Card className="border-0 shadow-md" style={{ borderRadius: 16 }}>
-					<div className="flex items-center gap-4">
-						<div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-							<ClockCircleOutlined className="text-white text-xl" />
-						</div>
-						<div>
-							<Typography.Text className="text-slate-500 text-sm">Pending Review</Typography.Text>
-							<Typography.Title level={3} className="!m-0">{stats.unreviewedCount}</Typography.Title>
-						</div>
-					</div>
-				</Card>
-				<Card className="border-0 shadow-md" style={{ borderRadius: 16 }}>
-					<div className="flex items-center gap-4">
-						<div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center">
-							<CheckCircleOutlined className="text-white text-xl" />
-						</div>
-						<div>
-							<Typography.Text className="text-slate-500 text-sm">Reviewed</Typography.Text>
-							<Typography.Title level={3} className="!m-0">{stats.total - stats.unreviewedCount}</Typography.Title>
-						</div>
-					</div>
-				</Card>
-			</div>
+			<CompactReviewStats items={statsItems} />
 
-			{/* Tabs */}
-			<Tabs
+			<CompactReviewTabs
 				activeKey={activeTab}
 				onChange={(key) => {
 					setActiveTab(key);
 					setCurrentPage(1);
 				}}
-				items={[
-					{ key: 'all', label: `All (${mistakes.length})` },
-					{ key: 'unreviewed', label: `Pending (${stats.unreviewedCount})` },
-					{ key: 'reviewed', label: `Reviewed (${stats.total - stats.unreviewedCount})` }
-				]}
+				items={tabItems}
 			/>
 
-			{/* Mistakes List */}
 			{loading ? (
-				<div className="flex justify-center py-12">
-					<Spin size="large" />
-				</div>
+				<CompactReviewLoading />
 			) : filteredMistakes.length === 0 ? (
-				<Card className="border-0 shadow-md text-center py-12" style={{ borderRadius: 20 }}>
-					<Empty
-						image={Empty.PRESENTED_IMAGE_SIMPLE}
-						description={
-							<div className="space-y-2">
-								<Typography.Text className="text-slate-500 block">
-									{activeTab === 'all' 
-										? "No mistakes yet! Keep practicing."
-										: activeTab === 'unreviewed'
-											? "All mistakes reviewed!"
-											: "No reviewed mistakes yet"
-									}
-								</Typography.Text>
-							</div>
-						}
-					/>
-				</Card>
+				<CompactReviewEmpty
+					description={(
+						<Typography.Text className="text-slate-500 block">
+							{activeTab === 'all'
+								? 'No mistakes yet! Keep practicing.'
+								: activeTab === 'unreviewed'
+									? 'All mistakes reviewed!'
+									: 'No reviewed mistakes yet'}
+						</Typography.Text>
+					)}
+				/>
 			) : (
-				<div className="space-y-3">
-					<AnimatePresence>
-						{paginatedMistakes.map((mistake, idx) => {
-							const q = mistake.question;
-							const diffStyle = difficultyColors[q?.difficulty] || { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' };
-							
-							return (
+				<>
+					<div className="compact-review-groups">
+						<AnimatePresence>
+							{paginatedGroups.map((group, groupIdx) => (
 								<motion.div
-									key={mistake.id}
-									initial={{ opacity: 0, y: 20 }}
+									key={group.key}
+									initial={{ opacity: 0, y: 14 }}
 									animate={{ opacity: 1, y: 0 }}
-									exit={{ opacity: 0, x: -100 }}
-									transition={{ delay: idx * 0.03 }}
+									exit={{ opacity: 0, x: -80 }}
+									transition={{ delay: groupIdx * 0.02 }}
 								>
-									<Card
-										className={`border-0 shadow-md overflow-hidden ${mistake.retested ? 'opacity-75' : ''}`}
-										style={{ borderRadius: 16 }}
-										styles={{ body: { padding: 0 } }}
-									>
-										{/* Header */}
-										<div 
-											className="exam-question-card-header flex items-center justify-between"
-											style={{ background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)' }}
-										>
-											<div className="flex items-center gap-3">
-												<Tag 
-													style={{ 
-														background: diffStyle.bg, 
-														color: diffStyle.text, 
-														border: `1px solid ${diffStyle.border}`,
-														borderRadius: 8 
-													}}
+									<article className="compact-review-group mistakes-card">
+										{group.type === 'vignette' && group.vignetteText && (
+											<CompactReviewCaseStudy text={group.vignetteText} />
+										)}
+										{group.entries.map((mistake) => {
+											const q = mistake.question;
+											const diffStyle = difficultyColors[q?.difficulty] || { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' };
+											const academicLabel = q?.topic?.name || q?.topic?.moduleName || q?.topic?.module?.name || null;
+											return (
+												<div
+													key={mistake.id || mistake.questionId}
+													className={`compact-review-question-block${mistake.retested ? ' is-muted' : ''}`}
 												>
-													{q?.difficulty || 'UNKNOWN'}
-												</Tag>
-												{q?.topic?.name && (
-													<Tag className="bg-white/10 text-white border-0 rounded-lg">
-														<BookOutlined className="mr-1" />
-														{q.topic.name}
-													</Tag>
-												)}
-											</div>
-											<div className="flex items-center gap-2">
-												{mistake.retested && (
-													<Tag 
-														className="border-0 rounded-full"
-														style={{ 
-															background: mistake.retestedCorrect ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-															color: mistake.retestedCorrect ? '#4ade80' : '#f87171'
-														}}
-													>
-														{mistake.retestedCorrect ? <CheckCircleOutlined className="mr-1" /> : <CloseCircleOutlined className="mr-1" />}
-														{mistake.retestedCorrect ? 'Got it right!' : 'Still learning'}
-													</Tag>
-												)}
-												<Tooltip title="Remove from mistakes">
-													<Button
-														type="text"
-														size="small"
-														icon={<DeleteOutlined />}
-														onClick={() => handleDelete(mistake.questionId)}
-														className="text-white/60 hover:text-white"
+													<CompactReviewQuestionHeader
+														difficulty={q?.difficulty}
+														difficultyStyle={diffStyle}
+														academicLabel={academicLabel}
+														extra={mistake.retested ? (
+															<Tag
+																className="border-0 rounded-full compact-question-status-tag"
+																style={{
+																	background: mistake.retestedCorrect ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)',
+																	color: mistake.retestedCorrect ? '#86efac' : '#fca5a5'
+																}}
+															>
+																{mistake.retestedCorrect ? <CheckCircleOutlined className="mr-1" /> : <CloseCircleOutlined className="mr-1" />}
+																{mistake.retestedCorrect ? 'Got it right!' : 'Still learning'}
+															</Tag>
+														) : null}
+														actions={(
+															<Tooltip title="Remove from mistakes">
+																<Button
+																	type="text"
+																	size="small"
+																	aria-label="Remove from mistakes"
+																	icon={<DeleteOutlined />}
+																	onClick={() => handleDelete(mistake.questionId)}
+																	className="compact-review-delete"
+																/>
+															</Tooltip>
+														)}
 													/>
-												</Tooltip>
-											</div>
-										</div>
 
-										{/* Body */}
-										<div className="p-4">
-											{/* Show vignette / case study when this question is part of a vignette */}
-											{q?.parent?.vignetteText && (
-												<div className="mb-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-													<Typography.Text className="text-slate-500 text-[11px] font-semibold uppercase tracking-wide block mb-1.5">
-														Case Study
-													</Typography.Text>
-													<div
-														className="exam-rich-text text-slate-700 text-sm prose max-w-none question-preview-content"
-														dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.parent.vignetteText || '') }}
-													/>
+													<div className="compact-question-body">
+														<div
+															className="compact-question-stem exam-stem-text exam-rich-text prose max-w-none question-preview-content"
+															dangerouslySetInnerHTML={{ __html: formatProseWithMath(q?.stem || '') }}
+														/>
+
+														<div className="compact-review-question-actions">
+															{!mistake.retested && (
+																<Button
+																	type="primary"
+																	size="small"
+																	icon={<FireOutlined />}
+																	onClick={() => startQuickPractice(mistake)}
+																	className="compact-review-practice-btn"
+																>
+																	Quick Practice
+																</Button>
+															)}
+															{hasMilvenNotesAcademicContext(q) && (
+																<MilvenNotesButton
+																	question={q}
+																	className="compact-review-notes-btn"
+																	style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
+																/>
+															)}
+														</div>
+														<div className="compact-review-ai">
+															<AIHelpPanel
+																questionId={q?.id}
+																mode="mistake_review"
+															/>
+														</div>
+													</div>
 												</div>
-											)}
-
-											<div
-												className="exam-rich-text text-slate-800 font-medium mb-3 text-base prose max-w-none question-preview-content"
-												dangerouslySetInnerHTML={{ __html: formatProseWithMath(q?.stem || '') }}
-											/>
-
-											<div className="flex flex-wrap items-center gap-2">
-												{!mistake.retested && (
-													<Button
-														type="primary"
-														icon={<FireOutlined />}
-														onClick={() => startQuickPractice(mistake)}
-														className="rounded-xl"
-														style={{ background: 'linear-gradient(135deg, #f97316, #ea580c)' }}
-													>
-														Quick Practice
-													</Button>
-												)}
-												{hasMilvenNotesAcademicContext(q) && (
-													<MilvenNotesButton
-														question={q}
-														className="rounded-xl"
-														style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
-													/>
-												)}
-											</div>
-											<AIHelpPanel
-												questionId={q?.id}
-												mode="mistake_review"
-											/>
-										</div>
-									</Card>
+											);
+										})}
+									</article>
 								</motion.div>
-							);
-						})}
-					</AnimatePresence>
+							))}
+						</AnimatePresence>
+					</div>
 					<Pagination
 						current={currentPage}
-						pageSize={MISTAKES_PAGE_SIZE}
-						total={filteredMistakes.length}
+						pageSize={1}
+						total={totalPages}
 						onChange={setCurrentPage}
 						showSizeChanger={false}
 						hideOnSinglePage
 						className="flex justify-end"
 					/>
-				</div>
+				</>
 			)}
 
 			{/* Retest Configuration Modal */}
 			<Modal
-				title={
+				title={(
 					<div className="flex items-center gap-3">
 						<div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
 							<RocketOutlined className="text-white text-lg" />
@@ -379,7 +323,7 @@ export default function StudentMistakes() {
 							<Typography.Text className="font-semibold text-lg">Retest Exam</Typography.Text>
 						</div>
 					</div>
-				}
+				)}
 				open={retestModalOpen}
 				onCancel={() => setRetestModalOpen(false)}
 				footer={null}
@@ -388,7 +332,7 @@ export default function StudentMistakes() {
 				<div className="py-4 space-y-6">
 					<div>
 						<Typography.Text className="text-slate-600 block mb-3">Number of Questions</Typography.Text>
-						<Radio.Group 
+						<Radio.Group
 							value={retestConfig.questionCount}
 							onChange={e => setRetestConfig(prev => ({ ...prev, questionCount: e.target.value }))}
 							className="w-full"
@@ -405,7 +349,7 @@ export default function StudentMistakes() {
 
 					<div>
 						<Typography.Text className="text-slate-600 block mb-3">Time Limit</Typography.Text>
-						<Radio.Group 
+						<Radio.Group
 							value={retestConfig.timeLimitMinutes}
 							onChange={e => setRetestConfig(prev => ({ ...prev, timeLimitMinutes: e.target.value }))}
 							className="w-full"
@@ -427,7 +371,7 @@ export default function StudentMistakes() {
 						loading={creatingRetest}
 						onClick={handleCreateRetest}
 						className="h-12 rounded-xl font-semibold"
-						style={{ background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }}
+						style={{ background: 'linear-gradient(135deg, #102540, #1b3a5b)' }}
 					>
 						Start Retest
 					</Button>
@@ -446,7 +390,7 @@ export default function StudentMistakes() {
 			>
 				{practiceQuestion && (
 					<div>
-						<div 
+						<div
 							className="p-5"
 							style={{ background: 'linear-gradient(135deg, #102540 0%, #1e3a5f 100%)' }}
 						>

@@ -735,6 +735,17 @@ ul.formula-variables-list li strong {
     margin: 0 auto;
   }
 }
+/* Compact review pages use tight page padding under the global header */
+.student-portal-content.student-portal-content-review {
+  padding: 14px 16px 24px !important;
+}
+@media (min-width: 992px) {
+  .student-portal-content.student-portal-content-review {
+    padding: 14px 24px 24px !important;
+    max-width: 1480px;
+    width: 100%;
+  }
+}
 /* My Courses gets dedicated compact hero/card padding and full-bleed shell width */
 .student-portal-content.student-portal-content-courses {
   padding: 14px 16px 24px !important;

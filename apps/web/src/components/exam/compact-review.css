@@ -1,0 +1,795 @@
+/* ==========================================================================
+   Compact academic review surfaces — My Mistakes and Revision List
+   Shared shell, statistics strip, filter tabs, grouped case studies and
+   compact question/review information.
+   ========================================================================== */
+
+.compact-review-page {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 100%;
+	min-width: 0;
+}
+
+/* ---------- Page heading ---------- */
+
+.compact-review-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 18px;
+	flex-wrap: wrap;
+	min-width: 0;
+	min-height: 50px;
+}
+
+.compact-review-header-copy {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	min-width: 0;
+	flex: 1 1 260px;
+}
+
+.compact-review-header-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 38px;
+	width: 38px;
+	height: 38px;
+	border-radius: 10px;
+	color: #fff;
+	font-size: 18px;
+	box-shadow: 0 5px 12px -8px rgba(16, 37, 64, 0.45);
+}
+
+.compact-review-header-icon.is-red {
+	background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%);
+}
+
+.compact-review-header-icon.is-blue {
+	background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+}
+
+.compact-review-heading-copy {
+	min-width: 0;
+}
+
+.compact-review-title {
+	margin: 0;
+	color: #102540;
+	font-family: var(--font-heading);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.18;
+	letter-spacing: -0.02em;
+}
+
+.compact-review-description {
+	margin: 6px 0 0;
+	color: #64748b;
+	font-size: 13.5px;
+	line-height: 1.4;
+}
+
+.compact-review-header-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	flex: 0 0 auto;
+}
+
+.compact-review-header-actions .ant-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 36px;
+	padding-inline: 12px;
+	border-radius: 8px;
+	font-size: 13.5px;
+	font-weight: 500;
+	box-shadow: none !important;
+}
+
+.compact-review-header-actions .compact-review-primary-btn.ant-btn {
+	border: 1px solid rgba(200, 150, 30, 0.55) !important;
+	background: linear-gradient(135deg, #102540 0%, #1b3a5b 100%) !important;
+	color: #fff !important;
+}
+
+.compact-review-header-actions .compact-review-primary-btn.ant-btn .anticon {
+	color: #f5d37a;
+}
+
+.compact-review-header-actions .compact-review-primary-btn.ant-btn:hover:not(:disabled) {
+	background: linear-gradient(135deg, #173252 0%, #274b73 100%) !important;
+}
+
+.compact-review-header-actions .compact-review-primary-btn.ant-btn:disabled {
+	opacity: 0.52;
+}
+
+/* ---------- Compact statistics strip ---------- */
+
+.compact-review-stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	min-height: 66px;
+	overflow: hidden;
+	border: 1px solid #dfe7f1;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.04);
+}
+
+.compact-review-stats[data-count="4"] {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.compact-review-stat {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	padding: 10px 12px;
+}
+
+.compact-review-stat + .compact-review-stat {
+	border-left: 1px solid #e2e8f0;
+}
+
+.compact-review-stat-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 34px;
+	width: 34px;
+	height: 34px;
+	border-radius: 9px;
+	color: #fff;
+	font-size: 16px;
+}
+
+.compact-review-stat-icon.is-red { background: #dc2626; }
+.compact-review-stat-icon.is-amber { background: #d97706; }
+.compact-review-stat-icon.is-green { background: #16a34a; }
+.compact-review-stat-icon.is-blue { background: #2563eb; }
+
+.compact-review-stat-copy {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.compact-review-stat-label {
+	overflow: hidden;
+	color: #64748b;
+	font-size: 12.5px;
+	font-weight: 500;
+	line-height: 1.25;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.compact-review-stat-value {
+	color: #0f172a;
+	font-family: var(--font-heading);
+	font-size: 23px;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Compact tabs ---------- */
+
+.compact-review-tabs {
+	margin: 0 !important;
+}
+
+.compact-review-tabs .ant-tabs-nav {
+	min-height: 36px;
+	margin: 0 !important;
+}
+
+.compact-review-tabs .ant-tabs-nav::before {
+	border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.compact-review-tabs .ant-tabs-nav-wrap {
+	overflow: visible;
+}
+
+.compact-review-tabs .ant-tabs-tab {
+	margin: 0 22px 0 0 !important;
+	padding: 8px 0 !important;
+	font-size: 13.5px !important;
+	line-height: 1.4 !important;
+}
+
+.compact-review-tabs .ant-tabs-tab:last-child {
+	margin-right: 0 !important;
+}
+
+.compact-review-tabs .ant-tabs-tab-btn {
+	color: #64748b;
+	font-size: 13.5px;
+	line-height: 1.4;
+}
+
+.compact-review-tabs .ant-tabs-tab:hover .ant-tabs-tab-btn {
+	color: #334155;
+}
+
+.compact-review-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+	color: #102540 !important;
+	font-weight: 600;
+}
+
+.compact-review-tabs .ant-tabs-ink-bar {
+	height: 2px !important;
+	background: #102540 !important;
+}
+
+.compact-review-tabs .ant-tabs-content-holder {
+	display: none;
+}
+
+/* ---------- Grouped review cards ---------- */
+
+.compact-review-groups {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 100%;
+	min-width: 0;
+}
+
+.compact-review-group {
+	position: relative;
+	overflow: hidden;
+	width: 100%;
+	min-width: 0;
+	border: 1px solid #dfe7f1;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.04);
+}
+
+.compact-review-case-study {
+	padding: 12px 14px;
+	border-bottom: 1px solid #e2e8f0;
+	background: #f8fafc;
+}
+
+.compact-review-case-label {
+	display: block;
+	margin: 0 0 6px;
+	color: #64748b;
+	font-size: 10.5px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.compact-review-case-content.exam-rich-text {
+	color: #334155;
+	font-size: 15px;
+	line-height: 1.55;
+}
+
+.compact-review-case-content.exam-rich-text p {
+	margin: 0 0 8px;
+	line-height: 1.55;
+}
+
+.compact-review-case-content.exam-rich-text > p:first-child {
+	margin-bottom: 6px;
+	color: #102540;
+	font-family: var(--font-heading);
+	font-weight: 600;
+}
+
+.compact-review-case-content.exam-rich-text > p:nth-child(2) {
+	margin-bottom: 8px;
+	color: #475569;
+}
+
+.compact-review-case-content.exam-rich-text > :last-child {
+	margin-bottom: 0;
+}
+
+.compact-review-case-content.exam-rich-text table {
+	margin: 8px 0;
+}
+
+.compact-review-case-content.exam-rich-text pre,
+.compact-review-case-content.exam-rich-text ul,
+.compact-review-case-content.exam-rich-text ol,
+.compact-review-case-content.exam-rich-text blockquote {
+	margin: 8px 0;
+}
+
+.compact-review-case-content.exam-rich-text li {
+	margin: 1px 0;
+	line-height: 1.5;
+}
+
+.compact-review-case-content.exam-rich-text .katex-display {
+	margin: 8px 0;
+}
+
+.compact-review-question-block + .compact-review-question-block {
+	border-top: 1px solid #e2e8f0;
+}
+
+.compact-question-header.exam-question-card-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 40px;
+	padding: 8px 13px !important;
+	border: 0;
+	background: linear-gradient(135deg, #102540 0%, #1b3a5b 100%);
+}
+
+.compact-question-header-left {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 1 1 auto;
+	flex-wrap: nowrap;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.compact-question-header-left > * {
+	flex-shrink: 0;
+}
+
+.compact-question-header .compact-question-tag.ant-tag {
+	margin: 0 !important;
+	padding: 0 7px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+.compact-question-academic {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	flex: 1 1 auto;
+	min-width: 0;
+	max-width: 100%;
+	overflow: hidden;
+	color: rgba(255, 255, 255, 0.9);
+	font-size: 13.5px;
+	font-weight: 500;
+	line-height: 1.3;
+	white-space: nowrap;
+}
+
+.compact-question-academic > span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.compact-question-academic .anticon {
+	color: rgba(245, 211, 122, 0.85);
+	font-size: 12px;
+}
+
+.compact-question-header-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex: 0 0 auto;
+}
+
+.compact-review-group .compact-review-delete.ant-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	min-width: 26px;
+	padding: 0;
+	border-radius: 7px;
+	color: rgba(255, 255, 255, 0.68) !important;
+	box-shadow: none;
+}
+
+.compact-review-group .compact-review-delete.ant-btn:hover,
+.compact-review-group .compact-review-delete.ant-btn:focus-visible {
+	background: rgba(255, 255, 255, 0.1) !important;
+	color: #fff !important;
+}
+
+.compact-review-group .compact-review-priority-select.ant-select {
+	width: 96px;
+	min-width: 96px;
+	height: 26px !important;
+	line-height: 26px;
+}
+
+.compact-review-group .compact-review-priority-select .ant-select-selector {
+	height: 26px !important;
+	padding: 0 8px !important;
+	border-color: rgba(255, 255, 255, 0.2) !important;
+	border-radius: 6px !important;
+	background: rgba(255, 255, 255, 0.94) !important;
+	font-size: 12px;
+}
+
+.compact-review-group .compact-review-priority-select .ant-select-selection-item {
+	line-height: 24px !important;
+}
+
+.compact-question-body {
+	padding: 12px 14px 13px;
+}
+
+.compact-review-question-block.is-muted .compact-question-body {
+	opacity: 0.68;
+}
+
+.compact-question-stem.exam-rich-text {
+	margin: 0 0 8px;
+	color: #0f172a;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.55;
+}
+
+.compact-question-stem.exam-rich-text p {
+	margin: 0 0 6px;
+	line-height: 1.55;
+}
+
+.compact-question-stem.exam-rich-text > :last-child {
+	margin-bottom: 0;
+}
+
+.compact-review-question-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 2px;
+}
+
+.compact-review-question-actions .ant-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	height: 32px;
+	padding-inline: 10px;
+	border-radius: 8px;
+	font-size: 12.5px;
+	font-weight: 500;
+	box-shadow: none;
+}
+
+.compact-review-question-actions .compact-review-practice-btn.ant-btn {
+	border: 0;
+	background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+	color: #fff !important;
+}
+
+.compact-review-question-actions .compact-review-practice-btn.ant-btn:hover {
+	background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
+}
+
+.compact-review-question-actions .compact-review-notes-btn.ant-btn {
+	border-color: #cbd5e1;
+	background: #f0f4f8;
+	color: #102540;
+}
+
+.compact-review-question-actions .compact-review-reviewed-btn.ant-btn {
+	border: 0;
+	background: #10b981 !important;
+	color: #fff !important;
+}
+
+.compact-review-question-actions .compact-review-reviewed-btn.ant-btn:hover {
+	background: #059669 !important;
+}
+
+/* AI Help sits directly below the compact action row. */
+.compact-review-ai {
+	margin-top: 8px;
+}
+
+.compact-review-ai > .mt-3 {
+	margin-top: 0 !important;
+}
+
+.compact-review-ai .mt-3.p-4 {
+	margin-top: 8px !important;
+	padding: 10px 12px !important;
+	border-radius: 8px !important;
+}
+
+/* ---------- Revision details ---------- */
+
+.compact-review-collapse.ant-collapse {
+	border: 0;
+	background: transparent;
+}
+
+.compact-review-collapse.ant-collapse .ant-collapse-item {
+	border: 0 !important;
+}
+
+.compact-review-collapse.ant-collapse .ant-collapse-header {
+	padding: 2px 0 !important;
+	color: #475569;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.compact-review-collapse.ant-collapse .ant-collapse-content {
+	border: 0 !important;
+	background: transparent;
+}
+
+.compact-review-collapse.ant-collapse .ant-collapse-content-box {
+	padding: 6px 0 0 !important;
+}
+
+.compact-review-details {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.compact-review-details .compact-answer-review,
+.compact-review-details fieldset {
+	margin: 0;
+}
+
+.compact-review-info-block {
+	padding: 8px 10px;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	background: #f8fafc;
+}
+
+.compact-review-info-title {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	margin: 0 0 4px;
+	font-size: 12.5px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.compact-review-info-block .exam-rich-text {
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.compact-review-info-block .exam-rich-text p {
+	margin: 0 0 6px;
+	line-height: 1.5;
+}
+
+.compact-review-info-block .exam-rich-text > :last-child {
+	margin-bottom: 0;
+}
+
+.compact-review-info-block.is-amber { border-color: #fde68a; background: #fffbeb; }
+.compact-review-info-block.is-amber .compact-review-info-title { color: #b45309; }
+.compact-review-info-block.is-green { border-color: #a7f3d0; background: #ecfdf5; }
+.compact-review-info-block.is-green .compact-review-info-title { color: #047857; }
+.compact-review-info-block.is-rose { border-color: #fecdd3; background: #fff1f2; }
+.compact-review-info-block.is-rose .compact-review-info-title { color: #be123c; }
+.compact-review-info-block.is-orange { border-color: #fed7aa; background: #fff7ed; }
+.compact-review-info-block.is-orange .compact-review-info-title { color: #c2410c; }
+.compact-review-info-block.is-sky { border-color: #bae6fd; background: #f0f9ff; }
+.compact-review-info-block.is-sky .compact-review-info-title { color: #0369a1; }
+.compact-review-info-block.is-indigo { border-color: #c7d2fe; background: #eef2ff; }
+.compact-review-info-block.is-indigo .compact-review-info-title { color: #4338ca; }
+.compact-review-info-block.is-blue { border-color: #bfdbfe; background: #eff6ff; }
+.compact-review-info-block.is-blue .compact-review-info-title { color: #1d4ed8; }
+.compact-review-info-block.is-purple { border-color: #e9d5ff; background: #faf5ff; }
+.compact-review-info-block.is-purple .compact-review-info-title { color: #7e22ce; }
+
+.compact-review-reference-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.compact-review-reference-value {
+	color: #334155;
+	font-size: 13.5px;
+	line-height: 1.45;
+}
+
+.compact-review-note {
+	margin-top: 8px;
+	padding: 8px 10px;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	background: #f8fafc;
+}
+
+.compact-review-note-label {
+	display: block;
+	margin-bottom: 2px;
+	color: #64748b;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.compact-review-note-text {
+	color: #334155;
+	font-size: 13.5px;
+	line-height: 1.5;
+}
+
+.compact-review-note-edit {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.compact-review-note-edit .ant-input {
+	border-radius: 8px;
+	font-size: 13.5px;
+}
+
+.compact-review-note-edit-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.compact-review-question-body > .mt-4,
+.compact-review-question-body > div.mt-4 {
+	margin-top: 8px !important;
+}
+
+/* ---------- Loading / empty ---------- */
+
+.compact-review-loading {
+	display: flex;
+	justify-content: center;
+	padding: 28px 12px;
+}
+
+.compact-review-empty {
+	padding: 18px 16px;
+	border: 1px solid #dfe7f1;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.04);
+}
+
+.compact-review-empty .ant-empty {
+	margin: 0;
+}
+
+.compact-review-empty .ant-empty-description {
+	color: #64748b;
+	font-size: 13.5px;
+}
+
+.compact-review-page .ant-pagination {
+	margin: 2px 0 0;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 767px) {
+	.compact-review-header {
+		align-items: flex-start;
+	}
+
+	.compact-review-header-actions {
+		flex: 1 1 100%;
+		justify-content: flex-start;
+	}
+
+	.compact-review-header-actions .ant-btn {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.compact-review-title {
+		font-size: 22px;
+	}
+
+	.compact-review-reference-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 639px) {
+	.compact-review-stats[data-count="4"] {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.compact-review-stats[data-count="4"] .compact-review-stat:nth-child(3) {
+		border-left: 0;
+	}
+
+	.compact-review-stats[data-count="4"] .compact-review-stat:nth-child(n + 3) {
+		border-top: 1px solid #e2e8f0;
+	}
+
+	.compact-review-stat {
+		gap: 6px;
+		padding: 8px;
+	}
+
+	.compact-review-stat-icon {
+		flex-basis: 30px;
+		width: 30px;
+		height: 30px;
+		border-radius: 8px;
+		font-size: 14px;
+	}
+
+	.compact-review-stat-label {
+		font-size: 11px;
+		line-height: 1.2;
+		white-space: normal;
+	}
+
+	.compact-review-stat-value {
+		font-size: 22px;
+	}
+
+	.compact-question-header.exam-question-card-header {
+		padding: 7px 11px !important;
+	}
+
+	.compact-question-body {
+		padding: 12px 12px 13px;
+	}
+
+	.compact-review-case-study {
+		padding: 12px;
+	}
+
+	.compact-review-case-content.exam-rich-text {
+		font-size: 15px;
+	}
+
+	.compact-review-priority-select {
+		width: 86px !important;
+		min-width: 86px !important;
+	}
+
+	.compact-review-case-content.exam-rich-text table {
+		display: block;
+		overflow-x: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.compact-review-page * {
+		transition: none !important;
+	}
+}

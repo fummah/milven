@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Card, Typography, Button, Space, Tag, Empty, Spin, Modal, Input, Select, message, Tooltip, Collapse, Tabs, Pagination } from 'antd';
-import { 
-	BookOutlined, 
-	ReloadOutlined, 
-	DeleteOutlined, 
+import { useEffect, useMemo, useState } from 'react';
+import { Button, Typography, Tag, Input, Select, message, Tooltip, Collapse, Pagination } from 'antd';
+import {
+	BookOutlined,
+	ReloadOutlined,
+	DeleteOutlined,
 	CheckCircleOutlined,
 	StarOutlined,
 	StarFilled,
@@ -14,11 +14,21 @@ import {
 } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../../lib/api';
-import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
+import { formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
 import { CompactAnswerReview } from '../../components/exam/CompactAnswerGroup.jsx';
+import {
+	CompactReviewCaseStudy,
+	CompactReviewEmpty,
+	CompactReviewHeader,
+	CompactReviewLoading,
+	CompactReviewQuestionHeader,
+	CompactReviewStats,
+	CompactReviewTabs
+} from '../../components/exam/CompactReviewLayout.jsx';
 import { AIHelpPanel } from '../../components/AIHelpPanel.jsx';
 import { MilvenNotesButton } from '../../components/MilvenNotesButton.jsx';
 import { hasMilvenNotesAcademicContext } from '../../lib/milvenNotes';
+import { groupReviewEntries, paginateReviewGroups } from '../../lib/reviewGroups';
 
 const REVISION_PAGE_SIZE = 8;
 
@@ -60,7 +70,7 @@ export default function StudentRevision() {
 	const handleMarkReviewed = async (questionId) => {
 		try {
 			await api.put(`/api/exams/revision/${questionId}`, { reviewed: true });
-			setEntries(prev => prev.map(e => 
+			setEntries(prev => prev.map(e =>
 				e.questionId === questionId ? { ...e, reviewed: true } : e
 			));
 			message.success('Marked as reviewed');
@@ -72,7 +82,7 @@ export default function StudentRevision() {
 	const handleUpdatePriority = async (questionId, priority) => {
 		try {
 			await api.put(`/api/exams/revision/${questionId}`, { priority });
-			setEntries(prev => prev.map(e => 
+			setEntries(prev => prev.map(e =>
 				e.questionId === questionId ? { ...e, priority } : e
 			));
 		} catch {
@@ -83,7 +93,7 @@ export default function StudentRevision() {
 	const handleSaveNote = async (questionId) => {
 		try {
 			await api.put(`/api/exams/revision/${questionId}`, { note: noteText });
-			setEntries(prev => prev.map(e => 
+			setEntries(prev => prev.map(e =>
 				e.questionId === questionId ? { ...e, note: noteText } : e
 			));
 			setEditingNote(null);
@@ -94,30 +104,33 @@ export default function StudentRevision() {
 		}
 	};
 
-	const filteredEntries = activeTab === 'all' 
-		? entries 
-		: activeTab === 'pending' 
+	const filteredEntries = activeTab === 'all'
+		? entries
+		: activeTab === 'pending'
 			? entries.filter(e => !e.reviewed)
 			: activeTab === 'high'
 				? entries.filter(e => e.priority === 3)
 				: entries.filter(e => e.reviewed);
 
-	useEffect(() => {
-		const totalPages = Math.max(1, Math.ceil(filteredEntries.length / REVISION_PAGE_SIZE));
-		if (currentPage > totalPages) {
-			setCurrentPage(totalPages);
-		}
-	}, [filteredEntries.length, currentPage]);
-
-	const paginatedEntries = filteredEntries.slice(
-		(currentPage - 1) * REVISION_PAGE_SIZE,
-		currentPage * REVISION_PAGE_SIZE
+	const groupedEntries = useMemo(
+		() => groupReviewEntries(filteredEntries),
+		[filteredEntries]
 	);
+	const reviewPages = useMemo(
+		() => paginateReviewGroups(groupedEntries, REVISION_PAGE_SIZE),
+		[groupedEntries]
+	);
+	const totalPages = Math.max(1, reviewPages.length);
+	const paginatedGroups = reviewPages[currentPage - 1] || [];
+
+	useEffect(() => {
+		if (currentPage > totalPages) setCurrentPage(totalPages);
+	}, [currentPage, totalPages]);
 
 	const priorityConfig = {
 		1: { label: 'Low', color: '#64748b', bg: '#f1f5f9' },
-		2: { label: 'Medium', color: '#f59e0b', bg: '#fef3c7' },
-		3: { label: 'High', color: '#ef4444', bg: '#fee2e2' }
+		2: { label: 'Medium', color: '#b45309', bg: '#fef3c7' },
+		3: { label: 'High', color: '#dc2626', bg: '#fee2e2' }
 	};
 
 	const difficultyColors = {
@@ -126,381 +139,336 @@ export default function StudentRevision() {
 		HARD: { bg: '#fee2e2', text: '#991b1b', border: '#fca5a5' }
 	};
 
+	const highPriorityCount = entries.filter(e => e.priority === 3).length;
+	const statsItems = [
+		{ key: 'total', label: 'Total Items', value: stats.total, icon: <BookOutlined />, tone: 'blue' },
+		{ key: 'pending', label: 'Pending Review', value: stats.unreviewedCount, icon: <StarOutlined />, tone: 'amber' },
+		{ key: 'high', label: 'High Priority', value: highPriorityCount, icon: <StarFilled />, tone: 'red' },
+		{ key: 'reviewed', label: 'Reviewed', value: stats.total - stats.unreviewedCount, icon: <CheckCircleOutlined />, tone: 'green' }
+	];
+
+	const tabItems = [
+		{ key: 'all', label: `All (${entries.length})` },
+		{ key: 'pending', label: `Pending (${stats.unreviewedCount})` },
+		{ key: 'high', label: `High Priority (${highPriorityCount})` },
+		{ key: 'reviewed', label: `Reviewed (${stats.total - stats.unreviewedCount})` }
+	];
+
 	return (
-		<div className="space-y-6">
-			{/* Header */}
-			<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-				<div>
-					<Typography.Title level={2} className="!mb-1 flex items-center gap-3">
-						<span className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
-							<BookOutlined className="text-white text-lg" />
-						</span>
-						Revision List
-					</Typography.Title>
-					<Typography.Text className="text-slate-500">
-						Questions saved for focused review
-					</Typography.Text>
-				</div>
-				<Button 
-					icon={<ReloadOutlined />} 
-					onClick={loadRevision}
-					className="rounded-xl"
-				>
-					Refresh
-				</Button>
-			</div>
+		<div className="compact-review-page revision-page">
+			<CompactReviewHeader
+				icon={<BookOutlined />}
+				tone="blue"
+				title="Revision List"
+				description="Questions saved for focused review"
+				actions={(
+					<Button
+						icon={<ReloadOutlined />}
+						onClick={loadRevision}
+						className="compact-review-action-btn"
+					>
+						Refresh
+					</Button>
+				)}
+			/>
 
-			{/* Stats Cards */}
-			<div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-				<Card className="border-0 shadow-md" style={{ borderRadius: 16 }}>
-					<div className="flex items-center gap-4">
-						<div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center">
-							<BookOutlined className="text-white text-xl" />
-						</div>
-						<div>
-							<Typography.Text className="text-slate-500 text-sm">Total Items</Typography.Text>
-							<Typography.Title level={3} className="!m-0">{stats.total}</Typography.Title>
-						</div>
-					</div>
-				</Card>
-				<Card className="border-0 shadow-md" style={{ borderRadius: 16 }}>
-					<div className="flex items-center gap-4">
-						<div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-							<StarOutlined className="text-white text-xl" />
-						</div>
-						<div>
-							<Typography.Text className="text-slate-500 text-sm">Pending Review</Typography.Text>
-							<Typography.Title level={3} className="!m-0">{stats.unreviewedCount}</Typography.Title>
-						</div>
-					</div>
-				</Card>
-				<Card className="border-0 shadow-md" style={{ borderRadius: 16 }}>
-					<div className="flex items-center gap-4">
-						<div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center">
-							<StarFilled className="text-white text-xl" />
-						</div>
-						<div>
-							<Typography.Text className="text-slate-500 text-sm">High Priority</Typography.Text>
-							<Typography.Title level={3} className="!m-0">{entries.filter(e => e.priority === 3).length}</Typography.Title>
-						</div>
-					</div>
-				</Card>
-				<Card className="border-0 shadow-md" style={{ borderRadius: 16 }}>
-					<div className="flex items-center gap-4">
-						<div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center">
-							<CheckCircleOutlined className="text-white text-xl" />
-						</div>
-						<div>
-							<Typography.Text className="text-slate-500 text-sm">Reviewed</Typography.Text>
-							<Typography.Title level={3} className="!m-0">{stats.total - stats.unreviewedCount}</Typography.Title>
-						</div>
-					</div>
-				</Card>
-			</div>
+			<CompactReviewStats items={statsItems} />
 
-			{/* Tabs */}
-			<Tabs
+			<CompactReviewTabs
 				activeKey={activeTab}
 				onChange={(key) => {
 					setActiveTab(key);
 					setCurrentPage(1);
 				}}
-				items={[
-					{ key: 'all', label: `All (${entries.length})` },
-					{ key: 'pending', label: `Pending (${stats.unreviewedCount})` },
-					{ key: 'high', label: `High Priority (${entries.filter(e => e.priority === 3).length})` },
-					{ key: 'reviewed', label: `Reviewed (${stats.total - stats.unreviewedCount})` }
-				]}
+				items={tabItems}
 			/>
 
-			{/* Revision List */}
 			{loading ? (
-				<div className="flex justify-center py-12">
-					<Spin size="large" />
-				</div>
+				<CompactReviewLoading />
 			) : filteredEntries.length === 0 ? (
-				<Card className="border-0 shadow-md text-center py-12" style={{ borderRadius: 20 }}>
-					<Empty
-						image={Empty.PRESENTED_IMAGE_SIMPLE}
-						description={
-							<Typography.Text className="text-slate-500">
-								{activeTab === 'all' 
-									? "No items in revision list yet"
-									: "No items match this filter"
-								}
-							</Typography.Text>
-						}
-					/>
-				</Card>
+				<CompactReviewEmpty
+					description={(
+						<Typography.Text className="text-slate-500">
+							{activeTab === 'all'
+								? 'No items in revision list yet'
+								: 'No items match this filter'}
+						</Typography.Text>
+					)}
+				/>
 			) : (
-				<div className="space-y-3">
-					<AnimatePresence>
-						{paginatedEntries.map((entry, idx) => {
-							const q = entry.question;
-							const diffStyle = difficultyColors[q?.difficulty] || { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' };
-							const prioConfig = priorityConfig[entry.priority] || priorityConfig[1];
-
-							return (
+				<>
+					<div className="compact-review-groups">
+						<AnimatePresence>
+							{paginatedGroups.map((group, groupIdx) => (
 								<motion.div
-									key={entry.id}
-									initial={{ opacity: 0, y: 20 }}
+									key={group.key}
+									initial={{ opacity: 0, y: 14 }}
 									animate={{ opacity: 1, y: 0 }}
-									exit={{ opacity: 0, x: -100 }}
-									transition={{ delay: idx * 0.03 }}
+									exit={{ opacity: 0, x: -80 }}
+									transition={{ delay: groupIdx * 0.02 }}
 								>
-									<Card
-										className={`border-0 shadow-md overflow-hidden ${entry.reviewed ? 'opacity-60' : ''}`}
-										style={{ borderRadius: 16 }}
-										styles={{ body: { padding: 0 } }}
-									>
-										{/* Header */}
-										<div 
-											className="exam-question-card-header flex items-center justify-between"
-											style={{ background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)' }}
-										>
-											<div className="flex items-center gap-3">
-												<Tag 
-													style={{ 
-														background: prioConfig.bg, 
-														color: prioConfig.color, 
-														border: 'none',
-														borderRadius: 8 
-													}}
+									<article className="compact-review-group revision-card">
+										{group.type === 'vignette' && group.vignetteText && (
+											<CompactReviewCaseStudy text={group.vignetteText} />
+										)}
+										{group.entries.map((entry) => {
+											const q = entry.question;
+											const diffStyle = difficultyColors[q?.difficulty] || { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1' };
+											const prioConfig = priorityConfig[entry.priority] || priorityConfig[1];
+											const academicLabel = q?.topic?.name || q?.topic?.moduleName || q?.topic?.module?.name || null;
+											return (
+												<div
+													key={entry.id || entry.questionId}
+													className={`compact-review-question-block${entry.reviewed ? ' is-muted' : ''}`}
 												>
-													<StarFilled className="mr-1" />
-													{prioConfig.label}
-												</Tag>
-												<Tag 
-													style={{ 
-														background: diffStyle.bg, 
-														color: diffStyle.text, 
-														border: `1px solid ${diffStyle.border}`,
-														borderRadius: 8 
-													}}
-												>
-													{q?.difficulty || 'UNKNOWN'}
-												</Tag>
-												<Select
-													size="small"
-													value={entry.priority}
-													onChange={(val) => handleUpdatePriority(entry.questionId, val)}
-													options={[
-														{ value: 1, label: 'Low' },
-														{ value: 2, label: 'Medium' },
-														{ value: 3, label: 'High' }
-													]}
-													className="w-24"
-												/>
-												<Tooltip title="Remove">
-													<Button
-														type="text"
-														size="small"
-														icon={<DeleteOutlined />}
-														onClick={() => handleDelete(entry.questionId)}
-														className="text-white/60 hover:text-white"
-													/>
-												</Tooltip>
-											</div>
-										</div>
-
-										{/* Body */}
-										<div className="p-4">
-											<div
-												className="exam-rich-text text-slate-800 font-medium mb-3 text-base prose max-w-none question-preview-content"
-												dangerouslySetInnerHTML={{ __html: formatProseWithMath(q?.stem || '') }}
-											/>
-
-											{/* Collapsible Content */}
-											<Collapse
-												ghost
-												items={[
-													{
-														key: 'details',
-														label: <span className="text-slate-600 font-medium">View Details & Answer</span>,
-														children: (
-															<div className="space-y-2.5 pt-1">
-																<CompactAnswerReview
-																	options={q?.options || []}
-																	correctId={(q?.options || []).find((option) => option.isCorrect)?.id}
-																	ariaLabel="Revision answer review"
-																	renderOption={(option) => (
-																		<span
-																			className="exam-rich-text prose max-w-none question-preview-content"
-																			dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text || '') }}
-																		/>
-																	)}
+													<CompactReviewQuestionHeader
+														difficulty={q?.difficulty}
+														difficultyStyle={diffStyle}
+														academicLabel={academicLabel}
+														extra={(
+															<>
+																<Tag
+																	className="compact-question-tag compact-question-priority-tag"
+																	style={{
+																		background: prioConfig.bg,
+																		color: prioConfig.color,
+																		border: 'none',
+																		margin: 0
+																	}}
+																>
+																	<StarFilled className="mr-1" />
+																	{prioConfig.label}
+																</Tag>
+																<Select
+																	size="small"
+																	value={entry.priority}
+																	onChange={(val) => handleUpdatePriority(entry.questionId, val)}
+																	options={[
+																		{ value: 1, label: 'Low' },
+																		{ value: 2, label: 'Medium' },
+																		{ value: 3, label: 'High' }
+																	]}
+																	className="compact-review-priority-select"
 																/>
-
-																{q?.workedSolution && (
-																	<div className="p-3 bg-amber-50 rounded-xl border border-amber-200">
-																		<div className="flex items-center gap-2 mb-2">
-																			<BulbOutlined className="text-amber-500" />
-																			<Typography.Text className="text-amber-700 font-semibold text-sm">Worked Solution</Typography.Text>
-																		</div>
-																		<div
-																			className="exam-rich-text text-slate-700 prose max-w-none question-preview-content"
-																			dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.workedSolution || '') }}
-																		/>
-																	</div>
-																)}
-																{q?.correctAnswerExplanation && (
-																	<div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
-																		<Typography.Text className="text-emerald-700 font-semibold text-sm block mb-2">Why the Correct Answer Is Correct</Typography.Text>
-																		<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.correctAnswerExplanation) }} />
-																	</div>
-																)}
-																{q?.incorrectOptionsExplanation && (
-																	<div className="p-3 bg-rose-50 rounded-xl border border-rose-200">
-																		<Typography.Text className="text-rose-700 font-semibold text-sm block mb-2">Why the Other Options Are Incorrect</Typography.Text>
-																		<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.incorrectOptionsExplanation) }} />
-																	</div>
-																)}
-																{q?.commonMistake && (
-																	<div className="p-3 bg-orange-50 rounded-xl border border-orange-200">
-																		<Typography.Text className="text-orange-700 font-semibold text-sm block mb-2">Common Mistake</Typography.Text>
-																		<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.commonMistake) }} />
-																	</div>
-																)}
-																{q?.conceptsTested && (
-																	<div className="p-3 bg-sky-50 rounded-xl border border-sky-200">
-																		<Typography.Text className="text-sky-700 font-semibold text-sm block mb-2">Concepts Tested</Typography.Text>
-																		<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.conceptsTested) }} />
-																	</div>
-																)}
-
-																{(q?.los || q?.traceSection) && (
-																	<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-																		{q?.los && (
-																			<div className="p-3 bg-blue-50 rounded-xl border border-blue-200">
-																				<Typography.Text className="text-blue-600 text-xs font-semibold block mb-1">
-																					<FileTextOutlined className="mr-1" /> LOS Reference
-																				</Typography.Text>
-																				<Typography.Text className="text-slate-700 text-sm">{q.los}</Typography.Text>
-																			</div>
-																		)}
-																		{q?.traceSection && (
-																			<div className="p-3 bg-purple-50 rounded-xl border border-purple-200">
-																				<Typography.Text className="text-purple-600 text-xs font-semibold block mb-1">
-																					<BookOutlined className="mr-1" /> Section
-																				</Typography.Text>
-																				<Typography.Text className="text-slate-700 text-sm">
-																					{q.traceSection}
-																					{q?.tracePage && ` (p. ${q.tracePage})`}
-																				</Typography.Text>
-																			</div>
-																		)}
-																	</div>
-																)}
-
-																{q?.keyFormulas && (
-																	<div className="p-3 bg-indigo-50 rounded-xl border border-indigo-200">
-																		<Typography.Text className="text-indigo-600 text-xs font-semibold block mb-1">
-																			<ExperimentOutlined className="mr-1" /> Key Formulas
-																		</Typography.Text>
-																		<div className="text-slate-700 font-mono text-sm whitespace-pre-wrap formula-content" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(q.keyFormulas) }} />
-																	</div>
-																)}
-
-																{hasMilvenNotesAcademicContext(q) && (
-															<MilvenNotesButton
-																question={q}
-																className="rounded-xl"
-																style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
-															/>
+															</>
 														)}
-
-														<AIHelpPanel questionId={q?.id} mode="revision_review" />
-															</div>
-														)
-													}
-												]}
-											/>
-
-											{editingNote === entry.questionId ? (
-												<div className="mt-4 flex gap-2">
-													<Input.TextArea
-														value={noteText}
-														onChange={e => setNoteText(e.target.value)}
-														placeholder="Add a note..."
-														autoSize={{ minRows: 2 }}
-														className="rounded-xl"
+														actions={(
+															<Tooltip title="Remove">
+																<Button
+																	type="text"
+																	size="small"
+																	aria-label="Remove from revision list"
+																	icon={<DeleteOutlined />}
+																	onClick={() => handleDelete(entry.questionId)}
+																	className="compact-review-delete"
+																/>
+															</Tooltip>
+														)}
 													/>
-													<Space direction="vertical">
-														<Button 
-															type="primary" 
-															size="small"
-															onClick={() => handleSaveNote(entry.questionId)}
-															className="rounded-lg"
-														>
-															Save
-														</Button>
-														<Button 
-															size="small"
-															onClick={() => { setEditingNote(null); setNoteText(''); }}
-															className="rounded-lg"
-														>
-															Cancel
-														</Button>
-													</Space>
-												</div>
-											) : entry.note ? (
-												<div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200">
-													<div className="flex items-start justify-between">
-														<div>
-															<Typography.Text className="text-slate-500 text-xs block mb-1">Your Note</Typography.Text>
-															<Typography.Text className="text-slate-700">{entry.note}</Typography.Text>
-														</div>
-														<Button
-															type="text"
-															size="small"
-															icon={<EditOutlined />}
-															onClick={() => { setEditingNote(entry.questionId); setNoteText(entry.note || ''); }}
+
+													<div className="compact-question-body">
+														<div
+															className="compact-question-stem exam-stem-text exam-rich-text prose max-w-none question-preview-content"
+															dangerouslySetInnerHTML={{ __html: formatProseWithMath(q?.stem || '') }}
 														/>
+
+														<Collapse
+															ghost
+															className="compact-review-collapse"
+															items={[
+																{
+																	key: 'details',
+																	label: <span className="text-slate-600 font-medium">View Details & Answer</span>,
+																	children: (
+																		<div className="compact-review-details">
+																			<CompactAnswerReview
+																				options={q?.options || []}
+																				correctId={(q?.options || []).find((option) => option.isCorrect)?.id}
+																				ariaLabel="Revision answer review"
+																				renderOption={(option) => (
+																					<span
+																						className="exam-rich-text prose max-w-none question-preview-content"
+																						dangerouslySetInnerHTML={{ __html: formatProseWithMath(option.text || '') }}
+																					/>
+																				)}
+																			/>
+
+																			{q?.workedSolution && (
+																				<div className="compact-review-info-block is-amber">
+																					<div className="compact-review-info-title">
+																						<BulbOutlined />
+																						<span>Worked Solution</span>
+																					</div>
+																					<div
+																						className="exam-rich-text text-slate-700 prose max-w-none question-preview-content"
+																						dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.workedSolution || '') }}
+																					/>
+																				</div>
+																			)}
+																			{q?.correctAnswerExplanation && (
+																				<div className="compact-review-info-block is-green">
+																					<div className="compact-review-info-title">Why the Correct Answer Is Correct</div>
+																					<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.correctAnswerExplanation) }} />
+																				</div>
+																			)}
+																			{q?.incorrectOptionsExplanation && (
+																				<div className="compact-review-info-block is-rose">
+																					<div className="compact-review-info-title">Why the Other Options Are Incorrect</div>
+																					<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.incorrectOptionsExplanation) }} />
+																				</div>
+																			)}
+																			{q?.commonMistake && (
+																				<div className="compact-review-info-block is-orange">
+																					<div className="compact-review-info-title">Common Mistake</div>
+																					<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.commonMistake) }} />
+																				</div>
+																			)}
+																			{q?.conceptsTested && (
+																				<div className="compact-review-info-block is-sky">
+																					<div className="compact-review-info-title">Concepts Tested</div>
+																					<div className="exam-rich-text text-slate-700 prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.conceptsTested) }} />
+																				</div>
+																			)}
+
+																			{(q?.los || q?.traceSection) && (
+																				<div className="compact-review-reference-grid">
+																					{q?.los && (
+																						<div className="compact-review-info-block is-blue">
+																							<div className="compact-review-info-title">
+																								<FileTextOutlined />
+																								<span>LOS Reference</span>
+																							</div>
+																							<div className="compact-review-reference-value">{q.los}</div>
+																						</div>
+																					)}
+																					{q?.traceSection && (
+																						<div className="compact-review-info-block is-purple">
+																							<div className="compact-review-info-title">
+																								<BookOutlined />
+																								<span>Section</span>
+																							</div>
+																							<div className="compact-review-reference-value">
+																								{q.traceSection}
+																								{q?.tracePage && ` (p. ${q.tracePage})`}
+																							</div>
+																						</div>
+																					)}
+																				</div>
+																			)}
+
+																			{q?.keyFormulas && (
+																				<div className="compact-review-info-block is-indigo">
+																					<div className="compact-review-info-title">
+																						<ExperimentOutlined />
+																						<span>Key Formulas</span>
+																					</div>
+																					<div className="text-slate-700 font-mono text-sm whitespace-pre-wrap formula-content" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(q.keyFormulas) }} />
+																				</div>
+																			)}
+
+																			{hasMilvenNotesAcademicContext(q) && (
+																				<MilvenNotesButton
+																					question={q}
+																					className="compact-review-notes-btn"
+																					style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
+																				/>
+																			)}
+
+																			<div className="compact-review-ai">
+																				<AIHelpPanel questionId={q?.id} mode="revision_review" />
+																			</div>
+																		</div>
+																	)
+																}
+															]}
+														/>
+
+														{editingNote === entry.questionId ? (
+															<div className="compact-review-note-edit">
+																<Input.TextArea
+																	value={noteText}
+																	onChange={e => setNoteText(e.target.value)}
+																	placeholder="Add a note..."
+																	autoSize={{ minRows: 2 }}
+																/>
+																<div className="compact-review-note-edit-actions">
+																	<Button
+																		type="primary"
+																		size="small"
+																		onClick={() => handleSaveNote(entry.questionId)}
+																		className="rounded-lg"
+																	>
+																		Save
+																	</Button>
+																	<Button
+																		size="small"
+																		onClick={() => { setEditingNote(null); setNoteText(''); }}
+																		className="rounded-lg"
+																	>
+																		Cancel
+																	</Button>
+																</div>
+															</div>
+														) : entry.note ? (
+															<div className="compact-review-note">
+																<div className="flex items-start justify-between gap-3">
+																	<div className="min-w-0">
+																		<span className="compact-review-note-label">Your Note</span>
+																		<span className="compact-review-note-text">{entry.note}</span>
+																	</div>
+																	<Button
+																		type="text"
+																		size="small"
+																		aria-label="Edit note"
+																		icon={<EditOutlined />}
+																		onClick={() => { setEditingNote(entry.questionId); setNoteText(entry.note || ''); }}
+																	/>
+																</div>
+															</div>
+														) : null}
+
+														<div className="compact-review-question-actions">
+															{!entry.note && editingNote !== entry.questionId && (
+																<Button
+																	size="small"
+																	icon={<EditOutlined />}
+																	onClick={() => { setEditingNote(entry.questionId); setNoteText(''); }}
+																	className="rounded-lg"
+																>
+																	Add Note
+																</Button>
+															)}
+															{!entry.reviewed && (
+																<Button
+																	type="primary"
+																	size="small"
+																	icon={<CheckCircleOutlined />}
+																	onClick={() => handleMarkReviewed(entry.questionId)}
+																	className="rounded-lg compact-review-reviewed-btn"
+																>
+																	Mark as Reviewed
+																</Button>
+															)}
+														</div>
 													</div>
 												</div>
-											) : null}
-
-											{/* Actions */}
-											<div className="mt-4 flex items-center gap-2">
-												{!entry.note && editingNote !== entry.questionId && (
-													<Button
-														size="small"
-														icon={<EditOutlined />}
-														onClick={() => { setEditingNote(entry.questionId); setNoteText(''); }}
-														className="rounded-lg"
-													>
-														Add Note
-													</Button>
-												)}
-												{!entry.reviewed && (
-													<Button
-														type="primary"
-														size="small"
-														icon={<CheckCircleOutlined />}
-														onClick={() => handleMarkReviewed(entry.questionId)}
-														className="rounded-lg"
-														style={{ background: '#10b981' }}
-													>
-														Mark as Reviewed
-													</Button>
-												)}
-											</div>
-										</div>
-									</Card>
+											);
+										})}
+									</article>
 								</motion.div>
-							);
-						})}
-					</AnimatePresence>
+							))}
+						</AnimatePresence>
+					</div>
 					<Pagination
 						current={currentPage}
-						pageSize={REVISION_PAGE_SIZE}
-						total={filteredEntries.length}
+						pageSize={1}
+						total={totalPages}
 						onChange={setCurrentPage}
 						showSizeChanger={false}
 						hideOnSinglePage
 						className="flex justify-end"
 					/>
-				</div>
+				</>
 			)}
 		</div>
 	);
