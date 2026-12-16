@@ -101,7 +101,6 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
           {/* Fixed header: always visible at top of drawer */}
           <div
             className="flex flex-wrap items-center gap-3 px-4 py-3 shrink-0"
-            style={{ background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)', border: 'none' }}
           >
             <div className="flex items-center gap-2 text-white">
               <Typography.Text strong className="!text-white">Candidate:</Typography.Text>

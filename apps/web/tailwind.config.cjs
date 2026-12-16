@@ -16,7 +16,8 @@ module.exports = {
 		extend: {
 			fontFamily: {
 				sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],
-				heading: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'sans-serif']
+				heading: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],
+				serif: ['"Source Serif 4 Variable"', 'Georgia', 'serif']
 			},
 			colors: {
 				border: 'hsl(var(--border))',
@@ -62,10 +63,12 @@ module.exports = {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
+				success: 'hsl(var(--success))',
+				warning: 'hsl(var(--warning))',
 				brand: {
 					DEFAULT: '#102540',
 					navy: '#102540',
-					gold: '#d4a72c',
+					gold: '#c8961e',
 					blue: '#2563eb'
 				}
 			},
@@ -75,9 +78,9 @@ module.exports = {
 				sm: 'calc(var(--radius) - 4px)'
 			},
 			boxShadow: {
-				'xl-soft': '0 20px 40px -12px rgba(0, 0, 0, 0.08)',
-				milven: '0 4px 18px rgba(16, 36, 62, 0.06)',
-				'milven-lg': '0 16px 40px rgba(16, 36, 62, 0.12)'
+				'xl-soft': '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.10)',
+				milven: '0 1px 2px rgba(15, 23, 42, 0.05)',
+				'milven-lg': '0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.14)'
 			},
 			keyframes: {
 				'accordion-down': {

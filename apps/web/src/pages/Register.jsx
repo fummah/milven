@@ -197,7 +197,6 @@ export function RegisterPage() {
               block
               size="large"
               loading={submitting}
-              style={{ background: 'linear-gradient(135deg,#102540,#1b3a5b)', border: 'none', height: 44 }}
             >
               Register
             </Button>

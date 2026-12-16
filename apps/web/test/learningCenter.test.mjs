@@ -10,7 +10,7 @@ const layout = read('src/pages/student/StudentLayout.jsx');
 const page = read('src/pages/student/StudentLearning.jsx');
 const cards = read('src/components/learning-center/LearningCenter.jsx');
 const css = read('src/components/learning-center/learning-center.css');
-const globalCss = read('src/index.css');
+const globalCss = read('src/index.css') + read('src/styles/design-system.css');
 
 test('student navigation consolidates all learning resources under Learning', () => {
 	assert.match(layout, /key: 'learning'[\s\S]*Learning Center[\s\S]*Milven Notes[\s\S]*Milven Summary[\s\S]*Milven Formula Book[\s\S]*Milven Slides/);
@@ -103,8 +103,6 @@ test('floating submenu styling is premium, layered and viewport-safe', () => {
 	assert.match(globalCss, /\.student-submenu-popup[\s\S]*z-index: 1050/);
 	assert.match(globalCss, /\.student-submenu-popup \.ant-menu[\s\S]*width: 278px/);
 	assert.match(globalCss, /max-height: min\(70vh, 520px\)/);
-	assert.match(globalCss, /\.student-submenu-popup\.student-submenu-exams \.ant-menu::before/);
-	assert.match(globalCss, /\.modern-sider\.ant-layout-sider-collapsed \.ant-menu-submenu-selected/);
 	assert.match(globalCss, /\.student-submenu-popup \.ant-menu-item:focus-within/);
 });
 test('collapsed direct navigation items use configured paths and navigate immediately', () => {

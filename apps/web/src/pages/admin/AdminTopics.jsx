@@ -621,7 +621,7 @@ export function AdminTopics() {
   const moduleOptions = useMemo(() => {
     const grouped = {};
     const noVolume = [];
-    
+
     modules.forEach(m => {
       if (m.volumeId && m.volume) {
         if (!grouped[m.volumeId]) {
@@ -634,7 +634,7 @@ export function AdminTopics() {
     });
 
     // Sort volumes naturally
-    const sortedVolumeIds = Object.keys(grouped).sort((a, b) => 
+    const sortedVolumeIds = Object.keys(grouped).sort((a, b) =>
       naturalCompare(grouped[a].volume?.name || '', grouped[b].volume?.name || '')
     );
 
@@ -645,9 +645,9 @@ export function AdminTopics() {
       const sortedModules = volModules.slice().sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
       options.push({
         label: volume?.name || 'Unknown Volume',
-        options: sortedModules.map(m => ({ 
-          value: m.id, 
-          label: m.order != null ? `${m.order}. ${m.name}` : m.name 
+        options: sortedModules.map(m => ({
+          value: m.id,
+          label: m.order != null ? `${m.order}. ${m.name}` : m.name
         }))
       });
     });
@@ -657,9 +657,9 @@ export function AdminTopics() {
       const sortedNoVolume = noVolume.slice().sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
       options.push({
         label: 'No Volume',
-        options: sortedNoVolume.map(m => ({ 
-          value: m.id, 
-          label: m.order != null ? `${m.order}. ${m.name} (${m.level})` : `${m.name} (${m.level})` 
+        options: sortedNoVolume.map(m => ({
+          value: m.id,
+          label: m.order != null ? `${m.order}. ${m.name} (${m.level})` : `${m.name} (${m.level})`
         }))
       });
     }
@@ -717,18 +717,17 @@ export function AdminTopics() {
           <Upload accept=".xlsx,.xls" showUploadList={false} beforeUpload={(f) => handleBulkUpload(f, 'concepts', 'Concept')} disabled={bulkUploading}>
             <Tooltip title="Excel: Course Name, LM Name/Description, Topic Name/Description, Concept Name/Description, Order Number, LOS Code, Command Word, Learning Outcome Statement"><Button icon={<UploadOutlined />} size="small" loading={bulkUploading}>Bulk Concepts</Button></Tooltip>
           </Upload>
-          <Button 
-            icon={<FolderOutlined />} 
+          <Button
+            icon={<FolderOutlined />}
             onClick={() => { setEditingModule(null); moduleForm.resetFields(); moduleForm.setFieldsValue({ courseId: filterModuleCourseId || '', level: 'LEVEL1' }); setModuleDrawerOpen(true); }}
             style={{ borderRadius: 10 }}
           >
             New Learning Module
           </Button>
-          <Button 
-            type="primary" 
-            icon={<PlusOutlined />} 
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
             onClick={() => { setEditing(null); setTopicStep(0); form.resetFields(); form.setFieldsValue({ courseId: '', volumeId: undefined, moduleId: '' }); setDrawerOpen(true); }}
-            style={{ background: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)', border: 'none', borderRadius: 10, height: 40, fontWeight: 500 }}
           >
             New Topic
           </Button>
@@ -951,7 +950,7 @@ export function AdminTopics() {
                       const lvl = courses.find(c => c.id === filterCourseId)?.level;
                       return lvl ? m.level === lvl : true;
                     });
-                    
+
                     // Group by volume
                     const grouped = {};
                     const noVol = [];
@@ -963,36 +962,36 @@ export function AdminTopics() {
                         noVol.push(m);
                       }
                     });
-                    
+
                     // Sort volumes naturally
-                    const sortedVolIds = Object.keys(grouped).sort((a, b) => 
+                    const sortedVolIds = Object.keys(grouped).sort((a, b) =>
                       naturalCompare(grouped[a].volume?.name || '', grouped[b].volume?.name || '')
                     );
-                    
+
                     const opts = [{ label: 'All modules', value: '' }];
                     sortedVolIds.forEach(volId => {
                       const { volume, modules: volMods } = grouped[volId];
                       const sortedMods = volMods.slice().sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
                       opts.push({
                         label: volume?.name || 'Unknown Volume',
-                        options: sortedMods.map(m => ({ 
-                          value: m.id, 
-                          label: m.order != null ? `${m.order}. ${m.name}` : m.name 
+                        options: sortedMods.map(m => ({
+                          value: m.id,
+                          label: m.order != null ? `${m.order}. ${m.name}` : m.name
                         }))
                       });
                     });
-                    
+
                     if (noVol.length > 0) {
                       const sortedNoVol = noVol.slice().sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
                       opts.push({
                         label: 'No Volume',
-                        options: sortedNoVol.map(m => ({ 
-                          value: m.id, 
-                          label: m.order != null ? `${m.order}. ${m.name} (${m.level})` : `${m.name} (${m.level})` 
+                        options: sortedNoVol.map(m => ({
+                          value: m.id,
+                          label: m.order != null ? `${m.order}. ${m.name} (${m.level})` : `${m.name} (${m.level})`
                         }))
                       });
                     }
-                    
+
                     return opts;
                   })()}
                   style={{ minWidth: 200 }}
@@ -1240,7 +1239,7 @@ export function AdminTopics() {
           </Form.Item>
           <Space>
             <Button onClick={() => setModuleDrawerOpen(false)} style={{ borderRadius: 8 }}>Cancel</Button>
-            <Button type="primary" htmlType="submit" style={{ background: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)', border: 'none', borderRadius: 8 }}>{editingModule ? 'Update' : 'Create'}</Button>
+            <Button type="primary" htmlType="submit">{editingModule ? 'Update' : 'Create'}</Button>
           </Space>
         </Form>
       </Drawer>
@@ -1594,7 +1593,7 @@ export function AdminTopics() {
         onCancel={() => setMaterialModalOpen(false)}
         onOk={() => materialForm.submit()}
         className="modern-modal"
-        okButtonProps={{ style: { background: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)', border: 'none', borderRadius: 8 } }}
+
         cancelButtonProps={{ style: { borderRadius: 8 } }}
       >
         <Form layout="vertical" form={materialForm} onFinish={saveMaterial}>

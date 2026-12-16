@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Layout, Menu, Typography, Avatar, Grid, Drawer, Button } from 'antd';
+import { Layout, Menu, Grid, Drawer, Button } from 'antd';
 import { HomeOutlined, BookOutlined, ReadOutlined, DollarOutlined, FileTextOutlined, UserOutlined, MenuFoldOutlined, MenuUnfoldOutlined, ExclamationCircleOutlined, StarOutlined, TeamOutlined, ExperimentOutlined, FunctionOutlined, SolutionOutlined, SnippetsOutlined, BarChartOutlined, FilePptOutlined } from '@ant-design/icons';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
@@ -10,48 +10,9 @@ const isResourceExplorerPath = (pathname) => /^\/student\/(slides|module-notes|f
 const isExamResultPath = (pathname) => /^\/student\/(?:exams\/result|mock-exams\/[^/]+\/results)(\/|$)/.test(pathname);
 const isCompactLearningPath = (pathname) => isLearningPreviewPath(pathname) || isResourceExplorerPath(pathname) || isExamResultPath(pathname);
 
-const modernBadge = (iconNode, gradient) => (
-  <span
-    className="menu-icon-badge"
-    style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: 32,
-      height: 32,
-      borderRadius: 10,
-      background: gradient,
-      color: '#fff',
-      fontSize: 15,
-      boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-    }}
-  >
-    {React.isValidElement(iconNode) ? React.cloneElement(iconNode, { style: { ...iconNode.props?.style, color: '#fff' } }) : iconNode}
-  </span>
-);
-
-const subMenuBadge = (iconNode, color = '#102540') => (
-  <span
-    className="menu-icon-badge sub-menu-icon-badge"
-    style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: 32,
-      height: 32,
-      borderRadius: 10,
-      background: '#fff',
-      border: `1.5px solid ${color}`,
-      color: color,
-      fontSize: 15,
-      boxShadow: '0 1px 4px rgba(16,37,64,0.08)'
-    }}
-  >
-    <span style={{ display: 'inline-flex', color, fill: color }}>
-      {React.isValidElement(iconNode) ? React.cloneElement(iconNode, { style: { ...iconNode.props?.style, color, fontSize: 15 } }) : iconNode}
-    </span>
-  </span>
-);
+// Sidebar icons: monochrome, inherit the menu colour (shadcn sidebar style).
+const modernBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
+const subMenuBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
 
 const childToParentKey = {
   'student-learning': 'learning', 'student-module-notes': 'learning',
@@ -221,9 +182,9 @@ export default function StudentLayout() {
     }
   }, [location.pathname]);
   
-  const siderWidth = (isMobile ? 0 : (collapsed ? 80 : 290));
+  const siderWidth = (isMobile ? 0 : (collapsed ? 72 : 256));
   const HEADER_OFFSET = 64;
-  const SIDER_TOP_GAP = 12;
+  const SIDER_TOP_GAP = 0;
   
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -234,8 +195,8 @@ export default function StudentLayout() {
           onCollapse={handleSidebarCollapse}
           trigger={null}
           theme="light"
-          width={290}
-          collapsedWidth={80}
+          width={256}
+          collapsedWidth={72}
           style={{
             position: 'fixed',
             left: 0,
@@ -244,65 +205,42 @@ export default function StudentLayout() {
             height: `calc(100vh - ${HEADER_OFFSET + SIDER_TOP_GAP}px)`,
             overflow: 'auto',
             zIndex: 999,
-            background: 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)',
-            borderRight: '1px solid #e2e8f0',
-            boxShadow: '4px 0 24px rgba(0,0,0,0.03)'
           }}
-          className="student-sider modern-sider"
+          className="student-sider"
         >
-          {/* Sidebar Header */}
-          <div style={{
-            padding: '20px 16px',
-            borderBottom: '1px solid #f1f5f9',
-            background: 'linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%)',
-            margin: collapsed ? 8 : 12,
-            borderRadius: 16,
-            marginBottom: 16
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <Avatar 
-                size={collapsed ? 40 : 44} 
-                style={{ 
-                  background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)',
-                  flexShrink: 0
-                }} 
-                icon={<UserOutlined />} 
+          {/* Sidebar header */}
+          <div className="sider-brand">
+            <span className="sider-brand-mark"><ReadOutlined /></span>
+            {!collapsed && (
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <span className="sider-brand-title">Student Portal</span>
+                <span className="sider-brand-sub">Milven Finance School</span>
+              </div>
+            )}
+            {!collapsed && (
+              <Button
+                type="text"
+                size="small"
+                aria-label="Collapse sidebar"
+                className="sider-collapse-btn"
+                icon={<MenuFoldOutlined />}
+                onClick={() => handleSidebarCollapse(true)}
               />
-              {!collapsed && (
-                <div style={{ overflow: 'hidden' }}>
-                  <Typography.Text strong style={{ color: '#ffffff', fontSize: 15, display: 'block' }}>
-                    Student Portal
-                  </Typography.Text>
-                  <Typography.Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>
-                    Learning Dashboard
-                  </Typography.Text>
-                </div>
-              )}
+            )}
+          </div>
+          {collapsed && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 4 }}>
+              <Button
+                type="text"
+                size="small"
+                aria-label="Expand sidebar"
+                className="sider-collapse-btn"
+                icon={<MenuUnfoldOutlined />}
+                onClick={() => handleSidebarCollapse(false)}
+              />
             </div>
-          </div>
-
-          {/* Collapse Toggle Button */}
-          <div style={{ padding: '0 12px', marginBottom: 8 }}>
-            <Button 
-              type="text" 
-              onClick={() => setCollapsed(!collapsed)}
-              style={{
-                width: '100%',
-                height: 36,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: collapsed ? 'center' : 'flex-start',
-                gap: 10,
-                borderRadius: 10,
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
-                color: '#64748b',
-                fontWeight: 500
-              }}
-            >
-              {collapsed ? <MenuUnfoldOutlined /> : <><MenuFoldOutlined /> <span>Collapse Menu</span></>}
-            </Button>
-          </div>
+          )}
+          <div className="sider-section-label" style={{ display: collapsed ? 'none' : 'block' }}>Study</div>
 
           <Menu 
             mode="inline" 
@@ -315,11 +253,7 @@ export default function StudentLayout() {
             }}
             onKeyDown={handleCollapsedMenuKeyDown}
             onClick={handleMenuNavigation}
-            style={{ 
-              borderRight: 0,
-              padding: '0 8px',
-              background: 'transparent'
-            }} 
+            style={{ borderRight: 0, background: 'transparent', paddingBottom: 16 }}
           />
         </Sider>
       )}
@@ -330,14 +264,13 @@ export default function StudentLayout() {
               <Button 
                 onClick={() => setMobileOpen(true)}
                 icon={<MenuUnfoldOutlined />}
-                style={{ borderRadius: 10 }}
               >
                 Menu
               </Button>
               <Drawer
                 title={
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <Avatar style={{ background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }} icon={<UserOutlined />} />
+                    <span className="sider-brand-mark"><ReadOutlined /></span>
                     <span>Candidate Menu</span>
                   </div>
                 }

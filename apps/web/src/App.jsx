@@ -172,7 +172,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 				zIndex: 1000,
 				width: '100%'
 			}}
-			className={`milven-global-header bg-white ${scrolled ? 'shadow-[0_6px_20px_rgba(16,37,64,0.10)]' : ''} border-b border-border transition-all duration-300`}
+			className={`milven-global-header border-b border-border transition-shadow duration-200 ${scrolled ? 'shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : ''}`}
 		>
 			<Link to="/" className="milven-header-logo font-heading" aria-label={`${brandName} home`}>
 				<motion.img
@@ -186,16 +186,16 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					transition={{ duration: 0.4, ease: 'easeOut' }}
 				/>
 			</Link>
-			<div className="site-desktop-nav hidden md:flex items-center gap-6 text-gray-700" style={{ flex: 1 }}>
+			<div className="site-desktop-nav hidden md:flex items-center gap-1" style={{ flex: 1 }}>
 				{user ? (
 					<Link
 					to={user.role === 'ADMIN' ? '/admin' : '/student'}
-					className="relative transition-colors duration-200 hover:text-gray-900 after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-[#102540] after:transition-all after:duration-300 hover:after:w-full"
+					className="milven-nav-link"
 					>
 					My Home
 					</Link>
 				) : (
-					<Link to="/" className="relative transition-colors duration-200 hover:text-gray-900 after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-[#102540] after:transition-all after:duration-300 hover:after:w-full">Home</Link>
+					<Link to="/" className="milven-nav-link">Home</Link>
 				)}
 				{cfaCourses.length > 0 && (
 					<Dropdown
@@ -211,7 +211,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 							}))
 						}}
 					>
-						<a className="relative transition-colors duration-200 hover:text-gray-900 after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-[#102540] after:transition-all after:duration-300 hover:after:w-full">
+						<a className="milven-nav-link">
 							<Space size={4}>
 								CFA
 								<DownOutlined />
@@ -223,16 +223,16 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					trigger={['hover', 'click']}
 					dropdownRender={() => exploreDropdownContent}
 				>
-					<a className="relative transition-colors duration-200 hover:text-gray-900 after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-[#102540] after:transition-all after:duration-300 hover:after:w-full">
+					<a className="milven-nav-link">
 						<Space size={4}>
 							Explore Courses
 							<DownOutlined />
 						</Space>
 					</a>
 				</Dropdown>
-				<Link to={user ? (user.role === 'ADMIN' ? '/admin' : '/student') : '/login'} className="relative transition-colors duration-200 hover:text-gray-900 after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-[#102540] after:transition-all after:duration-300 hover:after:w-full">Claim Your Certificates</Link>
+				<Link to={user ? (user.role === 'ADMIN' ? '/admin' : '/student') : '/login'} className="milven-nav-link">Claim Your Certificates</Link>
 				<Dropdown menu={jobsMenu} trigger={['hover']}>
-					<a className="relative transition-colors duration-200 hover:text-gray-900 after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-[#102540] after:transition-all after:duration-300 hover:after:w-full">
+					<a className="milven-nav-link">
 						<Space size={4}>
 							Find Jobs & Careers
 							<DownOutlined />
@@ -270,39 +270,18 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					)}
 				</Drawer>
 				<div className="milven-header-divider hidden md:block" />
-				<Tooltip title="Get Mobile App" placement="bottom">
-					<motion.div
-						animate={{ scale: [1, 1.02, 1] }}
-						transition={{ repeat: Infinity, duration: 2.5, ease: 'easeInOut' }}
-						whileHover={{ scale: 1.06, y: -2 }}
-						whileTap={{ scale: 0.97 }}
-						style={{ display: 'inline-flex' }}
+				<Tooltip title="Get the mobile app" placement="bottom">
+					<Button
+						aria-label="Get Mobile App"
+						icon={<Smartphone size={16} />}
+						onClick={() => setMobileAppModalOpen(true)}
+						className="milven-app-button"
 					>
-						<Button
-							size="middle"
-							aria-label="Get Mobile App"
-							icon={<Smartphone size={18} />}
-							onClick={() => setMobileAppModalOpen(true)}
-							className="milven-app-button flex items-center gap-2 rounded-lg font-medium border-0 text-white transition-all font-heading"
-							style={{
-								borderRadius: 8,
-								background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 30%, #6366f1 65%, #8b5cf6 100%)',
-								color: '#fff',
-								boxShadow: '0 4px 14px rgba(16, 37, 64, 0.35), 0 0 0 0 rgba(99, 102, 241, 0.4)'
-							}}
-							onMouseEnter={(e) => {
-								e.currentTarget.style.boxShadow = '0 8px 24px rgba(16, 37, 64, 0.45), 0 0 20px 4px rgba(99, 102, 241, 0.25)';
-							}}
-							onMouseLeave={(e) => {
-								e.currentTarget.style.boxShadow = '0 4px 14px rgba(16, 37, 64, 0.35), 0 0 0 0 rgba(99, 102, 241, 0.4)';
-							}}
-						>
-							<span className="milven-app-label">Get Mobile App</span>
-						</Button>
-					</motion.div>
+						<span className="milven-app-label">Get Mobile App</span>
+					</Button>
 				</Tooltip>
 				<Modal
-					title={<span style={{ fontSize: 18, fontWeight: 600, color: '#102540' }}>Get Mobile App</span>}
+					title="Get the mobile app"
 					open={mobileAppModalOpen}
 					onCancel={() => setMobileAppModalOpen(false)}
 					footer={null}
@@ -316,14 +295,14 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 							target="_blank"
 							rel="noopener noreferrer"
 							onClick={(e) => { e.preventDefault(); window.open('#', '_blank'); }}
-							className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-[#3ddc84] hover:bg-[#f0fdf4] transition-all no-underline text-gray-800"
+							className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-slate-300 hover:bg-slate-50 transition-all no-underline text-gray-800"
 							style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}
 						>
-							<div style={{ width: 48, height: 48, borderRadius: 12, background: 'linear-gradient(135deg, #3ddc84 0%, #2ecc71 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-								<AndroidOutlined style={{ fontSize: 28, color: '#fff' }} />
+							<div style={{ width: 48, height: 48, borderRadius: 12, background: '#f0fdf4', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+								<AndroidOutlined style={{ fontSize: 24, color: '#15803d' }} />
 							</div>
 							<div>
-								<div style={{ fontWeight: 600, fontSize: 16, color: '#102540' }}>Android</div>
+								<div style={{ fontWeight: 600, fontSize: 15, color: '#0f172a' }}>Android</div>
 								<div style={{ fontSize: 13, color: '#6b7280' }}>Download on Google Play</div>
 							</div>
 						</a>
@@ -332,14 +311,14 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 							target="_blank"
 							rel="noopener noreferrer"
 							onClick={(e) => { e.preventDefault(); window.open('#', '_blank'); }}
-							className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-[#555] hover:bg-gray-50 transition-all no-underline text-gray-800"
+							className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-slate-300 hover:bg-slate-50 transition-all no-underline text-gray-800"
 							style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}
 						>
-							<div style={{ width: 48, height: 48, borderRadius: 12, background: 'linear-gradient(135deg, #555 0%, #374151 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-								<AppleOutlined style={{ fontSize: 28, color: '#fff' }} />
+							<div style={{ width: 48, height: 48, borderRadius: 12, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+								<AppleOutlined style={{ fontSize: 24, color: '#0f172a' }} />
 							</div>
 							<div>
-								<div style={{ fontWeight: 600, fontSize: 16, color: '#102540' }}>iOS</div>
+								<div style={{ fontWeight: 600, fontSize: 15, color: '#0f172a' }}>iOS</div>
 								<div style={{ fontSize: 13, color: '#6b7280' }}>Download on the App Store</div>
 							</div>
 						</a>
@@ -358,11 +337,10 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					</button>
 				</Dropdown>
 				{screens.md && user?.role === 'STUDENT' && courseInProgress && !location.pathname.startsWith('/admin') && (
-					<motion.div className="milven-continue-learning" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.98 }}>
+					<motion.div className="milven-continue-learning">
 						<Button
-							size="large"
+							type="primary"
 							icon={<PlayCircleFilled />}
-							style={{ borderColor: '#00a85a', color: '#00a85a' }}
 							onClick={() => navigate(`/student/learn/${courseInProgress.courseId}`)}
 						>
 							Continue Learning
@@ -715,7 +693,7 @@ export default function App() {
 	const isMarketingPage = isPublicPage && (marketingPaths.has(location.pathname) || location.pathname.startsWith('/course/'));
 
 	return (
-		<Layout style={{ minHeight: '100vh' }} className="bg-[#f4f7fb]">
+		<Layout style={{ minHeight: '100vh' }} className="bg-background">
 			{isPublicPage && (
 				<div
 					style={{

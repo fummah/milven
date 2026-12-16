@@ -1034,7 +1034,7 @@ export function StudentExams() {
         width={560}
         className="modern-modal practice-exam-modal"
         okButtonProps={{ 
-          style: { borderRadius: 10, background: 'linear-gradient(135deg, #f97316, #ea580c)', border: 'none' }
+          style: {}
         }}
         cancelButtonProps={{ style: { borderRadius: 10 } }}
       >

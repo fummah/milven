@@ -207,8 +207,8 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
   };
 
   const columns = [
-    { 
-      title: 'Invoice #', 
+    {
+      title: 'Invoice #',
       dataIndex: 'number',
       render: (num) => (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -219,9 +219,9 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
         </div>
       )
     },
-    { 
-      title: 'User', 
-      dataIndex: 'customerEmail', 
+    {
+      title: 'User',
+      dataIndex: 'customerEmail',
       render: v => (
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <UserOutlined style={{ color: '#64748b' }} />
@@ -229,17 +229,17 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
         </span>
       )
     },
-    { 
-      title: 'Total', 
-      dataIndex: 'total', 
+    {
+      title: 'Total',
+      dataIndex: 'total',
       render: v => (
         <Typography.Text strong style={{ color: '#3b82f6' }}>
           {v != null ? `$${(v/100).toFixed(2)}` : '-'}
         </Typography.Text>
       )
     },
-    { 
-      title: 'Amount Due', 
+    {
+      title: 'Amount Due',
       render: (_, r) => {
         const due = getInvoiceAmountDue(r);
         return (
@@ -249,8 +249,8 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
         );
       }
     },
-    { 
-      title: 'Amount Paid', 
+    {
+      title: 'Amount Paid',
       render: (_, r) => {
         const paid = getInvoiceAmountPaid(r);
         return (
@@ -341,11 +341,10 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
             Manage billing invoices and payments
           </Typography.Text>
         </div>
-        <Button 
-          type="primary" 
-          icon={<PlusOutlined />} 
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
           onClick={() => setOpen(true)}
-          style={{ background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', border: 'none', borderRadius: 10, height: 40, fontWeight: 500 }}
         >
           Create Invoice
         </Button>
@@ -445,7 +444,7 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
         onOk={() => form.submit()}
         confirmLoading={creating}
         className="modern-modal"
-        okButtonProps={{ style: { background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', border: 'none', borderRadius: 8 } }}
+
         cancelButtonProps={{ style: { borderRadius: 8 } }}
       >
         <Form form={form} layout="vertical" onFinish={onCreate}>
@@ -471,7 +470,7 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
         onOk={() => editForm.submit()}
         confirmLoading={editLoading}
         className="modern-modal"
-        okButtonProps={{ style: { background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', border: 'none', borderRadius: 8 } }}
+
         cancelButtonProps={{ style: { borderRadius: 8 } }}
       >
         <Form form={editForm} layout="vertical" onFinish={onSaveEdit}>

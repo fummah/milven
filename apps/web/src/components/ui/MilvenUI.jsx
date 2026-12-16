@@ -8,35 +8,35 @@ import { cn } from '@/lib/utils';
 import './milven-ui.css';
 
 export function MilvenPageHeader({ title, subtitle, eyebrow = 'MILVEN ADMINISTRATION', icon, extra }) {
+	// Clean, shadcn-style page header: plain title + description, actions on the right.
+	// `eyebrow` and `icon` are still accepted for compatibility; the eyebrow renders as
+	// a quiet overline instead of a coloured pill.
+	const overline = eyebrow && eyebrow !== 'MILVEN ADMINISTRATION' ? eyebrow : null;
 	return (
-		<Card className="milven-page-header border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+		<div className="milven-page-header">
 			<div className="milven-page-header-main">
 				{icon && <div className="milven-page-header-icon">{icon}</div>}
 				<div className="milven-page-header-copy">
-					{eyebrow && (
-						<Badge className="milven-page-header-eyebrow border-[#e8d8a6] bg-[#fffaf0] text-[#a16207] hover:bg-[#fffaf0] font-heading font-bold tracking-[0.18em]">
-							{eyebrow}
-						</Badge>
-					)}
-					<h1 className="milven-page-header-title font-heading font-extrabold tracking-tight">{title}</h1>
-					{subtitle && <p className="milven-page-header-subtitle text-muted-foreground">{subtitle}</p>}
+					{overline && <div className="milven-page-header-eyebrow">{overline}</div>}
+					<h1 className="milven-page-header-title">{title}</h1>
+					{subtitle && <p className="milven-page-header-subtitle">{subtitle}</p>}
 				</div>
 			</div>
 			{extra && <div className="milven-page-header-extra">{extra}</div>}
-		</Card>
+		</div>
 	);
 }
 
 export function MilvenMetricCard({ title, value, icon, iconBg, loading, trend, suffix }) {
 	return (
-		<Card className="milven-metric-card border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+		<Card className="milven-metric-card">
 			<div className="milven-metric-body">
 				<div className="milven-metric-copy">
 					<span className="milven-metric-label text-muted-foreground">{title}</span>
 					{loading ? (
 						<Skeleton className="mt-2 h-8 w-20" />
 					) : (
-						<strong className="milven-metric-value font-heading font-extrabold">
+						<strong className="milven-metric-value">
 							{value?.toLocaleString?.() ?? value ?? 0}
 							{suffix && <span className="milven-metric-suffix">{suffix}</span>}
 						</strong>
@@ -55,7 +55,7 @@ export function MilvenMetricCard({ title, value, icon, iconBg, loading, trend, s
 
 export function MilvenCard({ className = '', style, styles, children, ...props }) {
 	return (
-		<Card className={cn('milven-card border-border bg-white shadow-milven', className)} style={style} {...props}>
+		<Card className={cn('milven-card', className)} style={style} {...props}>
 			<div style={styles?.body}>{children}</div>
 		</Card>
 	);
@@ -71,7 +71,7 @@ export function MilvenStatusBadge({ tone = 'neutral', children }) {
 
 export function MilvenEmptyState({ title = 'Nothing here yet', description, action }) {
 	return (
-		<Card className="milven-empty-state border-border bg-gradient-to-br from-white to-[#f8fbff] shadow-none">
+		<Card className="milven-empty-state">
 			<div className="milven-empty-mark" aria-hidden="true">M</div>
 			<strong>{title}</strong>
 			{description && <p>{description}</p>}
@@ -83,7 +83,7 @@ export function MilvenEmptyState({ title = 'Nothing here yet', description, acti
 export function MilvenSectionHeader({ title, actions, className = '' }) {
 	return (
 		<div className={cn('milven-section-header', className)}>
-			<div className="milven-section-header-title font-heading font-bold">{title}</div>
+			<div className="milven-section-header-title">{title}</div>
 			{actions ? <div className="milven-section-header-actions">{actions}</div> : null}
 		</div>
 	);
@@ -91,7 +91,7 @@ export function MilvenSectionHeader({ title, actions, className = '' }) {
 
 export function MilvenChartCard({ heading, title, desc, children, loading, className = '', size = 'small', status = 'profit' }) {
 	return (
-		<Card className={cn('milven-chart-card border border-border bg-card shadow-[0_1px_3px_rgba(15,23,42,0.05)]', className)}>
+		<Card className={cn('milven-chart-card', className)}>
 			{heading ? <div className="milven-chart-card-heading">{heading}</div> : null}
 			{loading ? (
 				<Skeleton className="mx-5 mt-4 h-36 w-[calc(100%-2.5rem)]" />
@@ -99,7 +99,7 @@ export function MilvenChartCard({ heading, title, desc, children, loading, class
 				<>
 					{(title !== undefined || desc) && (
 						<div className="milven-chart-card-summary">
-							<div className={status === 'loss' ? 'text-2xl font-bold text-destructive' : 'text-2xl font-bold text-[#102540]'}>{title}</div>
+							<div className={status === 'loss' ? 'text-2xl font-semibold tracking-tight text-destructive' : 'text-2xl font-semibold tracking-tight text-foreground'}>{title}</div>
 							{desc && <div className="text-xs text-muted-foreground">{desc}</div>}
 						</div>
 					)}
@@ -121,7 +121,7 @@ export function MilvenSearchInput({ value, onChange, placeholder = 'Search...', 
 					if (event.key === 'Enter') onPressEnter?.();
 				}}
 				placeholder={placeholder}
-				className="h-10 bg-white pl-9 pr-9"
+				className="h-9 bg-white pl-9 pr-9"
 				{...props}
 			/>
 			{allowClear && value ? (
@@ -148,9 +148,9 @@ export function MilvenSpinner() {
 
 export function MilvenUserCard({ name, description, avatar, action, className = '' }) {
 	return (
-		<Card className={cn('milven-user-card overflow-hidden border-border bg-white shadow-milven', className)}>
+		<Card className={cn('milven-user-card overflow-hidden', className)}>
 			<div className="flex min-w-0">
-				<div className="flex w-20 flex-none items-center justify-center bg-gradient-to-br from-[#102540] to-[#1a3a5c] text-3xl text-[#d4a72c]">
+				<div className="flex w-16 flex-none items-center justify-center border-r border-border bg-muted text-2xl text-foreground">
 					{avatar}
 				</div>
 				<div className="min-w-0 flex-1 p-4">

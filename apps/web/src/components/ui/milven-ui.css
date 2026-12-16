@@ -1,384 +1,255 @@
-.milven-admin-ui {
-	--milven-ui-navy: #102540;
-	--milven-ui-deep: #0b1930;
-	--milven-ui-blue: #2563eb;
-	--milven-ui-gold: #d4a72c;
-	--milven-ui-text: #1e293b;
-	--milven-ui-muted: #64748b;
-	--milven-ui-border: #e2e8f0;
-}
+/* Milven admin UI primitives — flat, shadcn-style. Tokens come from index.css. */
 
 .milven-page-header {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
+	align-items: flex-end;
 	justify-content: space-between;
 	gap: 16px;
 	margin-bottom: 24px;
-	padding: 18px 20px;
-	border: 1px solid var(--milven-ui-border, #e2e8f0);
-	border-radius: 16px;
-	background: hsl(var(--card));
-	box-shadow: 0 1px 3px rgba(16, 36, 62, 0.03);
 }
-
 .milven-page-header-main {
 	display: flex;
 	align-items: center;
 	gap: 14px;
 	min-width: 0;
 }
-
 .milven-page-header-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 44px;
-	height: 44px;
-	flex: 0 0 44px;
-	border-radius: 12px;
-	background: linear-gradient(135deg, #102540, #1e3a5f);
-	color: #d4a72c;
-	font-size: 20px;
+	flex: 0 0 40px;
+	width: 40px;
+	height: 40px;
+	border: 1px solid hsl(var(--border));
+	border-radius: 10px;
+	background: hsl(var(--card));
+	color: hsl(var(--foreground));
+	font-size: 18px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-
-.milven-page-header-copy {
-	min-width: 0;
-}
-
+.milven-page-header-copy { min-width: 0; }
 .milven-page-header-eyebrow {
-	margin-bottom: 3px;
-	color: #b7791f;
-	font-family: var(--font-heading);
-	font-size: 10px;
-	font-weight: 700;
-	letter-spacing: 0.18em;
-	text-transform: uppercase;
+	margin-bottom: 2px;
+	color: hsl(var(--muted-foreground));
+	font-size: 12px;
+	font-weight: 500;
 }
-
 .milven-page-header-title {
 	margin: 0;
-	color: var(--milven-ui-navy, #102540);
-	font-family: var(--font-heading);
-	font-size: clamp(22px, 2.4vw, 28px);
-	font-weight: 800;
+	color: hsl(var(--foreground));
+	font-size: 24px;
+	font-weight: 600;
 	line-height: 1.25;
 	letter-spacing: -0.025em;
 	overflow-wrap: anywhere;
 }
-
 .milven-page-header-subtitle {
 	margin: 4px 0 0;
 	color: hsl(var(--muted-foreground));
-	font-size: 13px;
+	font-size: 14px;
 	line-height: 1.5;
 }
-
 .milven-page-header-extra {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 10px;
+	gap: 8px;
 	margin-left: auto;
 }
 
+/* Metric / KPI card */
 .milven-metric-card {
 	height: 100%;
 	overflow: hidden;
-	border: 1px solid var(--milven-ui-border, #e2e8f0);
-	border-radius: 16px;
+	border: 1px solid hsl(var(--border));
+	border-radius: 12px;
 	background: hsl(var(--card));
-	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-	transition: transform 180ms ease, box-shadow 180ms ease;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-
-.milven-metric-card:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 8px 20px rgba(16, 36, 62, 0.07);
-}
-
 .milven-metric-body {
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
 	gap: 14px;
-	padding: 20px;
+	padding: 18px 20px;
 }
-
 .milven-metric-copy {
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
 }
-
 .milven-metric-label {
 	color: hsl(var(--muted-foreground));
-	font-size: 12px;
-	font-weight: 600;
+	font-size: 13px;
+	font-weight: 500;
 	line-height: 1.35;
 }
-
 .milven-metric-value {
-	margin-top: 4px;
-	color: var(--milven-ui-navy, #102540);
-	font-size: 28px;
-	font-weight: 800;
+	margin-top: 6px;
+	color: hsl(var(--foreground));
+	font-size: 26px;
+	font-weight: 600;
 	line-height: 1.15;
+	letter-spacing: -0.02em;
 	font-variant-numeric: tabular-nums;
 }
-
 .milven-metric-suffix {
 	margin-left: 3px;
 	color: hsl(var(--muted-foreground));
 	font-size: 14px;
-	font-weight: 600;
+	font-weight: 500;
 }
-
 .milven-metric-trend {
-	margin-top: 5px;
-	color: #059669;
-	font-size: 11.5px;
-	font-weight: 600;
+	margin-top: 6px;
+	color: #15803d;
+	font-size: 12px;
+	font-weight: 500;
 }
-
+/* icon: neutral chip regardless of the colour passed in */
 .milven-metric-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 46px;
-	height: 46px;
-	flex: 0 0 46px;
-	border-radius: 13px;
+	flex: 0 0 32px;
+	width: 32px;
+	height: 32px;
+	border: 1px solid hsl(var(--border));
+	border-radius: 8px;
+	background: hsl(var(--background)) !important;
+	color: hsl(var(--muted-foreground));
+	font-size: 15px;
 }
+.milven-metric-icon > * { color: hsl(var(--muted-foreground)) !important; }
 
+/* Generic card */
 .milven-card {
-	border: 1px solid var(--milven-ui-border, #e2e8f0);
-	border-radius: 16px;
-	background: #fff;
-	box-shadow: 0 1px 4px rgba(16, 36, 62, 0.03);
+	border: 1px solid hsl(var(--border));
+	border-radius: 12px;
+	background: hsl(var(--card));
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
+.milven-card .ant-card-head { border-bottom-color: hsl(var(--border)); }
 
-.milven-card .ant-card-head {
-	border-bottom-color: #eef2f7;
-}
-
+/* Status badge */
 .milven-status-badge {
 	display: inline-flex;
 	align-items: center;
-	padding: 2px 8px;
+	gap: 6px;
+	padding: 1px 8px;
 	border-radius: 999px;
-	font-size: 11px;
-	font-weight: 700;
+	font-size: 12px;
+	font-weight: 500;
 	line-height: 1.6;
 }
+.milven-status-success { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+.milven-status-warning { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+.milven-status-danger  { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+.milven-status-info    { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+.milven-status-neutral { border-color: hsl(var(--border)); background: hsl(var(--muted)); color: #475569; }
 
-.milven-status-success { background: #ecfdf5; color: #047857; }
-.milven-status-warning { background: #fffbeb; color: #b45309; }
-.milven-status-danger { background: #fef2f2; color: #b91c1c; }
-.milven-status-info { background: #eff6ff; color: #1d4ed8; }
-.milven-status-neutral { background: #f1f5f9; color: #475569; }
-
+/* Empty state */
 .milven-empty-state {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
 	min-height: 220px;
-	padding: 28px;
-	border: 1px solid var(--milven-ui-border, #e2e8f0);
-	border-radius: 16px;
-	background: linear-gradient(135deg, #ffffff, #f8fbff);
+	padding: 32px;
+	border: 1px dashed #cbd5e1;
+	border-radius: 12px;
+	background: hsl(var(--card));
+	box-shadow: none;
 	text-align: center;
 }
-
 .milven-empty-mark {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 46px;
-	height: 46px;
+	width: 40px;
+	height: 40px;
 	margin-bottom: 12px;
-	border: 1px solid #e8d8a6;
-	border-radius: 12px;
-	background: #fffaf0;
-	color: #a16207;
-	font-family: var(--font-sans);
-	font-size: 20px;
-	font-weight: 700;
+	border: 1px solid hsl(var(--border));
+	border-radius: 10px;
+	background: hsl(var(--background));
+	color: hsl(var(--muted-foreground));
+	font-size: 16px;
+	font-weight: 600;
 }
-
 .milven-empty-state strong {
-	color: var(--milven-ui-navy, #102540);
+	color: hsl(var(--foreground));
 	font-size: 15px;
+	font-weight: 600;
 }
-
 .milven-empty-state p {
 	max-width: 480px;
-	margin: 5px 0 14px;
-	color: var(--milven-ui-muted, #64748b);
-	font-size: 13px;
+	margin: 4px 0 16px;
+	color: hsl(var(--muted-foreground));
+	font-size: 14px;
 	line-height: 1.55;
 }
 
-.milven-admin-ui .page-header {
-	align-items: center;
-	padding: 14px 0 18px;
-	border-bottom-color: var(--milven-ui-border, #e2e8f0);
-}
-
-.milven-admin-ui .page-header-title {
-	color: var(--milven-ui-navy, #102540) !important;
-}
-
-.milven-admin-ui .modern-card,
-.milven-admin-ui .stat-card {
-	border-radius: 16px !important;
-	border-color: var(--milven-ui-border, #e2e8f0) !important;
-	box-shadow: 0 4px 18px rgba(16, 36, 62, 0.05) !important;
-}
-
-.milven-admin-ui .modern-card .ant-card-head {
-	min-height: 54px;
-	padding: 0 20px;
-}
-
-.milven-admin-ui .modern-table .ant-table-thead > tr > th {
-	background: #f4f7fb !important;
-	border-bottom: 1px solid var(--milven-ui-border, #e2e8f0) !important;
-	color: #475569;
-}
-
-.milven-admin-ui .modern-table .ant-table-tbody > tr > td {
-	border-bottom-color: #eef2f7;
-}
-
-.milven-admin-ui .modern-table .ant-table-tbody > tr:hover > td {
-	background: #f8fbff !important;
-}
-
-.milven-admin-ui .action-btn {
-	border: 1px solid rgba(148, 163, 184, 0.18);
-	box-shadow: 0 1px 3px rgba(16, 36, 62, 0.04);
-}
-
-.milven-admin-ui .action-btn:focus-visible {
-	outline: 2px solid #93c5fd;
-	outline-offset: 2px;
-}
-
-.milven-admin-ui .ant-input,
-.milven-admin-ui .ant-input-affix-wrapper,
-.milven-admin-ui .ant-select-selector,
-.milven-admin-ui .ant-picker {
-	border-radius: 9px !important;
-}
-
-.milven-admin-ui .ant-btn {
-	border-radius: 9px;
-}
-
-.milven-admin-ui .ant-pagination .ant-pagination-item {
-	border-radius: 8px;
-}
-
-.milven-admin-ui .ant-empty {
-	padding: 18px 0;
-}
-
-.milven-admin-ui .ant-empty-description {
-	color: var(--milven-ui-muted, #64748b);
-}
-
-@media (max-width: 767px) {
-	.milven-page-header {
-		padding: 15px;
-	}
-
-	.milven-page-header-extra {
-		width: 100%;
-		margin-left: 0;
-	}
-
-	.milven-page-header-extra > * {
-		flex: 1;
-	}
-
-	.milven-metric-body {
-		padding: 16px;
-	}
-}
-
+/* Section header: simple title row */
 .milven-section-header {
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	margin: 2px 0 14px;
-	padding-bottom: 10px;
-	border-bottom: 1px solid #DCE3EC;
+	margin: 8px 0 12px;
 }
-
-.milven-section-header::before {
-	content: '';
-	width: 34px;
-	height: 3px;
-	border-radius: 999px;
-	background: #d4a72c;
-}
-
 .milven-section-header-title {
-	color: #102540;
-	font-size: 14px;
-	font-weight: 700;
-	letter-spacing: 0.01em;
+	color: hsl(var(--foreground));
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
 }
+.milven-section-header-actions { margin-left: auto; }
 
-.milven-section-header-actions {
-	margin-left: auto;
-}
-
+/* Chart card */
 .milven-chart-card {
 	height: 100%;
 	overflow: hidden;
-	border-radius: 16px;
+	border: 1px solid hsl(var(--border));
+	border-radius: 12px;
+	background: hsl(var(--card));
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-
 .milven-chart-card-heading {
 	display: flex;
 	align-items: center;
-	gap: 12px;
-	padding: 16px 20px 0;
+	gap: 10px;
+	padding: 18px 20px 0;
+	color: hsl(var(--foreground));
+	font-size: 14px;
+	font-weight: 600;
 }
-
-.milven-chart-card-summary {
-	padding: 10px 20px 0;
+.milven-chart-card-heading .icon-badge,
+.milven-chart-card-heading .icon-badge-sm {
+	width: 28px;
+	height: 28px;
+	border: 1px solid hsl(var(--border));
+	background: hsl(var(--background));
+	color: hsl(var(--muted-foreground));
+	font-size: 14px;
 }
-
-.milven-search-input input {
-	border-radius: 10px;
-	box-shadow: 0 2px 8px rgba(16, 36, 62, 0.04);
-}
+.milven-chart-card-summary { padding: 8px 20px 0; }
 
 .milven-spinner {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	min-height: 48px;
 	width: 100%;
+	min-height: 48px;
 }
 
-.milven-user-card .milven-user-card-avatar {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 80px;
-	flex: 0 0 80px;
-	background: linear-gradient(135deg, #102540, #1a3a5c);
-	color: #d4a72c;
-	font-size: 30px;
+.milven-user-card {
+	border: 1px solid hsl(var(--border));
+	border-radius: 12px;
+	background: hsl(var(--card));
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-.milven-user-card .milven-user-card-body {
-	min-width: 0;
-	flex: 1;
-	padding: 16px;
+@media (max-width: 767px) {
+	.milven-page-header-extra { width: 100%; margin-left: 0; }
+	.milven-page-header-extra > * { flex: 1; }
+	.milven-metric-body { padding: 16px; }
 }

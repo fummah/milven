@@ -174,7 +174,6 @@ export function AdminProducts() {
           type="primary" 
           icon={<PlusOutlined />} 
           onClick={() => { setEditing(null); form.resetFields(); form.setFieldsValue({ interval: 'ONE_TIME', active: true }); setOpen(true); }}
-          style={{ background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)', border: 'none', borderRadius: 10, height: 40, fontWeight: 500 }}
         >
           New Product
         </Button>
@@ -233,7 +232,6 @@ export function AdminProducts() {
             type="primary" 
             loading={submitting} 
             onClick={() => form.submit()}
-            style={{ background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)', border: 'none', borderRadius: 8 }}
           >
             {editing ? 'Save Changes' : 'Create Product'}
           </Button>
@@ -320,7 +318,6 @@ export function AdminProducts() {
               }); 
               setOpen(true); 
             }}
-            style={{ background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', border: 'none', borderRadius: 8 }}
           >
             Edit
           </Button>

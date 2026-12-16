@@ -78,7 +78,7 @@ test('student dashboard, courses and navigation reduce spacing without scaling o
 	assert.match(courses, /className="student-courses-page"/);
 	assert.match(layout, /padding: isMobile \? 12 : 18/);
 	assert.match(indexCss, /\.student-portal-content\s*\{[^}]*padding:\s*12px !important;/s);
-	assert.match(indexCss, /\.student-sider \.ant-menu-item,[\s\S]*min-height:\s*40px !important;/);
+	assert.match(read('../src/lib/theme.js'), /itemHeight: 36/);
 });
 
 test('student portal surfaces use compact structural overrides rather than global font scaling', () => {

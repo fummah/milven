@@ -309,7 +309,7 @@ export function AdminQuestions() {
 	}, [topics, courseId, filterVolumeId]);
 
 	const filteredTopicOptions = useMemo(() => {
-		let filtered = courseId 
+		let filtered = courseId
 			? topics.filter(t => t.courseId === courseId)
 			: topics;
 		if (filterVolumeId) {
@@ -1219,21 +1219,21 @@ export function AdminQuestions() {
 					</Typography.Text>
 				</div>
 				<Space wrap size={10}>
-					<Button 
-						icon={<DownloadOutlined />} 
+					<Button
+						icon={<DownloadOutlined />}
 						onClick={downloadTemplate}
 						style={{ borderRadius: 10 }}
 					>
 						Excel Template
 					</Button>
-					<Button 
-						icon={<UploadOutlined />} 
+					<Button
+						icon={<UploadOutlined />}
 						onClick={() => { setBulkOpen(true); setBulkResult(null); bulkForm.resetFields(); }}
 						style={{ borderRadius: 10 }}
 					>
 						Bulk Upload
 					</Button>
-					<Button 
+					<Button
 						icon={<RobotOutlined />}
 						onClick={() => {
 							setAiGenerateModalOpen(true);
@@ -1244,20 +1244,20 @@ export function AdminQuestions() {
 							aiForm.setFieldsValue({ questionType: 'MCQ', difficulties: ['MEDIUM'], count: 3, volumeId: undefined, aiModuleId: undefined, topicIds: undefined });
 							fetchAiConfig();
 						}}
-						style={{ borderRadius: 10, borderColor: '#8b5cf6', color: '#8b5cf6' }}
+
 					>
 						Generate with AI
 					</Button>
-					<Button 
-						type="primary" 
-						icon={<PlusOutlined />} 
+					<Button
+						type="primary"
+						icon={<PlusOutlined />}
 						onClick={() => {
 							setDrawerOpen(true);
 							form.resetFields();
 							setShowOptionalFields(false);
 							form.setFieldsValue({ type: 'MCQ', difficulty: 'MEDIUM', marks: 1, options: [{ text: '', isCorrect: false }] });
 						}}
-						style={{ background: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)', border: 'none', borderRadius: 10, height: 40, fontWeight: 500 }}
+
 					>
 						Add Question
 					</Button>
@@ -1266,8 +1266,8 @@ export function AdminQuestions() {
 
 			{/* Filter Toggle Button */}
 			<div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-				<Button 
-					icon={<FilterOutlined />} 
+				<Button
+					icon={<FilterOutlined />}
 					onClick={() => setFiltersVisible(!filtersVisible)}
 					type={hasActiveFilters ? 'primary' : 'default'}
 					style={{ borderRadius: 10 }}
@@ -1276,8 +1276,8 @@ export function AdminQuestions() {
 					{hasActiveFilters && !filtersVisible && ' (Active)'}
 				</Button>
 				{hasActiveFilters && !filtersVisible && (
-					<Button 
-						size="small" 
+					<Button
+						size="small"
 						onClick={() => {
 							setCourseId('');
 							setTopicId('');
@@ -1405,14 +1405,14 @@ export function AdminQuestions() {
 								onChange={(e) => setWording(e.target.value)}
 							/>
 						</Form.Item>
-						<Button 
-							type="primary" 
+						<Button
+							type="primary"
 							onClick={() => setApplyFilters(true)}
 							style={{ borderRadius: 10, background: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)', border: 'none' }}
 						>
 							Apply Filters
 						</Button>
-						<Button 
+						<Button
 							onClick={() => {
 								setCourseId('');
 								setFilterVolumeId('');
@@ -2565,11 +2565,10 @@ export function AdminQuestions() {
 						>
 							Cancel
 						</Button>
-						<Button 
-							type="primary" 
-							loading={submitting} 
+						<Button
+							type="primary"
+							loading={submitting}
 							htmlType="submit"
-							style={{ background: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)', border: 'none', borderRadius: 8 }}
 						>
 							Create Question
 						</Button>

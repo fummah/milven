@@ -100,7 +100,8 @@ test('Milven branding and existing specialist integrations are preserved', () =>
 	assert.match(dashboard, /#0f172a|#102540/);
 	assert.match(statCard, /#102540/);
 	assert.match(theme, /--brand: #102540/);
-	assert.match(theme, /--accent: 43\.9 66\.1% 50\.2%/);
+	assert.match(theme, /--brand-gold: #c8961e/);
+	assert.match(theme, /--primary: 214 60% 16%/);
 	assert.match(theme, /Inter Variable/);
 	assert.match(theme, /Source Serif 4 Variable/);
 	const pkg = JSON.parse(read('package.json'));

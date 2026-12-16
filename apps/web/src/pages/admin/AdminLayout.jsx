@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Layout, Menu, Avatar, Typography, Grid, Drawer, Button, Breadcrumb } from 'antd';
+import { Layout, Menu, Grid, Drawer, Button, Breadcrumb } from 'antd';
 import {
   DashboardOutlined,
   UserOutlined,
@@ -25,46 +25,9 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 
 const { Sider, Content } = Layout;
 
-const modernBadge = (iconNode, gradient) => (
-  <span
-    className="menu-icon-badge"
-    style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: 32,
-      height: 32,
-      borderRadius: 10,
-      background: gradient,
-      color: '#fff',
-      fontSize: 15,
-      boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
-    }}
-  >
-    {React.isValidElement(iconNode) ? React.cloneElement(iconNode, { style: { ...iconNode.props?.style, color: '#fff' } }) : iconNode}
-  </span>
-);
-
-const subMenuBadge = (iconNode, color = '#102540') => (
-  <span
-    className="menu-icon-badge sub-menu-icon-badge"
-    style={{
-      display: 'inline-flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      width: 32,
-      height: 32,
-      borderRadius: 10,
-      background: '#fff',
-      border: `1.5px solid ${color}`,
-      color: color,
-      fontSize: 15,
-      boxShadow: '0 1px 4px rgba(16,37,64,0.08)'
-    }}
-  >
-    {React.isValidElement(iconNode) ? React.cloneElement(iconNode, { style: { ...iconNode.props?.style, color } }) : iconNode}
-  </span>
-);
+// Sidebar icons: monochrome, inherit the menu colour (shadcn sidebar style).
+const modernBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
+const subMenuBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
 
 const menuItems = [
   { key: 'dashboard', icon: modernBadge(<DashboardOutlined />, 'linear-gradient(135deg, #3b82f6, #1d4ed8)'), label: <Link to="/admin">Dashboard</Link> },
@@ -247,9 +210,9 @@ export default function AdminLayout() {
     if (isMobile) setMobileOpen(false);
   }, [isMobile, location.pathname]);
 
-  const siderWidth = (isMobile ? 0 : (collapsed ? 80 : 280));
+  const siderWidth = (isMobile ? 0 : (collapsed ? 72 : 256));
   const HEADER_OFFSET = 64;
-  const SIDER_TOP_GAP = 12;
+  const SIDER_TOP_GAP = 0;
 
   // Breadcrumb derived from the active menu key (e.g. Learning > Milven Formula Book).
   const breadcrumbItems = (() => {
@@ -257,19 +220,12 @@ export default function AdminLayout() {
     if (!raw) return null;
     const labels = raw.filter((l, i) => i === 0 || l !== raw[i - 1]); // collapse duplicates
     return labels.map((title, i) => ({
-      title: i === labels.length - 1 ? <span style={{ color: '#64748b' }}>{title}</span> : title
+      title
     }));
   })();
   
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <style>{`
-        .sub-menu-icon-badge .anticon,
-        .sub-menu-icon-badge svg {
-          color: inherit !important;
-          fill: currentColor !important;
-        }
-      `}</style>
       {!isMobile && (
         <Sider
           collapsible
@@ -280,8 +236,8 @@ export default function AdminLayout() {
           }}
           trigger={null}
           theme="light"
-          width={280}
-          collapsedWidth={80}
+          width={256}
+          collapsedWidth={72}
           style={{
             position: 'fixed',
             left: 0,
@@ -290,65 +246,42 @@ export default function AdminLayout() {
             height: `calc(100vh - ${HEADER_OFFSET + SIDER_TOP_GAP}px)`,
             overflow: 'auto',
             zIndex: 999,
-            background: '#FFFFFF',
-            borderRight: '1px solid #E2E8F0',
-            boxShadow: '4px 0 24px rgba(0,0,0,0.03)'
           }}
-          className="admin-sider modern-sider bg-white border-r border-border"
+          className="admin-sider"
         >
-          {/* Sidebar Header */}
-          <div style={{
-            padding: '20px 16px',
-            borderBottom: '1px solid #f1f5f9',
-            background: 'linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%)',
-            margin: collapsed ? 8 : 12,
-            borderRadius: 16,
-            marginBottom: 16
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <Avatar 
-                size={collapsed ? 40 : 44} 
-                style={{ 
-                  background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)',
-                  flexShrink: 0
-                }} 
-                icon={<UserOutlined />} 
+          {/* Sidebar header */}
+          <div className="sider-brand">
+            <span className="sider-brand-mark"><DashboardOutlined /></span>
+            {!collapsed && (
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <span className="sider-brand-title">Milven Admin</span>
+                <span className="sider-brand-sub">Control panel</span>
+              </div>
+            )}
+            {!collapsed && (
+              <Button
+                type="text"
+                size="small"
+                aria-label="Collapse sidebar"
+                className="sider-collapse-btn"
+                icon={<MenuFoldOutlined />}
+                onClick={() => setCollapsed(true)}
               />
-              {!collapsed && (
-                <div style={{ overflow: 'hidden' }}>
-                  <Typography.Text strong className="font-heading" style={{ color: '#ffffff', fontSize: 15, display: 'block' }}>
-                    MILVEN Admin
-                  </Typography.Text>
-                  <Typography.Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>
-                    Control Panel
-                  </Typography.Text>
-                </div>
-              )}
+            )}
+          </div>
+          {collapsed && (
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 4 }}>
+              <Button
+                type="text"
+                size="small"
+                aria-label="Expand sidebar"
+                className="sider-collapse-btn"
+                icon={<MenuUnfoldOutlined />}
+                onClick={() => setCollapsed(false)}
+              />
             </div>
-          </div>
-
-          {/* Collapse Toggle Button */}
-          <div style={{ padding: '0 12px', marginBottom: 12 }}>
-            <Button 
-              type="text" 
-              onClick={() => setCollapsed(!collapsed)}
-              style={{
-                width: '100%',
-                height: 40,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: collapsed ? 'center' : 'flex-start',
-                gap: 10,
-                borderRadius: 10,
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
-                color: '#64748b',
-                fontWeight: 500
-              }}
-            >
-              {collapsed ? <MenuUnfoldOutlined /> : <><MenuFoldOutlined /> <span>Collapse Menu</span></>}
-            </Button>
-          </div>
+          )}
+          <div className="sider-section-label" style={{ display: collapsed ? 'none' : 'block' }}>Platform</div>
 
           <Menu
             mode="inline"
@@ -360,30 +293,25 @@ export default function AdminLayout() {
             onOpenChange={(keys) => {
               if (!collapsed) setOpenKeys(keys);
             }}
-            style={{ 
-              borderRight: 0,
-              padding: '0 8px',
-              background: 'transparent'
-            }}
+            style={{ borderRight: 0, background: 'transparent', paddingBottom: 16 }}
           />
         </Sider>
       )}
       <Layout style={{ marginLeft: siderWidth, minHeight: '100vh', transition: 'margin-left 0.2s ease' }}>
-        <Content className="milven-admin-ui" style={{ padding: isMobile ? 12 : 24 }}>
+        <Content className="milven-admin-ui" style={{ padding: isMobile ? 4 : '0 32px 32px', maxWidth: 1440, width: '100%', margin: '0 auto' }}>
           {isMobile && (
             <div style={{ marginBottom: 12 }}>
               <Button 
                 onClick={() => setMobileOpen(true)}
                 icon={<MenuUnfoldOutlined />}
-                style={{ borderRadius: 10 }}
               >
                 Menu
               </Button>
               <Drawer
                 title={
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <Avatar style={{ background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)' }} icon={<UserOutlined />} />
-                    <span>Admin Menu</span>
+                    <span className="sider-brand-mark"><DashboardOutlined /></span>
+                    <span>Milven Admin</span>
                   </div>
                 }
                 placement="left"
@@ -403,7 +331,7 @@ export default function AdminLayout() {
             </div>
           )}
           {!isPreview && breadcrumbItems && (
-            <Breadcrumb style={{ marginBottom: 12 }} items={breadcrumbItems} />
+            <Breadcrumb style={{ marginBottom: 16 }} items={breadcrumbItems} />
           )}
           <Outlet />
         </Content>

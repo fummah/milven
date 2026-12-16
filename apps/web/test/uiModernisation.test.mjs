@@ -68,8 +68,11 @@ test('Milven colours remain mapped to the shadcn theme tokens', () => {
 	const css = read('src/index.css');
 	const tailwind = read('tailwind.config.cjs');
 	assert.match(css, /--brand: #102540/);
-	assert.match(css, /--primary: 213\.8 60% 15\.7%/);
-	assert.match(css, /--accent: 43\.9 66\.1% 50\.2%/);
+	assert.match(css, /--primary: 214 60% 16%/);
+	// shadcn convention: --accent is the neutral hover surface; gold lives in --brand-gold
+	assert.match(css, /--accent: 210 40% 96%/);
+	assert.match(css, /--brand-gold: #c8961e/);
+	assert.match(read('src/lib/theme.js'), /navy: '#102540'/);
 	assert.match(tailwind, /hsl\(var\(--primary\)\)/);
 	assert.match(tailwind, /hsl\(var\(--accent\)\)/);
 	assert.match(tailwind, /tailwindcss-animate/);
@@ -94,10 +97,11 @@ test('Wieldy code and demo dependencies are removed', () => {
 
 test('admin tables, cards, forms and empty states receive consistent presentation styling', () => {
 	const css = read('src/components/ui/milven-ui.css');
-	assert.match(css, /\.milven-admin-ui \.modern-card/);
-	assert.match(css, /\.milven-admin-ui \.modern-table/);
-	assert.match(css, /\.milven-admin-ui \.action-btn:focus-visible/);
-	assert.match(css, /\.milven-admin-ui \.ant-input/);
+	const ds = read('src/styles/design-system.css');
+	assert.match(ds, /\.modern-card/);
+	assert.match(ds, /\.modern-table \.ant-table/);
+	assert.match(ds, /\.action-btn:hover/);
+	assert.match(ds, /:focus-visible/);
 	assert.match(css, /\.milven-empty-state/);
 	assert.match(css, /\.milven-section-header/);
 	assert.match(css, /\.milven-chart-card/);

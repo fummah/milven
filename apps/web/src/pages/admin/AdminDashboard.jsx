@@ -25,52 +25,14 @@ function formatMonthLabel(key) {
   return `${MONTH_NAMES[(m || 1) - 1]} ${y}`;
 }
 
-const QuickActionCard = ({ to, icon, title, subtitle, gradient }) => (
-  <Link to={to} style={{ textDecoration: 'none' }}>
-    <div 
-      style={{ 
-        background: gradient,
-        borderRadius: 16,
-        padding: '20px 24px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        transition: 'all 0.3s ease',
-        cursor: 'pointer'
-      }}
-      className="quick-action-card"
-      onMouseEnter={e => {
-        e.currentTarget.style.transform = 'translateY(-4px)';
-        e.currentTarget.style.boxShadow = '0 12px 24px rgba(0,0,0,0.15)';
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.boxShadow = 'none';
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-        <div style={{ 
-          width: 48, 
-          height: 48, 
-          borderRadius: 12, 
-          background: 'rgba(255,255,255,0.2)', 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'center' 
-        }}>
-          {React.cloneElement(icon, { style: { fontSize: 24, color: '#fff' } })}
-        </div>
-        <div>
-          <Typography.Text className="font-heading font-bold" style={{ color: '#fff', fontSize: 16, fontWeight: 700, display: 'block' }}>
-            {title}
-          </Typography.Text>
-          <Typography.Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13 }}>
-            {subtitle}
-          </Typography.Text>
-        </div>
-      </div>
-      <ArrowRightOutlined style={{ color: '#fff', fontSize: 18 }} />
-    </div>
+const QuickActionCard = ({ to, icon, title, subtitle }) => (
+  <Link to={to} className="quick-action-card group">
+    <span className="quick-action-icon">{icon}</span>
+    <span className="quick-action-copy">
+      <span className="quick-action-title">{title}</span>
+      <span className="quick-action-sub">{subtitle}</span>
+    </span>
+    <ArrowRightOutlined className="quick-action-arrow" />
   </Link>
 );
 
@@ -186,7 +148,7 @@ export function AdminDashboard() {
           <QuickActionCard 
             to="/admin/questions"
             icon={<FileTextOutlined />}
-            title="Questions link"
+            title="Question bank"
             subtitle="Create and manage question bank"
             gradient="linear-gradient(135deg, #0891b2 0%, #0e7490 100%)"
           />
