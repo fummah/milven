@@ -3,6 +3,7 @@ import { Table, Typography, Input, Space, Button, Modal, Form, Select, message, 
 import { countriesOptions } from '../../constants/countries';
 import { PlusOutlined, EyeOutlined, EditOutlined, DeleteOutlined, FilterOutlined, TeamOutlined, UserAddOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDate } from '../../lib/dateFormat';
 import { useEffect as useReactEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MilvenCard, MilvenEmptyState, MilvenPageHeader, MilvenSearchInput, MilvenSpinner, MilvenStatusBadge } from '../../components/ui/MilvenUI.jsx';
@@ -150,7 +151,7 @@ export function AdminStudents() {
       <MilvenStatusBadge tone={v ? 'success' : 'neutral'}>{v ? 'Verified' : 'Unverified'}</MilvenStatusBadge>
     )},
     { title: 'Joined', dataIndex: 'createdAt', render: (v) => (
-      v ? <Typography.Text type="secondary" style={{ fontSize: 13 }}>{new Date(v).toLocaleDateString()}</Typography.Text> : '—'
+      v ? <Typography.Text type="secondary" style={{ fontSize: 13 }}>{formatDate(v)}</Typography.Text> : '—'
     )},
     {
       title: 'Actions',

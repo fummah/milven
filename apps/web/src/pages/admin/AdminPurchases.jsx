@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Table, Space, Typography, Select, Button, message, Modal, Form, Grid } from 'antd';
+import { Card, Table, Space, Typography, Select, Button, message, Modal, Form, Grid, DatePicker } from 'antd';
 import { ReloadOutlined, PlusOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { DAYJS_DATE_FORMAT, formatDateTime } from '../../lib/dateFormat';
 
 export function AdminPurchases() {
   const screens = Grid.useBreakpoint();
@@ -118,7 +119,7 @@ export function AdminPurchases() {
     { title: 'Amount', render: (_, r) => r.amount_total ? `$${(r.amount_total/100).toFixed(2)}` : '-' },
     { title: 'Currency', dataIndex: 'currency' },
     { title: 'Status', dataIndex: 'payment_status' },
-    { title: 'Created', render: (_, r) => r.created ? new Date(r.created * 1000).toLocaleString() : '-' },
+    { title: 'Created', render: (_, r) => r.created ? formatDateTime(r.created * 1000) : '-' },
     { title: 'Actions', render: (_, r) => (
       <Space>
         <Button size="small" onClick={() => r.url ? window.open(r.url, '_blank', 'noopener') : message.info('No link available')}>View</Button>
@@ -173,16 +174,7 @@ export function AdminPurchases() {
             <Typography.Text>{editing?.productName || '-'}</Typography.Text>
           </Form.Item>
           <Form.Item name="dueDate" label="Due Date (invoices only)">
-            {/* We avoid importing DatePicker to keep deps minimal; accept ISO date via input for now */}
-            <input type="date" onChange={(e) => {
-              const v = e.target.value;
-              if (v) {
-                const dt = new Date(v + 'T00:00:00');
-                form.setFieldsValue({ dueDate: dt });
-              } else {
-                form.setFieldsValue({ dueDate: null });
-              }
-            }} />
+            <DatePicker format={DAYJS_DATE_FORMAT} style={{ width: '100%' }} />
           </Form.Item>
           {!String(editing?.id || '').startsWith('in_') && (
             <Typography.Paragraph type="secondary">

@@ -4,6 +4,8 @@ import { SolutionOutlined, PlayCircleOutlined, RightOutlined, TrophyOutlined, Cl
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
+import { formatDate, formatDateTime } from '../../lib/dateFormat';
+import { getAssignedByLabel } from '../../lib/examAssignment';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
 import { Button as UiButton } from '../../components/ui/button';
@@ -19,12 +21,6 @@ const STATUS_CONFIG = {
   COMPLETED: { label: 'Completed', color: '#16a34a', bg: '#f0fdf4', icon: <CheckCircleOutlined /> },
   CANCELLED: { label: 'Cancelled', color: '#dc2626', bg: '#fef2f2', icon: <StopOutlined /> },
 };
-
-function getScheduledByName(mock) {
-  const person = mock?.scheduledBy;
-  if (!person) return null;
-  return [person.firstName, person.lastName].filter(Boolean).join(' ').trim() || person.email || null;
-}
 
 function requestScheduledMocks() {
   return api.get('/api/exams/mock/me/scheduled');
@@ -223,8 +219,8 @@ export default function StudentMilvenMocks() {
                         <div>
                           <Typography.Text strong className="text-sm block truncate">{mock.title || mock.course?.name || 'Milven Mock Exam'}</Typography.Text>
                           <Typography.Text className="text-xs text-slate-500">
-                            {mock.course?.level} · Assigned {new Date(mock.createdAt).toLocaleDateString()}
-                            {getScheduledByName(mock) ? ` by ${getScheduledByName(mock)}` : ''}
+                            {mock.course?.level} · Assigned {formatDate(mock.createdAt)}
+                            {getAssignedByLabel(mock) ? ` by ${getAssignedByLabel(mock)}` : ''}
                           </Typography.Text>
                         </div>
                       </div>
@@ -271,9 +267,9 @@ export default function StudentMilvenMocks() {
                         const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
                         const notYet = from && now < from;
                         const expired = until && now > until;
-                        if (notYet) return <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">Available from <strong>{from.toLocaleString()}</strong></div>;
-                        if (expired) return <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">This exam expired on <strong>{until.toLocaleString()}</strong></div>;
-                        if (until) return <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700">Available until <strong>{until.toLocaleString()}</strong></div>;
+                        if (notYet) return <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">Available from <strong>{formatDateTime(mock.availableFrom)}</strong></div>;
+                        if (expired) return <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">This exam expired on <strong>{formatDateTime(mock.availableUntil)}</strong></div>;
+                        if (until) return <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700">Available until <strong>{formatDateTime(mock.availableUntil)}</strong></div>;
                         return null;
                       })()}
 

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Card, Form, Select, Button, Upload, Table, Tag, Typography, message, Popconfirm, Space, Empty } from 'antd';
 import { UploadOutlined, DeleteOutlined, FileTextOutlined, CheckCircleOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDate } from '../../lib/dateFormat';
 
 export default function AdminDocuments() {
 	const [courses, setCourses] = useState([]);
@@ -161,7 +162,7 @@ export default function AdminDocuments() {
 			title: 'Uploaded',
 			dataIndex: 'createdAt',
 			width: 120,
-			render: (v) => v ? new Date(v).toLocaleDateString() : '—'
+			render: (v) => formatDate(v)
 		},
 		{
 			title: 'Actions',

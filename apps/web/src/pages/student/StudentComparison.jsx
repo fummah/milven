@@ -9,6 +9,7 @@ import {
   RightOutlined, StarOutlined
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDate } from '../../lib/dateFormat';
 import { useNavigate } from 'react-router-dom';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, ChartTooltip, Legend, Filler);
@@ -153,7 +154,7 @@ export default function StudentComparison() {
             <Tag color={NAVY} style={{ padding: '4px 16px', fontSize: 13, fontWeight: 600, borderRadius: 20 }}>{levelLabel}</Tag>
             {analytics?.lastAttemptDate && (
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                Data as of: {new Date(analytics.lastAttemptDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                Data as of: {formatDate(analytics.lastAttemptDate)}
               </Typography.Text>
             )}
           </div>
@@ -332,8 +333,7 @@ export default function StudentComparison() {
                         labels: analytics.weeklyProgress?.length > 0
                           ? analytics.weeklyProgress.map(w => {
                               if (w.weekDate) {
-                                const d = new Date(w.weekDate);
-                                return d.toLocaleDateString('en', { month: 'short', day: 'numeric' });
+                                return formatDate(w.weekDate);
                               }
                               return w.week;
                             })

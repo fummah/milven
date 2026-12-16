@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Drawer, Card, Typography, Space, Button, Tag, InputNumber, message, Modal } from 'antd';
 import { BulbOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
 import { api } from '../lib/api';
+import { formatDateTime } from '../lib/dateFormat';
 import { formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
 
 function getCandidateLabel(user) {
@@ -113,7 +113,7 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
             </Typography.Text>
             {attempt.submittedAt && (
               <Typography.Text className="!text-slate-400 text-sm">
-                Submitted {dayjs(attempt.submittedAt).format('YYYY-MM-DD HH:mm')}
+                Submitted {formatDateTime(attempt.submittedAt)}
               </Typography.Text>
             )}
           </div>

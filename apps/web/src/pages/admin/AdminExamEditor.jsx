@@ -4,6 +4,7 @@ import { Card, Typography, Space, Form, Input, Select, Button, InputNumber, Tabl
 import { ArrowLeftOutlined, CalendarOutlined, FileTextOutlined, EditOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { api } from '../../lib/api';
+import { DAYJS_DATE_TIME_FORMAT, formatDateTime } from '../../lib/dateFormat';
 import { GradeAttemptDrawer } from '../../components/GradeAttemptDrawer.jsx';
 
 export function AdminExamEditor() {
@@ -184,7 +185,7 @@ export function AdminExamEditor() {
     { title: 'Stem', dataIndex: 'stem', ellipsis: true },
     { title: 'Type', dataIndex: 'type' },
     { title: 'Difficulty', dataIndex: 'difficulty' },
-    { title: 'Created', dataIndex: 'createdAt', render: v => v ? new Date(v).toLocaleString() : '-' },
+    { title: 'Created', dataIndex: 'createdAt', render: v => formatDateTime(v, '-') },
     {
       title: 'Actions',
       render: (_, row) => (
@@ -238,10 +239,10 @@ export function AdminExamEditor() {
           <Form form={settingsForm} layout="vertical" onFinish={onSaveSettings}>
             <Space size="large" wrap align="flex-end">
               <Form.Item name="startAt" label="Start at (optional)">
-                <DatePicker showTime format="YYYY-MM-DD HH:mm" style={{ minWidth: 200 }} placeholder="No start limit" allowClear />
+                <DatePicker showTime={{ format: 'HH:mm' }} format={DAYJS_DATE_TIME_FORMAT} style={{ minWidth: 200 }} placeholder="No start limit" allowClear />
               </Form.Item>
               <Form.Item name="endAt" label="End at (optional)">
-                <DatePicker showTime format="YYYY-MM-DD HH:mm" style={{ minWidth: 200 }} placeholder="No end limit" allowClear />
+                <DatePicker showTime={{ format: 'HH:mm' }} format={DAYJS_DATE_TIME_FORMAT} style={{ minWidth: 200 }} placeholder="No end limit" allowClear />
               </Form.Item>
               <Form.Item>
                 <Button type="primary" htmlType="submit" loading={savingSettings}>Save schedule</Button>
@@ -331,7 +332,7 @@ export function AdminExamEditor() {
           size="small"
           columns={[
             { title: 'Student', dataIndex: ['user', 'name'], render: (name, r) => r?.user?.name || r?.user?.email || '—' },
-            { title: 'Submitted', dataIndex: 'submittedAt', render: (v) => v ? dayjs(v).format('YYYY-MM-DD HH:mm') : '—' },
+            { title: 'Submitted', dataIndex: 'submittedAt', render: (v) => formatDateTime(v) },
             { title: 'Score', dataIndex: 'scorePercent', render: (v) => (v != null ? `${Math.round(v)}%` : '—') },
             {
               title: 'Areas to improve',

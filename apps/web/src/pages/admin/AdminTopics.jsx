@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, Form, Input, Button, Select, message, Table, Drawer, Space, Popconfirm, Tag, Tabs, Modal, Upload, Steps, Layout, List, Divider, Radio, Descriptions, Typography, Grid, Tooltip } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, ArrowUpOutlined, ArrowDownOutlined, UploadOutlined, FolderOutlined, SearchOutlined, EyeOutlined, BookOutlined, FileTextOutlined, CheckCircleOutlined, BulbOutlined, SettingOutlined, ExclamationCircleFilled, FilePptOutlined, FilePdfOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDateTime } from '../../lib/dateFormat';
 
 // Natural sort comparison - handles "Volume 1", "Volume 10" correctly
 function naturalCompare(a, b) {
@@ -554,7 +555,7 @@ export function AdminTopics() {
     { title: 'Kind', dataIndex: 'kind' },
     { title: 'Est. min', dataIndex: 'estimatedSeconds', render: (v) => v ? Math.ceil(v / 60) : '-' },
     { title: 'URL', dataIndex: 'url', render: (v) => v ? <a href={asUrl(v)} target="_blank" rel="noreferrer">{v}</a> : '-' },
-    { title: 'Updated', dataIndex: 'updatedAt', render: v => v ? new Date(v).toLocaleString() : '-' },
+    { title: 'Updated', dataIndex: 'updatedAt', render: v => formatDateTime(v, '-') },
     {
       title: 'Actions',
       render: (_, row) => (

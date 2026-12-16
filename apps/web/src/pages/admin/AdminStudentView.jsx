@@ -3,12 +3,14 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Descriptions, Typography, Space, Button, Tabs, Table, Tag, Popconfirm, message, Modal, Select, Progress } from 'antd';
 import { ArrowLeftOutlined, InfoCircleOutlined, ReadOutlined, BarChartOutlined, DollarOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 
+import { api } from '../../lib/api';
+import { formatDateTime } from '../../lib/dateFormat';
+
 const ENROLLMENT_STATUS_OPTIONS = [
   { value: 'IN_PROGRESS', label: 'In Progress' },
   { value: 'COMPLETED', label: 'Completed' },
   { value: 'CANCELLED', label: 'Cancelled' }
 ];
-import { api } from '../../lib/api';
 
 export function AdminStudentView() {
   const { id } = useParams();
@@ -101,8 +103,8 @@ export function AdminStudentView() {
       <Descriptions.Item label="Role">{user?.role}</Descriptions.Item>
       <Descriptions.Item label="Level">{user?.level}</Descriptions.Item>
       <Descriptions.Item label="Verified">{user?.emailVerifiedAt ? 'Yes' : 'No'}</Descriptions.Item>
-      <Descriptions.Item label="Created">{user?.createdAt ? new Date(user.createdAt).toLocaleString() : '-'}</Descriptions.Item>
-      <Descriptions.Item label="Updated">{user?.updatedAt ? new Date(user.updatedAt).toLocaleString() : '-'}</Descriptions.Item>
+      <Descriptions.Item label="Created">{formatDateTime(user?.createdAt, '-')}</Descriptions.Item>
+      <Descriptions.Item label="Updated">{formatDateTime(user?.updatedAt, '-')}</Descriptions.Item>
     </Descriptions>
   );
 
@@ -137,7 +139,7 @@ export function AdminStudentView() {
         );
       }
     },
-    { title: 'Enrolled At', dataIndex: 'createdAt', render: v => v ? new Date(v).toLocaleString() : '-' },
+    { title: 'Enrolled At', dataIndex: 'createdAt', render: v => formatDateTime(v, '-') },
     {
       title: 'Actions',
       render: (_, r) => (
@@ -172,8 +174,8 @@ export function AdminStudentView() {
     { title: 'Status', dataIndex: 'status', render: s => <Tag color={s === 'ACTIVE' ? 'green' : s === 'PAST_DUE' ? 'orange' : s === 'CANCELED' ? 'red' : 'blue'}>{s}</Tag> },
     { title: 'Product', dataIndex: 'plan', render: v => v || '-' },
     { title: 'Currency', dataIndex: 'currency', render: v => v || '-' },
-    { title: 'Current Period End', dataIndex: 'currentPeriodEnd', render: v => v ? new Date(v).toLocaleString() : '-' },
-    { title: 'Updated', dataIndex: 'updatedAt', render: v => v ? new Date(v).toLocaleString() : '-' }
+    { title: 'Current Period End', dataIndex: 'currentPeriodEnd', render: v => formatDateTime(v, '-') },
+    { title: 'Updated', dataIndex: 'updatedAt', render: v => formatDateTime(v, '-') }
   ];
 
   const payColumns = [
@@ -182,7 +184,7 @@ export function AdminStudentView() {
     { title: 'Amount', dataIndex: 'amount', render: v => v != null ? `$${(v/100).toFixed(2)}` : '-' },
     { title: 'Currency', dataIndex: 'currency' },
     { title: 'Status', dataIndex: 'status' },
-    { title: 'Date', dataIndex: 'createdAt', render: v => v ? new Date(v).toLocaleString() : '-' }
+    { title: 'Date', dataIndex: 'createdAt', render: v => formatDateTime(v, '-') }
   ];
 
   const invoiceColumns = [
@@ -190,7 +192,7 @@ export function AdminStudentView() {
     { title: 'Amount Paid', dataIndex: 'amountPaid', render: v => v != null ? `$${(v/100).toFixed(2)}` : '-' },
     { title: 'Currency', dataIndex: 'currency' },
     { title: 'Status', dataIndex: 'status' },
-    { title: 'Date', dataIndex: 'created', render: v => v ? new Date(v).toLocaleString() : '-' },
+    { title: 'Date', dataIndex: 'created', render: v => formatDateTime(v, '-') },
     { title: 'Actions', render: (_, r) => (
       <Space>
         {r.hostedInvoiceUrl ? <a href={r.hostedInvoiceUrl} target="_blank" rel="noreferrer">View</a> : null}
@@ -296,7 +298,7 @@ export function AdminStudentView() {
                                 { title: 'Type', dataIndex: 'examType', key: 'examType', render: v => v === 'COURSE' ? 'Overall exam' : 'Quiz' },
                                 { title: 'Status', dataIndex: 'status', key: 'status', render: s => <Tag color={s === 'SUBMITTED' ? 'blue' : 'default'}>{s}</Tag> },
                                 { title: 'Score', dataIndex: 'scorePercent', key: 'scorePercent', render: v => v != null ? `${v}%` : '-' },
-                                { title: 'Submitted', dataIndex: 'submittedAt', key: 'submittedAt', render: v => v ? new Date(v).toLocaleString() : '-' }
+                                { title: 'Submitted', dataIndex: 'submittedAt', key: 'submittedAt', render: v => formatDateTime(v, '-') }
                               ]}
                             />
                           );

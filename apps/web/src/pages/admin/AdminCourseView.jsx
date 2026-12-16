@@ -3,6 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Card, Descriptions, Typography, Space, Button, Tabs, Table, Tag, Select, Form, Input, Modal, Upload, Drawer, message, Steps, Radio, Divider, List, Layout, Grid, Pagination } from 'antd';
 import { ArrowLeftOutlined, UploadOutlined, EditOutlined, DeleteOutlined, EyeOutlined, PlusOutlined, CheckCircleOutlined, StopOutlined, InfoCircleOutlined, TeamOutlined, ReadOutlined, FileTextOutlined, ExperimentOutlined, DollarOutlined, FolderOutlined, BulbOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDateTime } from '../../lib/dateFormat';
 import { RichTextEditor } from '../../components/RichTextEditor';
 
 // Natural sort comparison - handles "Volume 1", "Volume 10" correctly
@@ -494,7 +495,7 @@ export function AdminCourseView() {
     { title: 'Title', dataIndex: 'title' },
     { title: 'Kind', dataIndex: 'kind' },
     { title: 'URL', dataIndex: 'url', render: (v) => v ? <a href={v} target="_blank" rel="noreferrer">{v}</a> : '-' },
-    { title: 'Updated', dataIndex: 'updatedAt', render: v => v ? new Date(v).toLocaleString() : '-' },
+    { title: 'Updated', dataIndex: 'updatedAt', render: v => formatDateTime(v, '-') },
     {
       title: 'Actions',
       render: (_, row) => (
@@ -518,8 +519,8 @@ export function AdminCourseView() {
       <Descriptions.Item label="Active">{course?.active ? 'Yes' : 'No'}</Descriptions.Item>
       <Descriptions.Item label="Duration (hrs)">{course?.durationHours ?? '-'}</Descriptions.Item>
       <Descriptions.Item label="Description">{course?.description || '-'}</Descriptions.Item>
-      <Descriptions.Item label="Created">{course?.createdAt ? new Date(course.createdAt).toLocaleString() : '-'}</Descriptions.Item>
-      <Descriptions.Item label="Updated">{course?.updatedAt ? new Date(course.updatedAt).toLocaleString() : '-'}</Descriptions.Item>
+      <Descriptions.Item label="Created">{formatDateTime(course?.createdAt, '-')}</Descriptions.Item>
+      <Descriptions.Item label="Updated">{formatDateTime(course?.updatedAt, '-')}</Descriptions.Item>
     </Descriptions>
   );
 
@@ -529,7 +530,7 @@ export function AdminCourseView() {
     { title: 'Email', dataIndex: ['user','email'] },
     { title: 'Phone', dataIndex: ['user','phone'] },
     { title: 'Country', dataIndex: ['user','country'] },
-    { title: 'Enrolled At', dataIndex: 'createdAt', render: v => v ? new Date(v).toLocaleString() : '-' },
+    { title: 'Enrolled At', dataIndex: 'createdAt', render: v => formatDateTime(v, '-') },
     {
       title: 'Actions',
       render: (_, r) => (
@@ -571,7 +572,7 @@ export function AdminCourseView() {
     { title: 'Title', dataIndex: 'title' },
     { title: 'Level', dataIndex: 'level' },
     { title: 'URL', dataIndex: 'contentUrl', render: (v) => v ? <a href={v} target="_blank" rel="noreferrer">{v}</a> : '-' },
-    { title: 'Created', dataIndex: 'createdAt', render: v => v ? new Date(v).toLocaleString() : '-' }
+    { title: 'Created', dataIndex: 'createdAt', render: v => formatDateTime(v, '-') }
   ];
 
   const examsColumns = [
@@ -583,9 +584,9 @@ export function AdminCourseView() {
     { title: 'Active', dataIndex: 'active', render: (v) => v ? <Tag color="green">Active</Tag> : <Tag>Inactive</Tag> },
     { title: 'Level', dataIndex: 'level' },
     { title: 'Time Limit (min)', dataIndex: 'timeLimitMinutes' },
-    { title: 'Start', dataIndex: 'startAt', render: v => v ? new Date(v).toLocaleString() : '—' },
-    { title: 'End', dataIndex: 'endAt', render: v => v ? new Date(v).toLocaleString() : '—' },
-    { title: 'Created', dataIndex: 'createdAt', render: v => v ? new Date(v).toLocaleString() : '-' },
+    { title: 'Start', dataIndex: 'startAt', render: v => formatDateTime(v, '—') },
+    { title: 'End', dataIndex: 'endAt', render: v => formatDateTime(v, '—') },
+    { title: 'Created', dataIndex: 'createdAt', render: v => formatDateTime(v, '-') },
     {
       title: 'Actions',
       render: (_, r) => (
@@ -650,8 +651,8 @@ export function AdminCourseView() {
     { title: 'Status', dataIndex: 'status', render: s => <Tag color={s === 'ACTIVE' ? 'green' : s === 'PAST_DUE' ? 'orange' : s === 'CANCELED' ? 'red' : 'blue'}>{s}</Tag> },
     { title: 'Plan', dataIndex: 'plan', render: v => v || '-' },
     { title: 'Currency', dataIndex: 'currency', render: v => v || '-' },
-    { title: 'Current Period End', dataIndex: 'currentPeriodEnd', render: v => v ? new Date(v).toLocaleString() : '-' },
-    { title: 'Updated', dataIndex: 'updatedAt', render: v => v ? new Date(v).toLocaleString() : '-' }
+    { title: 'Current Period End', dataIndex: 'currentPeriodEnd', render: v => formatDateTime(v, '-') },
+    { title: 'Updated', dataIndex: 'updatedAt', render: v => formatDateTime(v, '-') }
   ];
 
   const questionsColumns = [
@@ -663,7 +664,7 @@ export function AdminCourseView() {
       const topic = detail?.topics?.find(t => t.id === record.topicId);
       return topic ? `${topic.module?.name ?? '—'} · ${topic.name}` : '—';
     }},
-    { title: 'Created', dataIndex: 'createdAt', render: v => v ? new Date(v).toLocaleString() : '-' },
+    { title: 'Created', dataIndex: 'createdAt', render: v => formatDateTime(v, '-') },
     {
       title: 'Actions',
       render: (_, record) => (

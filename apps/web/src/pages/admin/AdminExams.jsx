@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Card, Table, Space, Button, Typography, Tag, Popconfirm, message, Tooltip, Select, Modal, Form, Input, InputNumber, Tabs, Drawer, Descriptions, Divider, List, Row, Col } from 'antd';
 import { EditOutlined, DeleteOutlined, EyeOutlined, CheckCircleOutlined, StopOutlined, ScheduleOutlined, PlusOutlined, FilterOutlined, FileTextOutlined, UserOutlined, TeamOutlined, ClockCircleOutlined, QuestionCircleOutlined, FormOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import dayjs from 'dayjs';
 import { api } from '../../lib/api';
+import { formatDateTime } from '../../lib/dateFormat';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
 import { GradeAttemptDrawer } from '../../components/GradeAttemptDrawer.jsx';
 
@@ -200,11 +200,11 @@ export function AdminExams() {
   const getExamTimeRange = (exam) => {
     if (exam.startAt && exam.endAt) {
       return {
-        start: new Date(exam.startAt).toLocaleString(),
-        end: new Date(exam.endAt).toLocaleString()
+        start: formatDateTime(exam.startAt),
+        end: formatDateTime(exam.endAt)
       };
     }
-    return { start: exam.startAt ? new Date(exam.startAt).toLocaleString() : '—', end: exam.endAt ? new Date(exam.endAt).toLocaleString() : '—' };
+    return { start: formatDateTime(exam.startAt), end: formatDateTime(exam.endAt) };
   };
 
   const columns = [
@@ -400,7 +400,7 @@ export function AdminExams() {
       dataIndex: 'submittedAt',
       key: 'submittedAt',
       width: 160,
-      render: (v) => v ? dayjs(v).format('YYYY-MM-DD HH:mm') : '—'
+      render: (v) => formatDateTime(v)
     },
     {
       title: 'Score',
@@ -593,7 +593,7 @@ export function AdminExams() {
                     columns={[
                       { title: 'Exam', dataIndex: 'examName', key: 'examName', width: 200, render: (v) => v || '—' },
                       { title: 'Candidate', dataIndex: ['user', 'name'], key: 'user', width: 200, render: (_, r) => r?.user?.name || r?.user?.email || '—' },
-                      { title: 'Submitted', dataIndex: 'submittedAt', key: 'submittedAt', width: 160, render: (v) => v ? dayjs(v).format('YYYY-MM-DD HH:mm') : '—' },
+                      { title: 'Submitted', dataIndex: 'submittedAt', key: 'submittedAt', width: 160, render: (v) => formatDateTime(v) },
                       { title: 'To mark', dataIndex: 'pendingCount', key: 'pendingCount', width: 100, render: (c) => <Tag color="orange">{c ?? 0} question(s)</Tag> },
                       {
                         title: 'Actions',
@@ -642,7 +642,7 @@ export function AdminExams() {
                     columns={[
                       { title: 'Exam', dataIndex: 'examName', key: 'examName', width: 200, render: (v) => v || '—' },
                       { title: 'Candidate', dataIndex: ['user', 'name'], key: 'user', width: 200, render: (_, r) => r?.user?.name || r?.user?.email || '—' },
-                      { title: 'Submitted', dataIndex: 'submittedAt', key: 'submittedAt', width: 160, render: (v) => v ? dayjs(v).format('YYYY-MM-DD HH:mm') : '—' },
+                      { title: 'Submitted', dataIndex: 'submittedAt', key: 'submittedAt', width: 160, render: (v) => formatDateTime(v) },
                       { title: 'Score', dataIndex: 'scorePercent', key: 'scorePercent', width: 100, render: (v) => (v != null ? `${Math.round(v)}%` : '—') },
                       {
                         title: 'Actions',
@@ -905,12 +905,12 @@ export function AdminExams() {
                 )}
               </Descriptions.Item>
               {previewExam.startAt && (
-                <Descriptions.Item label="Start At">{new Date(previewExam.startAt).toLocaleString()}</Descriptions.Item>
+                <Descriptions.Item label="Start At">{formatDateTime(previewExam.startAt)}</Descriptions.Item>
               )}
               {previewExam.endAt && (
-                <Descriptions.Item label="End At">{new Date(previewExam.endAt).toLocaleString()}</Descriptions.Item>
+                <Descriptions.Item label="End At">{formatDateTime(previewExam.endAt)}</Descriptions.Item>
               )}
-              <Descriptions.Item label="Created">{new Date(previewExam.createdAt).toLocaleString()}</Descriptions.Item>
+              <Descriptions.Item label="Created">{formatDateTime(previewExam.createdAt)}</Descriptions.Item>
             </Descriptions>
             <Divider />
             <Typography.Title level={5}>Questions ({previewQuestions.length})</Typography.Title>

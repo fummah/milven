@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Card, List, Space, Typography, Tag, Button, Empty } from 'antd';
 import { CreditCardOutlined, ShoppingCartOutlined, CheckCircleOutlined, BookOutlined, CalendarOutlined, DollarOutlined, EyeOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDate } from '../../lib/dateFormat';
 
 export function StudentBilling() {
   const [loading, setLoading] = useState(false);
@@ -160,7 +161,7 @@ export function StudentBilling() {
                         {p.created && (
                           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                             <CalendarOutlined style={{ marginRight: 4 }} />
-                            {new Date(p.created * 1000).toLocaleDateString()}
+                            {formatDate(p.created * 1000)}
                           </Typography.Text>
                         )}
                       </Space>

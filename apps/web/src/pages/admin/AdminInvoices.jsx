@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Card, Table, Space, Button, Typography, Modal, Form, Select, message, DatePicker, Tag, Tooltip, Input, Dropdown, Grid } from 'antd';
 import { PlusOutlined, FileTextOutlined, DownloadOutlined, SendOutlined, StopOutlined, ExclamationCircleOutlined, EditOutlined, DownOutlined, DeleteOutlined, DollarOutlined, SearchOutlined, FilterOutlined, CalendarOutlined, CheckCircleOutlined, ClockCircleOutlined, UserOutlined } from '@ant-design/icons';
-import dayjs from 'dayjs';
 import { api } from '../../lib/api';
+import { DAYJS_DATE_FORMAT, DAYJS_DATE_TIME_FORMAT, formatDateTime } from '../../lib/dateFormat';
 
 const { RangePicker } = DatePicker;
 
@@ -382,6 +382,7 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
           <RangePicker
             value={dateRange}
             onChange={setDateRange}
+            format={DAYJS_DATE_FORMAT}
             style={{ width: isMobile ? '100%' : 260, borderRadius: 10 }}
             placeholder={['From invoice date', 'To invoice date']}
           />
@@ -475,7 +476,7 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
       >
         <Form form={editForm} layout="vertical" onFinish={onSaveEdit}>
           <Form.Item name="dueDate" label="Due Date">
-            <DatePicker showTime />
+            <DatePicker showTime={{ format: 'HH:mm' }} format={DAYJS_DATE_TIME_FORMAT} style={{ width: '100%' }} />
           </Form.Item>
           <Form.Item label="Status">
             <Space wrap>
@@ -579,8 +580,8 @@ useEffect(() => { loadInvoices(); /* eslint-disable-next-line */ }, [filterUserI
             })()}
             <Typography.Text><strong>User:</strong> {detailInvoice.customerEmail || '-'}</Typography.Text>
             <Typography.Text><strong>Total:</strong> ${ (detailInvoice.total/100).toFixed(2) } · <strong>Paid:</strong> ${ (getInvoiceAmountPaid(detailInvoice)/100).toFixed(2) } · <strong>Due:</strong> ${ (getInvoiceAmountDue(detailInvoice)/100).toFixed(2) }</Typography.Text>
-            <Typography.Text><strong>Due Date:</strong> {detailInvoice.dueDate ? new Date(detailInvoice.dueDate).toLocaleString() : '-'}</Typography.Text>
-            <Typography.Text><strong>Created:</strong> {detailInvoice.created ? new Date(detailInvoice.created).toLocaleString() : '-'}</Typography.Text>
+            <Typography.Text><strong>Due Date:</strong> {formatDateTime(detailInvoice.dueDate, '-')}</Typography.Text>
+            <Typography.Text><strong>Created:</strong> {formatDateTime(detailInvoice.created, '-')}</Typography.Text>
             <Typography.Title level={5} style={{ marginTop: 8 }}>Line Items</Typography.Title>
             <Table
               rowKey="id"

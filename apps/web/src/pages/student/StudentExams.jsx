@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Form, InputNumber, Select, Input, DatePicker, Popconfirm, Row, Col } from 'antd';
 import { FileTextOutlined, PlusOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { DAYJS_DATE_TIME_FORMAT, formatDate, formatDateTime } from '../../lib/dateFormat';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { ArrowUpRight, BookOpenCheck, CalendarDays, CheckCircle2, Clock3, LayoutGrid, LineChart, Loader2, Play, Plus, RotateCcw, Search, Sparkles, Timer, Trash2, TrendingUp, Trophy, XCircle } from 'lucide-react';
@@ -65,10 +66,7 @@ const PRACTICE_FILTERS = [
 ];
 
 function formatPracticeDateTime(value) {
-  if (!value) return 'Not scheduled';
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Not scheduled';
-  return `${date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  return formatDateTime(value, 'Not scheduled');
 }
 
 function getPracticeExamMeta(exam, now = new Date()) {
@@ -241,7 +239,7 @@ export function StudentExams() {
         const stamp = exam.latestAttempt?.submittedAt || exam.latestAttempt?.startedAt || exam.startAt || exam.createdAt;
         return {
           stamp: stamp ? new Date(stamp).getTime() : 0,
-          label: stamp ? new Date(stamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Exam',
+          label: stamp ? formatDate(stamp, 'Exam') : 'Exam',
           score: meta.score
         };
       })
@@ -1210,8 +1208,8 @@ export function StudentExams() {
             help="Optional: when you want to start taking this exam. End time will be calculated automatically based on time limit."
           >
             <DatePicker 
-              showTime 
-              format="YYYY-MM-DD HH:mm"
+              showTime={{ format: 'HH:mm' }}
+              format={DAYJS_DATE_TIME_FORMAT}
               style={{ width: '100%' }}
               disabledDate={(current) => current && current < dayjs().startOf('day')}
             />

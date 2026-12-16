@@ -1,18 +1,15 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Card, Button, Typography, Table, Tag, Modal, Form, Input, Select, DatePicker,
-  Space, message, Tooltip, Spin, Empty, Popconfirm, Badge, Statistic, Row, Col, Radio
+  Space, message, Spin, Empty, Popconfirm, Badge, Statistic, Row, Col, Radio
 } from 'antd';
 import {
   PlusOutlined, DeleteOutlined, CalendarOutlined, TeamOutlined,
   BookOutlined, ClockCircleOutlined, CheckCircleOutlined, SyncOutlined,
   ExclamationCircleOutlined, SearchOutlined, ReloadOutlined
 } from '@ant-design/icons';
-import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
 import { api } from '../../lib/api';
-
-dayjs.extend(relativeTime);
+import { DAYJS_DATE_TIME_FORMAT, formatDateTime } from '../../lib/dateFormat';
 
 const { Title, Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -165,8 +162,8 @@ export default function AdminMockExams() {
         if (!r.availableFrom && !r.availableUntil) return <Text type="secondary">Anytime</Text>;
         return (
           <div className="text-xs">
-            {r.availableFrom && <div>From: {dayjs(r.availableFrom).format('DD MMM YYYY HH:mm')}</div>}
-            {r.availableUntil && <div>Until: {dayjs(r.availableUntil).format('DD MMM YYYY HH:mm')}</div>}
+            {r.availableFrom && <div>From: {formatDateTime(r.availableFrom)}</div>}
+            {r.availableUntil && <div>Until: {formatDateTime(r.availableUntil)}</div>}
           </div>
         );
       },
@@ -183,11 +180,7 @@ export default function AdminMockExams() {
     {
       title: 'Scheduled',
       key: 'created',
-      render: (_, r) => (
-        <Tooltip title={dayjs(r.createdAt).format('DD MMM YYYY HH:mm')}>
-          <Text type="secondary" className="text-xs">{dayjs(r.createdAt).fromNow()}</Text>
-        </Tooltip>
-      ),
+      render: (_, r) => <Text type="secondary" className="text-xs">{formatDateTime(r.createdAt)}</Text>,
       sorter: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
       defaultSortOrder: 'ascend',
     },
@@ -310,7 +303,7 @@ export default function AdminMockExams() {
           <Form.Item name="dateRange" label="Availability Window (optional)">
             <RangePicker
               showTime={{ format: 'HH:mm' }}
-              format="DD MMM YYYY HH:mm"
+              format={DAYJS_DATE_TIME_FORMAT}
               placeholder={['Available from', 'Available until']}
               style={{ width: '100%' }}
             />

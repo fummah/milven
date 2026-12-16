@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Table, Typography, Input, Space, Select, Button, Modal, Form, message, Drawer, Popconfirm, Descriptions, Tag, Divider, Row, Col, Switch, Grid } from 'antd';
 import { PlusOutlined, EditOutlined, EyeOutlined, DeleteOutlined, UserOutlined, MailOutlined, PhoneOutlined, GlobalOutlined, SafetyCertificateOutlined, CalendarOutlined, FilterOutlined, UserAddOutlined, TeamOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDate, formatDateTime } from '../../lib/dateFormat';
 import { countriesOptions } from '../../constants/countries';
 import { MilvenCard, MilvenEmptyState, MilvenPageHeader, MilvenSearchInput, MilvenSpinner, MilvenUserCard } from '../../components/ui/MilvenUI.jsx';
 
@@ -109,7 +110,7 @@ export function AdminUsers() {
       v ? <Tag color="success">Verified</Tag> : <Tag>Unverified</Tag>
     )},
     { title: 'Joined', dataIndex: 'createdAt', render: (v) => (
-      v ? <Typography.Text type="secondary" style={{ fontSize: 13 }}>{new Date(v).toLocaleDateString()}</Typography.Text> : '—'
+      v ? <Typography.Text type="secondary" style={{ fontSize: 13 }}>{formatDate(v)}</Typography.Text> : '—'
     )},
     {
       title: 'Actions',
@@ -309,11 +310,11 @@ export function AdminUsers() {
                   )}
                 </Descriptions.Item>
                 <Descriptions.Item label={<Space><CalendarOutlined /> Created</Space>}>
-                  {u.createdAt ? new Date(u.createdAt).toLocaleString() : '—'}
+                  {formatDateTime(u.createdAt, '—')}
                 </Descriptions.Item>
                 {u.updatedAt && (
                   <Descriptions.Item label="Updated">
-                    {new Date(u.updatedAt).toLocaleString()}
+                    {formatDateTime(u.updatedAt)}
                   </Descriptions.Item>
                 )}
               </Descriptions>
@@ -356,7 +357,7 @@ export function AdminUsers() {
                           <Tag color={s.status === 'active' || s.status === 'ACTIVE' ? 'green' : 'default'}>{s.status}</Tag>
                           {s.currentPeriodEnd && (
                             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                              {' · Ends '}{new Date(s.currentPeriodEnd).toLocaleDateString()}
+                              {' · Ends '}{formatDate(s.currentPeriodEnd)}
                             </Typography.Text>
                           )}
                         </span>

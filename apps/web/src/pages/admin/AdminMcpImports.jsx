@@ -8,6 +8,7 @@ import {
 	ReloadOutlined, RobotOutlined, SafetyCertificateOutlined, SaveOutlined, UploadOutlined
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDateTime } from '../../lib/dateFormat';
 import { formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
 
 const STATUS_COLORS = {
@@ -531,7 +532,7 @@ export function AdminMcpImports() {
 		{ title: 'Commit', dataIndex: 'commitStatus', width: 130, render: (value, row) => <Tag color={row.status === 'COMMITTED' ? 'green' : row.status === 'PARTIAL_COMMIT' ? 'gold' : 'default'}>{value} {row.committedCount ? `(${row.committedCount})` : ''}</Tag> },
 		{ title: 'Validation', key: 'validation', width: 150, render: (_, row) => <Space size={4}><Tag color={row.validationSummary?.errors ? 'red' : 'green'}>{row.validationSummary?.errors || 0} errors</Tag><Tag color={row.validationSummary?.warnings ? 'orange' : 'default'}>{row.validationSummary?.warnings || 0} warnings</Tag></Space> },
 		{ title: 'Duplicates', key: 'duplicates', width: 100, render: (_, row) => row.duplicateSummary?.requiresReview ? <Tag color="orange">Review</Tag> : <Tag>None</Tag> },
-		{ title: 'Created', dataIndex: 'createdAt', width: 170, render: value => new Date(value).toLocaleString() },
+		{ title: 'Created', dataIndex: 'createdAt', width: 170, render: value => formatDateTime(value) },
 		{ title: 'Actions', key: 'actions', fixed: 'right', width: 180, render: (_, row) => <Space size={4}><Button size="small" icon={<EyeOutlined />} onClick={() => openBatch(row.id)}>Review</Button><Button size="small" danger icon={<DeleteOutlined />} onClick={() => deleteImport(row)}>Delete</Button></Space> }
 	];
 
@@ -539,8 +540,8 @@ export function AdminMcpImports() {
 		{ title: 'Name', dataIndex: 'name' },
 		{ title: 'Prefix', dataIndex: 'tokenPrefix', render: value => <Typography.Text code>{value}...</Typography.Text> },
 		{ title: 'Scopes', dataIndex: 'scopes', render: value => <Space wrap size={2}>{(value || []).map(scope => <Tag key={scope}>{scope}</Tag>)}</Space> },
-		{ title: 'Expires', dataIndex: 'expiresAt', render: value => value ? new Date(value).toLocaleString() : 'Never' },
-		{ title: 'Last used', dataIndex: 'lastUsedAt', render: value => value ? new Date(value).toLocaleString() : 'Never' },
+		{ title: 'Expires', dataIndex: 'expiresAt', render: value => value ? formatDateTime(value) : 'Never' },
+		{ title: 'Last used', dataIndex: 'lastUsedAt', render: value => value ? formatDateTime(value) : 'Never' },
 		{ title: 'Status', dataIndex: 'revokedAt', render: value => value ? <Tag color="red">Revoked</Tag> : <Tag color="green">Active</Tag> },
 		{ title: '', key: 'actions', render: (_, row) => !row.revokedAt && <Popconfirm title="Revoke this token?" onConfirm={() => revokeToken(row)}><Button danger size="small" icon={<DeleteOutlined />}>Revoke</Button></Popconfirm> }
 	];

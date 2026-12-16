@@ -3,6 +3,7 @@ import { Alert, Card, Table, Space, Button, Typography, Modal, Form, Select, Swi
 import { PlusOutlined, ReloadOutlined, StopOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
+import { formatDateTime } from '../../lib/dateFormat';
 
 export function AdminSubscriptions() {
   const screens = Grid.useBreakpoint();
@@ -144,7 +145,7 @@ export function AdminSubscriptions() {
     { title: 'Product', render: (_, r) => r.productName || r.items?.data?.[0]?.price?.product?.name || '-' },
     { title: 'Interval', render: (_, r) => r.items?.data?.[0]?.price?.recurring?.interval || '-' },
     { title: 'Cancel at Period End', render: (_, r) => <Switch checked={r.cancel_at_period_end} onChange={(v) => onToggleCancelAtPeriodEnd(r.id, v)} disabled={r.status === 'canceled' || r._manual || r._fromEnrollment} /> },
-    { title: 'Current Period End', render: (_, r) => { const epoch = r.currentPeriodEnd || (r.current_period_end ? r.current_period_end * 1000 : null); return epoch ? new Date(epoch).toLocaleString() : '-'; } },
+    { title: 'Current Period End', render: (_, r) => { const epoch = r.currentPeriodEnd || (r.current_period_end ? r.current_period_end * 1000 : null); return formatDateTime(epoch, '-'); } },
     { title: 'Actions', render: (_, r) => (
       <Space>
         <Popconfirm

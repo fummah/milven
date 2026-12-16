@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, Table, Space, Typography, Button, Tag } from 'antd';
 import { FileTextOutlined, EyeOutlined, DownloadOutlined, DollarOutlined, CalendarOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDate } from '../../lib/dateFormat';
 
 export function StudentInvoices() {
   const [loading, setLoading] = useState(false);
@@ -65,7 +66,7 @@ export function StudentInvoices() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <CalendarOutlined style={{ color: '#64748b' }} />
             <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-              {new Date(r.created).toLocaleDateString()}
+              {formatDate(r.created)}
             </Typography.Text>
           </div>
         ) : '—'

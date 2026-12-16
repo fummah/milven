@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { formatDate } from './dateFormat.js';
 
 const NAVY = [16, 37, 64];       // #102540
 const NAVY_LIGHT = [27, 58, 91]; // #1b3a5b
@@ -78,9 +79,7 @@ export function downloadCertificatePdf({ userName, courseName, completedAt, scor
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(80, 80, 80);
-  const dateStr = completedAt
-    ? new Date(completedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-    : '';
+  const dateStr = formatDate(completedAt, '');
   if (dateStr) textCenter(`Completed on ${dateStr}`, afterCourseY);
   if (scorePercent != null && scorePercent !== '') {
     textCenter(`Score: ${Math.round(scorePercent)}%`, afterCourseY + (dateStr ? 8 : 0));

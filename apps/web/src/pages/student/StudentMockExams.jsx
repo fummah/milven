@@ -13,6 +13,7 @@ import {
 } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../../lib/api';
+import { formatDate, formatDateTime } from '../../lib/dateFormat';
 import { CompactSessionTimeline, CompactScoreStrip } from '../../components/exam/CompactMockSummary.jsx';
 import { useNavigate } from 'react-router-dom';
 
@@ -259,7 +260,7 @@ export default function StudentMockExams() {
                         <div className="min-w-0">
                           <Typography.Text strong className="block truncate text-sm">{mock.title || mock.course?.name || 'Mock Exam'}</Typography.Text>
                           <Typography.Text className="block text-[11px] text-slate-500">
-                            {mock.course?.level} · {mock.isScheduled ? 'Scheduled' : 'Created'} {new Date(mock.createdAt).toLocaleDateString()}
+                            {mock.course?.level} · {mock.isScheduled ? 'Scheduled' : 'Created'} {formatDate(mock.createdAt)}
                           </Typography.Text>
                         </div>
                       </div>
@@ -323,9 +324,9 @@ export default function StudentMockExams() {
                               const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
                               const notYet = from && now < from;
                               const expired = until && now > until;
-                              if (notYet) return <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">Available from <strong>{from.toLocaleString()}</strong></div>;
-                              if (expired) return <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">Expired on <strong>{until.toLocaleString()}</strong></div>;
-                              if (until) return <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700">Available until <strong>{until.toLocaleString()}</strong></div>;
+                              if (notYet) return <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">Available from <strong>{formatDateTime(mock.availableFrom)}</strong></div>;
+                              if (expired) return <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">Expired on <strong>{formatDateTime(mock.availableUntil)}</strong></div>;
+                              if (until) return <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700">Available until <strong>{formatDateTime(mock.availableUntil)}</strong></div>;
                               return null;
                             })()}
 

@@ -3,6 +3,7 @@ import { Card, Form, Input, Button, Select, Space, Typography, Table, Upload, Mo
 import { DownloadOutlined, UploadOutlined, PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, PictureOutlined, DeleteFilled, FilterOutlined, QuestionCircleOutlined, BookOutlined, SearchOutlined, CalendarOutlined, CheckCircleOutlined, DownOutlined, UpOutlined, RobotOutlined, ThunderboltOutlined, TagsOutlined } from '@ant-design/icons';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { api, API_URL } from '../../lib/api';
+import { formatDate } from '../../lib/dateFormat';
 import { safeHtml, formatFormulaHtml, formatProseWithMath, cleanVignetteHtml } from '../../lib/formatFormula';
 import { RichTextEditor } from '../../components/RichTextEditor.jsx';
 import { ModuleNotesDrawer } from '../../components/ModuleNotesDrawer.jsx';
@@ -1027,7 +1028,7 @@ export function AdminQuestions() {
 				record.marks || 1,
 				(record.topics || []).map(topic => topic.name).join('; '),
 				(record.concepts || []).map(concept => concept.name).join('; '),
-				record.createdAt ? new Date(record.createdAt).toLocaleDateString() : ''
+				formatDate(record.createdAt, '')
 			])
 		];
 		const csv = rows.map(row => row.map(escape).join(',')).join('\r\n');
@@ -1166,7 +1167,7 @@ export function AdminQuestions() {
 			cell: ({ row }) => row.original.createdAt ? (
 				<span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#64748b]">
 					<CalendarOutlined />
-					{new Date(row.original.createdAt).toLocaleDateString()}
+					{formatDate(row.original.createdAt)}
 				</span>
 			) : '-'
 		},

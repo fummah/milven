@@ -51,7 +51,8 @@ test('searchable select, date picker and charts use the approved primitives', ()
 
 	const picker = read('src/components/ui/date-picker.jsx');
 	assert.match(picker, /from 'react-day-picker'/);
-	assert.match(picker, /from 'date-fns'/);
+	assert.match(picker, /from '@\/lib\/dateFormat'/);
+	assert.match(picker, /formatDate\(selected\)/);
 	assert.match(picker, /DayPicker/);
 
 	const chart = read('src/components/ui/milven-chart.jsx');

@@ -8,6 +8,7 @@ import {
   ExclamationCircleOutlined, ThunderboltOutlined, RightOutlined, InfoCircleOutlined, FilePptOutlined
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDateTime } from '../../lib/dateFormat';
 import { MilvenPageHeader } from '../../components/ui/MilvenUI';
 import { StatCard, Progress as MilvenProgress } from '../../components/ui/stat-card';
 import { MilvenChart } from '../../components/ui/milven-chart';
@@ -551,19 +552,14 @@ export function StudentDashboard() {
                   </div>
                   {upcomingMockExam ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ width: 52, height: 60, borderRadius: 10, background: '#f3f4f6', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                        <div style={{ fontSize: 10, fontWeight: 600, color: BLUE, textTransform: 'uppercase' }}>
-                          {new Date(upcomingMockExam.startAt).toLocaleDateString('en', { month: 'short' })}
-                        </div>
-                        <div style={{ fontSize: 20, fontWeight: 700, color: NAVY }}>
-                          {new Date(upcomingMockExam.startAt).getDate()}
-                        </div>
+                      <div style={{ width: 52, height: 60, borderRadius: 10, background: '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <CalendarOutlined style={{ fontSize: 20, color: NAVY }} />
                       </div>
                       <div>
                         <div style={{ fontWeight: 600, fontSize: 13, color: NAVY }}>{upcomingMockExam.name}</div>
                         <div style={{ fontSize: 12, color: '#6b7280' }}>{upcomingMockExam.courseName}</div>
                         <div style={{ fontSize: 11, color: '#9ca3af' }}>
-                          {new Date(upcomingMockExam.startAt).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })}
+                          {formatDateTime(upcomingMockExam.startAt)}
                           {upcomingMockExam.timeLimitMinutes && ` · ${formatExamDuration(upcomingMockExam.timeLimitMinutes)}`}
                         </div>
                       </div>

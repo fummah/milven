@@ -4,14 +4,14 @@ import {
   DeleteOutlined, DownloadOutlined, EditOutlined, EyeOutlined, ReloadOutlined,
   StarFilled, StarOutlined, UploadOutlined
 } from '@ant-design/icons';
+import { formatDate } from '../../lib/dateFormat';
 import { PdfThumbnail, ResourceSourceTag, ResourceTypeTag } from './ResourceVisuals';
 
 const LEVEL_LABELS = { LEVEL1: 'Level I', LEVEL2: 'Level II', LEVEL3: 'Level III' };
 const LEVEL_COLORS = { LEVEL1: 'blue', LEVEL2: 'purple', LEVEL3: 'gold' };
 
 function lastUpdatedLabel(value) {
-  if (!value) return '';
-  try { return new Date(value).toLocaleDateString(); } catch { return ''; }
+  return formatDate(value, '');
 }
 
 export default function ModuleNoteResourceCard({

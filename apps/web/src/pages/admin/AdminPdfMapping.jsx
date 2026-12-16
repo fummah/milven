@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Upload, FileText, MapPin, Trash2, Save, Eye, AlertCircle } from 'lucide-react';
 import { api } from '../../lib/api';
+import { formatDate } from '../../lib/dateFormat';
 
 const AdminPdfMapping = () => {
   const [volumes, setVolumes] = useState([]);
@@ -320,7 +321,7 @@ const AdminPdfMapping = () => {
                       <div>
                         <p className="font-medium text-green-900">{document.originalName || document.filename}</p>
                         <p className="text-sm text-green-700">
-                          {(document.fileSize / 1024 / 1024).toFixed(2)} MB • Uploaded {new Date(document.uploadedAt).toLocaleDateString()}
+                          {(document.fileSize / 1024 / 1024).toFixed(2)} MB • Uploaded {formatDate(document.uploadedAt)}
                         </p>
                         {!document.fileExists && (
                           <p className="text-sm text-red-600 mt-1 font-medium">⚠ File missing on server - please reupload</p>

@@ -1,17 +1,14 @@
 import * as React from 'react';
 import { DayPicker } from 'react-day-picker';
-import { format } from 'date-fns';
 import { CalendarDays, X } from 'lucide-react';
 import 'react-day-picker/style.css';
 
 import { cn } from '@/lib/utils';
+import { formatDate, parseDateValue } from '@/lib/dateFormat';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
 
 function parseDate(value) {
-	if (!value) return undefined;
-	if (value instanceof Date) return value;
-	const parsed = new Date(value);
-	return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+	return parseDateValue(value) || undefined;
 }
 
 export function DatePicker({
@@ -46,7 +43,7 @@ export function DatePicker({
 				>
 					<span className={cn('flex items-center gap-2 truncate', !selected && 'text-muted-foreground')}>
 						<CalendarDays className="h-4 w-4 text-[#64748b]" />
-						{selected ? format(selected, 'dd MMM yyyy') : placeholder}
+						{selected ? formatDate(selected) : placeholder}
 					</span>
 					{clearable && selected && !disabled ? (
 						<span

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Card, Table, Space, Button, Typography, Tag, Select, message } from 'antd';
 import { BookOutlined, PlusOutlined, LinkOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import { formatDateTime } from '../../lib/dateFormat';
 import { useNavigate } from 'react-router-dom';
 
 export function AdminMaterials() {
@@ -56,7 +57,7 @@ export function AdminMaterials() {
     { title: 'Kind', dataIndex: 'kind', render: v => <Tag>{v}</Tag> },
     { title: 'Est. min', dataIndex: 'estimatedSeconds', render: v => v ? Math.ceil(v / 60) : '-' },
     { title: 'URL', dataIndex: 'url', render: v => v ? <a href={v} target="_blank" rel="noreferrer"><LinkOutlined /> Open</a> : '-' },
-    { title: 'Updated', dataIndex: 'updatedAt', render: v => v ? new Date(v).toLocaleString() : '-' }
+    { title: 'Updated', dataIndex: 'updatedAt', render: v => formatDateTime(v, '-') }
   ];
 
   return (
