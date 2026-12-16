@@ -1,0 +1,85 @@
+{
+  "CFA_I_actual_question": {
+    "questionId": "cmpxn69dj01pmrjhxs0afxs21",
+    "level": "LEVEL1",
+    "courseId": "cmls1hype0004g9rshicpoozk",
+    "volumeId": "cmn4shkw7000tjpby39s7hhp5",
+    "moduleId": "cmn4sznez0065jpby9dcunhxi",
+    "topicId": "cmn4t1gfa00w9jpbyjk7q2djo",
+    "topic": "Preface",
+    "tracePage": "p. 44",
+    "status": "ready",
+    "volumeName": "Ethical and Professional Standards",
+    "documentId": "b8278493-4834-4109-a5af-fa869aaea7ff",
+    "documentTitle": "Ethical and Professional Standards",
+    "documentCourseId": "cmls1hype0004g9rshicpoozk",
+    "documentVolumeId": "cmn4shkw7000tjpby39s7hhp5",
+    "pageMapping": null,
+    "searchQuery": "Preface",
+    "viewerUrl": "/learning/module-notes-pdf/b8278493-4834-4109-a5af-fa869aaea7ff?q=Preface"
+  },
+  "CFA_II_actual_question": {
+    "questionId": "cmqxriqpm00c0ijjz1088eddb",
+    "level": "LEVEL2",
+    "courseId": "cmlth4mkt008em6r9xezk347u",
+    "volumeId": "cmn4si7km000vjpbywy7kpy5q",
+    "moduleId": "cmn4t0nrh006pjpbyelfoyg77",
+    "topicId": "cmn4t3ci3011vjpbyx2wvsosc",
+    "topic": "Exchange Rate Management: Intervention and Controls",
+    "tracePage": null,
+    "status": "ready",
+    "volumeName": "Economics",
+    "documentId": "e88bdf28-01fa-48fb-bc42-7fe4c4715fb6",
+    "documentTitle": "Economics",
+    "documentCourseId": "cmlth4mkt008em6r9xezk347u",
+    "documentVolumeId": "cmn4si7km000vjpbywy7kpy5q",
+    "pageMapping": null,
+    "searchQuery": "Exchange Rate Management: Intervention and Controls",
+    "viewerUrl": "/learning/module-notes-pdf/e88bdf28-01fa-48fb-bc42-7fe4c4715fb6?q=Exchange+Rate+Management%3A+Intervention+and+Controls"
+  },
+  "CFA_III_actual_question": {
+    "questionId": "cmqgivl9g074bn3rqtai9zykj",
+    "level": "LEVEL3",
+    "courseId": "cmlth7223008hm6r9w6zgytyg",
+    "volumeId": "cmn4silvp0017jpbyhtgd0llv",
+    "moduleId": "cmn4t0u2c009jjpbyy5ilhprk",
+    "topicId": "cmn4t58ti01upjpby64dw57au",
+    "topic": "Covered Calls and Protective Puts",
+    "tracePage": "p. 19",
+    "status": "ready",
+    "volumeName": "Derivatives and Risk Management",
+    "documentId": "3fe00fb8-c37d-43b0-98d9-c9ccb5b19380",
+    "documentTitle": "Derivatives and Risk Management",
+    "documentCourseId": "cmlth7223008hm6r9w6zgytyg",
+    "documentVolumeId": "cmn4silvp0017jpbyhtgd0llv",
+    "pageMapping": null,
+    "searchQuery": "Covered Calls and Protective Puts",
+    "viewerUrl": "/learning/module-notes-pdf/3fe00fb8-c37d-43b0-98d9-c9ccb5b19380?q=Covered+Calls+and+Protective+Puts"
+  },
+  "CFA_II_duplicate_volume": {
+    "status": "choose",
+    "volume": "Portfolio Management",
+    "documents": [
+      {
+        "id": "3583786d-603d-4fdd-ac3e-dfeeb1b10c28",
+        "title": "Portfolio Management",
+        "year": 2027,
+        "volumeId": "cmn4si7lm0012jpby8ohcnz61"
+      },
+      {
+        "id": "1894c4d3-4c91-4875-991b-d7a088842518",
+        "title": "Portfolio Management",
+        "year": 2027,
+        "volumeId": "cmn4si7lm0012jpby8ohcnz61"
+      }
+    ]
+  },
+  "verified_mapping_fixture": {
+    "questionId": "cmqgivl9g074bn3rqtai9zykj",
+    "topicId": "cmn4t58ti01upjpby64dw57au",
+    "documentId": "3fe00fb8-c37d-43b0-98d9-c9ccb5b19380",
+    "pageMapping": 14,
+    "matchedBy": "topic",
+    "viewerUrl": "/learning/module-notes-pdf/3fe00fb8-c37d-43b0-98d9-c9ccb5b19380?page=14"
+  }
+}

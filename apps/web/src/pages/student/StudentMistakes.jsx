@@ -18,6 +18,8 @@ import { api } from '../../lib/api';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
 import { CompactAnswerGroup, CompactAnswerReview } from '../../components/exam/CompactAnswerGroup.jsx';
 import { AIHelpPanel } from '../../components/AIHelpPanel.jsx';
+import { MilvenNotesButton } from '../../components/MilvenNotesButton.jsx';
+import { hasMilvenNotesAcademicContext } from '../../lib/milvenNotes';
 import { useNavigate } from 'react-router-dom';
 
 const MISTAKES_PAGE_SIZE = 8;
@@ -323,18 +325,26 @@ export default function StudentMistakes() {
 												dangerouslySetInnerHTML={{ __html: formatProseWithMath(q?.stem || '') }}
 											/>
 
-											{/* Quick Practice Button */}
-											{!mistake.retested && (
-												<Button
-													type="primary"
-													icon={<FireOutlined />}
-													onClick={() => startQuickPractice(mistake)}
-													className="rounded-xl"
-													style={{ background: 'linear-gradient(135deg, #f97316, #ea580c)' }}
-												>
-													Quick Practice
-												</Button>
-											)}
+											<div className="flex flex-wrap items-center gap-2">
+												{!mistake.retested && (
+													<Button
+														type="primary"
+														icon={<FireOutlined />}
+														onClick={() => startQuickPractice(mistake)}
+														className="rounded-xl"
+														style={{ background: 'linear-gradient(135deg, #f97316, #ea580c)' }}
+													>
+														Quick Practice
+													</Button>
+												)}
+												{hasMilvenNotesAcademicContext(q) && (
+													<MilvenNotesButton
+														question={q}
+														className="rounded-xl"
+														style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
+													/>
+												)}
+											</div>
 											<AIHelpPanel
 												questionId={q?.id}
 												mode="mistake_review"

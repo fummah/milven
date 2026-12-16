@@ -5,9 +5,10 @@ import { cleanVignetteHtml, formatFormulaHtml, formatProseWithMath } from '../li
 import { Card, Button, Typography, Space, message, Switch, InputNumber, Modal, Drawer, Tag, Divider, Progress, Tooltip, Alert, Collapse } from 'antd';
 import { RichTextEditor } from '../components/RichTextEditor.jsx';
 import { AIHelpPanel } from '../components/AIHelpPanel.jsx';
-import { ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, TrophyOutlined, SendOutlined, CalculatorOutlined, BookOutlined, FireOutlined, ThunderboltOutlined, BulbOutlined, FileTextOutlined, PlusOutlined, StarOutlined, ExclamationCircleOutlined, RocketOutlined, SafetyOutlined, EyeOutlined, EyeInvisibleOutlined, LockOutlined, ExperimentOutlined, SnippetsOutlined, InfoCircleOutlined, PauseCircleOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, TrophyOutlined, SendOutlined, CalculatorOutlined, BookOutlined, FireOutlined, ThunderboltOutlined, BulbOutlined, FileTextOutlined, PlusOutlined, StarOutlined, ExclamationCircleOutlined, RocketOutlined, SafetyOutlined, EyeOutlined, EyeInvisibleOutlined, LockOutlined, ExperimentOutlined, InfoCircleOutlined, PauseCircleOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ModuleNotesDrawer } from '../components/ModuleNotesDrawer.jsx';
+import { MilvenNotesButton } from '../components/MilvenNotesButton.jsx';
+import { hasMilvenNotesAcademicContext } from '../lib/milvenNotes';
 import { CompactAnswerGroup } from '../components/exam/CompactAnswerGroup.jsx';
 import { ExamInstructions } from '../components/exam/ExamInstructions.jsx';
 import ScientificCalculator from '../components/exam/ScientificCalculator.jsx';
@@ -48,7 +49,7 @@ function stripLeadingVolumeTitle(text) {
 }
 
 // Smart Review Panel Component - Shows after answering in Practice Mode
-function SmartReviewPanel({ answer, question, visible, onAddToRevision, onAddToWeakTopic, onOpenNotes, mode }) {
+function SmartReviewPanel({ answer, question, visible, onAddToRevision, onAddToWeakTopic, mode }) {
 	if (!visible || mode === 'exam' || !answer?.selectedOptionId) return null;
 
 	const isCorrect = answer.isCorrect;
@@ -259,15 +260,12 @@ function SmartReviewPanel({ answer, question, visible, onAddToRevision, onAddToW
 									Mark as Weak Topic
 								</Button>
 							)}
-							{question?.topic?.id && onOpenNotes && (
-								<Button
-									icon={<SnippetsOutlined />}
-									onClick={() => onOpenNotes(question.topic.id, question.topic.name)}
+							{hasMilvenNotesAcademicContext(question) && (
+								<MilvenNotesButton
+									question={question}
 									className="rounded-xl"
 									style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
-								>
-									View Milven Notes
-								</Button>
+								/>
 							)}
 							<div className="w-full">
 								<AIHelpPanel
@@ -444,10 +442,6 @@ export function ExamTake() {
 	const [reviewedQuestions, setReviewedQuestions] = useState(new Set()); // Track which questions have been reviewed
 	const [revisionList, setRevisionList] = useState(new Set()); // Questions added to revision
 	const [weakTopics, setWeakTopics] = useState(new Set()); // Topics marked as weak
-	const [notesDrawerOpen, setNotesDrawerOpen] = useState(false);
-	const [notesDrawerTopicId, setNotesDrawerTopicId] = useState(null);
-	const [notesDrawerTopicName, setNotesDrawerTopicName] = useState(null);
-	const openNotesDrawer = (topicId, topicName) => { setNotesDrawerTopicId(topicId); setNotesDrawerTopicName(topicName); setNotesDrawerOpen(true); };
 	const [constructedDrafts, setConstructedDrafts] = useState({}); // questionId -> text for constructed response while typing
 	const [answerSaveStates, setAnswerSaveStates] = useState({}); // questionId -> 'saving' | 'saved' | 'error'
 	const answerSaveSeqRef = useRef(new Map());
@@ -1557,7 +1551,6 @@ export function ExamTake() {
 																			visible={mode === 'practice' && subAnswered && reviewedQuestions.has(subQ?.id)}
 																			onAddToRevision={handleAddToRevision}
 																			onAddToWeakTopic={handleAddToWeakTopic}
-																			onOpenNotes={openNotesDrawer}
 																			mode={mode}
 																		/>
 																	</AnimatePresence>
@@ -1653,7 +1646,6 @@ export function ExamTake() {
 														visible={mode === 'practice' && isAnswered && reviewedQuestions.has(q?.id)}
 														onAddToRevision={handleAddToRevision}
 														onAddToWeakTopic={handleAddToWeakTopic}
-														onOpenNotes={openNotesDrawer}
 														mode={mode}
 													/>
 												</AnimatePresence>
@@ -2077,7 +2069,6 @@ export function ExamTake() {
 				onSelect={handleModeSelect}
 				examName={courseName}
 			/>
-			<ModuleNotesDrawer open={notesDrawerOpen} onClose={() => setNotesDrawerOpen(false)} topicId={notesDrawerTopicId} topicName={notesDrawerTopicName} />
 		</div>
 	);
 }

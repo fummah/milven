@@ -1,0 +1,91 @@
+{
+  "initial": {
+    "url": "http://localhost:5173/student/exams/result/cmxp2ru0c1ll0hzixay7ezxvv",
+    "pathname": "/student/exams/result/cmxp2ru0c1ll0hzixay7ezxvv",
+    "buttonCount": 21,
+    "firstButtonText": "View Milven Notes",
+    "firstButtonIconClass": "lucide lucide-file-text",
+    "firstQuestionContext": "i The most appropriate estimate of the expected annual return on the core NZD bond portfolio is closest to: YOUR ANSWER A. 6.0% Correct answer B. 6.5% ADDITIONAL INFO LOS discuss approaches to setting expectations for fixed-income returns Topic Forecasting Fixed Income Returns Page in Curriculum Page 72 View Milven Notes AI Help Learn from this question Reference Forecasting Fixed Income Returns, Page 72 Key Formula(s) 𝐸 ( 𝑅 𝑏 𝑜 𝑛 𝑑 ) = 𝑟 𝑠 ℎ 𝑜 𝑟 𝑡 + term premium + credit premium + li",
+    "scrollHeight": 39977,
+    "scrollWidth": 1407
+  },
+  "tooltip": "Open Milven Notes for Asset Allocation",
+  "beforeClick": {
+    "scrollY": 1550,
+    "pathname": "/student/exams/result/cmxp2ru0c1ll0hzixay7ezxvv"
+  },
+  "mainAfterClick": {
+    "url": "http://localhost:5173/student/exams/result/cmxp2ru0c1ll0hzixay7ezxvv",
+    "pathname": "/student/exams/result/cmxp2ru0c1ll0hzixay7ezxvv",
+    "scrollY": 1550,
+    "hasResult": true
+  },
+  "viewer": {
+    "url": "http://localhost:5173/learning/module-notes-pdf/02fbb62d-5508-4adb-aca4-6e019fcd36e8?q=Forecasting+Fixed+Income+Returns",
+    "title": "Asset Allocation - Milven Notes",
+    "headerText": "Asset Allocation Level III · Asset Allocation 1 / 95 4 result(s) Clear Page 21 MILVEN STUDY NOTES 2027 Level III · V olume 1 Asset Allocation LEARNING MODULE 02 Capital Market Expectations Part 2 Forecasting Asset Class Returns · continued 3. Concept Map Illus",
+    "searchValue": "Forecasting Fixed Income Returns",
+    "resultText": "4 result(s)",
+    "canvas": {
+      "width": 1170,
+      "height": 1655
+    },
+    "stage": {
+      "width": 1218,
+      "height": 687
+    },
+    "pageCounter": "1 / 95",
+    "fitWidthButtonPresent": true
+  },
+  "unavailable": {
+    "message": "Milven Notes are not yet available for this volume.",
+    "extraResultOrViewerTabs": 0,
+    "interceptedCount": 1
+  },
+  "errorRetry": {
+    "errorModal": {
+      "text": "Unable to load Milven Notes Notes service unavailable Close Retry",
+      "hasRetry": true
+    },
+    "retryClicked": true,
+    "retryOpenedViewerUrl": "http://localhost:5173/learning/module-notes-pdf/02fbb62d-5508-4adb-aca4-6e019fcd36e8?q=Forecasting+Fixed+Income+Returns"
+  },
+  "mappedPage": {
+    "url": "http://localhost:5173/learning/module-notes-pdf/3fe00fb8-c37d-43b0-98d9-c9ccb5b19380?page=6",
+    "title": "Derivatives and Risk Management - Milven Notes",
+    "pageCounter": "6 / 87",
+    "canvas": {
+      "width": 1170,
+      "height": 1655
+    },
+    "stageWidth": 1218
+  },
+  "mistakesPage": {
+    "initial": {
+      "pathname": "/student/mistakes",
+      "buttonCount": 8,
+      "firstContext": "HARD Financial Risks Faced by Institutional Investors CASE STUDY Portfolio Construction TOTAL POINT VALUE OF THIS QUESTION SET IS 12 POINTS Kwame Oyebanji, CFA, is head of fixed income at Eastvale Global Investors, which advises the Westcliff University Endowment, an Indian endowment that reports in",
+      "iconClass": "lucide lucide-file-text"
+    },
+    "tooltip": "Open Milven Notes for Portfolio Construction",
+    "before": {
+      "scrollY": 812,
+      "path": "/student/mistakes"
+    },
+    "after": {
+      "scrollY": 812,
+      "path": "/student/mistakes",
+      "stillMistakes": true
+    },
+    "viewer": {
+      "url": "http://localhost:5173/learning/module-notes-pdf/7aa1d952-27df-4d8f-9c69-1a3283736728?q=Financial+Risks+Faced+by+Institutional+Investors",
+      "title": "Portfolio Construction - Milven Notes",
+      "headerText": "Portfolio Construction Level III · Portfolio Construction 1 / 123 0 result(s) Clear No matches Loading page 1 of 123... / 123 100% Fit width Fit page",
+      "searchValue": "Financial Risks Faced by Institutional Investors",
+      "canvas": {
+        "width": 876,
+        "height": 1239
+      }
+    }
+  }
+}

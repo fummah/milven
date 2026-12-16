@@ -13,14 +13,14 @@ import {
 	BookOutlined,
 	RocketOutlined,
 	RobotOutlined,
-	SnippetsOutlined,
 	FileTextOutlined,
 	EditOutlined,
 	SendOutlined,
 	LeftOutlined,
 	RightOutlined
 } from '@ant-design/icons';
-import { ModuleNotesDrawer } from '../components/ModuleNotesDrawer.jsx';
+import { MilvenNotesButton } from '../components/MilvenNotesButton.jsx';
+import { hasMilvenNotesAcademicContext } from '../lib/milvenNotes';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
 import '../components/exam/exam-spacing.css';
 
@@ -89,11 +89,6 @@ export function ExamResult() {
 		if (topRef.current) topRef.current.scrollIntoView({ behavior: 'smooth' });
 		else window.scrollTo({ top: 0, behavior: 'smooth' });
 	};
-	const [notesDrawerOpen, setNotesDrawerOpen] = useState(false);
-	const [notesDrawerTopicId, setNotesDrawerTopicId] = useState(null);
-	const [notesDrawerTopicName, setNotesDrawerTopicName] = useState(null);
-	const openNotesDrawer = (topicId, topicName) => { setNotesDrawerTopicId(topicId); setNotesDrawerTopicName(topicName); setNotesDrawerOpen(true); };
-
 	useEffect(() => {
 		let mounted = true;
 		(async () => {
@@ -615,10 +610,14 @@ export function ExamResult() {
 																	</div>
 																)}
 															</div>
-															{a?.question?.topic?.id && (
-																<Button icon={<SnippetsOutlined />} onClick={() => openNotesDrawer(a.question.topic.id, a.question.topic.name)} className="rounded-lg mt-3" size="small" style={{ background: '#ede9fe', borderColor: '#c4b5fd', color: '#5b21b6' }}>
-																	View Milven Notes & Summary
-																</Button>
+															{hasMilvenNotesAcademicContext(a?.question) && (
+																<MilvenNotesButton
+																	question={a.question}
+																	label="View Milven Notes & Summary"
+																	className="rounded-lg mt-3"
+																	size="small"
+																	style={{ background: '#ede9fe', borderColor: '#c4b5fd', color: '#5b21b6' }}
+																/>
 															)}
 														</div>
 													)}
@@ -805,15 +804,12 @@ export function ExamResult() {
 																		<div className="text-slate-800 text-sm mt-0.5">Page {tracePage}</div>
 																	</div>
 																)}
-																{a?.question?.topic?.id && (
-																	<Button 
-																		icon={<SnippetsOutlined />} 
-																		onClick={() => openNotesDrawer(a.question.topic.id, a.question.topic.name)} 
-																		className="rounded-xl mt-2" 
+																{hasMilvenNotesAcademicContext(a?.question) && (
+																	<MilvenNotesButton
+																		question={a.question}
+																		className="rounded-xl mt-2"
 																		style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
-																	>
-																		View Milven Notes
-																	</Button>
+																	/>
 																)}
 															</Space>
 														</div>
@@ -866,7 +862,6 @@ export function ExamResult() {
 					</Button>
 				</div>
 			</div>
-			<ModuleNotesDrawer open={notesDrawerOpen} onClose={() => setNotesDrawerOpen(false)} topicId={notesDrawerTopicId} topicName={notesDrawerTopicName} />
 		</div>
 	);
 }

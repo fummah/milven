@@ -10,15 +10,15 @@ import {
 	EditOutlined,
 	BulbOutlined,
 	FileTextOutlined,
-	ExperimentOutlined,
-	SnippetsOutlined
+	ExperimentOutlined
 } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../../lib/api';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
 import { CompactAnswerReview } from '../../components/exam/CompactAnswerGroup.jsx';
 import { AIHelpPanel } from '../../components/AIHelpPanel.jsx';
-import { ModuleNotesDrawer } from '../../components/ModuleNotesDrawer.jsx';
+import { MilvenNotesButton } from '../../components/MilvenNotesButton.jsx';
+import { hasMilvenNotesAcademicContext } from '../../lib/milvenNotes';
 
 const REVISION_PAGE_SIZE = 8;
 
@@ -30,10 +30,6 @@ export default function StudentRevision() {
 	const [currentPage, setCurrentPage] = useState(1);
 	const [editingNote, setEditingNote] = useState(null);
 	const [noteText, setNoteText] = useState('');
-	const [notesDrawerOpen, setNotesDrawerOpen] = useState(false);
-	const [notesDrawerTopicId, setNotesDrawerTopicId] = useState(null);
-	const [notesDrawerTopicName, setNotesDrawerTopicName] = useState(null);
-	const openNotesDrawer = (topicId, topicName) => { setNotesDrawerTopicId(topicId); setNotesDrawerTopicName(topicName); setNotesDrawerOpen(true); };
 
 	useEffect(() => {
 		loadRevision();
@@ -405,15 +401,12 @@ export default function StudentRevision() {
 																	</div>
 																)}
 
-																{q?.topic?.id && (
-															<Button
-																icon={<SnippetsOutlined />}
-																onClick={() => openNotesDrawer(q.topic.id, q.topic.name)}
+																{hasMilvenNotesAcademicContext(q) && (
+															<MilvenNotesButton
+																question={q}
 																className="rounded-xl"
 																style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
-															>
-																View Milven Notes
-															</Button>
+															/>
 														)}
 
 														<AIHelpPanel questionId={q?.id} mode="revision_review" />
@@ -509,7 +502,6 @@ export default function StudentRevision() {
 					/>
 				</div>
 			)}
-			<ModuleNotesDrawer open={notesDrawerOpen} onClose={() => setNotesDrawerOpen(false)} topicId={notesDrawerTopicId} topicName={notesDrawerTopicName} />
 		</div>
 	);
 }
