@@ -1,0 +1,554 @@
+/* ==========================================================================
+   Premium Student Portal shell — dark navy sidebar, gold accents
+   Loaded after design-system.css so it owns the student navigation surface.
+   ========================================================================== */
+
+.milven-student-sider.ant-layout-sider {
+	position: fixed;
+	background:
+		radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), transparent 70%),
+		linear-gradient(180deg, #081528 0%, #0c203b 46%, #102a4c 100%) !important;
+	border-right: 1px solid rgba(214, 173, 74, 0.18) !important;
+	box-shadow: 16px 0 40px -34px rgba(3, 10, 22, 0.85) !important;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.milven-student-sider.ant-layout-sider .ant-layout-sider-children {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 100%;
+	overflow: hidden;
+}
+
+.milven-student-sidebar-inner {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 100%;
+	padding-bottom: 12px;
+}
+
+.milven-sidebar-curves {
+	position: absolute;
+	z-index: 0;
+	left: 0;
+	right: 0;
+	bottom: -12px;
+	width: 100%;
+	height: 190px;
+	pointer-events: none;
+}
+
+/* ---------- Branded identity card ---------- */
+
+.milven-identity-card {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 74px;
+	margin: 12px 12px 8px;
+	padding: 12px 34px 12px 12px;
+	overflow: hidden;
+	border: 1px solid rgba(226, 190, 104, 0.26);
+	border-radius: 12px;
+	background:
+		radial-gradient(140px 90px at 100% 0%, rgba(212, 167, 44, 0.17), transparent 70%),
+		linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 100%);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.milven-identity-card.is-collapsed {
+	flex-direction: column;
+	gap: 7px;
+	min-height: 0;
+	margin: 10px 8px 8px;
+	padding: 10px 0 8px;
+}
+
+.milven-identity-mark {
+	position: relative;
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 38px;
+	width: 38px;
+	height: 38px;
+	border: 1px solid rgba(232, 195, 104, 0.68);
+	border-radius: 10px;
+	background: linear-gradient(135deg, rgba(212, 167, 44, 0.24), rgba(212, 167, 44, 0.06));
+	color: #f3d58a;
+	box-shadow: inset 0 0 0 3px rgba(8, 21, 40, 0.2);
+}
+
+.milven-identity-copy {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	flex: 1;
+}
+
+.milven-identity-title {
+	color: #ffffff;
+	font-family: var(--font-heading);
+	font-size: 14.5px;
+	font-weight: 600;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+
+.milven-identity-subtitle {
+	margin-top: 2px;
+	color: #9cb0ca;
+	font-size: 10.5px;
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+}
+
+.milven-identity-architecture {
+	position: absolute;
+	z-index: 0;
+	right: -8px;
+	bottom: -8px;
+	width: 104px;
+	height: auto;
+	color: #d9be82;
+	opacity: 0.22;
+	pointer-events: none;
+}
+
+.milven-identity-curve {
+	position: absolute;
+	z-index: 1;
+	inset: auto 0 -2px;
+	width: 100%;
+	height: 64px;
+	pointer-events: none;
+}
+
+.milven-identity-toggle {
+	position: absolute;
+	z-index: 3;
+	top: 8px;
+	right: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	border-radius: 7px;
+	background: rgba(255, 255, 255, 0.05);
+	color: #a7bbd5;
+	cursor: pointer;
+	transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.milven-identity-toggle:hover {
+	border-color: rgba(232, 195, 104, 0.45);
+	background: rgba(212, 167, 44, 0.15);
+	color: #f3d58a;
+}
+
+.milven-identity-toggle:focus-visible {
+	outline: 2px solid #e2b13c;
+	outline-offset: 2px;
+}
+
+.milven-identity-toggle.is-collapsed {
+	position: static;
+	width: 28px;
+	height: 24px;
+}
+
+/* ---------- Sidebar menu ---------- */
+
+.milven-student-surface .ant-menu {
+	border-inline-end: 0 !important;
+	background: transparent !important;
+	color: #c7d5e7 !important;
+	font-family: var(--font-sans);
+}
+
+.milven-student-surface .ant-menu-item,
+.milven-student-surface .ant-menu-submenu-title {
+	position: relative;
+	display: flex;
+	align-items: center;
+	width: calc(100% - 20px) !important;
+	height: 42px !important;
+	margin: 2px 10px !important;
+	padding-inline: 12px !important;
+	border-radius: 9px !important;
+	color: #c7d5e7 !important;
+	font-size: 14px !important;
+	font-weight: 500;
+	line-height: 42px !important;
+	letter-spacing: -0.005em;
+	transition: background-color 150ms ease, color 150ms ease;
+}
+
+.milven-student-surface .ant-menu-item .ant-menu-title-content,
+.milven-student-surface .ant-menu-submenu-title .ant-menu-title-content {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.milven-student-surface .ant-menu-item-icon {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	color: inherit;
+}
+
+.milven-student-surface .nav-icon {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	min-width: 18px;
+	height: 18px;
+	color: #8ea5c1;
+	transition: color 150ms ease;
+}
+
+.milven-student-surface .ant-menu-item:hover,
+.milven-student-surface .ant-menu-submenu-title:hover {
+	background: rgba(255, 255, 255, 0.055) !important;
+	color: #ffffff !important;
+}
+
+.milven-student-surface .ant-menu-item:hover .nav-icon,
+.milven-student-surface .ant-menu-submenu-title:hover .nav-icon {
+	color: #dbe6f4;
+}
+
+.milven-student-surface .ant-menu-item-selected,
+.milven-student-surface .ant-menu-submenu-selected > .ant-menu-submenu-title {
+	background: linear-gradient(90deg, rgba(212, 167, 44, 0.16) 0%, rgba(255, 255, 255, 0.075) 100%) !important;
+	color: #ffffff !important;
+	font-weight: 600 !important;
+}
+
+.milven-student-surface .ant-menu-item-selected::after {
+	display: none !important;
+}
+
+.milven-student-surface .ant-menu-item-selected::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 8px;
+	bottom: 8px;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: #e2b13c;
+	box-shadow: 0 0 12px rgba(226, 177, 60, 0.45);
+}
+
+.milven-student-surface .ant-menu-item-selected .nav-icon,
+.milven-student-surface .ant-menu-submenu-selected > .ant-menu-submenu-title .nav-icon {
+	color: #f0cf7a;
+}
+
+.milven-student-surface .ant-menu-submenu-arrow {
+	color: rgba(167, 187, 213, 0.7) !important;
+	font-size: 10px;
+}
+
+.milven-student-surface .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-submenu-arrow {
+	color: #e2b13c !important;
+}
+
+.milven-student-surface .ant-menu-sub.ant-menu-inline {
+	background: transparent !important;
+}
+
+.milven-student-surface .ant-menu-sub.ant-menu-inline::before {
+	display: none !important;
+}
+
+.milven-student-surface .ant-menu-sub .ant-menu-item {
+	width: calc(100% - 20px) !important;
+	height: 34px !important;
+	margin: 1px 10px !important;
+	padding-left: 40px !important;
+	padding-right: 12px !important;
+	border-radius: 7px !important;
+	font-size: 13.5px !important;
+	line-height: 34px !important;
+	color: #b5c5da !important;
+}
+
+.milven-student-surface .ant-menu-sub .ant-menu-item .nav-icon {
+	display: inline-flex !important;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	margin-inline-end: 8px;
+	color: #8199b7;
+}
+
+.milven-student-surface .ant-menu-sub .ant-menu-item-selected {
+	background: rgba(212, 167, 44, 0.14) !important;
+	color: #ffffff !important;
+}
+
+.milven-student-surface .ant-menu-sub .ant-menu-item-selected::before {
+	top: 6px;
+	bottom: 6px;
+	width: 2px;
+}
+
+.milven-student-surface .ant-menu-sub .ant-menu-item-selected .nav-icon {
+	color: #f0cf7a;
+}
+
+.milven-student-surface .ant-menu-item-divider,
+.milven-student-surface .milven-nav-divider {
+	height: 1px !important;
+	margin: 8px 18px !important;
+	border: 0 !important;
+	background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.milven-student-surface .ant-menu-item:focus-visible,
+.milven-student-surface .ant-menu-submenu-title:focus-visible,
+.milven-student-surface .ant-menu-item a:focus-visible {
+	outline: 2px solid #e2b13c !important;
+	outline-offset: -2px;
+	border-radius: 8px;
+}
+
+.milven-navigation-label {
+	display: block;
+	overflow: hidden;
+	color: inherit;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.milven-navigation-label:hover {
+	color: inherit;
+}
+
+.milven-sidebar-section-label.sider-section-label {
+	padding: 8px 22px 4px;
+	color: #738aa8 !important;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.15em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+/* Collapsed sidebar */
+
+.milven-student-sider.ant-layout-sider-collapsed .ant-menu-inline-collapsed {
+	width: 100%;
+}
+
+.milven-student-sider.ant-layout-sider-collapsed .ant-menu-item,
+.milven-student-sider.ant-layout-sider-collapsed .ant-menu-submenu-title {
+	justify-content: center;
+	width: 48px !important;
+	margin: 3px 10px !important;
+	padding: 0 !important;
+}
+
+.milven-student-sider.ant-layout-sider-collapsed .ant-menu-item .ant-menu-title-content,
+.milven-student-sider.ant-layout-sider-collapsed .ant-menu-submenu-title .ant-menu-title-content,
+.milven-student-sider.ant-layout-sider-collapsed .ant-menu-submenu-arrow {
+	display: none !important;
+}
+
+.milven-student-sider.ant-layout-sider-collapsed .ant-menu-item-icon {
+	margin: 0 !important;
+}
+
+.milven-student-sider.ant-layout-sider-collapsed .ant-menu-item-selected::before {
+	top: 10px;
+	bottom: 10px;
+}
+
+/* Collapsed floating submenus */
+
+.student-submenu-popup.milven-student-popup {
+	z-index: 1050 !important;
+}
+
+.student-submenu-popup.milven-student-popup .ant-menu {
+	width: 278px;
+	max-height: min(70vh, 520px);
+	padding: 6px !important;
+	overflow-y: auto;
+	border: 1px solid rgba(214, 173, 74, 0.28) !important;
+	border-radius: 12px !important;
+	background:
+		radial-gradient(220px 130px at 100% 0%, rgba(212, 167, 44, 0.13), transparent 70%),
+		linear-gradient(180deg, #0b1d35 0%, #102a4c 100%) !important;
+	box-shadow: 0 20px 46px -18px rgba(3, 10, 22, 0.65) !important;
+}
+
+.student-submenu-popup.milven-student-popup .ant-menu-item {
+	display: flex !important;
+	align-items: center;
+	width: calc(100% - 8px) !important;
+	height: 36px !important;
+	margin: 2px 4px !important;
+	padding-left: 12px !important;
+	border-radius: 8px !important;
+	color: #c7d5e7 !important;
+	font-size: 13.5px !important;
+	line-height: 36px !important;
+}
+
+.student-submenu-popup.milven-student-popup .ant-menu-item .ant-menu-title-content {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.student-submenu-popup.milven-student-popup .ant-menu-item .nav-icon {
+	display: inline-flex !important;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	color: #8ea5c1;
+}
+
+.student-submenu-popup.milven-student-popup .ant-menu-item:hover {
+	background: rgba(255, 255, 255, 0.06) !important;
+	color: #ffffff !important;
+}
+
+.student-submenu-popup.milven-student-popup .ant-menu-item-selected {
+	background: rgba(212, 167, 44, 0.16) !important;
+	color: #ffffff !important;
+}
+
+.student-submenu-popup.milven-student-popup .ant-menu-item-selected .nav-icon {
+	color: #f0cf7a;
+}
+
+.student-submenu-popup.milven-student-popup .ant-menu-item:focus-within,
+.student-submenu-popup.milven-student-popup .ant-menu-item:focus-visible {
+	background: rgba(212, 167, 44, 0.16) !important;
+	outline: 2px solid #e2b13c !important;
+	outline-offset: -2px;
+}
+
+/* ---------- Mobile sidebar drawer ---------- */
+
+.milven-mobile-menu-trigger.ant-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	height: 36px;
+	padding: 0 13px;
+	border: 1px solid #dbe3ee;
+	border-radius: 9px;
+	background: #ffffff;
+	color: #102540;
+	font-family: var(--font-sans);
+	font-size: 13.5px;
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.05);
+}
+
+.milven-mobile-menu-trigger.ant-btn:hover {
+	border-color: #d9b75c !important;
+	background: #fffaf0 !important;
+	color: #102540 !important;
+}
+
+.milven-student-drawer-root .ant-drawer-content,
+.milven-student-drawer.ant-drawer-content,
+.milven-student-drawer .ant-drawer-content {
+	background:
+		radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.14), transparent 70%),
+		linear-gradient(180deg, #081528 0%, #0c203b 46%, #102a4c 100%) !important;
+	color: #ffffff !important;
+}
+
+.milven-student-drawer .ant-drawer-body,
+.milven-student-drawer.ant-drawer-content .ant-drawer-body {
+	position: relative;
+	overflow-x: hidden;
+	background: transparent !important;
+	color: #ffffff;
+}
+
+.milven-student-drawer .milven-identity-card {
+	margin: 6px 52px 8px 12px;
+}
+
+.milven-student-drawer-label {
+	padding: 10px 22px 4px;
+	color: #8fa4bf;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+.milven-student-drawer-close {
+	position: absolute;
+	z-index: 5;
+	top: 14px;
+	right: 14px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.14);
+	border-radius: 9px;
+	background: rgba(255, 255, 255, 0.06);
+	color: #dbe6f4;
+	cursor: pointer;
+}
+
+.milven-student-drawer-close:hover {
+	border-color: rgba(232, 195, 104, 0.48);
+	background: rgba(212, 167, 44, 0.16);
+	color: #f3d58a;
+}
+
+.milven-student-drawer-close:focus-visible {
+	outline: 2px solid #e2b13c;
+	outline-offset: 2px;
+}
+
+.milven-student-drawer .milven-sidebar-curves {
+	position: fixed;
+	left: 0;
+	bottom: -12px;
+	width: min(320px, 86vw);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.milven-student-surface *,
+	.milven-identity-toggle,
+	.milven-mobile-menu-trigger.ant-btn {
+		transition: none !important;
+	}
+}

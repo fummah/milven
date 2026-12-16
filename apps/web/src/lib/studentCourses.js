@@ -200,3 +200,50 @@ export function getCourseThemeMeta(level) {
 	if (theme === 'LEVEL3') return { theme, label: 'Portfolio Strategy' };
 	return { theme, label: 'Foundations' };
 }
+
+// Module and volume counts are not included in the existing /learning/me/courses
+// or /learning/courses/browse payloads. They are read from the existing public
+// academic hierarchy endpoints per canonical course ID instead of fabricating
+// values. Failed lookups stay null so the UI can show an unavailable state.
+const academicMetricsCache = new Map();
+
+export function clearCourseAcademicMetricsCache() {
+	academicMetricsCache.clear();
+}
+
+export function extractAcademicMetrics(volumesResponse, modulesResponse) {
+	const volumes = Array.isArray(volumesResponse?.data?.volumes) ? volumesResponse.data.volumes.length : null;
+	const modules = Array.isArray(modulesResponse?.data?.modules) ? modulesResponse.data.modules.length : null;
+	return { volumes, modules };
+}
+
+export function loadCourseAcademicMetrics(apiClient, courseId) {
+	const id = String(courseId || '').trim();
+	if (!id || !apiClient?.get) return Promise.resolve({ volumes: null, modules: null });
+	if (!academicMetricsCache.has(id)) {
+		const params = { courseId: id };
+		const request = Promise.allSettled([
+			apiClient.get('/api/learning/volumes/public', { params }),
+			apiClient.get('/api/learning/modules/public', { params })
+		]).then(([volumesResult, modulesResult]) => {
+			const metrics = extractAcademicMetrics(
+				volumesResult.status === 'fulfilled' ? volumesResult.value : null,
+				modulesResult.status === 'fulfilled' ? modulesResult.value : null
+			);
+			if (metrics.volumes == null && metrics.modules == null) {
+				academicMetricsCache.delete(id);
+			}
+			return metrics;
+		});
+		academicMetricsCache.set(id, request);
+	}
+	return academicMetricsCache.get(id);
+}
+
+export async function loadCoursesAcademicMetrics(apiClient, courseIds = []) {
+	const uniqueIds = [...new Set((Array.isArray(courseIds) ? courseIds : []).filter(Boolean))];
+	const entries = await Promise.all(
+		uniqueIds.map(async id => [id, await loadCourseAcademicMetrics(apiClient, id)])
+	);
+	return Object.fromEntries(entries);
+}

@@ -1,38 +1,58 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, message } from 'antd';
+import { message } from 'antd';
 import {
 	AlertCircle,
-	ArrowUpRight,
-	Award,
 	BookOpen,
 	Compass,
-	LineChart,
+	LibraryBig,
 	RefreshCw,
 	Search,
 	X
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../../lib/api';
-import MilvenCourseCover from '../../components/courses/MilvenCourseCover.jsx';
+import MilvenPageHero from '../../components/student/MilvenPageHero.jsx';
+import MilvenFeaturedCourseCard from '../../components/student/MilvenFeaturedCourseCard.jsx';
+import MilvenCatalogueCourseCard from '../../components/student/MilvenCatalogueCourseCard.jsx';
 import {
-	buildCourseStatusBadges,
 	buildUnifiedCourses,
 	filterAvailableCourses,
-	formatBillingInterval,
-	formatCoursePrice
+	loadCoursesAcademicMetrics
 } from '../../lib/studentCourses.js';
 import './student-courses.css';
 
-function CourseCardSkeleton({ count = 3 }) {
+function FeaturedCourseSkeleton({ count = 1 }) {
 	return (
-		<div className="student-courses-grid" aria-hidden="true">
+		<div className="milven-featured-course-list" aria-hidden="true">
 			{Array.from({ length: count }).map((_, index) => (
-				<div key={index} className="student-course-skeleton">
-					<div className="student-course-skeleton-cover" />
-					<div className="student-course-skeleton-body">
-						<div className="student-course-skeleton-line is-title" />
-						<div className="student-course-skeleton-line is-meta" />
-						<div className="student-course-skeleton-line is-short" />
+				<div key={index} className="milven-featured-course-card is-skeleton">
+					<div className="milven-featured-skeleton-cover" />
+					<div className="milven-featured-skeleton-body">
+						<div className="milven-skeleton-line is-title" />
+						<div className="milven-skeleton-line is-text" />
+						<div className="milven-skeleton-line is-text is-short" />
+						<div className="milven-featured-skeleton-metrics">
+							<div className="milven-skeleton-pill" />
+							<div className="milven-skeleton-pill" />
+						</div>
+					</div>
+				</div>
+			))}
+		</div>
+	);
+}
+
+function CatalogueSkeleton({ count = 3 }) {
+	return (
+		<div className="student-courses-grid student-courses-grid--explore" aria-hidden="true">
+			{Array.from({ length: count }).map((_, index) => (
+				<div key={index} className="milven-catalogue-card is-skeleton">
+					<div className="milven-catalogue-skeleton-cover" />
+					<div className="milven-catalogue-skeleton-body">
+						<div className="milven-skeleton-line is-title" />
+						<div className="milven-skeleton-line is-short" />
+						<div className="milven-skeleton-line is-meta" />
+						<div className="milven-skeleton-button" />
 					</div>
 				</div>
 			))}
@@ -42,90 +62,19 @@ function CourseCardSkeleton({ count = 3 }) {
 
 function CoursesErrorState({ title, message: detail, onRetry }) {
 	return (
-		<div className="student-courses-empty is-error" role="alert">
-			<div className="student-courses-empty-icon" aria-hidden="true">
+		<div className="milven-courses-empty is-error" role="alert">
+			<div className="milven-courses-empty-icon" aria-hidden="true">
 				<AlertCircle size={20} />
 			</div>
-			<div className="student-courses-empty-copy">
+			<div className="milven-courses-empty-copy">
 				<h3>{title}</h3>
 				<p>{detail || 'Please try again in a moment.'}</p>
 			</div>
-			<button type="button" className="student-courses-link-btn" onClick={onRetry}>
+			<button type="button" className="milven-courses-link-btn" onClick={onRetry}>
 				<RefreshCw size={14} aria-hidden="true" />
 				Retry
 			</button>
 		</div>
-	);
-}
-
-function LearningCourseCard({ course }) {
-	const badges = buildCourseStatusBadges(course);
-	return (
-		<Link
-			to={`/student/learn/${course.id}`}
-			className="student-course-card student-course-card--learning"
-		>
-			<MilvenCourseCover courseName={course.name} level={course.level} />
-			<div className="student-course-card-body">
-				<div className="student-course-card-header">
-					<h3 className="student-course-title">{course.name}</h3>
-					<span className="student-course-arrow" aria-hidden="true">
-						<ArrowUpRight size={16} />
-					</span>
-				</div>
-				{badges.length > 0 && (
-					<div className="student-course-badges" aria-label="Course status">
-						{badges.map(badge => (
-							<span
-								key={badge.key}
-								className={`student-course-badge is-${badge.tone}`}
-								title={badge.description}
-							>
-								{badge.key === 'passed' && <Award size={11} aria-hidden="true" />}
-								{badge.label}
-							</span>
-						))}
-					</div>
-				)}
-			</div>
-		</Link>
-	);
-}
-
-function ExploreCourseCard({ course, subscribing, onSubscribe }) {
-	const price = formatCoursePrice(course.product, course.isFree);
-	const interval = formatBillingInterval(course.product?.interval);
-	return (
-		<article className="student-course-card student-course-card--explore">
-			<MilvenCourseCover courseName={course.name} level={course.level} />
-			<div className="student-course-card-body">
-				<div className="student-course-card-header">
-					<h3 className="student-course-title">{course.name}</h3>
-				</div>
-				{course.description && (
-					<p className="student-course-description">{course.description}</p>
-				)}
-				<div className="student-course-price-row">
-					{price && (
-						<span className={`student-course-price ${price === 'Free' ? 'is-free' : ''}`}>
-							{price}
-						</span>
-					)}
-					{interval && <span className="student-course-billing">{interval}</span>}
-				</div>
-				<div className="student-course-action">
-					<Button
-						type="primary"
-						block
-						loading={subscribing}
-						onClick={onSubscribe}
-						className="student-course-subscribe-btn"
-					>
-						{course.isFree ? 'Enroll for Free' : 'Subscribe'}
-					</Button>
-				</div>
-			</div>
-		</article>
 	);
 }
 
@@ -140,6 +89,7 @@ export function StudentCourses() {
 	const [searchQuery, setSearchQuery] = useState('');
 	const [appliedSearch, setAppliedSearch] = useState('');
 	const [subscribingId, setSubscribingId] = useState(null);
+	const [courseMetrics, setCourseMetrics] = useState({});
 	const [searchParams, setSearchParams] = useSearchParams();
 	const browseRequestRef = useRef(0);
 	const searchInputRef = useRef(null);
@@ -268,6 +218,22 @@ export function StudentCourses() {
 		[browseCourses, unifiedCourses]
 	);
 
+	const metricCourseIds = useMemo(
+		() => [...new Set([...unifiedCourses, ...availableCourses].map(course => course.id).filter(Boolean))],
+		[unifiedCourses, availableCourses]
+	);
+	const metricCourseKey = metricCourseIds.join('|');
+
+	useEffect(() => {
+		if (!metricCourseIds.length) return undefined;
+		let cancelled = false;
+		loadCoursesAcademicMetrics(api, metricCourseIds).then(metrics => {
+			if (cancelled) return;
+			setCourseMetrics(previous => ({ ...previous, ...metrics }));
+		});
+		return () => { cancelled = true; };
+	}, [metricCourseKey]);
+
 	const handleSubscribe = async (course) => {
 		setSubscribingId(course.id);
 		try {
@@ -313,35 +279,27 @@ export function StudentCourses() {
 
 	return (
 		<div className="student-courses-page">
-			<header className="student-courses-header">
-				<div className="student-courses-header-icon" aria-hidden="true">
-					<LineChart size={22} />
-				</div>
-				<div className="student-courses-header-copy">
-					<p className="student-courses-eyebrow">YOUR LEARNING JOURNEY</p>
-					<h1 className="student-courses-title">My Courses</h1>
-					<p className="student-courses-subtitle">
-						Access your courses and explore new learning opportunities.
-					</p>
-				</div>
-			</header>
+			<MilvenPageHero
+				eyebrow="YOUR LEARNING JOURNEY"
+				title="My Courses"
+				description="Access your courses and explore new learning opportunities."
+				icon={<BookOpen size={22} strokeWidth={1.75} />}
+			/>
 
 			<section className="student-courses-section" aria-labelledby="my-learning-heading">
 				<div className="student-courses-section-head">
 					<div className="student-courses-section-heading">
 						<span className="student-courses-section-icon" aria-hidden="true">
-							<BookOpen size={17} />
+							<LibraryBig size={16} strokeWidth={1.75} />
 						</span>
-						<div>
-							<h2 id="my-learning-heading" className="student-courses-section-title">
-								My Learning
-							</h2>
-						</div>
+						<h2 id="my-learning-heading" className="student-courses-section-title">
+							My Learning
+						</h2>
 					</div>
 				</div>
 
 				{myLoading ? (
-					<CourseCardSkeleton count={3} />
+					<FeaturedCourseSkeleton count={1} />
 				) : myError ? (
 					<CoursesErrorState
 						title="Unable to load your courses"
@@ -349,22 +307,27 @@ export function StudentCourses() {
 						onRetry={loadMyCourses}
 					/>
 				) : unifiedCourses.length === 0 ? (
-					<div className="student-courses-empty">
-						<div className="student-courses-empty-icon" aria-hidden="true">
-							<LineChart size={20} />
+					<div className="milven-courses-empty">
+						<div className="milven-courses-empty-icon" aria-hidden="true">
+							<BookOpen size={20} />
 						</div>
-						<div className="student-courses-empty-copy">
+						<div className="milven-courses-empty-copy">
 							<h3>Start your learning journey</h3>
 							<p>Explore the courses below to enrol and unlock your learning materials.</p>
 						</div>
-						<a href="#explore-courses" className="student-courses-link-btn">
+						<a href="#explore-courses" className="milven-courses-link-btn">
 							Explore Courses
 						</a>
 					</div>
 				) : (
-					<div className="student-courses-grid student-courses-grid--learning">
+					<div className="milven-featured-course-list">
 						{unifiedCourses.map(course => (
-							<LearningCourseCard key={course.id} course={course} />
+							<MilvenFeaturedCourseCard
+								key={course.id}
+								course={course}
+								metrics={courseMetrics[course.id]}
+								metricsLoading={!Object.prototype.hasOwnProperty.call(courseMetrics, course.id)}
+							/>
 						))}
 					</div>
 				)}
@@ -372,20 +335,20 @@ export function StudentCourses() {
 
 			<section
 				id="explore-courses"
-				className="student-courses-section"
+				className="student-courses-section student-courses-section--explore"
 				aria-labelledby="explore-courses-heading"
 			>
 				<div className="student-courses-section-head student-courses-section-head--explore">
 					<div className="student-courses-section-heading">
-						<span className="student-courses-section-icon student-courses-section-icon--explore" aria-hidden="true">
-							<Compass size={17} />
+						<span className="student-courses-section-icon is-explore" aria-hidden="true">
+							<Compass size={16} strokeWidth={1.75} />
 						</span>
 						<div>
 							<h2 id="explore-courses-heading" className="student-courses-section-title">
 								Explore Other Courses
 							</h2>
 							<p className="student-courses-section-desc">
-								Take the next step in your professional development.
+								Take the next step in your professional development with Milven&apos;s academic courses.
 							</p>
 						</div>
 					</div>
@@ -414,7 +377,7 @@ export function StudentCourses() {
 				</div>
 
 				{browseLoading ? (
-					<CourseCardSkeleton count={2} />
+					<CatalogueSkeleton count={3} />
 				) : browseError ? (
 					<CoursesErrorState
 						title="Unable to load available courses"
@@ -422,11 +385,11 @@ export function StudentCourses() {
 						onRetry={() => loadBrowseCourses(appliedSearch)}
 					/>
 				) : availableCourses.length === 0 ? (
-					<div className="student-courses-empty">
-						<div className="student-courses-empty-icon" aria-hidden="true">
+					<div className="milven-courses-empty">
+						<div className="milven-courses-empty-icon" aria-hidden="true">
 							{appliedSearch ? <Search size={20} /> : <Compass size={20} />}
 						</div>
-						<div className="student-courses-empty-copy">
+						<div className="milven-courses-empty-copy">
 							<h3>{appliedSearch ? 'No courses match your search' : 'No other courses available'}</h3>
 							<p>
 								{appliedSearch
@@ -435,7 +398,7 @@ export function StudentCourses() {
 							</p>
 						</div>
 						{appliedSearch && (
-							<button type="button" className="student-courses-link-btn is-secondary" onClick={handleClearSearch}>
+							<button type="button" className="milven-courses-link-btn is-secondary" onClick={handleClearSearch}>
 								Clear search
 							</button>
 						)}
@@ -443,9 +406,11 @@ export function StudentCourses() {
 				) : (
 					<div className="student-courses-grid student-courses-grid--explore">
 						{availableCourses.map(course => (
-							<ExploreCourseCard
+							<MilvenCatalogueCourseCard
 								key={course.id}
 								course={course}
+								metrics={courseMetrics[course.id]}
+								metricsLoading={!Object.prototype.hasOwnProperty.call(courseMetrics, course.id)}
 								subscribing={subscribingId === course.id}
 								onSubscribe={() => handleSubscribe(course)}
 							/>

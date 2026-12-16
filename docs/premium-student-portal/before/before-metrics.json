@@ -1,0 +1,999 @@
+{
+  "mode": "before",
+  "base": "http://localhost:5173",
+  "capturedAt": "2026-12-16T13:33:29.619Z",
+  "viewports": {
+    "1920x1080": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollHeight": 1237,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1080,
+          "width": 256,
+          "height": 1016
+        },
+        "background": "none",
+        "backgroundColor": "rgb(255, 255, 255)"
+      },
+      "surfaceBackground": "none",
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 368,
+          "y": 88,
+          "top": 88,
+          "bottom": 1168,
+          "width": 1440,
+          "height": 1080
+        },
+        "padding": "0px 32px 32px"
+      },
+      "hero": {
+        "rect": {
+          "x": 400,
+          "y": 88,
+          "top": 88,
+          "bottom": 200.9,
+          "width": 1376,
+          "height": 112.9
+        },
+        "padding": "16px 20px",
+        "borderRadius": "12px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 400,
+            "y": 264.9,
+            "top": 264.9,
+            "bottom": 565.3,
+            "width": 330.5,
+            "height": 300.5
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 400,
+            "y": 650.9,
+            "top": 650.9,
+            "bottom": 1004,
+            "width": 330.5,
+            "height": 353.1
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "borderRadius": "12px"
+        },
+        {
+          "rect": {
+            "x": 748.5,
+            "y": 650.9,
+            "top": 650.9,
+            "bottom": 1004,
+            "width": 330.5,
+            "height": 353.1
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueColumns": "330.5px 330.5px 330.5px 330.5px",
+      "metrics": [],
+      "search": {
+        "rect": {
+          "x": 1476,
+          "y": 596.9,
+          "top": 596.9,
+          "bottom": 636.9,
+          "width": 300,
+          "height": 40
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": true,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(1100px 420px at 50% -160px, rgba(16, 37, 64, 0.1), rgba(0, 0, 0, 0) 70%), radial-gradient(700px 320px at 100% 0%, rgba(200, 150, 30, 0.06), rgba(0, 0, 0, 0) 70%)",
+      "bodyBeforeBackground": "linear-gradient(to right, rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px)",
+      "fonts": {
+        "body": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 1095,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 900,
+          "width": 256,
+          "height": 836
+        },
+        "background": "none",
+        "backgroundColor": "rgb(255, 255, 255)"
+      },
+      "surfaceBackground": "none",
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 280,
+          "y": 88,
+          "top": 88,
+          "bottom": 1025.8,
+          "width": 1136,
+          "height": 937.8
+        },
+        "padding": "0px 32px 32px"
+      },
+      "hero": {
+        "rect": {
+          "x": 312,
+          "y": 88,
+          "top": 88,
+          "bottom": 200.9,
+          "width": 1072,
+          "height": 112.9
+        },
+        "padding": "16px 20px",
+        "borderRadius": "12px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 312,
+            "y": 264.9,
+            "top": 264.9,
+            "bottom": 546.8,
+            "width": 345.3,
+            "height": 282
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 312,
+            "y": 632.4,
+            "top": 632.4,
+            "bottom": 993.8,
+            "width": 345.3,
+            "height": 361.4
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "borderRadius": "12px"
+        },
+        {
+          "rect": {
+            "x": 675.3,
+            "y": 632.4,
+            "top": 632.4,
+            "bottom": 993.8,
+            "width": 345.3,
+            "height": 361.4
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueColumns": "345.328px 345.328px 345.344px",
+      "metrics": [],
+      "search": {
+        "rect": {
+          "x": 1084,
+          "y": 578.4,
+          "top": 578.4,
+          "bottom": 618.4,
+          "width": 300,
+          "height": 40
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": true,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(1100px 420px at 50% -160px, rgba(16, 37, 64, 0.1), rgba(0, 0, 0, 0) 70%), radial-gradient(700px 320px at 100% 0%, rgba(200, 150, 30, 0.06), rgba(0, 0, 0, 0) 70%)",
+      "bodyBeforeBackground": "linear-gradient(to right, rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px)",
+      "fonts": {
+        "body": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "1366x768": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollHeight": 1094,
+      "scrollWidth": 1366,
+      "horizontalOverflow": false,
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 768,
+          "width": 256,
+          "height": 704
+        },
+        "background": "none",
+        "backgroundColor": "rgb(255, 255, 255)"
+      },
+      "surfaceBackground": "none",
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 280,
+          "y": 88,
+          "top": 88,
+          "bottom": 1024.9,
+          "width": 1062,
+          "height": 936.9
+        },
+        "padding": "0px 32px 32px"
+      },
+      "hero": {
+        "rect": {
+          "x": 312,
+          "y": 88,
+          "top": 88,
+          "bottom": 200.9,
+          "width": 998,
+          "height": 112.9
+        },
+        "padding": "16px 20px",
+        "borderRadius": "12px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 312,
+            "y": 264.9,
+            "top": 264.9,
+            "bottom": 559.8,
+            "width": 320.7,
+            "height": 294.9
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 312,
+            "y": 645.4,
+            "top": 645.4,
+            "bottom": 992.9,
+            "width": 320.7,
+            "height": 347.5
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "borderRadius": "12px"
+        },
+        {
+          "rect": {
+            "x": 650.7,
+            "y": 645.4,
+            "top": 645.4,
+            "bottom": 992.9,
+            "width": 320.7,
+            "height": 347.5
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueColumns": "320.656px 320.672px 320.656px",
+      "metrics": [],
+      "search": {
+        "rect": {
+          "x": 1010,
+          "y": 591.4,
+          "top": 591.4,
+          "bottom": 631.4,
+          "width": 300,
+          "height": 40
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": true,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(1100px 420px at 50% -160px, rgba(16, 37, 64, 0.1), rgba(0, 0, 0, 0) 70%), radial-gradient(700px 320px at 100% 0%, rgba(200, 150, 30, 0.06), rgba(0, 0, 0, 0) 70%)",
+      "bodyBeforeBackground": "linear-gradient(to right, rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px)",
+      "fonts": {
+        "body": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "1024x768": {
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "scrollHeight": 1141,
+      "scrollWidth": 1024,
+      "horizontalOverflow": false,
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 768,
+          "width": 256,
+          "height": 704
+        },
+        "background": "none",
+        "backgroundColor": "rgb(255, 255, 255)"
+      },
+      "surfaceBackground": "none",
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 280,
+          "y": 88,
+          "top": 88,
+          "bottom": 1072.5,
+          "width": 720,
+          "height": 984.5
+        },
+        "padding": "0px 32px 32px"
+      },
+      "hero": {
+        "rect": {
+          "x": 312,
+          "y": 88,
+          "top": 88,
+          "bottom": 196.3,
+          "width": 656,
+          "height": 108.3
+        },
+        "padding": "16px 20px",
+        "borderRadius": "12px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 312,
+            "y": 260.3,
+            "top": 260.3,
+            "bottom": 554.3,
+            "width": 319,
+            "height": 294
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 312,
+            "y": 693.8,
+            "top": 693.8,
+            "bottom": 1040.5,
+            "width": 319,
+            "height": 346.6
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "borderRadius": "12px"
+        },
+        {
+          "rect": {
+            "x": 649,
+            "y": 693.8,
+            "top": 693.8,
+            "bottom": 1040.5,
+            "width": 319,
+            "height": 346.6
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueColumns": "319px 319px",
+      "metrics": [],
+      "search": {
+        "rect": {
+          "x": 312,
+          "y": 639.8,
+          "top": 639.8,
+          "bottom": 679.8,
+          "width": 300,
+          "height": 40
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": true,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(1100px 420px at 50% -160px, rgba(16, 37, 64, 0.1), rgba(0, 0, 0, 0) 70%), radial-gradient(700px 320px at 100% 0%, rgba(200, 150, 30, 0.06), rgba(0, 0, 0, 0) 70%)",
+      "bodyBeforeBackground": "linear-gradient(to right, rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px)",
+      "fonts": {
+        "body": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 1181,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "sidebar": null,
+      "surfaceBackground": null,
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 24,
+          "y": 88,
+          "top": 88,
+          "bottom": 1112,
+          "width": 720,
+          "height": 1024
+        },
+        "padding": "12px"
+      },
+      "hero": {
+        "rect": {
+          "x": 36,
+          "y": 144,
+          "top": 144,
+          "bottom": 252.3,
+          "width": 696,
+          "height": 108.3
+        },
+        "padding": "16px 20px",
+        "borderRadius": "12px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 36,
+            "y": 316.3,
+            "top": 316.3,
+            "bottom": 621.5,
+            "width": 339,
+            "height": 305.3
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 36,
+            "y": 707.1,
+            "top": 707.1,
+            "bottom": 1065,
+            "width": 339,
+            "height": 357.9
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "borderRadius": "12px"
+        },
+        {
+          "rect": {
+            "x": 393,
+            "y": 707.1,
+            "top": 707.1,
+            "bottom": 1065,
+            "width": 339,
+            "height": 357.9
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueColumns": "339px 339px",
+      "metrics": [],
+      "search": {
+        "rect": {
+          "x": 432,
+          "y": 653.1,
+          "top": 653.1,
+          "bottom": 693.1,
+          "width": 300,
+          "height": 40
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": true,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(1100px 420px at 50% -160px, rgba(16, 37, 64, 0.1), rgba(0, 0, 0, 0) 70%), radial-gradient(700px 320px at 100% 0%, rgba(200, 150, 30, 0.06), rgba(0, 0, 0, 0) 70%)",
+      "bodyBeforeBackground": "linear-gradient(to right, rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px)",
+      "fonts": {
+        "body": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 1559,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "sidebar": null,
+      "surfaceBackground": null,
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 12,
+          "y": 76,
+          "top": 76,
+          "bottom": 1501.6,
+          "width": 366,
+          "height": 1425.6
+        },
+        "padding": "12px"
+      },
+      "hero": {
+        "rect": {
+          "x": 24,
+          "y": 132,
+          "top": 132,
+          "bottom": 251.8,
+          "width": 342,
+          "height": 119.8
+        },
+        "padding": "14px",
+        "borderRadius": "12px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 315.8,
+            "top": 315.8,
+            "bottom": 595.9,
+            "width": 342,
+            "height": 280.1
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 752.5,
+            "top": 752.5,
+            "bottom": 1112.1,
+            "width": 342,
+            "height": 359.5
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "borderRadius": "12px"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 1130.1,
+            "top": 1130.1,
+            "bottom": 1489.6,
+            "width": 342,
+            "height": 359.5
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueColumns": "342px",
+      "metrics": [],
+      "search": {
+        "rect": {
+          "x": 24,
+          "y": 698.5,
+          "top": 698.5,
+          "bottom": 738.5,
+          "width": 342,
+          "height": 40
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": false,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(1100px 420px at 50% -160px, rgba(16, 37, 64, 0.1), rgba(0, 0, 0, 0) 70%), radial-gradient(700px 320px at 100% 0%, rgba(200, 150, 30, 0.06), rgba(0, 0, 0, 0) 70%)",
+      "bodyBeforeBackground": "linear-gradient(to right, rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px)",
+      "fonts": {
+        "body": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": "",
+      "drawerAfterMenuClick": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scrollHeight": 1559,
+        "scrollWidth": 390,
+        "horizontalOverflow": false,
+        "sidebar": null,
+        "surfaceBackground": null,
+        "identityCard": null,
+        "content": {
+          "rect": {
+            "x": 12,
+            "y": 76,
+            "top": 76,
+            "bottom": 1501.6,
+            "width": 366,
+            "height": 1425.6
+          },
+          "padding": "12px"
+        },
+        "hero": {
+          "rect": {
+            "x": 24,
+            "y": 132,
+            "top": 132,
+            "bottom": 251.8,
+            "width": 342,
+            "height": 119.8
+          },
+          "padding": "14px",
+          "borderRadius": "12px",
+          "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+          "background": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+        },
+        "featuredCards": [
+          {
+            "rect": {
+              "x": 24,
+              "y": 315.8,
+              "top": 315.8,
+              "bottom": 595.9,
+              "width": 342,
+              "height": 280.1
+            },
+            "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+            "title": "CFA III",
+            "description": "",
+            "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+            "display": "flex",
+            "background": "rgb(255, 255, 255)",
+            "borderRadius": "12px"
+          }
+        ],
+        "catalogueCards": [
+          {
+            "rect": {
+              "x": 24,
+              "y": 752.5,
+              "top": 752.5,
+              "bottom": 1112.1,
+              "width": 342,
+              "height": 359.5
+            },
+            "title": "CFA II",
+            "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+            "borderRadius": "12px"
+          },
+          {
+            "rect": {
+              "x": 24,
+              "y": 1130.1,
+              "top": 1130.1,
+              "bottom": 1489.6,
+              "width": 342,
+              "height": 359.5
+            },
+            "title": "CFA I",
+            "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+            "borderRadius": "12px"
+          }
+        ],
+        "catalogueColumns": "342px",
+        "metrics": [],
+        "search": {
+          "rect": {
+            "x": 24,
+            "y": 698.5,
+            "top": 698.5,
+            "bottom": 738.5,
+            "width": 342,
+            "height": 40
+          },
+          "text": "",
+          "placeholder": "Search courses..."
+        },
+        "navLinks": [],
+        "submenuIcons": [],
+        "visibleButtons": [
+          "Menu",
+          "Subscribe",
+          "Subscribe"
+        ],
+        "hasContinueLearning": false,
+        "hasOpenButton": false,
+        "hasCertificateButton": false,
+        "hasProgressBar": false,
+        "hasGraduationCap": false,
+        "hasRawLevelLabel": false,
+        "bodyBackground": "radial-gradient(1100px 420px at 50% -160px, rgba(16, 37, 64, 0.1), rgba(0, 0, 0, 0) 70%), radial-gradient(700px 320px at 100% 0%, rgba(200, 150, 30, 0.06), rgba(0, 0, 0, 0) 70%)",
+        "bodyBeforeBackground": "linear-gradient(to right, rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px)",
+        "fonts": {
+          "body": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif",
+          "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+        },
+        "drawerOpen": false,
+        "drawerText": ""
+      }
+    },
+    "360x800": {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "scrollHeight": 1535,
+      "scrollWidth": 360,
+      "horizontalOverflow": false,
+      "sidebar": null,
+      "surfaceBackground": null,
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 12,
+          "y": 76,
+          "top": 76,
+          "bottom": 1477.8,
+          "width": 336,
+          "height": 1401.8
+        },
+        "padding": "12px"
+      },
+      "hero": {
+        "rect": {
+          "x": 24,
+          "y": 132,
+          "top": 132,
+          "bottom": 251.8,
+          "width": 312,
+          "height": 119.8
+        },
+        "padding": "14px",
+        "borderRadius": "12px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), rgba(0, 0, 0, 0) 272px), linear-gradient(135deg, rgb(11, 25, 48) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 315.8,
+            "top": 315.8,
+            "bottom": 605.9,
+            "width": 312,
+            "height": 290.1
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Enrolled Subscribed In progress Passed",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 762.5,
+            "top": 762.5,
+            "bottom": 1105.2,
+            "width": 312,
+            "height": 342.7
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Testinf CFA II $800.00 One-off Subscribe",
+          "borderRadius": "12px"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 1123.2,
+            "top": 1123.2,
+            "bottom": 1465.8,
+            "width": 312,
+            "height": 342.7
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Testing CFA $900.00 One-off Subscribe",
+          "borderRadius": "12px"
+        }
+      ],
+      "catalogueColumns": "312px",
+      "metrics": [],
+      "search": {
+        "rect": {
+          "x": 24,
+          "y": 708.5,
+          "top": 708.5,
+          "bottom": 748.5,
+          "width": 312,
+          "height": 40
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": false,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(1100px 420px at 50% -160px, rgba(16, 37, 64, 0.1), rgba(0, 0, 0, 0) 70%), radial-gradient(700px 320px at 100% 0%, rgba(200, 150, 30, 0.06), rgba(0, 0, 0, 0) 70%)",
+      "bodyBeforeBackground": "linear-gradient(to right, rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(rgba(15, 23, 42, 0.043) 1px, rgba(0, 0, 0, 0) 1px)",
+      "fonts": {
+        "body": "\"Plus Jakarta Sans Variable\", \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    }
+  }
+}

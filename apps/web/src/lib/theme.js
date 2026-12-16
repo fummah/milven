@@ -26,7 +26,9 @@ export const tokens = {
 	info: '#2563eb'
 };
 
-const fontFamily = '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+const fontFamily = '"Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+// Headings use Plus Jakarta Sans through --font-heading (index.css / Tailwind).
+export const headingFontFamily = '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
 const focusRing = '0 0 0 3px rgba(16, 37, 64, 0.10)';
 
 export function buildAntdTheme(brandColor = tokens.navy) {

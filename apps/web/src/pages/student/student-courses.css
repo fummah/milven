@@ -1,12 +1,12 @@
 .student-courses-page {
 	--sc-navy: #102540;
-	--sc-navy-deep: #0b1930;
+	--sc-navy-deep: #081528;
 	--sc-navy-light: #1b3a5b;
-	--sc-gold: #d4a72c;
-	--sc-gold-soft: #f5d37a;
+	--sc-gold: #c8961e;
+	--sc-gold-soft: #f2d487;
 	--sc-text: #142238;
-	--sc-muted: #64748b;
-	--sc-border: #e0e7f0;
+	--sc-muted: #5f7088;
+	--sc-border: #dfe7f1;
 	display: flex;
 	flex-direction: column;
 	width: 100%;
@@ -15,112 +15,129 @@
 	font-family: var(--font-sans);
 }
 
-.student-courses-header {
+/* ---------- Reusable page hero ---------- */
+
+.milven-page-hero {
 	position: relative;
 	isolation: isolate;
 	display: flex;
 	align-items: center;
-	gap: 14px;
-	min-height: 96px;
-	padding: 16px 20px;
+	gap: 15px;
+	min-height: 132px;
+	padding: 16px 26px;
 	overflow: hidden;
-	border: 1px solid rgba(212, 167, 44, 0.34);
-	border-radius: 12px;
-	background:
-		radial-gradient(circle at 86% 8%, rgba(212, 167, 44, 0.2), transparent 17rem),
-		linear-gradient(135deg, #0b1930 0%, #102540 52%, #1b3a5b 100%);
-	box-shadow: 0 10px 28px -22px rgba(16, 37, 64, 0.55);
+	border: 1px solid rgba(214, 173, 74, 0.32);
+	border-radius: 13px;
 	color: #fff;
+	background:
+		radial-gradient(360px 190px at 87% 12%, rgba(212, 167, 44, 0.17), transparent 70%),
+		linear-gradient(135deg, #081528 0%, #102540 52%, #1b3a5b 100%);
+	box-shadow: 0 14px 34px -28px rgba(8, 21, 40, 0.8);
 }
 
-.student-courses-header::before {
+.milven-page-hero::after {
 	content: '';
 	position: absolute;
-	z-index: 0;
-	top: -58px;
-	right: 34px;
-	width: 150px;
-	height: 150px;
-	border: 1px solid rgba(212, 167, 44, 0.22);
-	border-radius: 50%;
+	z-index: 2;
+	inset: auto 0 0;
+	height: 2px;
+	background: linear-gradient(90deg, #d4a72c 0%, rgba(212, 167, 44, 0.34) 48%, transparent 100%);
 	pointer-events: none;
 }
 
-.student-courses-header::after {
-	content: '';
+.milven-page-hero-backdrop {
 	position: absolute;
-	inset: 0 0 auto;
-	height: 2px;
-	background: linear-gradient(90deg, var(--sc-gold) 0%, rgba(212, 167, 44, 0.28) 46%, transparent 100%);
+	z-index: 0;
+	inset: 0;
+	pointer-events: none;
 }
 
-.student-courses-header-icon {
+.milven-page-hero-backdrop::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, rgba(8, 21, 40, 0.92) 0%, rgba(8, 21, 40, 0.62) 40%, rgba(8, 21, 40, 0.06) 78%, transparent 100%);
+}
+
+.milven-page-hero-art {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: min(62%, 560px);
+	height: 100%;
+	pointer-events: none;
+}
+
+.milven-page-hero-icon {
 	position: relative;
-	z-index: 1;
+	z-index: 2;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 44px;
-	height: 44px;
-	flex: none;
-	border: 1px solid rgba(245, 211, 122, 0.36);
+	flex: 0 0 46px;
+	width: 46px;
+	height: 46px;
+	border: 1px solid rgba(232, 195, 104, 0.62);
 	border-radius: 11px;
-	background: linear-gradient(135deg, rgba(212, 167, 44, 0.26) 0%, rgba(255, 255, 255, 0.08) 100%);
-	color: var(--sc-gold-soft);
+	background: linear-gradient(135deg, rgba(212, 167, 44, 0.24), rgba(255, 255, 255, 0.05));
+	color: #f3d58a;
 }
 
-.student-courses-header-copy {
+.milven-page-hero-copy {
 	position: relative;
-	z-index: 1;
+	z-index: 2;
 	min-width: 0;
+	max-width: min(68%, 660px);
 }
 
-.student-courses-eyebrow {
+.milven-page-hero-eyebrow {
 	margin: 0 0 6px;
 	color: var(--sc-gold-soft);
 	font-size: 10.5px;
 	font-weight: 700;
 	line-height: 1.25;
-	letter-spacing: 0.12em;
+	letter-spacing: 0.14em;
 	text-transform: uppercase;
 }
 
-.student-courses-title {
+.milven-page-hero-title {
 	margin: 0 0 8px;
 	color: #fff;
 	font-family: var(--font-serif);
-	font-size: clamp(24px, 2.1vw, 28px);
+	font-size: clamp(28px, 2.4vw, 34px);
 	font-weight: 600;
-	line-height: 1.15;
+	line-height: 1.12;
 	letter-spacing: -0.02em;
 }
 
-.student-courses-subtitle {
+.milven-page-hero-description {
 	margin: 0;
-	color: rgba(255, 255, 255, 0.78);
-	font-size: 13.5px;
-	line-height: 1.45;
+	color: rgba(255, 255, 255, 0.8);
+	font-size: 14px;
+	line-height: 1.5;
 }
+
+/* ---------- Sections ---------- */
 
 .student-courses-section {
 	min-width: 0;
 }
 
-.student-courses-header + .student-courses-section {
-	margin-top: 18px;
+.milven-page-hero + .student-courses-section {
+	margin-top: 16px;
 }
 
 .student-courses-section + .student-courses-section {
-	margin-top: 24px;
+	margin-top: 22px;
 }
 
 .student-courses-section-head {
 	display: flex;
 	align-items: flex-end;
 	justify-content: space-between;
-	gap: 14px 20px;
+	gap: 12px 20px;
 	flex-wrap: wrap;
-	margin-bottom: 14px;
+	margin-bottom: 12px;
 }
 
 .student-courses-section-heading {
@@ -134,16 +151,16 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 32px;
-	height: 32px;
+	width: 30px;
+	height: 30px;
 	flex: none;
-	border: 1px solid rgba(212, 167, 44, 0.28);
+	border: 1px solid rgba(200, 150, 30, 0.32);
 	border-radius: 8px;
 	background: linear-gradient(135deg, #fffaf0 0%, #ffffff 100%);
 	color: #a16207;
 }
 
-.student-courses-section-icon--explore {
+.student-courses-section-icon.is-explore {
 	border-color: #dbe6f2;
 	background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
 	color: var(--sc-navy);
@@ -166,13 +183,15 @@
 	line-height: 1.45;
 }
 
+/* ---------- Search ---------- */
+
 .student-courses-search {
 	position: relative;
 	display: flex;
 	align-items: center;
 	flex: 0 1 300px;
 	width: min(300px, 100%);
-	height: 40px;
+	height: 38px;
 	border: 1px solid #dbe3ee;
 	border-radius: 10px;
 	background: #fff;
@@ -202,8 +221,8 @@
 	outline: 0;
 	background: transparent;
 	color: var(--sc-navy);
-	font-family: inherit;
-	font-size: 14px;
+	font-family: var(--font-sans);
+	font-size: 13.5px;
 	line-height: 1.4;
 }
 
@@ -240,14 +259,164 @@
 	outline-offset: 1px;
 }
 
+/* ---------- Featured course card ---------- */
+
+.milven-featured-course-list {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.milven-featured-course-card {
+	position: relative;
+	display: flex;
+	width: 100%;
+	min-width: 0;
+	min-height: 224px;
+	overflow: hidden;
+	border: 1px solid var(--sc-border);
+	border-radius: 14px;
+	background: #ffffff;
+	color: inherit;
+	text-decoration: none;
+	box-shadow: 0 2px 10px rgba(16, 37, 64, 0.045);
+	transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+a.milven-featured-course-card {
+	cursor: pointer;
+}
+
+a.milven-featured-course-card:hover {
+	border-color: rgba(200, 150, 30, 0.66);
+	box-shadow: 0 14px 32px -22px rgba(16, 37, 64, 0.46);
+}
+
+a.milven-featured-course-card:focus-visible {
+	outline: 2px solid #c9a227;
+	outline-offset: 2px;
+	border-color: #c9a227;
+}
+
+.milven-featured-course-cover {
+	position: relative;
+	flex: 0 0 41%;
+	width: 41%;
+	min-width: 0;
+	background: #0b1930;
+}
+
+.milven-featured-course-cover .milven-course-cover {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: auto;
+	border-bottom: 0;
+	border-right: 1px solid rgba(212, 167, 44, 0.22);
+}
+
+.milven-featured-course-info {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 14px;
+	min-width: 0;
+	padding: 18px 22px 18px 24px;
+}
+
+.milven-featured-course-copy {
+	min-width: 0;
+}
+
+.milven-featured-course-title {
+	margin: 0;
+	color: var(--sc-navy);
+	font-family: var(--font-heading);
+	font-size: clamp(23px, 1.9vw, 27px);
+	font-weight: 700;
+	line-height: 1.16;
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+}
+
+.milven-featured-course-description {
+	display: -webkit-box;
+	margin: 8px 0 0;
+	overflow: hidden;
+	color: var(--sc-muted);
+	font-size: 14.5px;
+	line-height: 1.55;
+	overflow-wrap: anywhere;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+}
+
+.milven-featured-course-metrics {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+/* ---------- Academic metric indicators ---------- */
+
+.milven-academic-metric {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	height: 40px;
+	padding: 0 12px;
+	border: 1px solid #e0e8f2;
+	border-radius: 9px;
+	background: #f8fafc;
+	color: var(--sc-navy);
+	font-family: var(--font-sans);
+	font-size: 13.5px;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.milven-academic-metric-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #b07d10;
+}
+
+.milven-academic-metric-label {
+	color: #5d6f87;
+	font-weight: 500;
+}
+
+.milven-academic-metric-value {
+	color: var(--sc-navy);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.milven-academic-metric-value.is-unavailable {
+	color: #94a3b8;
+	font-weight: 600;
+}
+
+.milven-academic-metric.is-compact {
+	height: 30px;
+	padding: 0 9px;
+	gap: 5px;
+	border-radius: 8px;
+	font-size: 12px;
+}
+
+/* ---------- Course catalogue grid ---------- */
+
 .student-courses-grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 18px;
+	gap: 14px;
 	align-items: stretch;
 }
 
-.student-course-card {
+.milven-catalogue-card {
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -256,159 +425,61 @@
 	height: 100%;
 	overflow: hidden;
 	border: 1px solid var(--sc-border);
-	border-radius: 12px;
+	border-radius: 13px;
 	background: #fff;
-	box-shadow: 0 2px 8px rgba(16, 37, 64, 0.05);
+	box-shadow: 0 2px 8px rgba(16, 37, 64, 0.045);
 	transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-a.student-course-card {
-	color: inherit;
-	text-decoration: none;
-	cursor: pointer;
+.milven-catalogue-card:hover {
+	border-color: #c8d6e8;
+	box-shadow: 0 10px 26px -20px rgba(16, 37, 64, 0.42);
 }
 
-a.student-course-card:hover {
-	border-color: rgba(212, 167, 44, 0.78);
-	box-shadow: 0 10px 24px -18px rgba(16, 37, 64, 0.48);
+.milven-catalogue-cover {
+	min-width: 0;
 }
 
-a.student-course-card:focus-visible {
-	outline: 2px solid #c9a227;
-	outline-offset: 2px;
-	border-color: #c9a227;
+.milven-catalogue-cover .milven-course-cover {
+	aspect-ratio: 16 / 9;
+	border-bottom: 1px solid rgba(212, 167, 44, 0.22);
 }
 
-.student-course-card--explore:hover {
-	border-color: #cbd8e8;
-	box-shadow: 0 8px 22px -18px rgba(16, 37, 64, 0.4);
-}
-
-.student-course-card-body {
+.milven-catalogue-body {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
-	gap: 8px;
+	gap: 10px;
 	min-width: 0;
-	padding: 14px 15px 15px;
+	padding: 13px 14px 14px;
 }
 
-.student-course-card-header {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 8px;
-	min-width: 0;
-}
-
-.student-course-title {
+.milven-catalogue-title {
 	margin: 0;
 	color: var(--sc-navy);
 	font-family: var(--font-heading);
-	font-size: 17.5px;
-	font-weight: 600;
-	line-height: 1.3;
+	font-size: 19px;
+	font-weight: 700;
+	line-height: 1.25;
 	letter-spacing: -0.015em;
 	overflow-wrap: anywhere;
 }
 
-.student-course-arrow {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 28px;
-	height: 28px;
-	flex: none;
-	border: 1px solid #e2e8f0;
-	border-radius: 8px;
-	background: #f8fafc;
-	color: var(--sc-navy);
-	transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
-}
-
-a.student-course-card:hover .student-course-arrow {
-	border-color: #e4c56a;
-	background: #fffaf0;
-	color: #a16207;
-}
-
-.student-course-badges {
+.milven-catalogue-metrics {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: 6px;
-	margin-top: 1px;
+	gap: 8px;
 }
 
-.student-course-badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 2px 8px;
-	border: 1px solid transparent;
-	border-radius: 999px;
-	font-size: 11px;
-	font-weight: 600;
-	line-height: 1.35;
-	white-space: nowrap;
-}
-
-.student-course-badge.is-enrolled {
-	border-color: #bfdbfe;
-	background: #eff6ff;
-	color: #1d4ed8;
-}
-
-.student-course-badge.is-subscribed {
-	border-color: #a7f3d0;
-	background: #ecfdf5;
-	color: #047857;
-}
-
-.student-course-badge.is-progress {
-	border-color: #ddd6fe;
-	background: #f5f3ff;
-	color: #6d28d9;
-}
-
-.student-course-badge.is-completed {
-	border-color: #bbf7d0;
-	background: #f0fdf4;
-	color: #15803d;
-}
-
-.student-course-badge.is-passed {
-	border-color: #a7f3d0;
-	background: #f0fdf4;
-	color: #15803d;
-}
-
-.student-course-badge.is-other {
-	border-color: #e2e8f0;
-	background: #f8fafc;
-	color: #475569;
-}
-
-.student-course-description {
-	display: -webkit-box;
-	margin: 0;
-	overflow: hidden;
-	color: var(--sc-muted);
-	font-size: 14px;
-	line-height: 1.5;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-}
-
-.student-course-price-row {
+.milven-catalogue-price-row {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 7px;
-	margin-top: 2px;
+	margin-top: 1px;
 }
 
-.student-course-price {
+.milven-catalogue-price {
 	display: inline-flex;
 	align-items: center;
 	padding: 3px 9px;
@@ -422,13 +493,13 @@ a.student-course-card:hover .student-course-arrow {
 	font-variant-numeric: tabular-nums;
 }
 
-.student-course-price.is-free {
+.milven-catalogue-price.is-free {
 	border-color: #bbf7d0;
 	background: #f0fdf4;
 	color: #15803d;
 }
 
-.student-course-billing {
+.milven-catalogue-billing {
 	display: inline-flex;
 	align-items: center;
 	padding: 3px 8px;
@@ -441,12 +512,12 @@ a.student-course-card:hover .student-course-arrow {
 	line-height: 1.35;
 }
 
-.student-course-action {
+.milven-catalogue-action {
 	margin-top: auto;
-	padding-top: 4px;
+	padding-top: 2px;
 }
 
-.student-course-subscribe-btn.ant-btn {
+.milven-catalogue-subscribe-btn.ant-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -461,59 +532,61 @@ a.student-course-card:hover .student-course-arrow {
 	font-weight: 600;
 }
 
-.student-course-subscribe-btn.ant-btn:hover,
-.student-course-subscribe-btn.ant-btn:focus-visible {
+.milven-catalogue-subscribe-btn.ant-btn:hover,
+.milven-catalogue-subscribe-btn.ant-btn:focus-visible {
 	background: linear-gradient(135deg, #173252 0%, #274b73 100%) !important;
 	color: #fff !important;
 }
 
-.student-course-subscribe-btn.ant-btn:focus-visible {
+.milven-catalogue-subscribe-btn.ant-btn:focus-visible {
 	outline: 2px solid #c9a227;
 	outline-offset: 2px;
 }
 
-.student-courses-empty {
+/* ---------- Empty, error and loading states ---------- */
+
+.milven-courses-empty {
 	display: flex;
 	align-items: center;
 	gap: 14px;
-	max-width: 720px;
-	padding: 18px 20px;
+	max-width: 760px;
+	padding: 16px 18px;
 	border: 1px solid var(--sc-border);
 	border-radius: 12px;
 	background: linear-gradient(135deg, #ffffff 0%, #fbfdff 100%);
 	box-shadow: 0 2px 8px rgba(16, 37, 64, 0.04);
 }
 
-.student-courses-empty.is-error {
+.milven-courses-empty.is-error {
 	border-color: #fecaca;
 	background: linear-gradient(135deg, #ffffff 0%, #fffafa 100%);
 }
 
-.student-courses-empty-icon {
+.milven-courses-empty-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 42px;
-	height: 42px;
+	width: 40px;
+	height: 40px;
 	flex: none;
-	border: 1px solid rgba(212, 167, 44, 0.28);
+	border: 1px solid rgba(200, 150, 30, 0.3);
 	border-radius: 10px;
 	background: linear-gradient(135deg, #fffaf0 0%, #ffffff 100%);
 	color: #a16207;
 }
 
-.student-courses-empty.is-error .student-courses-empty-icon {
+.milven-courses-empty.is-error .milven-courses-empty-icon {
 	border-color: #fecaca;
 	background: #fef2f2;
 	color: #b91c1c;
 }
 
-.student-courses-empty-copy {
-	min-width: 0;
+.milven-courses-empty-copy {
 	flex: 1;
+	min-width: 0;
 }
 
-.student-courses-empty-copy h3 {
+.milven-courses-empty-copy h3 {
 	margin: 0 0 3px;
 	color: var(--sc-navy);
 	font-family: var(--font-heading);
@@ -522,14 +595,14 @@ a.student-course-card:hover .student-course-arrow {
 	line-height: 1.3;
 }
 
-.student-courses-empty-copy p {
+.milven-courses-empty-copy p {
 	margin: 0;
 	color: var(--sc-muted);
 	font-size: 13.5px;
 	line-height: 1.5;
 }
 
-.student-courses-link-btn {
+.milven-courses-link-btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -550,68 +623,116 @@ a.student-course-card:hover .student-course-arrow {
 	transition: background 150ms ease, border-color 150ms ease;
 }
 
-.student-courses-link-btn:hover {
+.milven-courses-link-btn:hover {
 	background: linear-gradient(135deg, #173252 0%, #274b73 100%);
 	color: #fff;
 }
 
-.student-courses-link-btn.is-secondary {
+.milven-courses-link-btn.is-secondary {
 	border: 1px solid #dbe3ee;
 	background: #fff;
 	color: var(--sc-navy) !important;
 }
 
-.student-courses-link-btn.is-secondary:hover {
+.milven-courses-link-btn.is-secondary:hover {
 	border-color: #c9a227;
 	background: #fffaf0;
 }
 
-.student-courses-link-btn:focus-visible {
+.milven-courses-link-btn:focus-visible {
 	outline: 2px solid #c9a227;
 	outline-offset: 2px;
 }
 
-.student-course-skeleton {
-	overflow: hidden;
-	border: 1px solid var(--sc-border);
-	border-radius: 12px;
-	background: #fff;
-	box-shadow: 0 2px 8px rgba(16, 37, 64, 0.04);
+.milven-featured-course-card.is-skeleton,
+.milven-catalogue-card.is-skeleton {
+	pointer-events: none;
 }
 
-.student-course-skeleton-cover {
-	aspect-ratio: 16 / 9;
-	background: linear-gradient(110deg, #e9eef5 8%, #f7f9fc 18%, #e9eef5 33%);
+.milven-featured-skeleton-cover,
+.milven-catalogue-skeleton-cover {
+	background: linear-gradient(110deg, #e8eef6 8%, #f7f9fc 18%, #e8eef6 33%);
 	background-size: 200% 100%;
 	animation: student-courses-shimmer 1.4s linear infinite;
 }
 
-.student-course-skeleton-body {
+.milven-featured-skeleton-cover {
+	flex: 0 0 41%;
+	width: 41%;
+	min-height: 224px;
+}
+
+.milven-featured-skeleton-body {
 	display: flex;
+	flex: 1;
 	flex-direction: column;
 	gap: 10px;
-	padding: 15px;
+	padding: 20px 22px;
 }
 
-.student-course-skeleton-line {
-	height: 12px;
-	border-radius: 6px;
-	background: linear-gradient(110deg, #e9eef5 8%, #f7f9fc 18%, #e9eef5 33%);
+.milven-featured-skeleton-metrics {
+	display: flex;
+	gap: 10px;
+	margin-top: auto;
+}
+
+.milven-skeleton-line,
+.milven-skeleton-pill,
+.milven-skeleton-button,
+.milven-catalogue-skeleton-cover {
+	background: linear-gradient(110deg, #e8eef6 8%, #f7f9fc 18%, #e8eef6 33%);
 	background-size: 200% 100%;
 	animation: student-courses-shimmer 1.4s linear infinite;
 }
 
-.student-course-skeleton-line.is-title {
-	width: 54%;
-	height: 17px;
+.milven-skeleton-line {
+	height: 12px;
+	border-radius: 6px;
 }
 
-.student-course-skeleton-line.is-meta {
-	width: 72%;
+.milven-skeleton-line.is-title {
+	width: 48%;
+	height: 20px;
 }
 
-.student-course-skeleton-line.is-short {
-	width: 38%;
+.milven-skeleton-line.is-text {
+	width: 88%;
+}
+
+.milven-skeleton-line.is-text.is-short {
+	width: 62%;
+}
+
+.milven-skeleton-line.is-short {
+	width: 42%;
+}
+
+.milven-skeleton-line.is-meta {
+	width: 68%;
+}
+
+.milven-skeleton-pill {
+	width: 118px;
+	height: 38px;
+	border-radius: 9px;
+}
+
+.milven-skeleton-button {
+	height: 38px;
+	margin-top: auto;
+	border-radius: 9px;
+}
+
+.milven-catalogue-skeleton-cover {
+	aspect-ratio: 16 / 9;
+}
+
+.milven-catalogue-skeleton-body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 10px;
+	padding: 14px;
 }
 
 @keyframes student-courses-shimmer {
@@ -619,6 +740,8 @@ a.student-course-card:hover .student-course-arrow {
 		background-position-x: -200%;
 	}
 }
+
+/* ---------- Responsive ---------- */
 
 @media (min-width: 640px) {
 	.student-courses-grid {
@@ -634,34 +757,48 @@ a.student-course-card:hover .student-course-arrow {
 
 @media (min-width: 1760px) {
 	.student-courses-grid {
-		justify-content: start;
-		grid-template-columns: repeat(4, minmax(0, 360px));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
 
 @media (max-width: 767px) {
-	.student-courses-header {
-		min-height: 90px;
-		padding: 14px;
-		gap: 11px;
+	.milven-page-hero {
+		min-height: 124px;
+		padding: 15px 16px;
+		gap: 12px;
+		border-radius: 12px;
 	}
 
-	.student-courses-header-icon {
-		width: 38px;
-		height: 38px;
+	.milven-page-hero-art {
+		width: 58%;
+		opacity: 0.45;
+	}
+
+	.milven-page-hero-copy {
+		max-width: 100%;
+	}
+
+	.milven-page-hero-icon {
+		flex-basis: 40px;
+		width: 40px;
+		height: 40px;
 		border-radius: 10px;
 	}
 
-	.student-courses-title {
-		font-size: 23px;
+	.milven-page-hero-title {
+		font-size: 26px;
 	}
 
-	.student-courses-subtitle {
-		font-size: 12.5px;
+	.milven-page-hero-description {
+		font-size: 13px;
 	}
 
 	.student-courses-section-title {
-		font-size: 18px;
+		font-size: 19px;
+	}
+
+	.student-courses-section-desc {
+		font-size: 13px;
 	}
 
 	.student-courses-section-head--explore {
@@ -673,19 +810,63 @@ a.student-course-card:hover .student-course-arrow {
 		width: 100%;
 	}
 
-	.student-courses-empty {
+	.milven-featured-course-card {
+		flex-direction: column;
+		min-height: 0;
+	}
+
+	.milven-featured-course-cover {
+		flex: none;
+		width: 100%;
+	}
+
+	.milven-featured-course-cover .milven-course-cover {
+		height: auto;
+		aspect-ratio: 16 / 9;
+		border-right: 0;
+		border-bottom: 1px solid rgba(212, 167, 44, 0.22);
+	}
+
+	.milven-featured-course-info {
+		gap: 13px;
+		padding: 14px 15px 16px;
+	}
+
+	.milven-featured-course-title {
+		font-size: 22px;
+	}
+
+	.milven-featured-course-description {
+		font-size: 14px;
+		-webkit-line-clamp: 3;
+	}
+
+	.milven-featured-course-metrics .milven-academic-metric {
+		flex: 1 1 0;
+		justify-content: center;
+		min-width: 0;
+	}
+
+	.milven-featured-skeleton-cover {
+		flex: none;
+		width: 100%;
+		min-height: 0;
+		aspect-ratio: 16 / 9;
+	}
+
+	.milven-courses-empty {
 		align-items: flex-start;
 		flex-wrap: wrap;
 		padding: 15px 16px;
 	}
 
-	.student-courses-empty .student-courses-link-btn {
-		margin-left: 56px;
+	.milven-courses-empty .milven-courses-link-btn {
+		margin-left: 54px;
 	}
 }
 
 @media (max-width: 479px) {
-	.student-courses-empty .student-courses-link-btn {
+	.milven-courses-empty .milven-courses-link-btn {
 		margin-left: 0;
 		width: 100%;
 	}
@@ -693,8 +874,11 @@ a.student-course-card:hover .student-course-arrow {
 
 @media (prefers-reduced-motion: reduce) {
 	.student-courses-page *,
-	.student-course-skeleton-cover,
-	.student-course-skeleton-line {
+	.milven-featured-skeleton-cover,
+	.milven-catalogue-skeleton-cover,
+	.milven-skeleton-line,
+	.milven-skeleton-pill,
+	.milven-skeleton-button {
 		animation: none !important;
 		transition: none !important;
 	}

@@ -28,7 +28,7 @@
 	/* ── Milven design tokens (shadcn/ui convention, HSL channels) ──
 	   One source of truth: Tailwind/shadcn read these, and src/lib/theme.js
 	   mirrors them for Ant Design so both libraries render identically. */
-	--font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
 	--font-heading: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 	--font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', Times, serif;
@@ -241,16 +241,6 @@ html {
 
 .milven-account-dropdown {
 	z-index: 1100;
-}
-
-.milven-continue-learning {
-	display: none;
-}
-
-@media (min-width: 1024px) {
-	.milven-continue-learning {
-		display: inline-flex;
-	}
 }
 
 .milven-drawer-logo {
@@ -743,6 +733,17 @@ ul.formula-variables-list li strong {
     max-width: 1440px;
     width: 100%;
     margin: 0 auto;
+  }
+}
+/* My Courses gets dedicated compact hero/card padding and full-bleed shell width */
+.student-portal-content.student-portal-content-courses {
+  padding: 14px 16px 24px !important;
+}
+@media (min-width: 992px) {
+  .student-portal-content.student-portal-content-courses {
+    padding: 14px 24px 28px !important;
+    max-width: 1480px;
+    width: 100%;
   }
 }
 .student-portal-content.student-portal-content-exam {

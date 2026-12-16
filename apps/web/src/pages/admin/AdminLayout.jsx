@@ -6,7 +6,7 @@ import {
   IconPresentation, IconFolders, IconMap2, IconCalendarEvent, IconTool, IconClipboardCheck,
   IconChartBar, IconChartPie, IconCreditCard, IconPackage, IconShoppingCart, IconFileInvoice,
   IconRepeat, IconReceiptTax, IconSettings, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand,
-  IconSchool, IconMenu2
+  IconBuildingBank, IconMenu2
 } from '@tabler/icons-react';
 const I = (C) => <C size={18} stroke={1.75} />;
 import { Link, Outlet, useLocation } from 'react-router-dom';
@@ -239,7 +239,7 @@ export default function AdminLayout() {
         >
           {/* Sidebar header */}
           <div className="sider-brand">
-            <span className="sider-brand-mark"><IconSchool size={18} stroke={1.75} /></span>
+            <span className="sider-brand-mark"><IconBuildingBank size={18} stroke={1.75} /></span>
             {!collapsed && (
               <div style={{ minWidth: 0, flex: 1 }}>
                 <span className="sider-brand-title">Milven Admin</span>
@@ -298,7 +298,7 @@ export default function AdminLayout() {
               <Drawer
                 title={
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span className="sider-brand-mark"><IconSchool size={18} stroke={1.75} /></span>
+                    <span className="sider-brand-mark"><IconBuildingBank size={18} stroke={1.75} /></span>
                     <span>Milven Admin</span>
                   </div>
                 }

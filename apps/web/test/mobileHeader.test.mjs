@@ -26,7 +26,8 @@ test('mobile header preserves every global navigation destination', () => {
 	assert.match(app, /Find Jobs &amp; Careers/);
 	assert.match(app, /Get Mobile App/);
 	assert.match(app, /explore-courses/);
-	assert.match(app, /Continue Learning/);
+	assert.doesNotMatch(app, /Continue Learning/);
+	assert.doesNotMatch(app, /milven-continue-learning/);
 	assert.match(app, /handleMobileMenuClick/);
 });
 

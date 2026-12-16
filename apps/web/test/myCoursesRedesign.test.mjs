@@ -15,6 +15,10 @@ import {
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const page = read('../src/pages/student/StudentCourses.jsx');
 const pageCss = read('../src/pages/student/student-courses.css');
+const hero = read('../src/components/student/MilvenPageHero.jsx');
+const featured = read('../src/components/student/MilvenFeaturedCourseCard.jsx');
+const catalogue = read('../src/components/student/MilvenCatalogueCourseCard.jsx');
+const metric = read('../src/components/student/MilvenAcademicMetric.jsx');
 const cover = read('../src/components/courses/MilvenCourseCover.jsx');
 const coverCss = read('../src/components/courses/milven-course-cover.css');
 const resourceSidebar = read('../src/components/resources/StudentResourceSidebar.jsx');
@@ -121,40 +125,62 @@ test('prices, billing frequencies and level themes use actual payload values', (
 	assert.equal(getCourseThemeMeta('LEVEL3').label, 'Portfolio Strategy');
 });
 
-test('My Courses header, section copy, search, empty state and card markup match the redesign requirements', () => {
-	assert.match(page, /YOUR LEARNING JOURNEY/);
-	assert.match(page, /<h1 className="student-courses-title">My Courses<\/h1>/);
-	assert.match(page, /Access your courses and explore new learning opportunities\./);
+test('My Courses hero, section copy, search, empty state and reusable card components match the redesign requirements', () => {
+	assert.match(page, /<MilvenPageHero/);
+	assert.match(page, /eyebrow="YOUR LEARNING JOURNEY"/);
+	assert.match(page, /title="My Courses"/);
+	assert.match(page, /description="Access your courses and explore new learning opportunities\."/);
+	assert.match(page, /<LibraryBig size=\{16\} strokeWidth=\{1\.75\} \/>/);
+	assert.match(page, /<BookOpen size=\{22\} strokeWidth=\{1\.75\} \/>/);
+	assert.match(hero, /HeroArchitectureArt/);
+	assert.match(hero, /Laurel leaves/);
+	assert.match(hero, /Gold sweeping curves/);
+	assert.match(hero, /Financial institution facade/);
+	assert.match(hero, /milven-page-hero-title/);
 	assert.match(page, /My Learning/);
 	assert.match(page, /Explore Other Courses/);
-	assert.match(page, /Take the next step in your professional development\./);
+	assert.match(page, /Take the next step in your professional development with Milven&apos;s academic courses\./);
 	assert.match(page, /placeholder="Search courses\.\.\."/);
 	assert.match(page, /aria-label="Clear search"/);
 	assert.match(page, /Start your learning journey/);
 	assert.match(page, /Explore Courses/);
-	assert.match(page, /MilvenCourseCover/);
-	assert.match(page, /<Link[\s\S]*to=\{`\/student\/learn\/\$\{course\.id\}`\}/);
-	assert.match(page, /ArrowUpRight/);
+	assert.match(featured, /MilvenCourseCover/);
+	assert.match(featured, /MilvenAcademicMetric/);
+	assert.match(featured, /to=\{`\/student\/learn\/\$\{course\.id\}`\}/);
+	assert.match(featured, /Modules/);
+	assert.match(featured, /Volumes/);
+	assert.match(featured, /course\.description/);
+	assert.match(catalogue, /MilvenCourseCover/);
+	assert.match(catalogue, /MilvenAcademicMetric/);
+	assert.match(catalogue, /Modules/);
+	assert.match(catalogue, /Volumes/);
+	assert.match(catalogue, /formatCoursePrice/);
+	assert.match(catalogue, /formatBillingInterval/);
+	assert.match(catalogue, /course\.isFree \? 'Enroll for Free' : 'Subscribe'/);
+	assert.match(metric, /aria-label/);
+	assert.match(metric, /is-unavailable/);
 	assert.match(page, /buildUnifiedCourses/);
 	assert.match(page, /filterAvailableCourses/);
-	assert.match(page, /formatCoursePrice/);
-	assert.match(page, /formatBillingInterval/);
-	assert.doesNotMatch(page, /downloadCertificatePdf/);
-	assert.doesNotMatch(page, /<Progress/);
-	assert.doesNotMatch(page, /Certificate\s*<\/Button>/);
-	assert.doesNotMatch(page, /handleDownloadCertificate/);
-	assert.doesNotMatch(page, />\s*Open\s*</);
+	assert.match(page, /loadCoursesAcademicMetrics/);
+	for (const source of [page, featured, catalogue]) {
+		assert.doesNotMatch(source, /downloadCertificatePdf|handleDownloadCertificate/);
+		assert.doesNotMatch(source, /<Progress/);
+		assert.doesNotMatch(source, /Certificate\s*<\/Button>/);
+		assert.doesNotMatch(source, />\s*Open\s*</);
+		assert.doesNotMatch(source, /Continue Learning/);
+		assert.doesNotMatch(source, /progressPercent/);
+		assert.doesNotMatch(source, /ArrowUpRight/);
+	}
 });
 
-test('finance-appropriate LineChart icons replace graduation caps across student and course UI', () => {
+test('finance-appropriate contextual icons replace graduation caps across student and course UI', () => {
 	const sourceFiles = collectSourceFiles(fileURLToPath(new URL('../src', import.meta.url)));
 	const remainingGraduationCaps = sourceFiles.filter(file =>
 		/\bGraduationCap\b/.test(readFileSync(file, 'utf8'))
 	);
 	assert.deepEqual(remainingGraduationCaps, []);
-	assert.match(page, /LineChart/);
-	assert.match(page, /<LineChart size=\{22\} \/>/);
-	assert.match(page, /<LineChart size=\{20\} \/>/);
+	assert.match(page, /BookOpen/);
+	assert.match(page, /LibraryBig/);
 	assert.doesNotMatch(page, /GraduationCap/);
 	assert.match(resourceSidebar, /LineChart/);
 	assert.doesNotMatch(resourceSidebar, /GraduationCap/);
@@ -175,7 +201,7 @@ test('search and subscription/checkout behaviour is preserved', () => {
 	assert.match(page, /pendingCourseId/);
 	assert.match(page, /checkout-success/);
 	assert.match(page, /setSearchParams\(\{\}, \{ replace: true \}\)/);
-	assert.match(page, /course\.isFree \? 'Enroll for Free' : 'Subscribe'/);
+	assert.match(catalogue, /course\.isFree \? 'Enroll for Free' : 'Subscribe'/);
 });
 
 test('course covers use the existing Milven logo, actual title, navy-gold palette and lightweight SVG themes', () => {
@@ -192,26 +218,33 @@ test('course covers use the existing Milven logo, actual title, navy-gold palett
 	assert.match(coverCss, /linear-gradient\(125deg, #0b1930 0%, #102540 48%, #1d3c68 100%\)/);
 });
 
-test('My Courses layout uses balanced spacing, responsive grid and accessible card interactions', () => {
-	assert.match(pageCss, /\.student-courses-header\s*\{[^}]*min-height:\s*96px;[^}]*padding:\s*16px 20px/s);
-	assert.match(pageCss, /\.student-courses-eyebrow\s*\{[^}]*margin:\s*0 0 6px;/s);
-	assert.match(pageCss, /\.student-courses-title\s*\{[^}]*margin:\s*0 0 8px;[^}]*line-height:\s*1\.15;/s);
-	assert.match(pageCss, /\.student-courses-subtitle\s*\{[^}]*line-height:\s*1\.45;/s);
-	assert.match(pageCss, /@media \(max-width: 767px\)\s*\{[\s\S]*\.student-courses-header\s*\{[^}]*min-height:\s*90px;[^}]*padding:\s*14px;/s);
-	assert.match(pageCss, /\.student-courses-header \+ \.student-courses-section\s*\{[^}]*margin-top:\s*18px/s);
-	assert.match(pageCss, /\.student-courses-section \+ \.student-courses-section\s*\{[^}]*margin-top:\s*24px/s);
-	assert.match(pageCss, /\.student-courses-section-head\s*\{[^}]*margin-bottom:\s*14px/s);
-	assert.match(pageCss, /\.student-courses-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);[^}]*gap:\s*18px/s);
+test('My Courses layout uses balanced spacing, responsive featured/catalogue layouts and accessible interactions', () => {
+	assert.match(pageCss, /\.milven-page-hero\s*\{[^}]*min-height:\s*132px;[^}]*padding:\s*16px 26px;/s);
+	assert.match(pageCss, /\.milven-page-hero-eyebrow\s*\{[^}]*margin:\s*0 0 6px;/s);
+	assert.match(pageCss, /\.milven-page-hero-title\s*\{[^}]*margin:\s*0 0 8px;[^}]*line-height:\s*1\.12;/s);
+	assert.match(pageCss, /\.milven-page-hero-description\s*\{[^}]*font-size:\s*14px;[^}]*line-height:\s*1\.5;/s);
+	assert.match(pageCss, /@media \(max-width: 767px\)\s*\{[\s\S]*\.milven-page-hero\s*\{[^}]*min-height:\s*124px;[^}]*padding:\s*15px 16px;/s);
+	assert.match(pageCss, /\.milven-page-hero \+ \.student-courses-section\s*\{[^}]*margin-top:\s*16px;/s);
+	assert.match(pageCss, /\.student-courses-section \+ \.student-courses-section\s*\{[^}]*margin-top:\s*22px;/s);
+	assert.match(pageCss, /\.student-courses-section-head\s*\{[^}]*margin-bottom:\s*12px;/s);
+	assert.match(pageCss, /\.milven-featured-course-card\s*\{[^}]*min-height:\s*224px;[^}]*border-radius:\s*14px;/s);
+	assert.match(pageCss, /a\.milven-featured-course-card\s*\{[^}]*cursor:\s*pointer;/s);
+	assert.match(pageCss, /a\.milven-featured-course-card:hover\s*\{[^}]*border-color:/s);
+	assert.match(pageCss, /a\.milven-featured-course-card:focus-visible\s*\{[^}]*outline:\s*2px solid #c9a227;/s);
+	assert.match(pageCss, /\.milven-featured-course-cover\s*\{[^}]*flex:\s*0 0 41%;[^}]*width:\s*41%;/s);
+	assert.match(pageCss, /\.milven-featured-course-info\s*\{[^}]*padding:\s*18px 22px 18px 24px;/s);
+	assert.match(pageCss, /\.milven-featured-course-title\s*\{[^}]*font-size:\s*clamp\(23px, 1\.9vw, 27px\);/s);
+	assert.match(pageCss, /\.milven-featured-course-description\s*\{[^}]*font-size:\s*14\.5px;[^}]*line-height:\s*1\.55;/s);
+	assert.match(pageCss, /\.milven-academic-metric\s*\{[^}]*height:\s*40px;/s);
+	assert.match(pageCss, /\.milven-academic-metric\.is-compact\s*\{[^}]*height:\s*30px;/s);
+	assert.match(pageCss, /\.student-courses-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);[^}]*gap:\s*14px;/s);
+	assert.match(pageCss, /\.milven-catalogue-card\s*\{[^}]*border-radius:\s*13px;/s);
+	assert.match(pageCss, /\.milven-catalogue-body\s*\{[^}]*padding:\s*13px 14px 14px;/s);
+	assert.match(pageCss, /\.milven-catalogue-title\s*\{[^}]*font-size:\s*19px;/s);
+	assert.match(pageCss, /\.milven-catalogue-subscribe-btn\.ant-btn\s*\{[^}]*height:\s*38px;/s);
+	assert.match(pageCss, /\.student-courses-search\s*\{[^}]*height:\s*38px;[^}]*border-radius:\s*10px;/s);
 	assert.match(pageCss, /@media \(min-width: 640px\)\s*\{[\s\S]*\.student-courses-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/s);
 	assert.match(pageCss, /@media \(min-width: 1280px\)\s*\{[\s\S]*\.student-courses-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/s);
-	assert.match(pageCss, /@media \(min-width: 1760px\)\s*\{[\s\S]*\.student-courses-grid\s*\{[^}]*grid-template-columns:\s*repeat\(4, minmax\(0, 360px\)\)/s);
-	assert.match(pageCss, /\.student-course-card\s*\{[^}]*border-radius:\s*12px;[^}]*transition:\s*border-color 160ms ease, box-shadow 160ms ease/s);
-	assert.match(pageCss, /a\.student-course-card:hover\s*\{[^}]*border-color:/s);
-	assert.match(pageCss, /a\.student-course-card:focus-visible\s*\{[^}]*outline:\s*2px solid #c9a227/s);
-	assert.match(pageCss, /a\.student-course-card\s*\{[^}]*cursor:\s*pointer/s);
-	assert.match(pageCss, /\.student-course-card-body\s*\{[^}]*gap:\s*8px;[^}]*padding:\s*14px 15px 15px/s);
-	assert.match(pageCss, /\.student-course-title\s*\{[^}]*font-size:\s*17\.5px/s);
-	assert.match(pageCss, /\.student-courses-search\s*\{[^}]*border-radius:\s*10px/s);
-	assert.match(pageCss, /\.student-course-subscribe-btn\.ant-btn\s*\{[^}]*height:\s*38px/s);
+	assert.match(pageCss, /@media \(max-width: 767px\)\s*\{[\s\S]*\.milven-featured-course-card\s*\{[^}]*flex-direction:\s*column;/s);
 	assert.doesNotMatch(pageCss, /scale\(/);
 });

@@ -15,7 +15,7 @@ module.exports = {
 		},
 		extend: {
 			fontFamily: {
-				sans: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+				sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],
 				heading: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
 				serif: ['"Source Serif 4 Variable"', 'Georgia', 'serif']
 			},

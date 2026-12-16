@@ -1,0 +1,352 @@
+{
+  "capturedAt": "2026-12-16T14:01:46.999Z",
+  "desktop": {
+    "initial": {
+      "pathname": "/student/courses",
+      "sidebarWidth": 260,
+      "contentPadding": "14px 24px 28px",
+      "hero": {
+        "top": 78,
+        "height": 132,
+        "width": 1132
+      },
+      "identityText": "Student Portal Milven Finance School",
+      "identityIconClass": "lucide lucide-book-open",
+      "heroIconClass": "lucide lucide-book-open",
+      "featured": [
+        {
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8",
+          "height": 224,
+          "coverRatio": 41
+        }
+      ],
+      "catalogue": [
+        {
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Modules: 46 Volumes: 10 $800.00 One-off Subscribe",
+          "height": 385
+        },
+        {
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Modules: 93 Volumes: 10 $900.00 One-off Subscribe",
+          "height": 385
+        }
+      ],
+      "searchPlaceholder": "Search courses...",
+      "searchRightAligned": true,
+      "visibleButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "continueLearning": false,
+      "graduationCap": false,
+      "rawLevelLabels": false,
+      "progressBars": 0
+    },
+    "learningSubmenu": [
+      {
+        "text": "Learning Center",
+        "href": "/student/learning",
+        "icon": "lucide lucide-book-open-text",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Notes",
+        "href": "/student/module-notes",
+        "icon": "lucide lucide-notebook-text",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Summary",
+        "href": "/student/summary-sheets",
+        "icon": "lucide lucide-file-text",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Formula Book",
+        "href": "/student/formula-book",
+        "icon": "lucide lucide-calculator",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Slides",
+        "href": "/student/slides",
+        "icon": "lucide lucide-presentation",
+        "iconDisplay": "flex"
+      }
+    ],
+    "examsSubmenu": [
+      {
+        "text": "Learning Center",
+        "href": "/student/learning",
+        "icon": "lucide lucide-book-open-text",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Notes",
+        "href": "/student/module-notes",
+        "icon": "lucide lucide-notebook-text",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Summary",
+        "href": "/student/summary-sheets",
+        "icon": "lucide lucide-file-text",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Formula Book",
+        "href": "/student/formula-book",
+        "icon": "lucide lucide-calculator",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Slides",
+        "href": "/student/slides",
+        "icon": "lucide lucide-presentation",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Practice Questions",
+        "href": "/student/exams",
+        "icon": "lucide lucide-list-checks",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Mock Exam",
+        "href": "/student/mock-exams",
+        "icon": "lucide lucide-clipboard-check",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Mock Exams",
+        "href": "/student/milven-mocks",
+        "icon": "lucide lucide-files",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "My Mistakes",
+        "href": "/student/mistakes",
+        "icon": "lucide lucide-circle-alert",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Revision List",
+        "href": "/student/revision",
+        "icon": "lucide lucide-list-todo",
+        "iconDisplay": "flex"
+      }
+    ],
+    "accountSubmenu": [
+      {
+        "text": "Learning Center",
+        "href": "/student/learning",
+        "icon": "lucide lucide-book-open-text",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Notes",
+        "href": "/student/module-notes",
+        "icon": "lucide lucide-notebook-text",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Summary",
+        "href": "/student/summary-sheets",
+        "icon": "lucide lucide-file-text",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Formula Book",
+        "href": "/student/formula-book",
+        "icon": "lucide lucide-calculator",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Slides",
+        "href": "/student/slides",
+        "icon": "lucide lucide-presentation",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Practice Questions",
+        "href": "/student/exams",
+        "icon": "lucide lucide-list-checks",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Mock Exam",
+        "href": "/student/mock-exams",
+        "icon": "lucide lucide-clipboard-check",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Milven Mock Exams",
+        "href": "/student/milven-mocks",
+        "icon": "lucide lucide-files",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "My Mistakes",
+        "href": "/student/mistakes",
+        "icon": "lucide lucide-circle-alert",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Revision List",
+        "href": "/student/revision",
+        "icon": "lucide lucide-list-todo",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Profile",
+        "href": "/student/account",
+        "icon": "lucide lucide-user-round",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Subscriptions",
+        "href": "/student/billing",
+        "icon": "lucide lucide-credit-card",
+        "iconDisplay": "flex"
+      },
+      {
+        "text": "Invoices",
+        "href": "/student/invoices",
+        "icon": "lucide lucide-receipt",
+        "iconDisplay": "flex"
+      }
+    ],
+    "search": {
+      "filtered": [
+        "CFA II"
+      ],
+      "restored": [
+        "CFA II",
+        "CFA I"
+      ],
+      "queryAfterClear": ""
+    },
+    "collapsed": {
+      "width": 68,
+      "toggleLabel": "Expand sidebar",
+      "markVisible": true,
+      "menuItemWidth": 48
+    },
+    "collapsedPopup": {
+      "rect": {
+        "left": 68,
+        "right": 354,
+        "top": 278,
+        "width": 286,
+        "height": 206
+      },
+      "backgroundImage": "radial-gradient(220px 130px at 100% 0%, rgba(212, 167, 44, 0.13), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(11, 29, 53) 0%, rgb(16, 42, 76) 100%)",
+      "items": [
+        {
+          "text": "Learning Center",
+          "icon": "lucide lucide-book-open-text",
+          "iconDisplay": "flex"
+        },
+        {
+          "text": "Milven Notes",
+          "icon": "lucide lucide-notebook-text",
+          "iconDisplay": "flex"
+        },
+        {
+          "text": "Milven Summary",
+          "icon": "lucide lucide-file-text",
+          "iconDisplay": "flex"
+        },
+        {
+          "text": "Milven Formula Book",
+          "icon": "lucide lucide-calculator",
+          "iconDisplay": "flex"
+        },
+        {
+          "text": "Milven Slides",
+          "icon": "lucide lucide-presentation",
+          "iconDisplay": "flex"
+        }
+      ]
+    },
+    "expandedWidth": 260,
+    "coursesConsoleErrors": [
+      "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    ],
+    "courseNavigation": {
+      "pathname": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+      "heading": ""
+    }
+  },
+  "mobile": {
+    "initial": {
+      "pathname": "/student/courses",
+      "sidebarVisible": false,
+      "menuButton": true,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "horizontalOverflow": false,
+      "hero": {
+        "left": 16,
+        "width": 358,
+        "height": 127
+      },
+      "featured": [
+        {
+          "height": 340,
+          "display": "column",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8"
+        }
+      ],
+      "metricsSideBySide": true,
+      "searchFullWidth": true,
+      "gradientArtOpacity": "0.45"
+    },
+    "drawer": {
+      "open": true,
+      "drawerBackground": "radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.14), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(8, 21, 40) 0%, rgb(12, 32, 59) 46%, rgb(16, 42, 76) 100%)",
+      "identityText": "Student Portal Milven Finance School",
+      "closeButton": {
+        "width": 32,
+        "height": 32
+      },
+      "links": [
+        {
+          "text": "Learning Center",
+          "href": "/student/learning",
+          "icon": "lucide lucide-book-open-text",
+          "iconDisplay": "flex"
+        },
+        {
+          "text": "Milven Notes",
+          "href": "/student/module-notes",
+          "icon": "lucide lucide-notebook-text",
+          "iconDisplay": "flex"
+        },
+        {
+          "text": "Milven Summary",
+          "href": "/student/summary-sheets",
+          "icon": "lucide lucide-file-text",
+          "iconDisplay": "flex"
+        },
+        {
+          "text": "Milven Formula Book",
+          "href": "/student/formula-book",
+          "icon": "lucide lucide-calculator",
+          "iconDisplay": "flex"
+        },
+        {
+          "text": "Milven Slides",
+          "href": "/student/slides",
+          "icon": "lucide lucide-presentation",
+          "iconDisplay": "flex"
+        }
+      ],
+      "overflow": false
+    },
+    "drawerClosed": true
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ]
+}

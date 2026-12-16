@@ -1,7 +1,7 @@
 import { Layout, Menu, Button, Typography, Grid, Dropdown, Space, Tag, Row, Col, Card, Modal, Drawer, Tooltip } from 'antd';
 import { Routes, Route, Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
-import { DownOutlined, UserOutlined, PlayCircleFilled, BookOutlined, SolutionOutlined, DollarCircleOutlined, FacebookFilled, TwitterSquareFilled, LinkedinFilled, YoutubeFilled, LoginOutlined, UserAddOutlined, CrownOutlined, AndroidOutlined, AppleOutlined } from '@ant-design/icons';
-import { IconMenu2, IconDeviceMobile, IconUserCircle, IconChevronDown, IconPlayerPlayFilled, IconBrandAndroid, IconBrandApple } from '@tabler/icons-react';
+import { DownOutlined, UserOutlined, BookOutlined, SolutionOutlined, DollarCircleOutlined, FacebookFilled, TwitterSquareFilled, LinkedinFilled, YoutubeFilled, LoginOutlined, UserAddOutlined, CrownOutlined, AndroidOutlined, AppleOutlined } from '@ant-design/icons';
+import { IconMenu2, IconDeviceMobile, IconUserCircle, IconChevronDown, IconBrandAndroid, IconBrandApple } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import React, { Suspense, useEffect, useState } from 'react';
 
@@ -103,7 +103,7 @@ const { useBreakpoint } = Grid;
 // Scroll state lives here so only the header re-renders on scroll, not the whole App (prevents content/form reset when scrolling to top)
 const TOP_BAR_HEIGHT = 32;
 
-function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent, jobsMenu, accountMenuItems, screens, user, courseInProgress, location, navigate, cfaCourses, hasTopBar }) {
+function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent, jobsMenu, accountMenuItems, user, cfaCourses, hasTopBar }) {
 	const [scrolled, setScrolled] = useState(false);
 	const [mobileAppModalOpen, setMobileAppModalOpen] = useState(false);
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -261,13 +261,6 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 						items={mobileMenuItems}
 						onClick={handleMobileMenuClick}
 					/>
-					{user?.role === 'STUDENT' && courseInProgress && !location.pathname.startsWith('/admin') && (
-						<div style={{ marginTop: 16 }}>
-							<Button block type="primary" icon={<IconPlayerPlayFilled size={14} />} onClick={() => { setMobileNavOpen(false); navigate(`/student/learn/${courseInProgress.courseId}`); }}>
-								Continue Learning
-							</Button>
-						</div>
-					)}
 				</Drawer>
 				<div className="milven-header-divider hidden md:block" />
 				<Tooltip title="Get the mobile app" placement="bottom">
@@ -336,17 +329,6 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 						<IconChevronDown size={14} stroke={2} className="milven-account-chevron" />
 					</button>
 				</Dropdown>
-				{screens.md && user?.role === 'STUDENT' && courseInProgress && !location.pathname.startsWith('/admin') && (
-					<motion.div className="milven-continue-learning">
-						<Button
-							type="primary"
-							icon={<IconPlayerPlayFilled size={14} />}
-							onClick={() => navigate(`/student/learn/${courseInProgress.courseId}`)}
-						>
-							Continue Learning
-						</Button>
-					</motion.div>
-				)}
 			</div>
 		</Header>
 		<div style={{ height: spacerHeight, flexShrink: 0 }} aria-hidden />
@@ -357,7 +339,6 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 export default function App() {
 	const [user, setUser] = useState(null);
 	const [authLoading, setAuthLoading] = useState(false);
-	const [courseInProgress, setCourseInProgress] = useState(null);
 	const [cfaCourses, setCfaCourses] = useState([]);
 	const screens = useBreakpoint();
 	const navigate = useNavigate();
@@ -492,22 +473,6 @@ export default function App() {
 				setCfaCourses([]);
 			});
 	}, []); // Fetch on mount
-
-	// Fetch course in progress for students (only when logged in as student); hide header button when no course in progress
-	useEffect(() => {
-		if (!user || user.role !== 'STUDENT') {
-			setCourseInProgress(null);
-			return;
-		}
-		api.get('/api/learning/me/courses')
-			.then((res) => {
-				const courses = res.data?.courses || [];
-				// First course not yet completed (same as Continue Learning on dashboard: exclude enrollmentStatus === 'COMPLETED')
-				const next = courses.find((c) => c.enrollmentStatus !== 'COMPLETED');
-				setCourseInProgress(next ? { courseId: next.courseId } : null);
-			})
-			.catch(() => setCourseInProgress(null));
-	}, [user]);
 
 	const logout = () => {
 		localStorage.removeItem('token');
@@ -688,6 +653,7 @@ export default function App() {
 	const isFullScreenViewer = isSlideViewer || isSummaryViewer || isFormulaViewer || isModuleNotesPdfViewer;
 	const isExamTakePage = /^\/student\/(?:exam|exams\/take)\//.test(location.pathname);
 	const isMockExamsPage = /^\/student\/(?:mock-exams|milven-mocks)\/?$/.test(location.pathname);
+	const isStudentCoursesPage = location.pathname === '/student/courses';
 	const isPublicPage = !isFullScreenViewer && !location.pathname.startsWith('/admin') && !location.pathname.startsWith('/student') && location.pathname !== '/account';
 	const marketingPaths = new Set(['/', '/courses', '/about-cfa', '/faq', '/careers', '/formula-book', '/videos']);
 	const isMarketingPage = isPublicPage && (marketingPaths.has(location.pathname) || location.pathname.startsWith('/course/'));
@@ -757,11 +723,7 @@ export default function App() {
 				exploreDropdownContent={exploreDropdownContent}
 				jobsMenu={jobsMenu}
 				accountMenuItems={accountMenuItems}
-				screens={screens}
 				user={user}
-				courseInProgress={courseInProgress}
-				location={location}
-				navigate={navigate}
 				cfaCourses={cfaCourses}
 				hasTopBar={isPublicPage}
 			/>}
@@ -810,7 +772,7 @@ export default function App() {
 				</div>
 			</div>
 			)}
-			<Content className={isMarketingPage ? 'public-marketing-content' : ''} style={isFullScreenViewer ? { padding: 0, maxWidth: '100%', width: '100%' } : isExamTakePage ? { padding: 0, maxWidth: '100%', width: '100%', overflow: 'visible' } : isMockExamsPage ? { padding: 0, maxWidth: '100%', width: '100%' } : { padding: screens.md ? '24px' : '12px', maxWidth: '100%', margin: '0 auto', width: '100%' }}>
+			<Content className={isMarketingPage ? 'public-marketing-content' : ''} style={isFullScreenViewer ? { padding: 0, maxWidth: '100%', width: '100%' } : isExamTakePage ? { padding: 0, maxWidth: '100%', width: '100%', overflow: 'visible' } : isMockExamsPage ? { padding: 0, maxWidth: '100%', width: '100%' } : isStudentCoursesPage ? { padding: 0, maxWidth: '100%', width: '100%' } : { padding: screens.md ? '24px' : '12px', maxWidth: '100%', margin: '0 auto', width: '100%' }}>
 				<Suspense fallback={<RouteFallback />}>
 				<Routes>
 					<Route path="/" element={<Home />} />

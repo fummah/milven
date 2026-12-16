@@ -1,0 +1,1655 @@
+{
+  "mode": "after",
+  "base": "http://localhost:5173",
+  "capturedAt": "2026-12-16T13:59:13.546Z",
+  "viewports": {
+    "1920x1080": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollHeight": 1189,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1080,
+          "width": 260,
+          "height": 1016
+        },
+        "background": "radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(8, 21, 40) 0%, rgb(12, 32, 59) 46%, rgb(16, 42, 76) 100%)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "surfaceBackground": "radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(8, 21, 40) 0%, rgb(12, 32, 59) 46%, rgb(16, 42, 76) 100%)",
+      "identityCard": {
+        "rect": {
+          "x": 12,
+          "y": 76,
+          "top": 76,
+          "bottom": 150,
+          "width": 235,
+          "height": 74
+        },
+        "text": "Student Portal Milven Finance School",
+        "background": "radial-gradient(140px 90px at 100% 0%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.024) 100%)"
+      },
+      "content": {
+        "rect": {
+          "x": 350,
+          "y": 64,
+          "top": 64,
+          "bottom": 1144,
+          "width": 1480,
+          "height": 1080
+        },
+        "padding": "14px 24px 28px"
+      },
+      "hero": {
+        "rect": {
+          "x": 374,
+          "y": 78,
+          "top": 78,
+          "bottom": 210,
+          "width": 1432,
+          "height": 132
+        },
+        "padding": "16px 26px",
+        "borderRadius": "13px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(360px 190px at 87% 12%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(8, 21, 40) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 374,
+            "y": 268,
+            "top": 268,
+            "bottom": 492,
+            "width": 1432,
+            "height": 224
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "Testing CFA III",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "14px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 374,
+            "y": 573.6,
+            "top": 573.6,
+            "bottom": 947.2,
+            "width": 347.5,
+            "height": 373.6
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Modules: 46 Volumes: 10 $800.00 One-off Subscribe",
+          "borderRadius": "13px"
+        },
+        {
+          "rect": {
+            "x": 735.5,
+            "y": 573.6,
+            "top": 573.6,
+            "bottom": 947.2,
+            "width": 347.5,
+            "height": 373.6
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Modules: 93 Volumes: 10 $900.00 One-off Subscribe",
+          "borderRadius": "13px"
+        }
+      ],
+      "catalogueColumns": "347.5px 347.5px 347.5px 347.5px",
+      "metrics": [
+        {
+          "rect": {
+            "x": 985.3,
+            "y": 433,
+            "top": 433,
+            "bottom": 473,
+            "width": 133.7,
+            "height": 40
+          },
+          "text": "Modules: 40"
+        },
+        {
+          "rect": {
+            "x": 1129,
+            "y": 433,
+            "top": 433,
+            "bottom": 473,
+            "width": 125.1,
+            "height": 40
+          },
+          "text": "Volumes: 8"
+        },
+        {
+          "rect": {
+            "x": 389,
+            "y": 815.7,
+            "top": 815.7,
+            "bottom": 845.7,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 46"
+        },
+        {
+          "rect": {
+            "x": 510.1,
+            "y": 815.7,
+            "top": 815.7,
+            "bottom": 845.7,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        },
+        {
+          "rect": {
+            "x": 750.5,
+            "y": 815.7,
+            "top": 815.7,
+            "bottom": 845.7,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 93"
+        },
+        {
+          "rect": {
+            "x": 871.6,
+            "y": 815.7,
+            "top": 815.7,
+            "bottom": 845.7,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        }
+      ],
+      "search": {
+        "rect": {
+          "x": 1506,
+          "y": 523.6,
+          "top": 523.6,
+          "bottom": 561.6,
+          "width": 300,
+          "height": 38
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [
+        {
+          "text": "Dashboard",
+          "href": "/student"
+        },
+        {
+          "text": "My Courses",
+          "href": "/student/courses"
+        },
+        {
+          "text": "Performance",
+          "href": "/student/comparison"
+        }
+      ],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": false,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(900px 460px at 16% -140px, rgba(16, 37, 64, 0.055), rgba(0, 0, 0, 0) 72%), radial-gradient(760px 420px at 100% 0%, rgba(200, 150, 30, 0.043), rgba(0, 0, 0, 0) 72%), linear-gradient(rgb(248, 250, 252) 0%, rgb(241, 245, 250) 100%)",
+      "bodyBeforeBackground": "none",
+      "fonts": {
+        "body": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 1032,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 900,
+          "width": 260,
+          "height": 836
+        },
+        "background": "radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(8, 21, 40) 0%, rgb(12, 32, 59) 46%, rgb(16, 42, 76) 100%)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "surfaceBackground": "radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(8, 21, 40) 0%, rgb(12, 32, 59) 46%, rgb(16, 42, 76) 100%)",
+      "identityCard": {
+        "rect": {
+          "x": 12,
+          "y": 76,
+          "top": 76,
+          "bottom": 150,
+          "width": 235,
+          "height": 74
+        },
+        "text": "Student Portal Milven Finance School",
+        "background": "radial-gradient(140px 90px at 100% 0%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.024) 100%)"
+      },
+      "content": {
+        "rect": {
+          "x": 260,
+          "y": 64,
+          "top": 64,
+          "bottom": 986.7,
+          "width": 1180,
+          "height": 922.7
+        },
+        "padding": "14px 24px 28px"
+      },
+      "hero": {
+        "rect": {
+          "x": 284,
+          "y": 78,
+          "top": 78,
+          "bottom": 210,
+          "width": 1132,
+          "height": 132
+        },
+        "padding": "16px 26px",
+        "borderRadius": "13px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(360px 190px at 87% 12%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(8, 21, 40) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 284,
+            "y": 268,
+            "top": 268,
+            "bottom": 492,
+            "width": 1132,
+            "height": 224
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "Testing CFA III",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "14px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 284,
+            "y": 573.6,
+            "top": 573.6,
+            "bottom": 958.7,
+            "width": 368,
+            "height": 385.2
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Modules: 46 Volumes: 10 $800.00 One-off Subscribe",
+          "borderRadius": "13px"
+        },
+        {
+          "rect": {
+            "x": 666,
+            "y": 573.6,
+            "top": 573.6,
+            "bottom": 958.7,
+            "width": 368,
+            "height": 385.2
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Modules: 93 Volumes: 10 $900.00 One-off Subscribe",
+          "borderRadius": "13px"
+        }
+      ],
+      "catalogueColumns": "368px 368px 368px",
+      "metrics": [
+        {
+          "rect": {
+            "x": 772.3,
+            "y": 433,
+            "top": 433,
+            "bottom": 473,
+            "width": 133.7,
+            "height": 40
+          },
+          "text": "Modules: 40"
+        },
+        {
+          "rect": {
+            "x": 916,
+            "y": 433,
+            "top": 433,
+            "bottom": 473,
+            "width": 125.1,
+            "height": 40
+          },
+          "text": "Volumes: 8"
+        },
+        {
+          "rect": {
+            "x": 299,
+            "y": 827.2,
+            "top": 827.2,
+            "bottom": 857.2,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 46"
+        },
+        {
+          "rect": {
+            "x": 420.1,
+            "y": 827.2,
+            "top": 827.2,
+            "bottom": 857.2,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        },
+        {
+          "rect": {
+            "x": 681,
+            "y": 827.2,
+            "top": 827.2,
+            "bottom": 857.2,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 93"
+        },
+        {
+          "rect": {
+            "x": 802.1,
+            "y": 827.2,
+            "top": 827.2,
+            "bottom": 857.2,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        }
+      ],
+      "search": {
+        "rect": {
+          "x": 1116,
+          "y": 523.6,
+          "top": 523.6,
+          "bottom": 561.6,
+          "width": 300,
+          "height": 38
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [
+        {
+          "text": "Dashboard",
+          "href": "/student"
+        },
+        {
+          "text": "My Courses",
+          "href": "/student/courses"
+        },
+        {
+          "text": "Performance",
+          "href": "/student/comparison"
+        }
+      ],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": false,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(900px 460px at 16% -140px, rgba(16, 37, 64, 0.055), rgba(0, 0, 0, 0) 72%), radial-gradient(760px 420px at 100% 0%, rgba(200, 150, 30, 0.043), rgba(0, 0, 0, 0) 72%), linear-gradient(rgb(248, 250, 252) 0%, rgb(241, 245, 250) 100%)",
+      "bodyBeforeBackground": "none",
+      "fonts": {
+        "body": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "1366x768": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollHeight": 1018,
+      "scrollWidth": 1366,
+      "horizontalOverflow": false,
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 768,
+          "width": 260,
+          "height": 704
+        },
+        "background": "radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(8, 21, 40) 0%, rgb(12, 32, 59) 46%, rgb(16, 42, 76) 100%)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "surfaceBackground": "radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(8, 21, 40) 0%, rgb(12, 32, 59) 46%, rgb(16, 42, 76) 100%)",
+      "identityCard": {
+        "rect": {
+          "x": 12,
+          "y": 76,
+          "top": 76,
+          "bottom": 150,
+          "width": 235,
+          "height": 74
+        },
+        "text": "Student Portal Milven Finance School",
+        "background": "radial-gradient(140px 90px at 100% 0%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.024) 100%)"
+      },
+      "content": {
+        "rect": {
+          "x": 260,
+          "y": 64,
+          "top": 64,
+          "bottom": 972.8,
+          "width": 1106,
+          "height": 908.8
+        },
+        "padding": "14px 24px 28px"
+      },
+      "hero": {
+        "rect": {
+          "x": 284,
+          "y": 78,
+          "top": 78,
+          "bottom": 210,
+          "width": 1058,
+          "height": 132
+        },
+        "padding": "16px 26px",
+        "borderRadius": "13px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(360px 190px at 87% 12%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(8, 21, 40) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 284,
+            "y": 268,
+            "top": 268,
+            "bottom": 492,
+            "width": 1058,
+            "height": 224
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "Testing CFA III",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "14px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 284,
+            "y": 573.6,
+            "top": 573.6,
+            "bottom": 944.8,
+            "width": 343.3,
+            "height": 371.3
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Modules: 46 Volumes: 10 $800.00 One-off Subscribe",
+          "borderRadius": "13px"
+        },
+        {
+          "rect": {
+            "x": 641.3,
+            "y": 573.6,
+            "top": 573.6,
+            "bottom": 944.8,
+            "width": 343.3,
+            "height": 371.3
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Modules: 93 Volumes: 10 $900.00 One-off Subscribe",
+          "borderRadius": "13px"
+        }
+      ],
+      "catalogueColumns": "343.328px 343.328px 343.344px",
+      "metrics": [
+        {
+          "rect": {
+            "x": 742,
+            "y": 433,
+            "top": 433,
+            "bottom": 473,
+            "width": 133.7,
+            "height": 40
+          },
+          "text": "Modules: 40"
+        },
+        {
+          "rect": {
+            "x": 885.6,
+            "y": 433,
+            "top": 433,
+            "bottom": 473,
+            "width": 125.1,
+            "height": 40
+          },
+          "text": "Volumes: 8"
+        },
+        {
+          "rect": {
+            "x": 299,
+            "y": 813.3,
+            "top": 813.3,
+            "bottom": 843.3,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 46"
+        },
+        {
+          "rect": {
+            "x": 420.1,
+            "y": 813.3,
+            "top": 813.3,
+            "bottom": 843.3,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        },
+        {
+          "rect": {
+            "x": 656.3,
+            "y": 813.3,
+            "top": 813.3,
+            "bottom": 843.3,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 93"
+        },
+        {
+          "rect": {
+            "x": 777.5,
+            "y": 813.3,
+            "top": 813.3,
+            "bottom": 843.3,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        }
+      ],
+      "search": {
+        "rect": {
+          "x": 1042,
+          "y": 523.6,
+          "top": 523.6,
+          "bottom": 561.6,
+          "width": 300,
+          "height": 38
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [
+        {
+          "text": "Dashboard",
+          "href": "/student"
+        },
+        {
+          "text": "My Courses",
+          "href": "/student/courses"
+        },
+        {
+          "text": "Performance",
+          "href": "/student/comparison"
+        }
+      ],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": false,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(900px 460px at 16% -140px, rgba(16, 37, 64, 0.055), rgba(0, 0, 0, 0) 72%), radial-gradient(760px 420px at 100% 0%, rgba(200, 150, 30, 0.043), rgba(0, 0, 0, 0) 72%), linear-gradient(rgb(248, 250, 252) 0%, rgb(241, 245, 250) 100%)",
+      "bodyBeforeBackground": "none",
+      "fonts": {
+        "body": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "1024x768": {
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "scrollHeight": 1072,
+      "scrollWidth": 1024,
+      "horizontalOverflow": false,
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 768,
+          "width": 260,
+          "height": 704
+        },
+        "background": "radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(8, 21, 40) 0%, rgb(12, 32, 59) 46%, rgb(16, 42, 76) 100%)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "surfaceBackground": "radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(8, 21, 40) 0%, rgb(12, 32, 59) 46%, rgb(16, 42, 76) 100%)",
+      "identityCard": {
+        "rect": {
+          "x": 12,
+          "y": 76,
+          "top": 76,
+          "bottom": 150,
+          "width": 235,
+          "height": 74
+        },
+        "text": "Student Portal Milven Finance School",
+        "background": "radial-gradient(140px 90px at 100% 0%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.024) 100%)"
+      },
+      "content": {
+        "rect": {
+          "x": 260,
+          "y": 64,
+          "top": 64,
+          "bottom": 1027.2,
+          "width": 764,
+          "height": 963.2
+        },
+        "padding": "14px 24px 28px"
+      },
+      "hero": {
+        "rect": {
+          "x": 284,
+          "y": 78,
+          "top": 78,
+          "bottom": 210,
+          "width": 716,
+          "height": 132
+        },
+        "padding": "16px 26px",
+        "borderRadius": "13px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(360px 190px at 87% 12%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(8, 21, 40) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 284,
+            "y": 268,
+            "top": 268,
+            "bottom": 492,
+            "width": 716,
+            "height": 224
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "Testing CFA III",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "14px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 284,
+            "y": 623.6,
+            "top": 623.6,
+            "bottom": 999.2,
+            "width": 351,
+            "height": 375.6
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Modules: 46 Volumes: 10 $800.00 One-off Subscribe",
+          "borderRadius": "13px"
+        },
+        {
+          "rect": {
+            "x": 649,
+            "y": 623.6,
+            "top": 623.6,
+            "bottom": 999.2,
+            "width": 351,
+            "height": 375.6
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Modules: 93 Volumes: 10 $900.00 One-off Subscribe",
+          "borderRadius": "13px"
+        }
+      ],
+      "catalogueColumns": "351px 351px",
+      "metrics": [
+        {
+          "rect": {
+            "x": 601.7,
+            "y": 433,
+            "top": 433,
+            "bottom": 473,
+            "width": 133.7,
+            "height": 40
+          },
+          "text": "Modules: 40"
+        },
+        {
+          "rect": {
+            "x": 745.4,
+            "y": 433,
+            "top": 433,
+            "bottom": 473,
+            "width": 125.1,
+            "height": 40
+          },
+          "text": "Volumes: 8"
+        },
+        {
+          "rect": {
+            "x": 299,
+            "y": 867.6,
+            "top": 867.6,
+            "bottom": 897.6,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 46"
+        },
+        {
+          "rect": {
+            "x": 420.1,
+            "y": 867.6,
+            "top": 867.6,
+            "bottom": 897.6,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        },
+        {
+          "rect": {
+            "x": 664,
+            "y": 867.6,
+            "top": 867.6,
+            "bottom": 897.6,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 93"
+        },
+        {
+          "rect": {
+            "x": 785.1,
+            "y": 867.6,
+            "top": 867.6,
+            "bottom": 897.6,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        }
+      ],
+      "search": {
+        "rect": {
+          "x": 284,
+          "y": 573.6,
+          "top": 573.6,
+          "bottom": 611.6,
+          "width": 300,
+          "height": 38
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [
+        {
+          "text": "Dashboard",
+          "href": "/student"
+        },
+        {
+          "text": "My Courses",
+          "href": "/student/courses"
+        },
+        {
+          "text": "Performance",
+          "href": "/student/comparison"
+        }
+      ],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": false,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(900px 460px at 16% -140px, rgba(16, 37, 64, 0.055), rgba(0, 0, 0, 0) 72%), radial-gradient(760px 420px at 100% 0%, rgba(200, 150, 30, 0.043), rgba(0, 0, 0, 0) 72%), linear-gradient(rgb(248, 250, 252) 0%, rgb(241, 245, 250) 100%)",
+      "bodyBeforeBackground": "none",
+      "fonts": {
+        "body": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 1133,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "sidebar": null,
+      "surfaceBackground": null,
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1088,
+          "width": 768,
+          "height": 1024
+        },
+        "padding": "14px 16px 24px"
+      },
+      "hero": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 256,
+          "width": 736,
+          "height": 132
+        },
+        "padding": "16px 26px",
+        "borderRadius": "13px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(360px 190px at 87% 12%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(8, 21, 40) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 16,
+            "y": 314,
+            "top": 314,
+            "bottom": 538,
+            "width": 736,
+            "height": 224
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "Testing CFA III",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "14px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 16,
+            "y": 669.6,
+            "top": 669.6,
+            "bottom": 1050.8,
+            "width": 361,
+            "height": 381.2
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Modules: 46 Volumes: 10 $800.00 One-off Subscribe",
+          "borderRadius": "13px"
+        },
+        {
+          "rect": {
+            "x": 391,
+            "y": 669.6,
+            "top": 669.6,
+            "bottom": 1050.8,
+            "width": 361,
+            "height": 381.2
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Modules: 93 Volumes: 10 $900.00 One-off Subscribe",
+          "borderRadius": "13px"
+        }
+      ],
+      "catalogueColumns": "361px 361px",
+      "metrics": [
+        {
+          "rect": {
+            "x": 341.9,
+            "y": 479,
+            "top": 479,
+            "bottom": 519,
+            "width": 133.7,
+            "height": 40
+          },
+          "text": "Modules: 40"
+        },
+        {
+          "rect": {
+            "x": 485.6,
+            "y": 479,
+            "top": 479,
+            "bottom": 519,
+            "width": 125.1,
+            "height": 40
+          },
+          "text": "Volumes: 8"
+        },
+        {
+          "rect": {
+            "x": 31,
+            "y": 919.3,
+            "top": 919.3,
+            "bottom": 949.3,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 46"
+        },
+        {
+          "rect": {
+            "x": 152.1,
+            "y": 919.3,
+            "top": 919.3,
+            "bottom": 949.3,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        },
+        {
+          "rect": {
+            "x": 406,
+            "y": 919.3,
+            "top": 919.3,
+            "bottom": 949.3,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 93"
+        },
+        {
+          "rect": {
+            "x": 527.1,
+            "y": 919.3,
+            "top": 919.3,
+            "bottom": 949.3,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        }
+      ],
+      "search": {
+        "rect": {
+          "x": 16,
+          "y": 619.6,
+          "top": 619.6,
+          "bottom": 657.6,
+          "width": 300,
+          "height": 38
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": false,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(900px 460px at 16% -140px, rgba(16, 37, 64, 0.055), rgba(0, 0, 0, 0) 72%), radial-gradient(760px 420px at 100% 0%, rgba(200, 150, 30, 0.043), rgba(0, 0, 0, 0) 72%), linear-gradient(rgb(248, 250, 252) 0%, rgb(241, 245, 250) 100%)",
+      "bodyBeforeBackground": "none",
+      "fonts": {
+        "body": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 1640,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "sidebar": null,
+      "surfaceBackground": null,
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1595.2,
+          "width": 390,
+          "height": 1531.2
+        },
+        "padding": "14px 16px 24px"
+      },
+      "hero": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 251.2,
+          "width": 358,
+          "height": 127.2
+        },
+        "padding": "15px 16px",
+        "borderRadius": "12px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(360px 190px at 87% 12%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(8, 21, 40) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 16,
+            "y": 309.2,
+            "top": 309.2,
+            "bottom": 649.7,
+            "width": 358,
+            "height": 340.5
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "Testing CFA III",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "14px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 16,
+            "y": 798.1,
+            "top": 798.1,
+            "bottom": 1177.7,
+            "width": 358,
+            "height": 379.5
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Modules: 46 Volumes: 10 $800.00 One-off Subscribe",
+          "borderRadius": "13px"
+        },
+        {
+          "rect": {
+            "x": 16,
+            "y": 1191.7,
+            "top": 1191.7,
+            "bottom": 1571.2,
+            "width": 358,
+            "height": 379.5
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Modules: 93 Volumes: 10 $900.00 One-off Subscribe",
+          "borderRadius": "13px"
+        }
+      ],
+      "catalogueColumns": "358px",
+      "metrics": [
+        {
+          "rect": {
+            "x": 32,
+            "y": 592.7,
+            "top": 592.7,
+            "bottom": 632.7,
+            "width": 158,
+            "height": 40
+          },
+          "text": "Modules: 40"
+        },
+        {
+          "rect": {
+            "x": 200,
+            "y": 592.7,
+            "top": 592.7,
+            "bottom": 632.7,
+            "width": 158,
+            "height": 40
+          },
+          "text": "Volumes: 8"
+        },
+        {
+          "rect": {
+            "x": 31,
+            "y": 1046.1,
+            "top": 1046.1,
+            "bottom": 1076.1,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 46"
+        },
+        {
+          "rect": {
+            "x": 152.1,
+            "y": 1046.1,
+            "top": 1046.1,
+            "bottom": 1076.1,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        },
+        {
+          "rect": {
+            "x": 31,
+            "y": 1439.7,
+            "top": 1439.7,
+            "bottom": 1469.7,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 93"
+        },
+        {
+          "rect": {
+            "x": 152.1,
+            "y": 1439.7,
+            "top": 1439.7,
+            "bottom": 1469.7,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        }
+      ],
+      "search": {
+        "rect": {
+          "x": 16,
+          "y": 748.1,
+          "top": 748.1,
+          "bottom": 786.1,
+          "width": 358,
+          "height": 38
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": false,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(900px 460px at 16% -140px, rgba(16, 37, 64, 0.055), rgba(0, 0, 0, 0) 72%), radial-gradient(760px 420px at 100% 0%, rgba(200, 150, 30, 0.043), rgba(0, 0, 0, 0) 72%), linear-gradient(rgb(248, 250, 252) 0%, rgb(241, 245, 250) 100%)",
+      "bodyBeforeBackground": "none",
+      "fonts": {
+        "body": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": "",
+      "drawerAfterMenuClick": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "scrollHeight": 1640,
+        "scrollWidth": 390,
+        "horizontalOverflow": false,
+        "sidebar": null,
+        "surfaceBackground": null,
+        "identityCard": {
+          "rect": {
+            "x": 12,
+            "y": 18,
+            "top": 18,
+            "bottom": 92,
+            "width": 256,
+            "height": 74
+          },
+          "text": "Student Portal Milven Finance School",
+          "background": "radial-gradient(140px 90px at 100% 0%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.024) 100%)"
+        },
+        "content": {
+          "rect": {
+            "x": 0,
+            "y": 64,
+            "top": 64,
+            "bottom": 1595.2,
+            "width": 390,
+            "height": 1531.2
+          },
+          "padding": "14px 16px 24px"
+        },
+        "hero": {
+          "rect": {
+            "x": 16,
+            "y": 124,
+            "top": 124,
+            "bottom": 251.2,
+            "width": 358,
+            "height": 127.2
+          },
+          "padding": "15px 16px",
+          "borderRadius": "12px",
+          "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+          "background": "radial-gradient(360px 190px at 87% 12%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(8, 21, 40) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+        },
+        "featuredCards": [
+          {
+            "rect": {
+              "x": 16,
+              "y": 309.2,
+              "top": 309.2,
+              "bottom": 649.7,
+              "width": 358,
+              "height": 340.5
+            },
+            "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+            "title": "CFA III",
+            "description": "Testing CFA III",
+            "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8",
+            "display": "flex",
+            "background": "rgb(255, 255, 255)",
+            "borderRadius": "14px"
+          }
+        ],
+        "catalogueCards": [
+          {
+            "rect": {
+              "x": 16,
+              "y": 798.1,
+              "top": 798.1,
+              "bottom": 1177.7,
+              "width": 358,
+              "height": 379.5
+            },
+            "title": "CFA II",
+            "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Modules: 46 Volumes: 10 $800.00 One-off Subscribe",
+            "borderRadius": "13px"
+          },
+          {
+            "rect": {
+              "x": 16,
+              "y": 1191.7,
+              "top": 1191.7,
+              "bottom": 1571.2,
+              "width": 358,
+              "height": 379.5
+            },
+            "title": "CFA I",
+            "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Modules: 93 Volumes: 10 $900.00 One-off Subscribe",
+            "borderRadius": "13px"
+          }
+        ],
+        "catalogueColumns": "358px",
+        "metrics": [
+          {
+            "rect": {
+              "x": 32,
+              "y": 592.7,
+              "top": 592.7,
+              "bottom": 632.7,
+              "width": 158,
+              "height": 40
+            },
+            "text": "Modules: 40"
+          },
+          {
+            "rect": {
+              "x": 200,
+              "y": 592.7,
+              "top": 592.7,
+              "bottom": 632.7,
+              "width": 158,
+              "height": 40
+            },
+            "text": "Volumes: 8"
+          },
+          {
+            "rect": {
+              "x": 31,
+              "y": 1046.1,
+              "top": 1046.1,
+              "bottom": 1076.1,
+              "width": 113.1,
+              "height": 30
+            },
+            "text": "Modules: 46"
+          },
+          {
+            "rect": {
+              "x": 152.1,
+              "y": 1046.1,
+              "top": 1046.1,
+              "bottom": 1076.1,
+              "width": 113.3,
+              "height": 30
+            },
+            "text": "Volumes: 10"
+          },
+          {
+            "rect": {
+              "x": 31,
+              "y": 1439.7,
+              "top": 1439.7,
+              "bottom": 1469.7,
+              "width": 113.1,
+              "height": 30
+            },
+            "text": "Modules: 93"
+          },
+          {
+            "rect": {
+              "x": 152.1,
+              "y": 1439.7,
+              "top": 1439.7,
+              "bottom": 1469.7,
+              "width": 113.3,
+              "height": 30
+            },
+            "text": "Volumes: 10"
+          }
+        ],
+        "search": {
+          "rect": {
+            "x": 16,
+            "y": 748.1,
+            "top": 748.1,
+            "bottom": 786.1,
+            "width": 358,
+            "height": 38
+          },
+          "text": "",
+          "placeholder": "Search courses..."
+        },
+        "navLinks": [
+          {
+            "text": "Dashboard",
+            "href": "/student"
+          },
+          {
+            "text": "My Courses",
+            "href": "/student/courses"
+          },
+          {
+            "text": "Performance",
+            "href": "/student/comparison"
+          }
+        ],
+        "submenuIcons": [],
+        "visibleButtons": [
+          "Menu",
+          "Subscribe",
+          "Subscribe"
+        ],
+        "hasContinueLearning": false,
+        "hasOpenButton": false,
+        "hasCertificateButton": false,
+        "hasProgressBar": false,
+        "hasGraduationCap": false,
+        "hasRawLevelLabel": false,
+        "bodyBackground": "radial-gradient(900px 460px at 16% -140px, rgba(16, 37, 64, 0.055), rgba(0, 0, 0, 0) 72%), radial-gradient(760px 420px at 100% 0%, rgba(200, 150, 30, 0.043), rgba(0, 0, 0, 0) 72%), linear-gradient(rgb(248, 250, 252) 0%, rgb(241, 245, 250) 100%)",
+        "bodyBeforeBackground": "none",
+        "fonts": {
+          "body": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+          "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+        },
+        "drawerOpen": false,
+        "drawerText": "Student Portal Milven Finance School CANDIDATE MENU Dashboard My Courses Learning Exams & Practice Performance Account & Billing"
+      }
+    },
+    "360x800": {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "scrollHeight": 1590,
+      "scrollWidth": 360,
+      "horizontalOverflow": false,
+      "sidebar": null,
+      "surfaceBackground": null,
+      "identityCard": null,
+      "content": {
+        "rect": {
+          "x": 0,
+          "y": 64,
+          "top": 64,
+          "bottom": 1544.6,
+          "width": 360,
+          "height": 1480.6
+        },
+        "padding": "14px 16px 24px"
+      },
+      "hero": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 251.2,
+          "width": 328,
+          "height": 127.2
+        },
+        "padding": "15px 16px",
+        "borderRadius": "12px",
+        "text": "YOUR LEARNING JOURNEY My Courses Access your courses and explore new learning opportunities.",
+        "background": "radial-gradient(360px 190px at 87% 12%, rgba(212, 167, 44, 0.17), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(8, 21, 40) 0%, rgb(16, 37, 64) 52%, rgb(27, 58, 91) 100%)"
+      },
+      "featuredCards": [
+        {
+          "rect": {
+            "x": 16,
+            "y": 309.2,
+            "top": 309.2,
+            "bottom": 632.8,
+            "width": 328,
+            "height": 323.6
+          },
+          "href": "/student/learn/cmlth7223008hm6r9w6zgytyg",
+          "title": "CFA III",
+          "description": "Testing CFA III",
+          "text": "PORTFOLIO STRATEGY MILVEN ACADEMIC COURSE CFA III CFA III Testing CFA III Modules: 40 Volumes: 8",
+          "display": "flex",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "14px"
+        }
+      ],
+      "catalogueCards": [
+        {
+          "rect": {
+            "x": 16,
+            "y": 781.3,
+            "top": 781.3,
+            "bottom": 1143.9,
+            "width": 328,
+            "height": 362.7
+          },
+          "title": "CFA II",
+          "text": "VALUATION MILVEN ACADEMIC COURSE CFA II CFA II Modules: 46 Volumes: 10 $800.00 One-off Subscribe",
+          "borderRadius": "13px"
+        },
+        {
+          "rect": {
+            "x": 16,
+            "y": 1157.9,
+            "top": 1157.9,
+            "bottom": 1520.6,
+            "width": 328,
+            "height": 362.7
+          },
+          "title": "CFA I",
+          "text": "FOUNDATIONS MILVEN ACADEMIC COURSE CFA I CFA I Modules: 93 Volumes: 10 $900.00 One-off Subscribe",
+          "borderRadius": "13px"
+        }
+      ],
+      "catalogueColumns": "328px",
+      "metrics": [
+        {
+          "rect": {
+            "x": 32,
+            "y": 575.8,
+            "top": 575.8,
+            "bottom": 615.8,
+            "width": 143,
+            "height": 40
+          },
+          "text": "Modules: 40"
+        },
+        {
+          "rect": {
+            "x": 185,
+            "y": 575.8,
+            "top": 575.8,
+            "bottom": 615.8,
+            "width": 143,
+            "height": 40
+          },
+          "text": "Volumes: 8"
+        },
+        {
+          "rect": {
+            "x": 31,
+            "y": 1012.4,
+            "top": 1012.4,
+            "bottom": 1042.4,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 46"
+        },
+        {
+          "rect": {
+            "x": 152.1,
+            "y": 1012.4,
+            "top": 1012.4,
+            "bottom": 1042.4,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        },
+        {
+          "rect": {
+            "x": 31,
+            "y": 1389,
+            "top": 1389,
+            "bottom": 1419,
+            "width": 113.1,
+            "height": 30
+          },
+          "text": "Modules: 93"
+        },
+        {
+          "rect": {
+            "x": 152.1,
+            "y": 1389,
+            "top": 1389,
+            "bottom": 1419,
+            "width": 113.3,
+            "height": 30
+          },
+          "text": "Volumes: 10"
+        }
+      ],
+      "search": {
+        "rect": {
+          "x": 16,
+          "y": 731.3,
+          "top": 731.3,
+          "bottom": 769.3,
+          "width": 328,
+          "height": 38
+        },
+        "text": "",
+        "placeholder": "Search courses..."
+      },
+      "navLinks": [],
+      "submenuIcons": [],
+      "visibleButtons": [
+        "Menu",
+        "Subscribe",
+        "Subscribe"
+      ],
+      "hasContinueLearning": false,
+      "hasOpenButton": false,
+      "hasCertificateButton": false,
+      "hasProgressBar": false,
+      "hasGraduationCap": false,
+      "hasRawLevelLabel": false,
+      "bodyBackground": "radial-gradient(900px 460px at 16% -140px, rgba(16, 37, 64, 0.055), rgba(0, 0, 0, 0) 72%), radial-gradient(760px 420px at 100% 0%, rgba(200, 150, 30, 0.043), rgba(0, 0, 0, 0) 72%), linear-gradient(rgb(248, 250, 252) 0%, rgb(241, 245, 250) 100%)",
+      "bodyBeforeBackground": "none",
+      "fonts": {
+        "body": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
+        "heading": "\"Source Serif 4 Variable\", Georgia, \"Times New Roman\", Times, serif"
+      },
+      "drawerOpen": false,
+      "drawerText": ""
+    }
+  }
+}

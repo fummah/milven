@@ -9,6 +9,7 @@ import App from './App.jsx';
 import 'antd/dist/reset.css';
 import './index.css';
 import './styles/design-system.css';
+import './styles/student-portal.css';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext.jsx';
 import NavProgress from './components/NavProgress.jsx';
 import { Toaster } from './components/ui/toaster.jsx';
