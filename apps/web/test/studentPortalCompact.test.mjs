@@ -51,11 +51,12 @@ test('review pages reuse the compact answer presentation', () => {
 test('exam results lead with a compact summary and compact performance breakdown', () => {
 	assert.match(examResult, /exam-result-summary/);
 	assert.match(examResult, /rounded-2xl mb-5/);
-	assert.match(examResult, /compact-breakdown space-y-1/);
-	assert.match(examResult, /Performance breakdown/);
+	assert.match(examResult, /<PerformanceBreakdown tree=\{analyticsTree\} \/>/);
+	assert.doesNotMatch(examResult, /Performance breakdown/);
+	assert.doesNotMatch(examResult, /Correct \/ total/);
 	assert.doesNotMatch(examResult, /exam-result-banner/);
 	assert.doesNotMatch(examResult, /text-5xl sm:text-6xl/);
-	assert.match(indexCss, /\.compact-breakdown \.ant-collapse-header/);
+	assert.match(indexCss, /\.exam-result-summary/);
 });
 
 test('student exam listings use compact cards, timelines and score strips', () => {

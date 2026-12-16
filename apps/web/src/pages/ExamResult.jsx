@@ -20,6 +20,7 @@ import {
 	RightOutlined
 } from '@ant-design/icons';
 import { MilvenNotesButton } from '../components/MilvenNotesButton.jsx';
+import { PerformanceBreakdown } from '../components/exam/PerformanceBreakdown.jsx';
 import { hasMilvenNotesAcademicContext } from '../lib/milvenNotes';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
 import '../components/exam/exam-spacing.css';
@@ -362,69 +363,7 @@ export function ExamResult() {
 						</div>
 					)}
 										{analyticsTree.length > 0 && !hasPendingConstructed && (
-						<div className="border-t border-slate-100 bg-white px-3 py-3 sm:px-4">
-							<div className="mb-2 flex items-center justify-between gap-3">
-								<Typography.Text strong className="text-xs uppercase tracking-wide text-slate-500">Performance breakdown</Typography.Text>
-								<Typography.Text className="text-xs text-slate-400">Correct / total</Typography.Text>
-							</div>
-							<div className="compact-breakdown space-y-1">
-								{analyticsTree.map((vol) => (
-									<Collapse
-										key={vol.id}
-										size="small"
-										ghost
-										items={[
-											{
-												key: vol.id,
-												label: (
-													<div className="flex min-h-[36px] w-full items-center gap-3 pr-1">
-														<span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800">{vol.name}</span>
-														<Progress percent={vol.percent} showInfo={false} size="small" strokeWidth={6} className="hidden md:block" style={{ width: 180 }} strokeColor={vol.percent >= 70 ? '#22c55e' : '#ef4444'} />
-														<span className={`w-10 flex-none text-right text-xs font-bold ${vol.percent >= 70 ? 'text-emerald-600' : 'text-rose-600'}`}>{vol.percent}%</span>
-														<span className="w-14 flex-none text-right text-xs text-slate-500">{vol.correct}/{vol.total}</span>
-													</div>
-												),
-												children: (
-													<div className="space-y-1 pl-1">
-														{vol.modules.map((mod) => (
-															<Collapse
-																key={mod.id}
-																size="small"
-																ghost
-																items={[
-																	{
-																		key: mod.id,
-																		label: (
-																			<div className="flex min-h-[34px] w-full items-center gap-3 pr-1">
-																				<span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-700">{mod.name}</span>
-																				<Progress percent={mod.percent} showInfo={false} size="small" strokeWidth={5} className="hidden md:block" style={{ width: 150 }} strokeColor={mod.percent >= 70 ? '#22c55e' : '#ef4444'} />
-																				<span className={`w-10 flex-none text-right text-[11px] font-semibold ${mod.percent >= 70 ? 'text-emerald-600' : 'text-rose-600'}`}>{mod.percent}%</span>
-																				<span className="w-14 flex-none text-right text-[11px] text-slate-500">{mod.correct}/{mod.total}</span>
-																			</div>
-																		),
-																		children: (
-																			<div className="space-y-1 pl-1">
-																				{mod.topics.map((t) => (
-																					<div key={t.id} className="flex min-h-[30px] items-center gap-3 rounded-md bg-slate-50 px-2 py-1">
-																						<span className="min-w-0 flex-1 truncate text-[11px] text-slate-600">{t.name}</span>
-																						<span className={`w-10 flex-none text-right text-[11px] font-semibold ${t.percent >= 70 ? 'text-emerald-600' : 'text-rose-600'}`}>{t.percent}%</span>
-																						<span className="w-14 flex-none text-right text-[11px] text-slate-500">{t.correct}/{t.total}</span>
-																					</div>
-																				))}
-																			</div>
-																		)
-																	}
-																]}
-															/>
-														))}
-													</div>
-												)
-											}
-										]}
-									/>
-								))}
-							</div>
-						</div>
+						<PerformanceBreakdown tree={analyticsTree} />
 					)}
 
 				</Card>

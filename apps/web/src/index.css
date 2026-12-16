@@ -1705,24 +1705,6 @@ ul.formula-variables-list li strong {
 
 .data-table-sticky thead th { backdrop-filter: blur(6px); }
 
-/* Compact academic review surfaces */
-.compact-breakdown .ant-collapse-header {
-  padding: 2px 4px !important;
-  align-items: center !important;
-}
-.compact-breakdown .ant-collapse-content-box {
-  padding: 2px 4px 4px 12px !important;
-}
-.compact-breakdown .ant-collapse-item {
-  border-bottom: 0 !important;
-}
-.compact-breakdown .ant-collapse-expand-icon {
-  padding-inline-end: 4px !important;
-}
-.compact-breakdown .ant-progress {
-  margin: 0 !important;
-}
-
 /* Compact Student Courses surface */
 .student-courses-compact .ant-card-head {
   min-height: 48px;
