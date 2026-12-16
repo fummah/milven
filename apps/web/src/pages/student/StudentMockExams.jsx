@@ -12,8 +12,16 @@ import {
   RightOutlined
 } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ChartColumnIncreasing } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate, formatDateTime } from '../../lib/dateFormat';
+import {
+  canShowWholeExamResults,
+  formatScoreValue,
+  getWholeExamResultsPath,
+  isSingleSessionMock,
+  resolveMockExamScores
+} from '../../lib/mockExamResults';
 import { CompactSessionTimeline, CompactScoreStrip } from '../../components/exam/CompactMockSummary.jsx';
 import { useNavigate } from 'react-router-dom';
 
@@ -237,7 +245,8 @@ export default function StudentMockExams() {
                 ? countItemSets(mock.session2Exam?.examQuestions)
                 : (mock.session2Exam?.examQuestions?.length || 0);
               const countLabel = lvl === 'LEVEL3' ? 'Case Studies' : (isVignetteExam ? 'Item Sets' : 'Qs');
-              const isSingleSession = !mock.session2ExamId && (mock.breakMinutes === 0 || !mock.breakMinutes);
+              const isSingleSession = isSingleSessionMock(mock);
+              const resolvedScores = resolveMockExamScores(mock);
               const currentStep = getSessionStep(mock.status, isSingleSession);
 
               return (
@@ -282,12 +291,12 @@ export default function StudentMockExams() {
                           <>
                             <CompactScoreStrip
                               items={isSingleSession ? [
-                                { label: 'Score', value: mock.session1Score != null ? `${mock.session1Score}%` : '—', tone: 'text-emerald-600' },
-                                { label: 'Overall', value: mock.totalScore != null ? `${mock.totalScore}%` : '—', tone: 'text-amber-600' }
+                                { label: 'Score', value: resolvedScores.session1Score != null ? `${formatScoreValue(resolvedScores.session1Score)}%` : '—', tone: 'text-emerald-600' },
+                                { label: 'Overall', value: resolvedScores.totalScore != null ? `${formatScoreValue(resolvedScores.totalScore)}%` : '—', tone: 'text-amber-600' }
                               ] : [
-                                { label: 'Session 1', value: mock.session1Score != null ? `${mock.session1Score}%` : '—', tone: 'text-emerald-600' },
-                                { label: 'Session 2', value: mock.session2Score != null ? `${mock.session2Score}%` : '—', tone: 'text-blue-600' },
-                                { label: 'Overall', value: mock.totalScore != null ? `${mock.totalScore}%` : '—', tone: 'text-amber-600' }
+                                { label: 'Session 1', value: resolvedScores.session1Score != null ? `${formatScoreValue(resolvedScores.session1Score)}%` : '—', tone: 'text-emerald-600' },
+                                { label: 'Session 2', value: resolvedScores.session2Score != null ? `${formatScoreValue(resolvedScores.session2Score)}%` : '—', tone: 'text-blue-600' },
+                                { label: 'Overall', value: resolvedScores.totalScore != null ? `${formatScoreValue(resolvedScores.totalScore)}%` : '—', tone: 'text-amber-600' }
                               ]}
                             />
                             <div className="flex flex-wrap items-center gap-2">
@@ -299,6 +308,18 @@ export default function StudentMockExams() {
                               {!isSingleSession && mock.session2Exam?.attempts?.[0]?.id && (
                                 <Button size="small" icon={<RightOutlined />} onClick={() => navigate(`/student/exams/result/${mock.session2Exam.attempts[0].id}`)} className="rounded-lg">
                                   Session 2 Results
+                                </Button>
+                              )}
+                              {canShowWholeExamResults(mock) && (
+                                <Button
+                                  type="primary"
+                                  size="small"
+                                  icon={<ChartColumnIncreasing size={15} strokeWidth={2.2} aria-hidden="true" />}
+                                  onClick={() => navigate(getWholeExamResultsPath(mock.id))}
+                                  className="rounded-lg"
+                                  style={{ background: '#102540', borderColor: '#102540', color: '#fff' }}
+                                >
+                                  Whole Exam Results
                                 </Button>
                               )}
                             </div>

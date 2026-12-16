@@ -7,6 +7,7 @@ const examSpacing = read(`../src/components/exam/exam-spacing.css`);
 const answerGroup = read(`../src/components/exam/CompactAnswerGroup.jsx`);
 const examTake = read(`../src/pages/ExamTake.jsx`);
 const examResult = read(`../src/pages/ExamResult.jsx`);
+const examReviewList = read(`../src/components/exam/ExamReviewList.jsx`);
 const mistakes = read(`../src/pages/student/StudentMistakes.jsx`);
 const revision = read(`../src/pages/student/StudentRevision.jsx`);
 
@@ -89,11 +90,14 @@ test('exam toolbar sticks below the global header, avoids covering questions and
 });
 
 test('result, mistakes and revision review surfaces share the compact rich-text styling', () => {
-	assert.match(examResult, /import '\.\.\/components\/exam\/exam-spacing\.css'/);
-	assert.match(examResult, /exam-stem-text exam-rich-text prose/);
-	assert.match(examResult, /exam-review-question/);
-	assert.match(examResult, /exam-review-answer-box/);
-	assert.match(examResult, /className="exam-paper"/);
+	assert.match(examResult, /import \{ ExamReviewList, ReviewDetails, fixNestedNumbering \} from '\.\.\/components\/exam\/ExamReviewList\.jsx'/);
+	assert.match(examResult, /<ExamReviewList answers=\{answers\} aiHints=\{aiHints\} \/>/);
+	assert.match(examReviewList, /exam-stem-text exam-rich-text prose/);
+	assert.match(examReviewList, /exam-review-question/);
+	assert.match(examReviewList, /exam-review-answer-box/);
+	assert.match(examReviewList, /className="exam-paper"/);
+	assert.match(examReviewList, /<AIHelpPanel/);
+	assert.match(examReviewList, /<MilvenNotesButton/);
 	assert.match(mistakes, /exam-question-card-header/);
 	assert.match(mistakes, /exam-rich-text/);
 	assert.match(revision, /exam-question-card-header/);

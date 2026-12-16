@@ -7,7 +7,7 @@ const { Sider, Content } = Layout;
 
 const isLearningPreviewPath = (pathname) => pathname.startsWith('/student/learn/') || pathname === '/student/learning';
 const isResourceExplorerPath = (pathname) => /^\/student\/(slides|module-notes|formula-book|summary-sheets)(\/|$)/.test(pathname);
-const isExamResultPath = (pathname) => /^\/student\/exams\/result(\/|$)/.test(pathname);
+const isExamResultPath = (pathname) => /^\/student\/(?:exams\/result|mock-exams\/[^/]+\/results)(\/|$)/.test(pathname);
 const isCompactLearningPath = (pathname) => isLearningPreviewPath(pathname) || isResourceExplorerPath(pathname) || isExamResultPath(pathname);
 
 const modernBadge = (iconNode, gradient) => (

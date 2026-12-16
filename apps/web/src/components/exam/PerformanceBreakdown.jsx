@@ -63,6 +63,7 @@ function PerformanceBreakdownRow({
 export function PerformanceBreakdown({ tree = [] }) {
 	const [expandedVolumes, setExpandedVolumes] = useState(() => new Set());
 	const [expandedModules, setExpandedModules] = useState(() => new Set());
+	const [expandedTopics, setExpandedTopics] = useState(() => new Set());
 	const titleId = useId().replace(/:/g, '');
 
 	if (!Array.isArray(tree) || tree.length === 0) return null;
@@ -118,13 +119,36 @@ export function PerformanceBreakdown({ tree = [] }) {
 												/>
 												{moduleExpanded && (
 													<div id={moduleContentId} className="performance-breakdown-children performance-breakdown-children--modules">
-														{(module?.topics || []).map((topic, topicIndex) => (
-															<PerformanceBreakdownRow
-																key={`${moduleKey}:topic:${topic?.id ?? topicIndex}`}
-																item={topic}
-																level="topic"
-															/>
-														))}
+														{(module?.topics || []).map((topic, topicIndex) => {
+															const topicKey = `${moduleKey}:topic:${topic?.id ?? topicIndex}`;
+															const topicConcepts = Array.isArray(topic?.concepts) ? topic.concepts : [];
+															const topicExpanded = expandedTopics.has(topicKey);
+															const topicContentId = `${moduleContentId}-topic-${topicIndex}`;
+
+															return (
+																<div key={topicKey} className="performance-breakdown-group">
+																	<PerformanceBreakdownRow
+																		item={topic}
+																		level="topic"
+																		expandable={topicConcepts.length > 0}
+																		expanded={topicExpanded}
+																		onToggle={() => toggleExpanded(setExpandedTopics, topicKey)}
+																		controlsId={topicContentId}
+																	/>
+																	{topicConcepts.length > 0 && topicExpanded && (
+																		<div id={topicContentId} className="performance-breakdown-children performance-breakdown-children--concepts">
+																			{topicConcepts.map((concept, conceptIndex) => (
+																				<PerformanceBreakdownRow
+																					key={`${topicKey}:concept:${concept?.id ?? conceptIndex}`}
+																					item={concept}
+																					level="concept"
+																				/>
+																			))}
+																		</div>
+																	)}
+																</div>
+															);
+														})}
 													</div>
 												)}
 											</div>

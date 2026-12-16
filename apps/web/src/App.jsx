@@ -47,6 +47,7 @@ import StudentRevision from './pages/student/StudentRevision.jsx';
 import StudentComparison from './pages/student/StudentComparison.jsx';
 import StudentMockExams from './pages/student/StudentMockExams.jsx';
 import StudentMilvenMocks from './pages/student/StudentMilvenMocks.jsx';
+import { WholeExamResult } from './pages/student/WholeExamResult.jsx';
 import { Placeholder } from './pages/admin/Placeholder.jsx';
 import { AdminRoles } from './pages/admin/AdminRoles.jsx';
 import { AdminLevels } from './pages/admin/AdminLevels.jsx';
@@ -906,6 +907,7 @@ export default function App() {
 						<Route path="revision" element={<StudentRevision />} />
 						<Route path="comparison" element={<StudentComparison />} />
 						<Route path="mock-exams" element={<StudentMockExams />} />
+						<Route path="mock-exams/:mockExamId/results" element={<WholeExamResult />} />
 						<Route path="milven-mocks" element={<StudentMilvenMocks />} />
 						<Route path="formula-book" element={<StudentFormulaBook />} />
 						<Route path="summary-sheets" element={<StudentSummarySheets />} />

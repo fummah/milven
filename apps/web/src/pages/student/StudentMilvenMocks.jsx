@@ -1,11 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Card, Typography, Tag, Button, Empty, message } from 'antd';
 import { SolutionOutlined, PlayCircleOutlined, RightOutlined, TrophyOutlined, ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, PauseCircleOutlined, StopOutlined } from '@ant-design/icons';
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, ChartColumnIncreasing, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { formatDate, formatDateTime } from '../../lib/dateFormat';
 import { getAssignedByLabel } from '../../lib/examAssignment';
+import {
+  canShowWholeExamResults,
+  formatScoreValue,
+  getWholeExamResultsPath,
+  resolveMockExamScores
+} from '../../lib/mockExamResults';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
 import { Button as UiButton } from '../../components/ui/button';
@@ -197,6 +203,7 @@ export default function StudentMilvenMocks() {
                 : (mock.session2Exam?.examQuestions?.length || 0);
               const countLabel = lvl === 'LEVEL3' ? 'Case Studies' : (isVignetteExam ? 'Item Sets' : 'Qs');
               const currentStep = getSessionStep(mock.status);
+              const resolvedScores = resolveMockExamScores(mock);
 
               return (
                 <motion.div
@@ -253,9 +260,9 @@ export default function StudentMilvenMocks() {
                       {mock.status === 'COMPLETED' && (
                         <CompactScoreStrip
                           items={[
-                            { label: 'Session 1', value: mock.session1Score != null ? `${mock.session1Score}%` : '?', tone: 'text-emerald-600' },
-                            { label: 'Session 2', value: mock.session2Score != null ? `${mock.session2Score}%` : '?', tone: 'text-blue-600' },
-                            { label: 'Overall', value: mock.totalScore != null ? `${mock.totalScore}%` : '?', tone: 'text-amber-600' }
+                            { label: 'Session 1', value: resolvedScores.session1Score != null ? `${formatScoreValue(resolvedScores.session1Score)}%` : '?', tone: 'text-emerald-600' },
+                            { label: 'Session 2', value: resolvedScores.session2Score != null ? `${formatScoreValue(resolvedScores.session2Score)}%` : '?', tone: 'text-blue-600' },
+                            { label: 'Overall', value: resolvedScores.totalScore != null ? `${formatScoreValue(resolvedScores.totalScore)}%` : '?', tone: 'text-amber-600' }
                           ]}
                         />
                       )}
@@ -320,6 +327,17 @@ export default function StudentMilvenMocks() {
                             className="rounded-lg"
                           >
                             Session 2 Results
+                          </Button>
+                        )}
+                        {canShowWholeExamResults(mock) && (
+                          <Button
+                            type="primary"
+                            icon={<ChartColumnIncreasing size={15} strokeWidth={2.2} aria-hidden="true" />}
+                            onClick={() => navigate(getWholeExamResultsPath(mock.id))}
+                            className="rounded-lg"
+                            style={{ background: '#102540', borderColor: '#102540', color: '#fff' }}
+                          >
+                            Whole Exam Results
                           </Button>
                         )}
                       </div>
