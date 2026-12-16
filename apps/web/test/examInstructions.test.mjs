@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
 	buildConfiguredSummary,
+	buildSessionQuestionDistribution,
 	buildSessionSummaries,
 	countAnswerItemSets,
 	countItemSets,
@@ -133,6 +134,123 @@ test('configured Level I summary preserves total questions, session counts and t
 	assert.match(summary, /Session 1 contains 2 questions and Session 2 contains 4 questions/);
 });
 
+test('session question distribution uses actual allocated questions and configured session weight ranges', () => {
+	const breakdown = [
+		{ session: 1, volumeId: 'v-quant', volumeName: 'Quantitative Methods', weightMin: 5, weightMax: 10, estimatedQuestions: 90 },
+		{ session: 1, volumeId: 'v-econ', volumeName: 'Economics', weightMin: 5, weightMax: 10, estimatedQuestions: 90 },
+		{ session: 1, volumeId: 'v-ethics', volumeName: 'Ethical and Professional Standards', weightMin: 10, weightMax: 15, estimatedQuestions: 90 },
+		{ session: 2, volumeId: 'v-equity', volumeName: 'Equity Valuation', weightMin: 10, weightMax: 15, estimatedQuestions: 90 },
+		{ session: 2, volumeId: 'v-quant', volumeName: 'Quantitative Methods', weightMin: 8, weightMax: 12, estimatedQuestions: 90 }
+	];
+	const makeAnswers = (volumeIds) => volumeIds.map((volumeId, index) => ({
+		questionId: `q-${volumeId}-${index}`,
+		question: { id: `q-${volumeId}-${index}`, volumeId, parentId: null, marks: 1 }
+	}));
+	const session1 = buildSessionQuestionDistribution({
+		level: 'LEVEL1',
+		sessionNumber: 1,
+		answers: makeAnswers(['v-quant', 'v-quant', 'v-quant', 'v-quant', 'v-econ', 'v-econ', 'v-ethics', 'v-ethics']),
+		breakdown
+	});
+	assert.equal(session1.hasActualCounts, true);
+	assert.equal(session1.countLabel, 'Questions');
+	assert.deepEqual(session1.rows.map(row => [row.volumeId, row.count]), [['v-quant', 4], ['v-econ', 2], ['v-ethics', 2]]);
+	assert.equal(session1.rows.some(row => row.volumeId === 'v-equity'), false, 'volume only examined in Session 2 is excluded');
+	assert.equal(session1.rows[0].weightMin, 5);
+	assert.equal(session1.rows[0].weightMax, 10);
+	assert.equal(session1.rows[0].volumeName, 'Quantitative Methods');
+	assert.equal(session1.totalQuestions, 8);
+
+	const session2 = buildSessionQuestionDistribution({
+		level: 'LEVEL1',
+		sessionNumber: 2,
+		answers: makeAnswers(['v-equity', 'v-equity', 'v-quant']),
+		breakdown
+	});
+	assert.deepEqual(session2.rows.map(row => [row.volumeId, row.count]), [['v-equity', 2], ['v-quant', 1]]);
+	assert.equal(session2.rows.find(row => row.volumeId === 'v-quant').weightMin, 8, 'session-specific weight range is respected');
+	assert.equal(session2.rows.find(row => row.volumeId === 'v-quant').weightMax, 12);
+	assert.equal(session2.totalQuestions, 3);
+});
+
+test('vignette item sets are counted once consistently with existing examination scoring logic', () => {
+	const breakdown = [
+		{ session: 1, volumeId: 'v-a', volumeName: 'Volume A', weightMin: 20, weightMax: 25, estimatedQuestions: 22 },
+		{ session: 1, volumeId: 'v-b', volumeName: 'Volume B', weightMin: 10, weightMax: 15, estimatedQuestions: 22 },
+		{ session: 2, volumeId: 'v-c', volumeName: 'Volume C', weightMin: 25, weightMax: 30, estimatedQuestions: 22 }
+	];
+	const makeSet = (parentId, volumeId, count = 4) => Array.from({ length: count }, (_, index) => ({
+		questionId: `${parentId}-${index}`,
+		question: { id: `${parentId}-${index}`, parentId, volumeId, type: 'MCQ', marks: 3 }
+	}));
+	const answers = [
+		...makeSet('parent-a1', 'v-a'),
+		...makeSet('parent-b1', 'v-b'),
+		...makeSet('parent-a2', 'v-a'),
+		{ questionId: 'parent-a1', question: { id: 'parent-a1', parentId: null, volumeId: 'v-a', type: 'VIGNETTE_MCQ', marks: 0 } }
+	];
+	const distribution = buildSessionQuestionDistribution({ level: 'LEVEL2', sessionNumber: 1, answers, breakdown });
+	assert.equal(distribution.totalQuestions, countItemSets(answers));
+	assert.equal(distribution.totalQuestions, 3);
+	assert.deepEqual(distribution.rows.map(row => [row.volumeId, row.count]), [['v-a', 2], ['v-b', 1]]);
+	assert.equal(distribution.countLabel, 'Questions');
+	// Combined per-session actual counts match the configured 2-session examination total.
+	const session2Breakdown = [{ session: 2, volumeId: 'v-c', volumeName: 'Volume C', weightMin: 25, weightMax: 30, estimatedQuestions: 22 }];
+	const session2Answers = makeSet('parent-c1', 'v-c');
+	const session2 = buildSessionQuestionDistribution({ level: 'LEVEL2', sessionNumber: 2, answers: session2Answers, breakdown: session2Breakdown });
+	assert.equal(distribution.totalQuestions + session2.totalQuestions, 4);
+	assert.equal(countItemSets([...answers, ...session2Answers]), 4);
+});
+
+test('session distribution falls back to configured estimates when no actual questions are allocated yet', () => {
+	const breakdown = [
+		{ session: 1, volumeId: 'v1', volumeName: 'Volume 1', weightMin: 10, weightMax: 15, estimatedQuestions: 2 },
+		{ session: 2, volumeId: 'v2', volumeName: 'Volume 2', weightMin: 5, weightMax: 10, estimatedQuestions: 1 }
+	];
+	const fallback = buildSessionQuestionDistribution({ level: 'LEVEL1', sessionNumber: 2, answers: [], breakdown });
+	assert.equal(fallback.hasActualCounts, false);
+	assert.equal(fallback.countLabel, 'Est. Questions');
+	assert.deepEqual(fallback.rows.map(row => [row.volumeId, row.count]), [['v2', 1]]);
+	assert.equal(fallback.totalQuestions, 1);
+	const level3Fallback = buildSessionQuestionDistribution({ level: 'LEVEL3', sessionNumber: 1, answers: [], breakdown: [] });
+	assert.equal(level3Fallback.countLabel, 'Est. Case Studies');
+});
+
+test('session distribution resolves actual volume names from nested academic data when breakdown is unavailable', () => {
+	const distribution = buildSessionQuestionDistribution({
+		level: 'LEVEL1',
+		sessionNumber: 1,
+		answers: [{
+			questionId: 'q-1',
+			question: {
+				id: 'q-1',
+				parentId: null,
+				volumeId: 'v-nested',
+				topic: { name: 'Topic', module: { volume: { id: 'v-nested', name: 'Nested Volume' } } }
+			}
+		}],
+		breakdown: []
+	});
+	assert.deepEqual(distribution.rows.map(row => [row.volumeName, row.count, row.weightMin]), [['Nested Volume', 1, null]]);
+	assert.equal(distribution.totalQuestions, 1);
+
+	const hierarchyDistribution = buildSessionQuestionDistribution({
+		level: 'LEVEL1',
+		sessionNumber: 1,
+		answers: [{
+			questionId: 'q-2',
+			question: { id: 'q-2', parentId: null, volumeId: null, topicId: 'topic-1' }
+		}],
+		breakdown: [],
+		hierarchy: {
+			volumes: [{ id: 'volume-1', name: 'Hierarchy Volume' }],
+			modules: [{ id: 'module-1', name: 'Module', volumeId: 'volume-1' }],
+			topics: [{ id: 'topic-1', name: 'Topic', moduleId: 'module-1' }]
+		}
+	});
+	assert.deepEqual(hierarchyDistribution.rows.map(row => [row.volumeId, row.volumeName, row.count]), [['volume-1', 'Hierarchy Volume', 1]]);
+});
+
 test('general CFA format text is separated and labelled as general', () => {
 	const level3 = getGeneralFormatInfo('LEVEL3', { breakMinutes: 30 });
 	assert.equal(level3.title, 'CFA Level III Exam Format (General)');
@@ -213,7 +331,12 @@ test('shared briefing component implements the compact header, consolidated card
 	assert.match(component, /Calculator usage/);
 	assert.match(component, /Submission instructions/);
 	assert.match(component, /exam-briefing-support-card/);
-	assert.match(component, /Question Distribution by Volume/);
+	assert.match(component, /Session \{currentSessionNum\} \u2013 Question Distribution by Volume/);
+	assert.match(component, /buildSessionQuestionDistribution/);
+	assert.match(component, /attempt\?\.answers \|\| \[\]/);
+	assert.match(component, /QuestionDistributionTable/);
+	assert.match(component, /Total questions/);
+	assert.match(component, /distribution\.rows\.length > 0/);
 	assert.match(component, /className="exam-briefing-footer"/);
 	assert.match(component, /Begin Exam/);
 	assert.match(component, /onClick=\{onBegin\}/);
@@ -261,8 +384,12 @@ test('shared briefing component implements the compact header, consolidated card
 	assert.match(css, /\.exam-guidance-item h3\s*\{[^}]*margin:\s*0 0 4px !important;[^}]*font-size:\s*15px/s);
 	assert.match(css, /\.exam-guidance-item p\s*\{[^}]*line-height:\s*1\.5/s);
 	assert.match(css, /@media \(min-width: 1024px\)\s*\{[\s\S]*\.exam-briefing-support-card:not\(\.is-single\) \.exam-briefing-support-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0, 0\.86fr\) minmax\(0, 1\.14fr\)/s);
-	assert.match(css, /\.exam-briefing-table\s*\{[^}]*min-width:\s*520px/s);
-	assert.match(css, /\.exam-briefing-table td\s*\{[^}]*height:\s*34px;[^}]*padding:\s*6px 8px/s);
+	assert.match(css, /\.exam-briefing-table\s*\{[^}]*width:\s*100%;[^}]*border-collapse:\s*collapse;/s);
+	assert.doesNotMatch(css, /\.exam-briefing-table\s*\{[^}]*min-width:\s*520px/s);
+	assert.match(css, /\.exam-briefing-table td\s*\{[^}]*height:\s*30px;[^}]*padding:\s*5px 8px/s);
+	assert.match(css, /\.exam-briefing-table tbody tr\.exam-briefing-table-total td\s*\{[^}]*border-top:\s*2px solid #d4af37;[^}]*font-weight:\s*700;/s);
+	assert.match(css, /\.exam-briefing-estimate-pill-total\s*\{[^}]*background:\s*#102540;[^}]*color:\s*#f5d37a;/s);
+	assert.match(css, /@media \(max-width: 639px\)\s*\{[\s\S]*\.exam-briefing-table\s*\{[^}]*font-size:\s*12\.5px/s);
 	assert.match(css, /\.exam-briefing-table-weight,\s*\.exam-briefing-table-estimate\s*\{[^}]*text-align:\s*right !important/s);
 	assert.doesNotMatch(css, /\.exam-briefing-table th:first-child,\s*\.exam-briefing-table td:first-child\s*\{[^}]*white-space:\s*nowrap/s);
 	assert.match(css, /\.exam-briefing-footer\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*8px;[^}]*padding:\s*8px 14px/s);
@@ -275,6 +402,12 @@ test('shared briefing component implements the compact header, consolidated card
 test('exam take uses the shared briefing without changing the existing start gate', () => {
 	assert.match(examTake, /import \{ ExamInstructions \} from '\.\.\/components\/exam\/ExamInstructions\.jsx';/);
 	assert.match(examTake, /if \(showInstructions && isMockExam\) \{\s*return \(\s*<ExamInstructions[\s\S]*?attempt=\{attempt\}[\s\S]*?mock=\{mockExamData\}[\s\S]*?currentSession=\{mockSession \|\| attempt\?\.currentSession \|\| 1\}/s);
+	assert.match(component, /hierarchy = null/);
+	assert.match(component, /hierarchy\s*\}\);/);
+	assert.match(examTake, /api\.get\('\/api\/learning\/volumes\/public', \{ params: \{ courseId \} \}\)/);
+	assert.match(examTake, /api\.get\('\/api\/learning\/modules\/public', \{ params: \{ courseId \} \}\)/);
+	assert.match(examTake, /api\.get\('\/api\/learning\/topics\/public', \{ params: \{ courseId \} \}\)/);
+	assert.match(examTake, /hierarchy=\{instructionsHierarchy\}/);
 	assert.match(examTake, /onBegin=\{\(\) => \{\s*setShowInstructions\(false\);\s*window\.scrollTo\(\{ top: 0, behavior: 'smooth' \}\);/s);
 	assert.doesNotMatch(examTake, /max-w-3xl mx-auto px-4 py-8 sm:py-12/);
 	assert.doesNotMatch(examTake, /gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-lg/);

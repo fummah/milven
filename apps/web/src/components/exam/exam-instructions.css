@@ -562,7 +562,6 @@
 
 .exam-briefing-table {
 	width: 100%;
-	min-width: 520px;
 	border-collapse: collapse;
 	font-size: 13.5px;
 }
@@ -583,8 +582,8 @@
 }
 
 .exam-briefing-table td {
-	height: 34px;
-	padding: 6px 8px;
+	height: 30px;
+	padding: 5px 8px;
 	border-bottom: 1px solid #e8edf4;
 	color: #334155;
 	line-height: 1.4;
@@ -612,6 +611,19 @@
 	font-variant-numeric: tabular-nums;
 }
 
+.exam-briefing-table tbody tr.exam-briefing-table-total td {
+	height: 32px;
+	border-top: 2px solid #d4af37;
+	border-bottom: 0;
+	background: #fbfdff;
+	color: #102540;
+	font-weight: 700;
+}
+
+.exam-briefing-table tbody tr.exam-briefing-table-total td:first-child {
+	text-align: left;
+}
+
 .exam-briefing-estimate-pill {
 	display: inline-flex;
 	align-items: center;
@@ -624,6 +636,12 @@
 	font-size: 11.5px;
 	font-weight: 700;
 	line-height: 1.35;
+	font-variant-numeric: tabular-nums;
+}
+
+.exam-briefing-estimate-pill-total {
+	background: #102540;
+	color: #f5d37a;
 }
 
 .exam-briefing-footer {
@@ -777,6 +795,35 @@
 
 	.exam-session-facts {
 		column-gap: 12px;
+	}
+
+	.exam-briefing-table {
+		font-size: 12.5px;
+	}
+
+	.exam-briefing-table th,
+	.exam-briefing-table td {
+		padding: 4px 6px;
+	}
+
+	.exam-briefing-table th:first-child,
+	.exam-briefing-table td:first-child {
+		padding-left: 6px;
+	}
+
+	.exam-briefing-table-weight {
+		width: 70px;
+		font-size: 11.5px;
+	}
+
+	.exam-briefing-table-estimate {
+		width: 62px;
+	}
+
+	.exam-briefing-estimate-pill {
+		min-width: 24px;
+		padding: 1px 6px;
+		font-size: 11px;
 	}
 
 	.exam-briefing-stat {

@@ -2,6 +2,166 @@ const hasNumber = (value) => value !== null && value !== undefined && value !== 
 
 const getAnswerQuestion = (answer) => answer?.question || null;
 
+function buildAcademicLookups(hierarchy = null) {
+	const volumes = Array.isArray(hierarchy?.volumes) ? hierarchy.volumes : [];
+	const modules = Array.isArray(hierarchy?.modules) ? hierarchy.modules : [];
+	const topics = Array.isArray(hierarchy?.topics) ? hierarchy.topics : [];
+	return {
+		volumeById: new Map(volumes.filter(v => v?.id).map(v => [v.id, v])),
+		moduleById: new Map(modules.filter(m => m?.id).map(m => [m.id, m])),
+		topicById: new Map(topics.filter(t => t?.id).map(t => [t.id, t]))
+	};
+}
+
+function resolveQuestionVolume(question = {}, lookups = {}) {
+	const nestedVolume = question.topic?.module?.volume || question.module?.volume || null;
+	const topic = question.topicId ? lookups.topicById?.get(question.topicId) : null;
+	const moduleId = question.moduleId || question.topic?.moduleId || topic?.moduleId || null;
+	const module = moduleId ? lookups.moduleById?.get(moduleId) : null;
+	const volumeId = question.volumeId
+		|| question.topic?.volumeId
+		|| question.topic?.module?.volumeId
+		|| question.module?.volumeId
+		|| nestedVolume?.id
+		|| module?.volumeId
+		|| null;
+	const hierarchyVolume = volumeId ? lookups.volumeById?.get(volumeId) : null;
+	const volumeName = nestedVolume?.name
+		|| question.volumeName
+		|| question.topic?.module?.volumeName
+		|| hierarchyVolume?.name
+		|| null;
+	return { volumeId, volumeName };
+}
+
+function collectSessionQuestionUnits(answers = [], level = 'LEVEL1') {
+	const list = Array.isArray(answers) ? answers : [];
+	const isVignetteLevel = level === 'LEVEL2' || level === 'LEVEL3';
+	if (!isVignetteLevel) {
+		return list.map((answer, index) => ({
+			key: `question:${answer?.questionId || answer?.question?.id || index}`,
+			question: answer?.question || {}
+		}));
+	}
+
+	// Match countItemSets: one unit per vignette parent group, plus true standalone
+	// questions whose IDs are not also present as child parent IDs.
+	const parentIds = new Set();
+	const entries = list.map((answer, index) => {
+		const question = answer?.question || {};
+		const parentId = question.parentId || null;
+		if (parentId) parentIds.add(parentId);
+		return { answer, question, index, parentId };
+	});
+	const seen = new Set();
+	const units = [];
+	for (const entry of entries) {
+		const { answer, question, index, parentId } = entry;
+		const questionId = question.id || answer?.questionId || `question-${index}`;
+		let key;
+		if (parentId) {
+			key = `parent:${parentId}`;
+		} else {
+			if (parentIds.has(questionId)) continue;
+			key = `single:${questionId}`;
+		}
+		if (seen.has(key)) continue;
+		seen.add(key);
+		units.push({ key, question });
+	}
+	return units;
+}
+
+export function buildSessionQuestionDistribution({
+	level = 'LEVEL1',
+	sessionNumber = 1,
+	answers = [],
+	breakdown = [],
+	hierarchy = null
+} = {}) {
+	const session = Number(sessionNumber) || 1;
+	const lookups = buildAcademicLookups(hierarchy);
+	const safeBreakdown = (Array.isArray(breakdown) ? breakdown : []).filter(Boolean);
+	const sessionRows = safeBreakdown.filter(row => Number(row.session) === session);
+	const orderRows = sessionRows.length > 0 ? sessionRows : safeBreakdown;
+	const weightByVolume = new Map();
+	for (const row of [...sessionRows, ...safeBreakdown]) {
+		if (row?.volumeId && !weightByVolume.has(row.volumeId)) weightByVolume.set(row.volumeId, row);
+	}
+
+	const units = collectSessionQuestionUnits(answers, level);
+	if (units.length > 0) {
+		const countByKey = new Map();
+		for (const unit of units) {
+			const { volumeId, volumeName } = resolveQuestionVolume(unit.question, lookups);
+			const weightRow = volumeId ? weightByVolume.get(volumeId) : null;
+			const resolvedId = volumeId || weightRow?.volumeId || null;
+			const key = resolvedId || `name:${volumeName || 'unknown'}`;
+			if (!countByKey.has(key)) {
+				countByKey.set(key, {
+					volumeId: resolvedId,
+					volumeName: volumeName || weightRow?.volumeName || 'Unknown Volume',
+					count: 0
+				});
+			}
+			countByKey.get(key).count += 1;
+		}
+
+		const rows = [];
+		const placedVolumeIds = new Set();
+		const pushVolume = (volumeId, entry, fallbackRow = null) => {
+			const weightRow = weightByVolume.get(volumeId) || fallbackRow;
+			rows.push({
+				volumeId,
+				volumeName: weightRow?.volumeName || entry.volumeName || 'Unknown Volume',
+				weightMin: hasNumber(weightRow?.weightMin) ? Number(weightRow.weightMin) : null,
+				weightMax: hasNumber(weightRow?.weightMax) ? Number(weightRow.weightMax) : null,
+				count: entry.count
+			});
+			if (volumeId) placedVolumeIds.add(volumeId);
+		};
+
+		for (const row of orderRows) {
+			const volumeId = row?.volumeId;
+			if (!volumeId || !countByKey.has(volumeId) || placedVolumeIds.has(volumeId)) continue;
+			pushVolume(volumeId, countByKey.get(volumeId), row);
+		}
+		for (const entry of countByKey.values()) {
+			if (entry.volumeId && placedVolumeIds.has(entry.volumeId)) continue;
+			pushVolume(entry.volumeId, entry);
+		}
+
+		return {
+			session,
+			rows,
+			totalQuestions: units.length,
+			hasActualCounts: true,
+			countLabel: 'Questions'
+		};
+	}
+
+	const splitSessionBreakdown = (level === 'LEVEL1' || level === 'LEVEL3')
+		&& safeBreakdown.some(row => Number(row.session) === 1)
+		&& safeBreakdown.some(row => Number(row.session) === 2);
+	const fallbackRows = (splitSessionBreakdown
+		? safeBreakdown.filter(row => Number(row.session) === session)
+		: safeBreakdown
+	).map(row => ({
+		volumeId: row.volumeId || null,
+		volumeName: row.volumeName || row.volume?.name || 'Unknown Volume',
+		weightMin: hasNumber(row.weightMin) ? Number(row.weightMin) : null,
+		weightMax: hasNumber(row.weightMax) ? Number(row.weightMax) : null,
+		count: Number(row.estimatedQuestions ?? row.questions ?? 0) || 0
+	}));
+	return {
+		session,
+		rows: fallbackRows,
+		totalQuestions: fallbackRows.reduce((sum, row) => sum + row.count, 0),
+		hasActualCounts: false,
+		countLabel: level === 'LEVEL3' ? 'Est. Case Studies' : 'Est. Questions'
+	};
+}
+
 export function countItemSets(examQuestions = []) {
 	if (!Array.isArray(examQuestions)) return 0;
 	const parentIds = new Set();

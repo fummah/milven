@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
 	buildConfiguredSummary,
+	buildSessionQuestionDistribution,
 	buildSessionSummaries,
 	formatLevelLabel,
 	getExamConditionBullets,
@@ -27,7 +28,14 @@ function statusClass(status = '') {
 	return status.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-function EstimateTable({ rows, estimateLabel }) {
+function formatWeightRange(row) {
+	const hasMin = row?.weightMin !== null && row?.weightMin !== undefined && row?.weightMin !== '' && Number.isFinite(Number(row.weightMin));
+	const hasMax = row?.weightMax !== null && row?.weightMax !== undefined && row?.weightMax !== '' && Number.isFinite(Number(row.weightMax));
+	if (!hasMin || !hasMax) return '?';
+	return `${row.weightMin}%?${row.weightMax}%`;
+}
+
+function QuestionDistributionTable({ rows, countLabel, totalQuestions }) {
 	return (
 		<div className="exam-briefing-table-wrap">
 			<table className="exam-briefing-table">
@@ -35,19 +43,25 @@ function EstimateTable({ rows, estimateLabel }) {
 					<tr>
 						<th>Volume</th>
 						<th className="exam-briefing-table-weight">Weight</th>
-						<th className="exam-briefing-table-estimate">{estimateLabel}</th>
+						<th className="exam-briefing-table-estimate">{countLabel}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{rows.map((row, index) => (
-						<tr key={`${row.volumeId ?? row.volumeName ?? 'volume'}-${row.session ?? 'all'}-${index}`}>
-							<td>{row.volumeName || 'Unknown'}</td>
-							<td className="exam-briefing-table-weight">{row.weightMin}%–{row.weightMax}%</td>
+						<tr key={`${row.volumeId ?? row.volumeName ?? 'volume'}-${index}`}>
+							<td>{row.volumeName || 'Unknown Volume'}</td>
+							<td className="exam-briefing-table-weight">{formatWeightRange(row)}</td>
 							<td className="exam-briefing-table-estimate">
-								<span className="exam-briefing-estimate-pill">{row.estimatedQuestions}</span>
+								<span className="exam-briefing-estimate-pill">{row.count}</span>
 							</td>
 						</tr>
 					))}
+					<tr className="exam-briefing-table-total">
+						<td colSpan={2}>Total questions</td>
+						<td className="exam-briefing-table-estimate">
+							<span className="exam-briefing-estimate-pill exam-briefing-estimate-pill-total">{totalQuestions}</span>
+						</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
@@ -61,6 +75,7 @@ export function ExamInstructions({
 	currentSession = 1,
 	courseName,
 	breakdown = [],
+	hierarchy = null,
 	onBegin
 }) {
 	const currentSessionNum = Number(currentSession) || 1;
@@ -79,13 +94,13 @@ export function ExamInstructions({
 	const sessionLabel = hasSecondSession ? `Session ${currentSessionNum} of 2` : 'Single session';
 	const examinationType = mock?.isScheduled ? 'Milven Mock' : 'Mock Examination';
 
-	const session1Breakdown = breakdown.filter(row => row.session === 1);
-	const session2Breakdown = breakdown.filter(row => row.session === 2);
-	const splitSessionBreakdown = (level === 'LEVEL1' || level === 'LEVEL3') && session1Breakdown.length > 0 && session2Breakdown.length > 0;
-	const breakdownRows = splitSessionBreakdown
-		? (currentSessionNum === 2 ? session2Breakdown : session1Breakdown)
-		: breakdown;
-	const estimateLabel = level === 'LEVEL3' ? 'Est. Case Studies' : 'Est. Questions';
+	const distribution = buildSessionQuestionDistribution({
+		level,
+		sessionNumber: currentSessionNum,
+		answers: attempt?.answers || [],
+		breakdown,
+		hierarchy
+	});
 
 	const guidanceItems = [
 		{
@@ -267,7 +282,7 @@ export function ExamInstructions({
 						)}
 					</section>
 
-					<section className={`exam-briefing-card exam-briefing-support-card ${breakdownRows.length === 0 ? 'is-single' : ''}`}>
+					<section className={`exam-briefing-card exam-briefing-support-card ${distribution.rows.length === 0 ? 'is-single' : ''}`}>
 						<div className="exam-briefing-support-grid">
 							<div className="exam-briefing-support-section" aria-labelledby="exam-guidance-heading">
 								<div className="exam-briefing-card-head">
@@ -294,18 +309,19 @@ export function ExamInstructions({
 								</div>
 							</div>
 
-							{breakdownRows.length > 0 && (
+							{distribution.rows.length > 0 && (
 								<div className="exam-briefing-support-section" aria-labelledby="exam-breakdown-heading">
 									<div className="exam-briefing-card-head">
 										<span className="exam-briefing-card-icon" aria-hidden="true">
 											<ListChecks size={18} />
 										</span>
-										<h2 id="exam-breakdown-heading">Question Distribution by Volume</h2>
-										{splitSessionBreakdown && (
-											<span className="exam-briefing-session-tag">Session {currentSessionNum}</span>
-										)}
+										<h2 id="exam-breakdown-heading">Session {currentSessionNum} – Question Distribution by Volume</h2>
 									</div>
-									<EstimateTable rows={breakdownRows} estimateLabel={estimateLabel} />
+									<QuestionDistributionTable
+										rows={distribution.rows}
+										countLabel={distribution.countLabel}
+										totalQuestions={distribution.totalQuestions}
+									/>
 								</div>
 							)}
 						</div>

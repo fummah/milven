@@ -472,6 +472,7 @@ export function ExamTake() {
 	const isMockExam = !!mockExamId;
 	const [showInstructions, setShowInstructions] = useState(false);
 	const [instructionsData, setInstructionsData] = useState(null);
+	const [instructionsHierarchy, setInstructionsHierarchy] = useState(null);
 	const [mockExamData, setMockExamData] = useState(null);
 
 	// Session 2 prompt state (shown after S1 submission for multi-session mocks)
@@ -561,8 +562,19 @@ export function ExamTake() {
 				const { data } = await api.get(`/api/exams/mock/${mockExamId}`);
 				setMockExamData(data.mockExam);
 				if (data.mockExam?.courseId) {
-					const bd = await api.get(`/api/exams/mock/weight-breakdown/${data.mockExam.courseId}`);
+					const courseId = data.mockExam.courseId;
+					const [bd, volumesRes, modulesRes, topicsRes] = await Promise.all([
+						api.get(`/api/exams/mock/weight-breakdown/${courseId}`),
+						api.get('/api/learning/volumes/public', { params: { courseId } }).catch(() => null),
+						api.get('/api/learning/modules/public', { params: { courseId } }).catch(() => null),
+						api.get('/api/learning/topics/public', { params: { courseId } }).catch(() => null)
+					]);
 					setInstructionsData(bd.data);
+					setInstructionsHierarchy({
+						volumes: volumesRes?.data?.volumes || [],
+						modules: modulesRes?.data?.modules || [],
+						topics: topicsRes?.data?.topics || []
+					});
 				}
 			} catch { /* silent */ }
 		})();
@@ -873,6 +885,7 @@ export function ExamTake() {
 				currentSession={mockSession || attempt?.currentSession || 1}
 				courseName={courseName}
 				breakdown={instructionsData?.breakdown || []}
+				hierarchy={instructionsHierarchy}
 				onBegin={() => {
 					setShowInstructions(false);
 					window.scrollTo({ top: 0, behavior: 'smooth' });
