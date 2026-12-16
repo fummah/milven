@@ -7,11 +7,29 @@ const studentLayout = readFileSync(new URL('../src/pages/student/StudentLayout.j
 const styles = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 
 test('exam results use the full available content width', () => {
-	assert.match(examResult, /className="exam-result-page py-4 sm:py-5"/);
+	assert.match(examResult, /className="exam-result-page pt-2 pb-4 sm:pt-2\.5 sm:pb-5"/);
 	assert.doesNotMatch(examResult, /max-w-3xl mx-auto/);
 	assert.match(examResult, /exam-result-summary/);
 	assert.match(examResult, /Exam Complete/);
 	assert.match(examResult, /style=\{\{ width: 180 \}\}/);
+});
+
+test('exam results header embeds a compact outlined Lucide Back button on every result banner', () => {
+	assert.match(examResult, /import \{ ArrowLeft \} from 'lucide-react';/);
+	assert.doesNotMatch(examResult, /ArrowLeftOutlined/);
+	assert.match(examResult, /className="exam-result-back-btn"/);
+	assert.match(examResult, /<ArrowLeft size=\{15\} strokeWidth=\{2\.2\} aria-hidden="true" \/>/);
+	assert.match(examResult, /onClick=\{\(\) => navigate\(-1\)\}/);
+	const backUsages = examResult.match(/\{backButton\}/g) || [];
+	assert.equal(backUsages.length, 2);
+	assert.doesNotMatch(examResult, /icon=\{<ArrowLeftOutlined/);
+	assert.doesNotMatch(examResult, /className="mb-2 text-slate-600/);
+	assert.match(examResult, /exam-result-summary-main flex min-w-0 flex-wrap items-center gap-3 sm:flex-nowrap/);
+	assert.match(examResult, /exam-result-summary-score flex flex-none items-center gap-3 sm:gap-3\.5/);
+	assert.match(examResult, /className="exam-result-summary flex flex-col gap-3 px-4 py-2\.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7"/);
+	assert.match(styles, /\.exam-result-back-btn\.ant-btn\s*\{[^}]*height:\s*32px;[^}]*padding:\s*0 11px;[^}]*border:\s*1px solid rgba\(255, 255, 255, 0\.38\) !important;[^}]*border-radius:\s*9px;/s);
+	assert.match(styles, /\.exam-result-back-btn\.ant-btn:hover,\s*\.exam-result-back-btn\.ant-btn:focus-visible\s*\{[^}]*border-color:\s*rgba\(242, 210, 122, 0\.85\) !important;/s);
+	assert.match(styles, /\.exam-result-back-btn\.ant-btn:focus-visible\s*\{[^}]*outline:\s*2px solid #f2d27a/s);
 });
 
 test('exam results automatically collapse the Student Portal sidebar', () => {

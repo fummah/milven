@@ -878,6 +878,41 @@ h5, h6 {
   justify-content: space-between;
   min-height: 96px;
 }
+.exam-result-back-btn.ant-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 11px;
+  gap: 6px;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: none !important;
+}
+.exam-result-back-btn.ant-btn .ant-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+.exam-result-back-btn.ant-btn .ant-btn-icon + span {
+  margin-inline-start: 0;
+}
+.exam-result-back-btn.ant-btn:hover,
+.exam-result-back-btn.ant-btn:focus-visible {
+  border-color: rgba(242, 210, 122, 0.85) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
+}
+.exam-result-back-btn.ant-btn:focus-visible {
+  outline: 2px solid #f2d27a;
+  outline-offset: 2px;
+}
 .practice-exam-modal .ant-modal-body {
   padding: 20px 24px 8px;
 }

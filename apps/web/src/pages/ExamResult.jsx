@@ -3,10 +3,10 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { Card, Typography, Button, Space, Collapse, Tag, Spin, Tree, Progress, InputNumber, Radio, message } from 'antd';
 import { AIHelpPanel } from '../components/AIHelpPanel.jsx';
+import { ArrowLeft } from 'lucide-react';
 import {
 	CheckCircleOutlined,
 	CloseCircleOutlined,
-	ArrowLeftOutlined,
 	BulbOutlined,
 	CalculatorOutlined,
 	TrophyOutlined,
@@ -287,20 +287,21 @@ export function ExamResult() {
 		const c = isConstructed(a) ? (a.marksAwarded != null) : (a.isCorrect === true);
 		return !c;
 	}).length;
+	const backButton = (
+		<Button
+			type="default"
+			size="small"
+			icon={<ArrowLeft size={15} strokeWidth={2.2} aria-hidden="true" />}
+			onClick={() => navigate(-1)}
+			className="exam-result-back-btn"
+		>
+			Back
+		</Button>
+	);
 
 	return (
 		<div ref={topRef} className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
-			<div className="exam-result-page py-4 sm:py-5">
-				{/* Back */}
-				<Button
-					type="text"
-					icon={<ArrowLeftOutlined />}
-					onClick={() => navigate(-1)}
-					className="mb-2 text-slate-600 hover:text-slate-900"
-				>
-					Back
-				</Button>
-
+			<div className="exam-result-page pt-2 pb-4 sm:pt-2.5 sm:pb-5">
 				{/* Hero score card */}
 				<Card
 					className="overflow-hidden border-0 shadow-xl rounded-2xl mb-5"
@@ -308,14 +309,15 @@ export function ExamResult() {
 				>
 					{hasPendingConstructed ? (
 						<div
-							className="exam-result-summary flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7"
+							className="exam-result-summary flex flex-col gap-3 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7"
 							style={{ background: isSelfMarkMode ? 'linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%)' : 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
 						>
-							<div className="flex items-center gap-3">
+							<div className="exam-result-summary-main flex min-w-0 flex-wrap items-center gap-3 sm:flex-nowrap">
+								{backButton}
 								<span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-white/15 text-white">
 									{isSelfMarkMode ? <EditOutlined className="text-xl" /> : <TrophyOutlined className="text-xl" />}
 								</span>
-								<div>
+								<div className="min-w-0">
 									<Typography.Title level={4} className="!mb-0 !text-white">
 										{isSelfMarkMode ? 'Self-Marking Mode' : 'Responses submitted'}
 									</Typography.Title>
@@ -324,20 +326,21 @@ export function ExamResult() {
 									</Typography.Text>
 								</div>
 							</div>
-							<Tag className="w-fit rounded-full border-0 bg-white/15 px-3 py-1 text-white">
+							<Tag className="w-fit flex-none rounded-full border-0 bg-white/15 px-3 py-1 text-white">
 								{answers.length} response{answers.length === 1 ? '' : 's'}
 							</Tag>
 						</div>
 					) : (
 						<div
-							className="exam-result-summary flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7"
+							className="exam-result-summary flex flex-col gap-3 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-7"
 							style={{ background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 55%, #2563eb 100%)' }}
 						>
-							<div className="flex items-center gap-3">
+							<div className="exam-result-summary-main flex min-w-0 flex-wrap items-center gap-3 sm:flex-nowrap">
+								{backButton}
 								<span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-white/15 text-[#f2d27a]">
 									<TrophyOutlined className="text-xl" />
 								</span>
-								<div>
+								<div className="min-w-0">
 									<Typography.Title level={4} className="!mb-0 !text-white">Exam Complete</Typography.Title>
 									<Typography.Text className="text-white/80 text-sm">
 										{answers.length} question{answers.length === 1 ? '' : 's'} available for review
@@ -345,7 +348,7 @@ export function ExamResult() {
 									</Typography.Text>
 								</div>
 							</div>
-							<div className="flex items-center gap-4">
+							<div className="exam-result-summary-score flex flex-none items-center gap-3 sm:gap-3.5">
 								<Progress
 									type="circle"
 									percent={scorePct}
