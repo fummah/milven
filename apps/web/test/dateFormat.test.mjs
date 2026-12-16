@@ -125,8 +125,8 @@ test('student Milven Mock assignments display Admin instead of administrator ema
 
 	const milvenMocks = read('../src/pages/student/StudentMilvenMocks.jsx');
 	assert.match(milvenMocks, /from '\.\.\/\.\.\/lib\/examAssignment'/);
-	assert.match(milvenMocks, /Assigned \{formatDate\(mock\.createdAt\)\}/);
-	assert.match(milvenMocks, /by \$\{getAssignedByLabel\(mock\)\}/);
+	assert.match(milvenMocks, /const metaDate = `Assigned \$\{formatDate\(mock\.createdAt\)\}/);
+	assert.match(milvenMocks, /by \$\{assignedBy\}/);
 	assert.doesNotMatch(milvenMocks, /getScheduledByName|person\.email|scheduledBy\.email/);
 });
 

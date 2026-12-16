@@ -1,23 +1,20 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Card, Typography, Tag, Button, Empty, message } from 'antd';
-import { SolutionOutlined, PlayCircleOutlined, RightOutlined, TrophyOutlined, ClockCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, PauseCircleOutlined, StopOutlined } from '@ant-design/icons';
-import { AlertCircle, ChartColumnIncreasing, RefreshCw } from 'lucide-react';
+import { SolutionOutlined, PlayCircleOutlined, ClockCircleOutlined, CheckCircleOutlined, PauseCircleOutlined, StopOutlined } from '@ant-design/icons';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { formatDate, formatDateTime } from '../../lib/dateFormat';
 import { getAssignedByLabel } from '../../lib/examAssignment';
-import {
-  canShowWholeExamResults,
-  formatScoreValue,
-  getWholeExamResultsPath,
-  resolveMockExamScores
-} from '../../lib/mockExamResults';
+import { getMockExamCardIdentity } from '../../lib/mockExamResults';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
 import { Button as UiButton } from '../../components/ui/button';
 import { Card as UiCard } from '../../components/ui/card';
 import { Skeleton } from '../../components/ui/skeleton';
-import { CompactSessionTimeline, CompactScoreStrip } from '../../components/exam/CompactMockSummary.jsx';
+import { CompactSessionTimeline } from '../../components/exam/CompactMockSummary.jsx';
+import { MockExamScoreGrid } from '../../components/exam/MockExamScoreGrid.jsx';
+import './mock-exams.css';
 
 const STATUS_CONFIG = {
   PENDING: { label: 'Not Started', color: '#6366f1', bg: '#eef2ff', icon: <ClockCircleOutlined /> },
@@ -96,19 +93,20 @@ export default function StudentMilvenMocks() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="mock-exams-page">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <Typography.Title level={3} className="!mb-1 flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-lg bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center">
-              <SolutionOutlined className="text-white text-base" />
-            </span>
-            Milven Mock Exams
-          </Typography.Title>
-          <Typography.Text className="text-slate-500">
-            Mock exams assigned by your course administrator
-          </Typography.Text>
+      <div className="mock-exams-header">
+        <div className="mock-exams-header-main">
+          <span className="mock-exams-header-icon" aria-hidden="true">
+            <SolutionOutlined />
+          </span>
+          <div className="mock-exams-header-copy">
+            <span className="mock-exams-eyebrow">Assigned Mock Examinations</span>
+            <Typography.Title level={4} className="mock-exams-title">Milven Mock Exams</Typography.Title>
+            <Typography.Text className="mock-exams-description">
+              Mock exams assigned by your course administrator
+            </Typography.Text>
+          </div>
         </div>
       </div>
 
@@ -159,7 +157,7 @@ export default function StudentMilvenMocks() {
         </div>
       ) : mockExams.length === 0 ? (
         loadError ? null : (
-          <Card className="border border-slate-200 text-center py-10 shadow-sm" style={{ borderRadius: 12 }}>
+          <Card className="mock-exam-empty-card border border-slate-200 text-center shadow-sm" style={{ borderRadius: 10 }}>
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
               description={
@@ -175,7 +173,7 @@ export default function StudentMilvenMocks() {
         )
       ) : (
         <AnimatePresence>
-          <div className="grid grid-cols-1 gap-3">
+          <div className="mock-exam-list">
             {mockExams.map((mock, idx) => {
               const sc = STATUS_CONFIG[mock.status] || STATUS_CONFIG.PENDING;
               const lvl = mock.course?.level;
@@ -203,145 +201,113 @@ export default function StudentMilvenMocks() {
                 : (mock.session2Exam?.examQuestions?.length || 0);
               const countLabel = lvl === 'LEVEL3' ? 'Case Studies' : (isVignetteExam ? 'Item Sets' : 'Qs');
               const currentStep = getSessionStep(mock.status);
-              const resolvedScores = resolveMockExamScores(mock);
+              const identity = getMockExamCardIdentity(mock);
+              const assignedBy = getAssignedByLabel(mock);
+              const metaDate = `Assigned ${formatDate(mock.createdAt)}${assignedBy ? ` by ${assignedBy}` : ''}`;
 
               return (
                 <motion.div
                   key={mock.id}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.05 }}
+                  transition={{ delay: Math.min(idx, 5) * 0.025 }}
                 >
                   <Card
-                    className="overflow-hidden rounded-xl border border-slate-200 shadow-sm"
+                    className={`mock-exam-card mock-exam-card--${String(mock.status || 'pending').toLowerCase()}`}
                     styles={{ body: { padding: 0 } }}
                   >
                     {/* Header bar */}
                     <div
-                      className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"
-                      style={{ background: `linear-gradient(135deg, ${sc.color}12, ${sc.color}06)`, borderBottomColor: `${sc.color}25` }}
+                      className="mock-exam-card-header"
+                      style={{
+                        background: `linear-gradient(135deg, ${sc.color}0d 0%, #ffffff 58%)`,
+                        borderBottomColor: `${sc.color}22`
+                      }}
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="text-lg" style={{ color: sc.color }}>{sc.icon}</span>
-                        <div>
-                          <Typography.Text strong className="text-sm block truncate">{mock.title || mock.course?.name || 'Milven Mock Exam'}</Typography.Text>
-                          <Typography.Text className="text-xs text-slate-500">
-                            {mock.course?.level} · Assigned {formatDate(mock.createdAt)}
-                            {getAssignedByLabel(mock) ? ` by ${getAssignedByLabel(mock)}` : ''}
+                      <div className="mock-exam-card-identity">
+                        <span className="mock-exam-status-icon" style={{ color: sc.color }} aria-hidden="true">{sc.icon}</span>
+                        <div className="mock-exam-card-title-wrap">
+                          <Typography.Text strong className="mock-exam-card-title" title={identity.title}>
+                            {identity.title}
+                          </Typography.Text>
+                          <Typography.Text className="mock-exam-card-meta">
+                            {identity.metaPrefix ? `${identity.metaPrefix} · ` : ''}{metaDate}
                           </Typography.Text>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Tag className="!m-0 rounded-full px-2 py-0 text-[10px] font-semibold" style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #93c5fd' }}>
+                      <div className="mock-exam-card-tags">
+                        <Tag className="mock-exam-pill" style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #93c5fd' }}>
                           Milven Mock
                         </Tag>
-                        <Tag className="!m-0 rounded-full px-2 py-0 text-[10px] font-semibold" style={{ background: sc.bg, color: sc.color, border: `1px solid ${sc.color}40` }}>
+                        <Tag className="mock-exam-pill" style={{ background: sc.bg, color: sc.color, border: `1px solid ${sc.color}40` }}>
                           {sc.label}
                         </Tag>
                       </div>
                     </div>
 
-                    {/* Body */}
-                    <div className={mock.status === 'CANCELLED' ? 'hidden' : 'p-4'}>
-                      {/* Session progress stepper */}
-                      {!['COMPLETED', 'CANCELLED'].includes(mock.status) && (
+                    {/* Completed score columns */}
+                    {mock.status === 'COMPLETED' && (
+                      <div className="mock-exam-card-body">
+                        <MockExamScoreGrid mock={mock} />
+                      </div>
+                    )}
+
+                    {/* Active body */}
+                    {mock.status !== 'COMPLETED' && mock.status !== 'CANCELLED' && (
+                      <div className="mock-exam-card-body">
                         <CompactSessionTimeline
                           steps={[
-                            { title: 'S1', description: `${s1Count} ${countLabel} ? ${mock.session1Minutes} min` },
+                            { title: 'S1', description: `${s1Count} ${countLabel} · ${mock.session1Minutes} min` },
                             { title: 'Break', description: `${mock.breakMinutes} min` },
-                            { title: 'S2', description: `${s2Count} ${countLabel} ? ${mock.session2Minutes} min` },
+                            { title: 'S2', description: `${s2Count} ${countLabel} · ${mock.session2Minutes} min` },
                             { title: 'Results' }
                           ]}
                           current={currentStep}
                         />
-                      )}
 
-                      {/* Scores (if completed) */}
-                      {mock.status === 'COMPLETED' && (
-                        <CompactScoreStrip
-                          items={[
-                            { label: 'Session 1', value: resolvedScores.session1Score != null ? `${formatScoreValue(resolvedScores.session1Score)}%` : '?', tone: 'text-emerald-600' },
-                            { label: 'Session 2', value: resolvedScores.session2Score != null ? `${formatScoreValue(resolvedScores.session2Score)}%` : '?', tone: 'text-blue-600' },
-                            { label: 'Overall', value: resolvedScores.totalScore != null ? `${formatScoreValue(resolvedScores.totalScore)}%` : '?', tone: 'text-amber-600' }
-                          ]}
-                        />
-                      )}
-
-                      {/* Availability window notice */}
-                      {(mock.availableFrom || mock.availableUntil) && mock.status === 'PENDING' && (() => {
-                        const now = new Date();
-                        const from = mock.availableFrom ? new Date(mock.availableFrom) : null;
-                        const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
-                        const notYet = from && now < from;
-                        const expired = until && now > until;
-                        if (notYet) return <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">Available from <strong>{formatDateTime(mock.availableFrom)}</strong></div>;
-                        if (expired) return <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">This exam expired on <strong>{formatDateTime(mock.availableUntil)}</strong></div>;
-                        if (until) return <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700">Available until <strong>{formatDateTime(mock.availableUntil)}</strong></div>;
-                        return null;
-                      })()}
-
-                      {/* Action buttons */}
-                      <div className="flex flex-wrap items-center gap-2">
-                        {mock.status === 'PENDING' && (() => {
+                        {(mock.availableFrom || mock.availableUntil) && mock.status === 'PENDING' && (() => {
                           const now = new Date();
                           const from = mock.availableFrom ? new Date(mock.availableFrom) : null;
                           const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
-                          const locked = (from && now < from) || (until && now > until);
-                          return (
-                            <Button
-                              type="primary"
-                              icon={<PlayCircleOutlined />}
-                              onClick={() => startSession(mock.id, 1)}
-                              className="rounded-lg"
-                              style={{ background: locked ? '#94a3b8' : 'linear-gradient(135deg, #3b82f6, #2563eb)' }}
-                              disabled={locked}
-                            >
-                              Start Session 1
-                            </Button>
-                          );
+                          const notYet = from && now < from;
+                          const expired = until && now > until;
+                          if (notYet) return <div className="mock-exam-notice border border-amber-200 bg-amber-50 text-amber-700">Available from <strong>{formatDateTime(mock.availableFrom)}</strong></div>;
+                          if (expired) return <div className="mock-exam-notice border border-red-200 bg-red-50 text-red-600">This exam expired on <strong>{formatDateTime(mock.availableUntil)}</strong></div>;
+                          if (until) return <div className="mock-exam-notice border border-blue-200 bg-blue-50 text-blue-700">Available until <strong>{formatDateTime(mock.availableUntil)}</strong></div>;
+                          return null;
                         })()}
-                        {mock.status === 'BREAK' && (
-                          <Button
-                            type="primary"
-                            icon={<PlayCircleOutlined />}
-                            onClick={() => startSession(mock.id, 2)}
-                            className="rounded-lg"
-                            style={{ background: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' }}
-                          >
-                            Start Session 2
-                          </Button>
-                        )}
-                        {mock.status === 'COMPLETED' && mock.session1Exam?.attempts?.[0]?.id && (
-                          <Button
-                            icon={<RightOutlined />}
-                            onClick={() => navigate(`/student/exams/result/${mock.session1Exam.attempts[0].id}`)}
-                            className="rounded-lg"
-                          >
-                            Session 1 Results
-                          </Button>
-                        )}
-                        {mock.status === 'COMPLETED' && mock.session2Exam?.attempts?.[0]?.id && (
-                          <Button
-                            icon={<RightOutlined />}
-                            onClick={() => navigate(`/student/exams/result/${mock.session2Exam.attempts[0].id}`)}
-                            className="rounded-lg"
-                          >
-                            Session 2 Results
-                          </Button>
-                        )}
-                        {canShowWholeExamResults(mock) && (
-                          <Button
-                            type="primary"
-                            icon={<ChartColumnIncreasing size={15} strokeWidth={2.2} aria-hidden="true" />}
-                            onClick={() => navigate(getWholeExamResultsPath(mock.id))}
-                            className="rounded-lg"
-                            style={{ background: '#102540', borderColor: '#102540', color: '#fff' }}
-                          >
-                            Whole Exam Results
-                          </Button>
-                        )}
+
+                        <div className="mock-exam-actions">
+                          {mock.status === 'PENDING' && (() => {
+                            const now = new Date();
+                            const from = mock.availableFrom ? new Date(mock.availableFrom) : null;
+                            const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
+                            const locked = (from && now < from) || (until && now > until);
+                            return (
+                              <Button
+                                type="primary"
+                                icon={<PlayCircleOutlined />}
+                                onClick={() => startSession(mock.id, 1)}
+                                style={{ background: locked ? '#94a3b8' : 'linear-gradient(135deg, #3b82f6, #2563eb)' }}
+                                disabled={locked}
+                              >
+                                Start Session 1
+                              </Button>
+                            );
+                          })()}
+                          {mock.status === 'BREAK' && (
+                            <Button
+                              type="primary"
+                              icon={<PlayCircleOutlined />}
+                              onClick={() => startSession(mock.id, 2)}
+                              style={{ background: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' }}
+                            >
+                              Start Session 2
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </Card>
                 </motion.div>
               );

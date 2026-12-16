@@ -59,11 +59,14 @@ test('exam results lead with a compact summary and compact performance breakdown
 	assert.match(indexCss, /\.exam-result-summary/);
 });
 
-test('student exam listings use compact cards, timelines and score strips', () => {
+test('student exam listings use compact cards, timelines and shared result columns', () => {
 	for (const page of [mockExams, milvenMocks]) {
 		assert.match(page, /CompactSessionTimeline/);
-		assert.match(page, /CompactScoreStrip/);
-		assert.match(page, /rounded-xl border border-slate-200 shadow-sm/);
+		assert.match(page, /MockExamScoreGrid/);
+		assert.match(page, /mock-exam-list/);
+		assert.match(page, /mock-exam-card/);
+		assert.match(page, /import '\.\/mock-exams\.css'/);
+		assert.doesNotMatch(page, /CompactScoreStrip/);
 		assert.doesNotMatch(page, /<Steps/);
 		assert.doesNotMatch(page, /style=\{\{ borderRadius: 20 \}\}/);
 	}

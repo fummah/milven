@@ -8,6 +8,35 @@ function scoreOrNull(value) {
 	return finiteNumber(value);
 }
 
+const CFA_LEVEL_LABELS = {
+	LEVEL1: 'Level I',
+	LEVEL2: 'Level II',
+	LEVEL3: 'Level III'
+};
+
+export function formatCfaLevelLabel(level) {
+	if (!level) return '';
+	if (CFA_LEVEL_LABELS[level]) return CFA_LEVEL_LABELS[level];
+	const match = /^LEVEL\s*([123])$/i.exec(String(level));
+	if (match) return `Level ${['I', 'II', 'III'][Number(match[1]) - 1]}`;
+	return String(level);
+}
+
+export function titleIdentifiesCfaLevel(value) {
+	return /\bLevel\s*(?:I{1,3}|1|2|3)\b/i.test(String(value || ''));
+}
+
+export function getMockExamCardIdentity(mock) {
+	const title = mock?.title || mock?.course?.name || 'Mock Exam';
+	const courseName = mock?.course?.name || '';
+	const level = mock?.course?.level;
+	const courseDescriptor = courseName && courseName !== title ? courseName : '';
+	const levelLabel = formatCfaLevelLabel(level);
+	const metaPrefix = courseDescriptor
+		|| (levelLabel && !titleIdentifiesCfaLevel(title) && !titleIdentifiesCfaLevel(courseName) ? levelLabel : '');
+	return { title, metaPrefix };
+}
+
 export function isSingleSessionMock(mock) {
 	return Boolean(mock) && !mock.session2ExamId && (mock.breakMinutes === 0 || !mock.breakMinutes);
 }

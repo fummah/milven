@@ -8,10 +8,12 @@ import {
 	combinePerformanceTrees,
 	deriveMockOverallScore,
 	formatScoreValue,
+	getMockExamCardIdentity,
 	getMockSessionAttempt,
 	getSubmittedAttemptId,
 	getWholeExamResultsPath,
 	isSingleSessionMock,
+	formatCfaLevelLabel,
 	resolveMockExamScores,
 	summarizeExamAnswers
 } from '../src/lib/mockExamResults.js';
@@ -268,18 +270,44 @@ test('score formatting matches displayed mock card values including decimals', (
 test('mock cards and the combined route expose Whole Exam Results consistently', () => {
 	const standard = read('../src/pages/student/StudentMockExams.jsx');
 	const milven = read('../src/pages/student/StudentMilvenMocks.jsx');
+	const scoreGrid = read('../src/components/exam/MockExamScoreGrid.jsx');
+	const mockCss = read('../src/pages/student/mock-exams.css');
 	const app = read('../src/App.jsx');
 	const layout = read('../src/pages/student/StudentLayout.jsx');
 
 	for (const source of [standard, milven]) {
-		assert.match(source, /canShowWholeExamResults/);
-		assert.match(source, /resolveMockExamScores/);
-		assert.match(source, /Whole Exam Results/);
-		assert.match(source, /ChartColumnIncreasing/);
-		assert.match(source, /getWholeExamResultsPath|student\/mock-exams\/\$\{mock\.id\}\/results/);
-		assert.match(source, /background:\s*'#102540'/);
+		assert.match(source, /MockExamScoreGrid/);
+		assert.match(source, /mock-exam-card/);
 	}
+	for (const required of [
+		/canShowWholeExamResults/,
+		/resolveMockExamScores/,
+		/Whole Exam Results/,
+		/ChartColumnIncreasing/,
+		/getWholeExamResultsPath/
+	]) {
+		assert.match(scoreGrid, required);
+	}
+	assert.match(mockCss, /\.mock-score-btn--whole\.ant-btn\s*\{[^}]*background:\s*#102540/s);
 	assert.match(standard, /isSingleSessionMock/);
 	assert.match(app, /<Route path="mock-exams\/:mockExamId\/results" element=\{<WholeExamResult \/>\} \/>/);
 	assert.match(layout, /mock-exams/);
+});
+
+test('mock card identity removes redundant raw level labels', () => {
+	assert.equal(formatCfaLevelLabel('LEVEL1'), 'Level I');
+	assert.equal(formatCfaLevelLabel('LEVEL2'), 'Level II');
+	assert.equal(formatCfaLevelLabel('LEVEL3'), 'Level III');
+	assert.deepEqual(
+		getMockExamCardIdentity({ title: null, course: { name: 'CFA Level III', level: 'LEVEL3' } }),
+		{ title: 'CFA Level III', metaPrefix: '' }
+	);
+	assert.deepEqual(
+		getMockExamCardIdentity({ title: 'June 2027', course: { name: 'CFA Level III', level: 'LEVEL3' } }),
+		{ title: 'June 2027', metaPrefix: 'CFA Level III' }
+	);
+	assert.deepEqual(
+		getMockExamCardIdentity({ title: 'Custom Mock', course: { name: 'Fixed Income', level: 'LEVEL3' } }),
+		{ title: 'Custom Mock', metaPrefix: 'Fixed Income' }
+	);
 });
