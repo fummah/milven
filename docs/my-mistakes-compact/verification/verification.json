@@ -1,0 +1,4842 @@
+{
+  "capturedAt": "2026-12-16T15:14:39.645Z",
+  "base": "http://localhost:5173",
+  "fixture": {
+    "mistakesTotal": 17,
+    "mistakesUnreviewed": 17,
+    "revisionTotal": 5,
+    "revisionUnreviewed": 4
+  },
+  "viewports": {
+    "mistakes-1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 2660,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "contentPadding": "14px 24px 24px",
+      "root": {
+        "rect": {
+          "x": 284,
+          "y": 78,
+          "top": 78,
+          "bottom": 2591.1,
+          "width": 1132,
+          "height": 2513.1
+        },
+        "gap": "12px"
+      },
+      "header": {
+        "rect": {
+          "x": 284,
+          "y": 78,
+          "top": 78,
+          "bottom": 131.2,
+          "width": 1132,
+          "height": 53.2
+        },
+        "height": 53.2
+      },
+      "heading": {
+        "rect": {
+          "x": 333,
+          "y": 78,
+          "top": 78,
+          "bottom": 106.3,
+          "width": 274.2,
+          "height": 28.3
+        },
+        "text": "My Mistakes",
+        "margin": "0px"
+      },
+      "description": {
+        "rect": {
+          "x": 333,
+          "y": 112.3,
+          "top": 112.3,
+          "bottom": 131.2,
+          "width": 274.2,
+          "height": 18.9
+        },
+        "text": "Review and retest questions you got wrong",
+        "marginTop": "6px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1159.8,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 1265.7,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": "36px"
+        }
+      ],
+      "stats": {
+        "rect": {
+          "x": 284,
+          "y": 143.2,
+          "top": 143.2,
+          "bottom": 209.2,
+          "width": 1132,
+          "height": 66
+        },
+        "height": 66,
+        "grid": "376.656px 376.672px 376.656px",
+        "borderRadius": "10px",
+        "padding": "0px",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "statSections": [
+        {
+          "rect": {
+            "x": 285,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 376.7,
+            "height": 64
+          },
+          "text": "Total Mistakes 17",
+          "icon": {
+            "x": 297,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        },
+        {
+          "rect": {
+            "x": 661.7,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 376.7,
+            "height": 64
+          },
+          "text": "Pending Review 17",
+          "icon": {
+            "x": 674.7,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        },
+        {
+          "rect": {
+            "x": 1038.3,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 376.7,
+            "height": 64
+          },
+          "text": "Reviewed 0",
+          "icon": {
+            "x": 1051.3,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 284,
+          "y": 221.2,
+          "top": 221.2,
+          "bottom": 257.2,
+          "width": 1132,
+          "height": 36
+        },
+        "height": 36,
+        "margin": "0px"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 284,
+          "y": 221.2,
+          "top": 221.2,
+          "bottom": 257.2,
+          "width": 48.5,
+          "height": 36
+        },
+        "height": 36,
+        "fontSize": "13.5px"
+      },
+      "groupCount": 2,
+      "questionCount": 5,
+      "caseStudyCount": 2,
+      "duplicateCaseStudies": 0,
+      "totalVignetteTextLen": 5130,
+      "firstCard": {
+        "rect": {
+          "x": 284,
+          "y": 269.2,
+          "top": 269.2,
+          "bottom": 1140.5,
+          "width": 1132,
+          "height": 871.3
+        },
+        "borderRadius": "10px",
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "firstCase": {
+        "rect": {
+          "x": 285,
+          "y": 270.2,
+          "top": 270.2,
+          "bottom": 971.3,
+          "width": 1130,
+          "height": 701.1
+        },
+        "padding": "12px 14px",
+        "height": 701.1,
+        "background": "rgb(248, 250, 252)",
+        "borderBottom": "1px solid rgb(226, 232, 240)"
+      },
+      "firstHeader": {
+        "rect": {
+          "x": 285,
+          "y": 971.3,
+          "top": 971.3,
+          "bottom": 1013.3,
+          "width": 1130,
+          "height": 42
+        },
+        "height": 42,
+        "padding": "8px 13px",
+        "background": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 100%)"
+      },
+      "firstHeaderTag": {
+        "rect": {
+          "x": 298,
+          "y": 981.3,
+          "top": 981.3,
+          "bottom": 1003.3,
+          "width": 47.3,
+          "height": 22
+        },
+        "fontSize": "11px"
+      },
+      "academicLabel": {
+        "rect": {
+          "x": 351.3,
+          "y": 983.5,
+          "top": 983.5,
+          "bottom": 1001.1,
+          "width": 1016.7,
+          "height": 17.5
+        },
+        "fontSize": "13.5px",
+        "text": "Financial Risks Faced by Institutional Investors"
+      },
+      "firstBody": {
+        "rect": {
+          "x": 285,
+          "y": 1013.3,
+          "top": 1013.3,
+          "bottom": 1139.5,
+          "width": 1130,
+          "height": 126.3
+        },
+        "padding": "12px 14px 13px"
+      },
+      "firstStem": {
+        "rect": {
+          "x": 299,
+          "y": 1025.3,
+          "top": 1025.3,
+          "bottom": 1048.5,
+          "width": 1102,
+          "height": 23.3
+        },
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "8px"
+      },
+      "deleteButton": {
+        "rect": {
+          "x": 1376,
+          "y": 979.3,
+          "top": 979.3,
+          "bottom": 1005.3,
+          "width": 26,
+          "height": 26
+        },
+        "ariaLabel": "Remove from mistakes"
+      },
+      "caseStudyParagraphStyle": {
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "6px"
+      },
+      "visibleButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1159.8,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 1265.7,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 284,
+            "y": 221.2,
+            "top": 221.2,
+            "bottom": 258.2,
+            "width": 46,
+            "height": 37
+          },
+          "height": 37
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 1376,
+            "y": 979.3,
+            "top": 979.3,
+            "bottom": 1005.3,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 1056.5,
+            "top": 1056.5,
+            "bottom": 1088.5,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 1056.5,
+            "top": 1056.5,
+            "bottom": 1088.5,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 1096.5,
+            "top": 1096.5,
+            "bottom": 1126.5,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 1376,
+            "y": 1872.1,
+            "top": 1872.1,
+            "bottom": 1898.1,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 1949.4,
+            "top": 1949.4,
+            "bottom": 1981.4,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 1949.4,
+            "top": 1949.4,
+            "bottom": 1981.4,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 1989.4,
+            "top": 1989.4,
+            "bottom": 2019.4,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 1376,
+            "y": 2041.4,
+            "top": 2041.4,
+            "bottom": 2067.4,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 2118.6,
+            "top": 2118.6,
+            "bottom": 2150.6,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 2118.6,
+            "top": 2118.6,
+            "bottom": 2150.6,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 2158.6,
+            "top": 2158.6,
+            "bottom": 2188.6,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 1376,
+            "y": 2210.6,
+            "top": 2210.6,
+            "bottom": 2236.6,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 2287.9,
+            "top": 2287.9,
+            "bottom": 2319.9,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 2287.9,
+            "top": 2287.9,
+            "bottom": 2319.9,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 2327.9,
+            "top": 2327.9,
+            "bottom": 2357.9,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 1376,
+            "y": 2379.9,
+            "top": 2379.9,
+            "bottom": 2405.9,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 2457.1,
+            "top": 2457.1,
+            "bottom": 2489.1,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 2457.1,
+            "top": 2457.1,
+            "bottom": 2489.1,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 2497.1,
+            "top": 2497.1,
+            "bottom": 2527.1,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1204,
+            "y": 2555.1,
+            "top": 2555.1,
+            "bottom": 2591.1,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 1380,
+            "y": 2555.1,
+            "top": 2555.1,
+            "bottom": 2591.1,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        }
+      ],
+      "tabLabels": [
+        "All (17)",
+        "Pending (17)",
+        "Reviewed (0)"
+      ],
+      "cardTextsStart": [
+        "HARD Financial Risks Faced by Institutional Investors Based on Exhibit 1, the endowment's projected net cash need for the next year is closest to: Qui",
+        "HARD Adjusting a Global Portfolio Given Dunmore's outlook, the most appropriate adjustment is to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Volatility Today's forecast of daily volatility is closest to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Exchange Rates While the peg holds, Dunmore's forecast of the HKD/EUR exchange rate should be based mainly on: Quick Practice View Mi",
+        "MEDIUM Forecasting Real Estate Returns Which statement in Exhibit 1 is least accurate? Quick Practice View Milven Notes AI Help"
+      ],
+      "spacing": {
+        "headerTop": 78,
+        "headingToDescription": 6,
+        "headerToStats": 12,
+        "statsToTabs": 12,
+        "tabsToFirstCard": 12,
+        "headerTopToFirstCaseStudyTop": 192.2,
+        "headerTopToFirstStemTop": 947.3,
+        "betweenGroups": 12,
+        "caseStudyHeight": 701.1,
+        "statsHeight": 66,
+        "firstCardHeight": 871.3,
+        "firstCardHeaderHeight": 42,
+        "firstBodyPadding": "12px 14px 13px"
+      }
+    },
+    "mistakes-1024x768": {
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "scrollHeight": 3097,
+      "scrollWidth": 1024,
+      "horizontalOverflow": false,
+      "contentPadding": "14px 24px 24px",
+      "root": {
+        "rect": {
+          "x": 284,
+          "y": 78,
+          "top": 78,
+          "bottom": 3028.4,
+          "width": 716,
+          "height": 2950.4
+        },
+        "gap": "12px"
+      },
+      "header": {
+        "rect": {
+          "x": 284,
+          "y": 78,
+          "top": 78,
+          "bottom": 131.2,
+          "width": 716,
+          "height": 53.2
+        },
+        "height": 53.2
+      },
+      "heading": {
+        "rect": {
+          "x": 333,
+          "y": 78,
+          "top": 78,
+          "bottom": 106.3,
+          "width": 274.2,
+          "height": 28.3
+        },
+        "text": "My Mistakes",
+        "margin": "0px"
+      },
+      "description": {
+        "rect": {
+          "x": 333,
+          "y": 112.3,
+          "top": 112.3,
+          "bottom": 131.2,
+          "width": 274.2,
+          "height": 18.9
+        },
+        "text": "Review and retest questions you got wrong",
+        "marginTop": "6px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 743.8,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 849.7,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": "36px"
+        }
+      ],
+      "stats": {
+        "rect": {
+          "x": 284,
+          "y": 143.2,
+          "top": 143.2,
+          "bottom": 209.2,
+          "width": 716,
+          "height": 66
+        },
+        "height": 66,
+        "grid": "238px 238px 238px",
+        "borderRadius": "10px",
+        "padding": "0px",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "statSections": [
+        {
+          "rect": {
+            "x": 285,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 238,
+            "height": 64
+          },
+          "text": "Total Mistakes 17",
+          "icon": {
+            "x": 297,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        },
+        {
+          "rect": {
+            "x": 523,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 238,
+            "height": 64
+          },
+          "text": "Pending Review 17",
+          "icon": {
+            "x": 536,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        },
+        {
+          "rect": {
+            "x": 761,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 238,
+            "height": 64
+          },
+          "text": "Reviewed 0",
+          "icon": {
+            "x": 774,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 284,
+          "y": 221.2,
+          "top": 221.2,
+          "bottom": 257.2,
+          "width": 716,
+          "height": 36
+        },
+        "height": 36,
+        "margin": "0px"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 284,
+          "y": 221.2,
+          "top": 221.2,
+          "bottom": 257.2,
+          "width": 48.5,
+          "height": 36
+        },
+        "height": 36,
+        "fontSize": "13.5px"
+      },
+      "groupCount": 2,
+      "questionCount": 5,
+      "caseStudyCount": 2,
+      "duplicateCaseStudies": 0,
+      "totalVignetteTextLen": 5130,
+      "firstCard": {
+        "rect": {
+          "x": 284,
+          "y": 269.2,
+          "top": 269.2,
+          "bottom": 1326.5,
+          "width": 716,
+          "height": 1057.3
+        },
+        "borderRadius": "10px",
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "firstCase": {
+        "rect": {
+          "x": 285,
+          "y": 270.2,
+          "top": 270.2,
+          "bottom": 1157.3,
+          "width": 714,
+          "height": 887.1
+        },
+        "padding": "12px 14px",
+        "height": 887.1,
+        "background": "rgb(248, 250, 252)",
+        "borderBottom": "1px solid rgb(226, 232, 240)"
+      },
+      "firstHeader": {
+        "rect": {
+          "x": 285,
+          "y": 1157.3,
+          "top": 1157.3,
+          "bottom": 1199.3,
+          "width": 714,
+          "height": 42
+        },
+        "height": 42,
+        "padding": "8px 13px",
+        "background": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 100%)"
+      },
+      "firstHeaderTag": {
+        "rect": {
+          "x": 298,
+          "y": 1167.3,
+          "top": 1167.3,
+          "bottom": 1189.3,
+          "width": 47.3,
+          "height": 22
+        },
+        "fontSize": "11px"
+      },
+      "academicLabel": {
+        "rect": {
+          "x": 351.3,
+          "y": 1169.5,
+          "top": 1169.5,
+          "bottom": 1187.1,
+          "width": 600.7,
+          "height": 17.5
+        },
+        "fontSize": "13.5px",
+        "text": "Financial Risks Faced by Institutional Investors"
+      },
+      "firstBody": {
+        "rect": {
+          "x": 285,
+          "y": 1199.3,
+          "top": 1199.3,
+          "bottom": 1325.5,
+          "width": 714,
+          "height": 126.3
+        },
+        "padding": "12px 14px 13px"
+      },
+      "firstStem": {
+        "rect": {
+          "x": 299,
+          "y": 1211.3,
+          "top": 1211.3,
+          "bottom": 1234.5,
+          "width": 686,
+          "height": 23.3
+        },
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "8px"
+      },
+      "deleteButton": {
+        "rect": {
+          "x": 960,
+          "y": 1165.3,
+          "top": 1165.3,
+          "bottom": 1191.3,
+          "width": 26,
+          "height": 26
+        },
+        "ariaLabel": "Remove from mistakes"
+      },
+      "caseStudyParagraphStyle": {
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "6px"
+      },
+      "visibleButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 743.8,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 849.7,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 284,
+            "y": 221.2,
+            "top": 221.2,
+            "bottom": 258.2,
+            "width": 46,
+            "height": 37
+          },
+          "height": 37
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 960,
+            "y": 1165.3,
+            "top": 1165.3,
+            "bottom": 1191.3,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 1242.5,
+            "top": 1242.5,
+            "bottom": 1274.5,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 1242.5,
+            "top": 1242.5,
+            "bottom": 1274.5,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 1282.5,
+            "top": 1282.5,
+            "bottom": 1312.5,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 960,
+            "y": 2286.1,
+            "top": 2286.1,
+            "bottom": 2312.1,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 2363.4,
+            "top": 2363.4,
+            "bottom": 2395.4,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 2363.4,
+            "top": 2363.4,
+            "bottom": 2395.4,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 2403.4,
+            "top": 2403.4,
+            "bottom": 2433.4,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 960,
+            "y": 2455.4,
+            "top": 2455.4,
+            "bottom": 2481.4,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 2532.6,
+            "top": 2532.6,
+            "bottom": 2564.6,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 2532.6,
+            "top": 2532.6,
+            "bottom": 2564.6,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 2572.6,
+            "top": 2572.6,
+            "bottom": 2602.6,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 960,
+            "y": 2624.6,
+            "top": 2624.6,
+            "bottom": 2650.6,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 2725.1,
+            "top": 2725.1,
+            "bottom": 2757.1,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 2725.1,
+            "top": 2725.1,
+            "bottom": 2757.1,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 2765.1,
+            "top": 2765.1,
+            "bottom": 2795.1,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 960,
+            "y": 2817.1,
+            "top": 2817.1,
+            "bottom": 2843.1,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 299,
+            "y": 2894.4,
+            "top": 2894.4,
+            "bottom": 2926.4,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 434.9,
+            "y": 2894.4,
+            "top": 2894.4,
+            "bottom": 2926.4,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 299,
+            "y": 2934.4,
+            "top": 2934.4,
+            "bottom": 2964.4,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 788,
+            "y": 2992.4,
+            "top": 2992.4,
+            "bottom": 3028.4,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 964,
+            "y": 2992.4,
+            "top": 2992.4,
+            "bottom": 3028.4,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        }
+      ],
+      "tabLabels": [
+        "All (17)",
+        "Pending (17)",
+        "Reviewed (0)"
+      ],
+      "cardTextsStart": [
+        "HARD Financial Risks Faced by Institutional Investors Based on Exhibit 1, the endowment's projected net cash need for the next year is closest to: Qui",
+        "HARD Adjusting a Global Portfolio Given Dunmore's outlook, the most appropriate adjustment is to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Volatility Today's forecast of daily volatility is closest to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Exchange Rates While the peg holds, Dunmore's forecast of the HKD/EUR exchange rate should be based mainly on: Quick Practice View Mi",
+        "MEDIUM Forecasting Real Estate Returns Which statement in Exhibit 1 is least accurate? Quick Practice View Milven Notes AI Help"
+      ],
+      "spacing": {
+        "headerTop": 78,
+        "headingToDescription": 6,
+        "headerToStats": 12,
+        "statsToTabs": 12,
+        "tabsToFirstCard": 12,
+        "headerTopToFirstCaseStudyTop": 192.2,
+        "headerTopToFirstStemTop": 1133.3,
+        "betweenGroups": 12,
+        "caseStudyHeight": 887.1,
+        "statsHeight": 66,
+        "firstCardHeight": 1057.3,
+        "firstCardHeaderHeight": 42,
+        "firstBodyPadding": "12px 14px 13px"
+      }
+    },
+    "mistakes-768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 3143,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "contentPadding": "14px 16px 24px",
+      "root": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 3074.4,
+          "width": 736,
+          "height": 2950.4
+        },
+        "gap": "12px"
+      },
+      "header": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 177.2,
+          "width": 736,
+          "height": 53.2
+        },
+        "height": 53.2
+      },
+      "heading": {
+        "rect": {
+          "x": 65,
+          "y": 124,
+          "top": 124,
+          "bottom": 152.3,
+          "width": 274.2,
+          "height": 28.3
+        },
+        "text": "My Mistakes",
+        "margin": "0px"
+      },
+      "description": {
+        "rect": {
+          "x": 65,
+          "y": 158.3,
+          "top": 158.3,
+          "bottom": 177.2,
+          "width": 274.2,
+          "height": 18.9
+        },
+        "text": "Review and retest questions you got wrong",
+        "marginTop": "6px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 495.8,
+            "y": 132.6,
+            "top": 132.6,
+            "bottom": 168.6,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 601.7,
+            "y": 132.6,
+            "top": 132.6,
+            "bottom": 168.6,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": "36px"
+        }
+      ],
+      "stats": {
+        "rect": {
+          "x": 16,
+          "y": 189.2,
+          "top": 189.2,
+          "bottom": 255.2,
+          "width": 736,
+          "height": 66
+        },
+        "height": 66,
+        "grid": "244.656px 244.672px 244.672px",
+        "borderRadius": "10px",
+        "padding": "0px",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "statSections": [
+        {
+          "rect": {
+            "x": 17,
+            "y": 190.2,
+            "top": 190.2,
+            "bottom": 254.2,
+            "width": 244.7,
+            "height": 64
+          },
+          "text": "Total Mistakes 17",
+          "icon": {
+            "x": 29,
+            "y": 205.2,
+            "top": 205.2,
+            "bottom": 239.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        },
+        {
+          "rect": {
+            "x": 261.7,
+            "y": 190.2,
+            "top": 190.2,
+            "bottom": 254.2,
+            "width": 244.7,
+            "height": 64
+          },
+          "text": "Pending Review 17",
+          "icon": {
+            "x": 274.7,
+            "y": 205.2,
+            "top": 205.2,
+            "bottom": 239.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        },
+        {
+          "rect": {
+            "x": 506.3,
+            "y": 190.2,
+            "top": 190.2,
+            "bottom": 254.2,
+            "width": 244.7,
+            "height": 64
+          },
+          "text": "Reviewed 0",
+          "icon": {
+            "x": 519.3,
+            "y": 205.2,
+            "top": 205.2,
+            "bottom": 239.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 16,
+          "y": 267.2,
+          "top": 267.2,
+          "bottom": 303.2,
+          "width": 736,
+          "height": 36
+        },
+        "height": 36,
+        "margin": "0px"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 16,
+          "y": 267.2,
+          "top": 267.2,
+          "bottom": 303.2,
+          "width": 48.5,
+          "height": 36
+        },
+        "height": 36,
+        "fontSize": "13.5px"
+      },
+      "groupCount": 2,
+      "questionCount": 5,
+      "caseStudyCount": 2,
+      "duplicateCaseStudies": 0,
+      "totalVignetteTextLen": 5130,
+      "firstCard": {
+        "rect": {
+          "x": 16,
+          "y": 315.2,
+          "top": 315.2,
+          "bottom": 1372.5,
+          "width": 736,
+          "height": 1057.3
+        },
+        "borderRadius": "10px",
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "firstCase": {
+        "rect": {
+          "x": 17,
+          "y": 316.2,
+          "top": 316.2,
+          "bottom": 1203.3,
+          "width": 734,
+          "height": 887.1
+        },
+        "padding": "12px 14px",
+        "height": 887.1,
+        "background": "rgb(248, 250, 252)",
+        "borderBottom": "1px solid rgb(226, 232, 240)"
+      },
+      "firstHeader": {
+        "rect": {
+          "x": 17,
+          "y": 1203.3,
+          "top": 1203.3,
+          "bottom": 1245.3,
+          "width": 734,
+          "height": 42
+        },
+        "height": 42,
+        "padding": "8px 13px",
+        "background": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 100%)"
+      },
+      "firstHeaderTag": {
+        "rect": {
+          "x": 30,
+          "y": 1213.3,
+          "top": 1213.3,
+          "bottom": 1235.3,
+          "width": 47.3,
+          "height": 22
+        },
+        "fontSize": "11px"
+      },
+      "academicLabel": {
+        "rect": {
+          "x": 83.3,
+          "y": 1215.5,
+          "top": 1215.5,
+          "bottom": 1233.1,
+          "width": 620.7,
+          "height": 17.5
+        },
+        "fontSize": "13.5px",
+        "text": "Financial Risks Faced by Institutional Investors"
+      },
+      "firstBody": {
+        "rect": {
+          "x": 17,
+          "y": 1245.3,
+          "top": 1245.3,
+          "bottom": 1371.5,
+          "width": 734,
+          "height": 126.3
+        },
+        "padding": "12px 14px 13px"
+      },
+      "firstStem": {
+        "rect": {
+          "x": 31,
+          "y": 1257.3,
+          "top": 1257.3,
+          "bottom": 1280.5,
+          "width": 706,
+          "height": 23.3
+        },
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "8px"
+      },
+      "deleteButton": {
+        "rect": {
+          "x": 712,
+          "y": 1211.3,
+          "top": 1211.3,
+          "bottom": 1237.3,
+          "width": 26,
+          "height": 26
+        },
+        "ariaLabel": "Remove from mistakes"
+      },
+      "caseStudyParagraphStyle": {
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "6px"
+      },
+      "visibleButtons": [
+        {
+          "text": "Menu",
+          "rect": {
+            "x": 16,
+            "y": 78,
+            "top": 78,
+            "bottom": 114,
+            "width": 89,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 495.8,
+            "y": 132.6,
+            "top": 132.6,
+            "bottom": 168.6,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 601.7,
+            "y": 132.6,
+            "top": 132.6,
+            "bottom": 168.6,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 16,
+            "y": 267.2,
+            "top": 267.2,
+            "bottom": 304.2,
+            "width": 46,
+            "height": 37
+          },
+          "height": 37
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 712,
+            "y": 1211.3,
+            "top": 1211.3,
+            "bottom": 1237.3,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 31,
+            "y": 1288.5,
+            "top": 1288.5,
+            "bottom": 1320.5,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 166.9,
+            "y": 1288.5,
+            "top": 1288.5,
+            "bottom": 1320.5,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 31,
+            "y": 1328.5,
+            "top": 1328.5,
+            "bottom": 1358.5,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 712,
+            "y": 2332.1,
+            "top": 2332.1,
+            "bottom": 2358.1,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 31,
+            "y": 2409.4,
+            "top": 2409.4,
+            "bottom": 2441.4,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 166.9,
+            "y": 2409.4,
+            "top": 2409.4,
+            "bottom": 2441.4,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 31,
+            "y": 2449.4,
+            "top": 2449.4,
+            "bottom": 2479.4,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 712,
+            "y": 2501.4,
+            "top": 2501.4,
+            "bottom": 2527.4,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 31,
+            "y": 2578.6,
+            "top": 2578.6,
+            "bottom": 2610.6,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 166.9,
+            "y": 2578.6,
+            "top": 2578.6,
+            "bottom": 2610.6,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 31,
+            "y": 2618.6,
+            "top": 2618.6,
+            "bottom": 2648.6,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 712,
+            "y": 2670.6,
+            "top": 2670.6,
+            "bottom": 2696.6,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 31,
+            "y": 2771.1,
+            "top": 2771.1,
+            "bottom": 2803.1,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 166.9,
+            "y": 2771.1,
+            "top": 2771.1,
+            "bottom": 2803.1,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 31,
+            "y": 2811.1,
+            "top": 2811.1,
+            "bottom": 2841.1,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 712,
+            "y": 2863.1,
+            "top": 2863.1,
+            "bottom": 2889.1,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 31,
+            "y": 2940.4,
+            "top": 2940.4,
+            "bottom": 2972.4,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 166.9,
+            "y": 2940.4,
+            "top": 2940.4,
+            "bottom": 2972.4,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 31,
+            "y": 2980.4,
+            "top": 2980.4,
+            "bottom": 3010.4,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 540,
+            "y": 3038.4,
+            "top": 3038.4,
+            "bottom": 3074.4,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 716,
+            "y": 3038.4,
+            "top": 3038.4,
+            "bottom": 3074.4,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        }
+      ],
+      "tabLabels": [
+        "All (17)",
+        "Pending (17)",
+        "Reviewed (0)"
+      ],
+      "cardTextsStart": [
+        "HARD Financial Risks Faced by Institutional Investors Based on Exhibit 1, the endowment's projected net cash need for the next year is closest to: Qui",
+        "HARD Adjusting a Global Portfolio Given Dunmore's outlook, the most appropriate adjustment is to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Volatility Today's forecast of daily volatility is closest to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Exchange Rates While the peg holds, Dunmore's forecast of the HKD/EUR exchange rate should be based mainly on: Quick Practice View Mi",
+        "MEDIUM Forecasting Real Estate Returns Which statement in Exhibit 1 is least accurate? Quick Practice View Milven Notes AI Help"
+      ],
+      "spacing": {
+        "headerTop": 124,
+        "headingToDescription": 6,
+        "headerToStats": 12,
+        "statsToTabs": 12,
+        "tabsToFirstCard": 12,
+        "headerTopToFirstCaseStudyTop": 192.2,
+        "headerTopToFirstStemTop": 1133.3,
+        "betweenGroups": 12,
+        "caseStudyHeight": 887.1,
+        "statsHeight": 66,
+        "firstCardHeight": 1057.3,
+        "firstCardHeaderHeight": 42,
+        "firstBodyPadding": "12px 14px 13px"
+      }
+    },
+    "mistakes-390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 4852,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "contentPadding": "14px 16px 24px",
+      "root": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 4782.8,
+          "width": 358,
+          "height": 4658.8
+        },
+        "gap": "12px"
+      },
+      "header": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 220.8,
+          "width": 358,
+          "height": 96.8
+        },
+        "height": 96.8
+      },
+      "heading": {
+        "rect": {
+          "x": 65,
+          "y": 124,
+          "top": 124,
+          "bottom": 150,
+          "width": 274.2,
+          "height": 26
+        },
+        "text": "My Mistakes",
+        "margin": "0px"
+      },
+      "description": {
+        "rect": {
+          "x": 65,
+          "y": 156,
+          "top": 156,
+          "bottom": 174.8,
+          "width": 274.2,
+          "height": 18.9
+        },
+        "text": "Review and retest questions you got wrong",
+        "marginTop": "6px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 16,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 121.9,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": "36px"
+        }
+      ],
+      "stats": {
+        "rect": {
+          "x": 16,
+          "y": 232.8,
+          "top": 232.8,
+          "bottom": 303.4,
+          "width": 358,
+          "height": 70.6
+        },
+        "height": 70.6,
+        "grid": "118.656px 118.672px 118.656px",
+        "borderRadius": "10px",
+        "padding": "0px",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "statSections": [
+        {
+          "rect": {
+            "x": 17,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 302.4,
+            "width": 118.7,
+            "height": 68.6
+          },
+          "text": "Total Mistakes 17",
+          "icon": {
+            "x": 25,
+            "y": 253.1,
+            "top": 253.1,
+            "bottom": 283.1,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 135.7,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 302.4,
+            "width": 118.7,
+            "height": 68.6
+          },
+          "text": "Pending Review 17",
+          "icon": {
+            "x": 144.7,
+            "y": 253.1,
+            "top": 253.1,
+            "bottom": 283.1,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 254.3,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 302.4,
+            "width": 118.7,
+            "height": 68.6
+          },
+          "text": "Reviewed 0",
+          "icon": {
+            "x": 263.3,
+            "y": 253.1,
+            "top": 253.1,
+            "bottom": 283.1,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 16,
+          "y": 315.4,
+          "top": 315.4,
+          "bottom": 351.4,
+          "width": 358,
+          "height": 36
+        },
+        "height": 36,
+        "margin": "0px"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 16,
+          "y": 315.4,
+          "top": 315.4,
+          "bottom": 351.4,
+          "width": 48.5,
+          "height": 36
+        },
+        "height": 36,
+        "fontSize": "13.5px"
+      },
+      "groupCount": 2,
+      "questionCount": 5,
+      "caseStudyCount": 2,
+      "duplicateCaseStudies": 0,
+      "totalVignetteTextLen": 5130,
+      "firstCard": {
+        "rect": {
+          "x": 16,
+          "y": 363.4,
+          "top": 363.4,
+          "bottom": 2195.8,
+          "width": 358,
+          "height": 1832.3
+        },
+        "borderRadius": "10px",
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "firstCase": {
+        "rect": {
+          "x": 17,
+          "y": 364.4,
+          "top": 364.4,
+          "bottom": 1982,
+          "width": 356,
+          "height": 1617.6
+        },
+        "padding": "12px",
+        "height": 1617.6,
+        "background": "rgb(248, 250, 252)",
+        "borderBottom": "1px solid rgb(226, 232, 240)"
+      },
+      "firstHeader": {
+        "rect": {
+          "x": 17,
+          "y": 1982,
+          "top": 1982,
+          "bottom": 2022,
+          "width": 356,
+          "height": 40
+        },
+        "height": 40,
+        "padding": "7px 11px",
+        "background": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 100%)"
+      },
+      "firstHeaderTag": {
+        "rect": {
+          "x": 28,
+          "y": 1991,
+          "top": 1991,
+          "bottom": 2013,
+          "width": 47.3,
+          "height": 22
+        },
+        "fontSize": "11px"
+      },
+      "academicLabel": {
+        "rect": {
+          "x": 81.3,
+          "y": 1993.2,
+          "top": 1993.2,
+          "bottom": 2010.8,
+          "width": 246.7,
+          "height": 17.5
+        },
+        "fontSize": "13.5px",
+        "text": "Financial Risks Faced by Institutional Investors"
+      },
+      "firstBody": {
+        "rect": {
+          "x": 17,
+          "y": 2022,
+          "top": 2022,
+          "bottom": 2194.8,
+          "width": 356,
+          "height": 172.8
+        },
+        "padding": "12px 12px 13px"
+      },
+      "firstStem": {
+        "rect": {
+          "x": 29,
+          "y": 2034,
+          "top": 2034,
+          "bottom": 2103.8,
+          "width": 332,
+          "height": 69.8
+        },
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "8px"
+      },
+      "deleteButton": {
+        "rect": {
+          "x": 336,
+          "y": 1989,
+          "top": 1989,
+          "bottom": 2015,
+          "width": 26,
+          "height": 26
+        },
+        "ariaLabel": "Remove from mistakes"
+      },
+      "caseStudyParagraphStyle": {
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "6px"
+      },
+      "visibleButtons": [
+        {
+          "text": "Menu",
+          "rect": {
+            "x": 16,
+            "y": 78,
+            "top": 78,
+            "bottom": 114,
+            "width": 89,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 16,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 121.9,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 16,
+            "y": 315.4,
+            "top": 315.4,
+            "bottom": 352.4,
+            "width": 46,
+            "height": 37
+          },
+          "height": 37
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 336,
+            "y": 1989,
+            "top": 1989,
+            "bottom": 2015,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 2111.8,
+            "top": 2111.8,
+            "bottom": 2143.8,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 2111.8,
+            "top": 2111.8,
+            "bottom": 2143.8,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 2151.8,
+            "top": 2151.8,
+            "bottom": 2181.8,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 336,
+            "y": 3954.6,
+            "top": 3954.6,
+            "bottom": 3980.6,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 4054.1,
+            "top": 4054.1,
+            "bottom": 4086.1,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 4054.1,
+            "top": 4054.1,
+            "bottom": 4086.1,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 4094.1,
+            "top": 4094.1,
+            "bottom": 4124.1,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 336,
+            "y": 4145.1,
+            "top": 4145.1,
+            "bottom": 4171.1,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 4244.6,
+            "top": 4244.6,
+            "bottom": 4276.6,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 4244.6,
+            "top": 4244.6,
+            "bottom": 4276.6,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 4284.6,
+            "top": 4284.6,
+            "bottom": 4314.6,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 336,
+            "y": 4335.6,
+            "top": 4335.6,
+            "bottom": 4361.6,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 4458.3,
+            "top": 4458.3,
+            "bottom": 4490.3,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 4458.3,
+            "top": 4458.3,
+            "bottom": 4490.3,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 4498.3,
+            "top": 4498.3,
+            "bottom": 4528.3,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 336,
+            "y": 4549.3,
+            "top": 4549.3,
+            "bottom": 4575.3,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 4648.8,
+            "top": 4648.8,
+            "bottom": 4680.8,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 4648.8,
+            "top": 4648.8,
+            "bottom": 4680.8,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 4688.8,
+            "top": 4688.8,
+            "bottom": 4718.8,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 162,
+            "y": 4746.8,
+            "top": 4746.8,
+            "bottom": 4782.8,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 338,
+            "y": 4746.8,
+            "top": 4746.8,
+            "bottom": 4782.8,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        }
+      ],
+      "tabLabels": [
+        "All (17)",
+        "Pending (17)",
+        "Reviewed (0)"
+      ],
+      "cardTextsStart": [
+        "HARD Financial Risks Faced by Institutional Investors Based on Exhibit 1, the endowment's projected net cash need for the next year is closest to: Qui",
+        "HARD Adjusting a Global Portfolio Given Dunmore's outlook, the most appropriate adjustment is to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Volatility Today's forecast of daily volatility is closest to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Exchange Rates While the peg holds, Dunmore's forecast of the HKD/EUR exchange rate should be based mainly on: Quick Practice View Mi",
+        "MEDIUM Forecasting Real Estate Returns Which statement in Exhibit 1 is least accurate? Quick Practice View Milven Notes AI Help"
+      ],
+      "spacing": {
+        "headerTop": 124,
+        "headingToDescription": 6,
+        "headerToStats": 12,
+        "statsToTabs": 12,
+        "tabsToFirstCard": 12,
+        "headerTopToFirstCaseStudyTop": 240.4,
+        "headerTopToFirstStemTop": 1910,
+        "betweenGroups": 12,
+        "caseStudyHeight": 1617.6,
+        "statsHeight": 70.6,
+        "firstCardHeight": 1832.3,
+        "firstCardHeaderHeight": 40,
+        "firstBodyPadding": "12px 12px 13px"
+      }
+    },
+    "mistakes-360x800": {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "scrollHeight": 5103,
+      "scrollWidth": 360,
+      "horizontalOverflow": false,
+      "contentPadding": "14px 16px 24px",
+      "root": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 5034.1,
+          "width": 328,
+          "height": 4910.1
+        },
+        "gap": "12px"
+      },
+      "header": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 220.8,
+          "width": 328,
+          "height": 96.8
+        },
+        "height": 96.8
+      },
+      "heading": {
+        "rect": {
+          "x": 65,
+          "y": 124,
+          "top": 124,
+          "bottom": 150,
+          "width": 274.2,
+          "height": 26
+        },
+        "text": "My Mistakes",
+        "margin": "0px"
+      },
+      "description": {
+        "rect": {
+          "x": 65,
+          "y": 156,
+          "top": 156,
+          "bottom": 174.8,
+          "width": 274.2,
+          "height": 18.9
+        },
+        "text": "Review and retest questions you got wrong",
+        "marginTop": "6px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 16,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 121.9,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": "36px"
+        }
+      ],
+      "stats": {
+        "rect": {
+          "x": 16,
+          "y": 232.8,
+          "top": 232.8,
+          "bottom": 303.4,
+          "width": 328,
+          "height": 70.6
+        },
+        "height": 70.6,
+        "grid": "108.656px 108.672px 108.656px",
+        "borderRadius": "10px",
+        "padding": "0px",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "statSections": [
+        {
+          "rect": {
+            "x": 17,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 302.4,
+            "width": 108.7,
+            "height": 68.6
+          },
+          "text": "Total Mistakes 17",
+          "icon": {
+            "x": 25,
+            "y": 253.1,
+            "top": 253.1,
+            "bottom": 283.1,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 125.7,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 302.4,
+            "width": 108.7,
+            "height": 68.6
+          },
+          "text": "Pending Review 17",
+          "icon": {
+            "x": 134.7,
+            "y": 253.1,
+            "top": 253.1,
+            "bottom": 283.1,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 234.3,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 302.4,
+            "width": 108.7,
+            "height": 68.6
+          },
+          "text": "Reviewed 0",
+          "icon": {
+            "x": 243.3,
+            "y": 253.1,
+            "top": 253.1,
+            "bottom": 283.1,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 16,
+          "y": 315.4,
+          "top": 315.4,
+          "bottom": 351.4,
+          "width": 328,
+          "height": 36
+        },
+        "height": 36,
+        "margin": "0px"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 16,
+          "y": 315.4,
+          "top": 315.4,
+          "bottom": 351.4,
+          "width": 48.5,
+          "height": 36
+        },
+        "height": 36,
+        "fontSize": "13.5px"
+      },
+      "groupCount": 2,
+      "questionCount": 5,
+      "caseStudyCount": 2,
+      "duplicateCaseStudies": 0,
+      "totalVignetteTextLen": 5130,
+      "firstCard": {
+        "rect": {
+          "x": 16,
+          "y": 363.4,
+          "top": 363.4,
+          "bottom": 2312,
+          "width": 328,
+          "height": 1948.6
+        },
+        "borderRadius": "10px",
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "firstCase": {
+        "rect": {
+          "x": 17,
+          "y": 364.4,
+          "top": 364.4,
+          "bottom": 2098.3,
+          "width": 326,
+          "height": 1733.8
+        },
+        "padding": "12px",
+        "height": 1733.8,
+        "background": "rgb(248, 250, 252)",
+        "borderBottom": "1px solid rgb(226, 232, 240)"
+      },
+      "firstHeader": {
+        "rect": {
+          "x": 17,
+          "y": 2098.3,
+          "top": 2098.3,
+          "bottom": 2138.3,
+          "width": 326,
+          "height": 40
+        },
+        "height": 40,
+        "padding": "7px 11px",
+        "background": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 100%)"
+      },
+      "firstHeaderTag": {
+        "rect": {
+          "x": 28,
+          "y": 2107.3,
+          "top": 2107.3,
+          "bottom": 2129.3,
+          "width": 47.3,
+          "height": 22
+        },
+        "fontSize": "11px"
+      },
+      "academicLabel": {
+        "rect": {
+          "x": 81.3,
+          "y": 2109.5,
+          "top": 2109.5,
+          "bottom": 2127,
+          "width": 216.7,
+          "height": 17.5
+        },
+        "fontSize": "13.5px",
+        "text": "Financial Risks Faced by Institutional Investors"
+      },
+      "firstBody": {
+        "rect": {
+          "x": 17,
+          "y": 2138.3,
+          "top": 2138.3,
+          "bottom": 2311,
+          "width": 326,
+          "height": 172.8
+        },
+        "padding": "12px 12px 13px"
+      },
+      "firstStem": {
+        "rect": {
+          "x": 29,
+          "y": 2150.3,
+          "top": 2150.3,
+          "bottom": 2220,
+          "width": 302,
+          "height": 69.8
+        },
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "8px"
+      },
+      "deleteButton": {
+        "rect": {
+          "x": 306,
+          "y": 2105.3,
+          "top": 2105.3,
+          "bottom": 2131.3,
+          "width": 26,
+          "height": 26
+        },
+        "ariaLabel": "Remove from mistakes"
+      },
+      "caseStudyParagraphStyle": {
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "6px"
+      },
+      "visibleButtons": [
+        {
+          "text": "Menu",
+          "rect": {
+            "x": 16,
+            "y": 78,
+            "top": 78,
+            "bottom": 114,
+            "width": 89,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 16,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Start Retest (17)",
+          "rect": {
+            "x": 121.9,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 150.3,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 16,
+            "y": 315.4,
+            "top": 315.4,
+            "bottom": 352.4,
+            "width": 46,
+            "height": 37
+          },
+          "height": 37
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 306,
+            "y": 2105.3,
+            "top": 2105.3,
+            "bottom": 2131.3,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 2228,
+            "top": 2228,
+            "bottom": 2260,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 2228,
+            "top": 2228,
+            "bottom": 2260,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 2268,
+            "top": 2268,
+            "bottom": 2298,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 306,
+            "y": 4205.8,
+            "top": 4205.8,
+            "bottom": 4231.8,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 4305.3,
+            "top": 4305.3,
+            "bottom": 4337.3,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 4305.3,
+            "top": 4305.3,
+            "bottom": 4337.3,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 4345.3,
+            "top": 4345.3,
+            "bottom": 4375.3,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 306,
+            "y": 4396.3,
+            "top": 4396.3,
+            "bottom": 4422.3,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 4495.8,
+            "top": 4495.8,
+            "bottom": 4527.8,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 4495.8,
+            "top": 4495.8,
+            "bottom": 4527.8,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 4535.8,
+            "top": 4535.8,
+            "bottom": 4565.8,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 306,
+            "y": 4586.8,
+            "top": 4586.8,
+            "bottom": 4612.8,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 4709.6,
+            "top": 4709.6,
+            "bottom": 4741.6,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 4709.6,
+            "top": 4709.6,
+            "bottom": 4741.6,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 4749.6,
+            "top": 4749.6,
+            "bottom": 4779.6,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Remove from mistakes",
+          "rect": {
+            "x": 306,
+            "y": 4800.6,
+            "top": 4800.6,
+            "bottom": 4826.6,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Quick Practice",
+          "rect": {
+            "x": 29,
+            "y": 4900.1,
+            "top": 4900.1,
+            "bottom": 4932.1,
+            "width": 127.9,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "View Milven Notes",
+          "rect": {
+            "x": 164.9,
+            "y": 4900.1,
+            "top": 4900.1,
+            "bottom": 4932.1,
+            "width": 153,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "AI Help",
+          "rect": {
+            "x": 29,
+            "y": 4940.1,
+            "top": 4940.1,
+            "bottom": 4970.1,
+            "width": 88.3,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 132,
+            "y": 4998.1,
+            "top": 4998.1,
+            "bottom": 5034.1,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 308,
+            "y": 4998.1,
+            "top": 4998.1,
+            "bottom": 5034.1,
+            "width": 36,
+            "height": 36
+          },
+          "height": 36
+        }
+      ],
+      "tabLabels": [
+        "All (17)",
+        "Pending (17)",
+        "Reviewed (0)"
+      ],
+      "cardTextsStart": [
+        "HARD Financial Risks Faced by Institutional Investors Based on Exhibit 1, the endowment's projected net cash need for the next year is closest to: Qui",
+        "HARD Adjusting a Global Portfolio Given Dunmore's outlook, the most appropriate adjustment is to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Volatility Today's forecast of daily volatility is closest to: Quick Practice View Milven Notes AI Help",
+        "HARD Forecasting Exchange Rates While the peg holds, Dunmore's forecast of the HKD/EUR exchange rate should be based mainly on: Quick Practice View Mi",
+        "MEDIUM Forecasting Real Estate Returns Which statement in Exhibit 1 is least accurate? Quick Practice View Milven Notes AI Help"
+      ],
+      "spacing": {
+        "headerTop": 124,
+        "headingToDescription": 6,
+        "headerToStats": 12,
+        "statsToTabs": 12,
+        "tabsToFirstCard": 12,
+        "headerTopToFirstCaseStudyTop": 240.4,
+        "headerTopToFirstStemTop": 2026.3,
+        "betweenGroups": 12,
+        "caseStudyHeight": 1733.8,
+        "statsHeight": 70.6,
+        "firstCardHeight": 1948.6,
+        "firstCardHeaderHeight": 40,
+        "firstBodyPadding": "12px 12px 13px"
+      }
+    },
+    "revision-1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 2626,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "contentPadding": "14px 24px 24px",
+      "root": {
+        "rect": {
+          "x": 284,
+          "y": 78,
+          "top": 78,
+          "bottom": 2556.9,
+          "width": 1132,
+          "height": 2478.9
+        },
+        "gap": "12px"
+      },
+      "header": {
+        "rect": {
+          "x": 284,
+          "y": 78,
+          "top": 78,
+          "bottom": 131.2,
+          "width": 1132,
+          "height": 53.2
+        },
+        "height": 53.2
+      },
+      "heading": {
+        "rect": {
+          "x": 333,
+          "y": 78,
+          "top": 78,
+          "bottom": 106.3,
+          "width": 228.1,
+          "height": 28.3
+        },
+        "text": "Revision List",
+        "margin": "0px"
+      },
+      "description": {
+        "rect": {
+          "x": 333,
+          "y": 112.3,
+          "top": 112.3,
+          "bottom": 131.2,
+          "width": 228.1,
+          "height": 18.9
+        },
+        "text": "Questions saved for focused review",
+        "marginTop": "6px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1318.1,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": "36px"
+        }
+      ],
+      "stats": {
+        "rect": {
+          "x": 284,
+          "y": 143.2,
+          "top": 143.2,
+          "bottom": 209.2,
+          "width": 1132,
+          "height": 66
+        },
+        "height": 66,
+        "grid": "282.5px 282.5px 282.5px 282.5px",
+        "borderRadius": "10px",
+        "padding": "0px",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "statSections": [
+        {
+          "rect": {
+            "x": 285,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 282.5,
+            "height": 64
+          },
+          "text": "Total Items 5",
+          "icon": {
+            "x": 297,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        },
+        {
+          "rect": {
+            "x": 567.5,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 282.5,
+            "height": 64
+          },
+          "text": "Pending Review 4",
+          "icon": {
+            "x": 580.5,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        },
+        {
+          "rect": {
+            "x": 850,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 282.5,
+            "height": 64
+          },
+          "text": "High Priority 1",
+          "icon": {
+            "x": 863,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        },
+        {
+          "rect": {
+            "x": 1132.5,
+            "y": 144.2,
+            "top": 144.2,
+            "bottom": 208.2,
+            "width": 282.5,
+            "height": 64
+          },
+          "text": "Reviewed 1",
+          "icon": {
+            "x": 1145.5,
+            "y": 159.2,
+            "top": 159.2,
+            "bottom": 193.2,
+            "width": 34,
+            "height": 34
+          },
+          "value": "23px",
+          "label": "12.5px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 284,
+          "y": 221.2,
+          "top": 221.2,
+          "bottom": 257.2,
+          "width": 1132,
+          "height": 36
+        },
+        "height": 36,
+        "margin": "0px"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 284,
+          "y": 221.2,
+          "top": 221.2,
+          "bottom": 257.2,
+          "width": 39.8,
+          "height": 36
+        },
+        "height": 36,
+        "fontSize": "13.5px"
+      },
+      "groupCount": 2,
+      "questionCount": 5,
+      "caseStudyCount": 2,
+      "duplicateCaseStudies": 0,
+      "totalVignetteTextLen": 5130,
+      "firstCard": {
+        "rect": {
+          "x": 284,
+          "y": 269.2,
+          "top": 269.2,
+          "bottom": 1130.5,
+          "width": 1132,
+          "height": 861.3
+        },
+        "borderRadius": "10px",
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "firstCase": {
+        "rect": {
+          "x": 285,
+          "y": 270.2,
+          "top": 270.2,
+          "bottom": 971.3,
+          "width": 1130,
+          "height": 701.1
+        },
+        "padding": "12px 14px",
+        "height": 701.1,
+        "background": "rgb(248, 250, 252)",
+        "borderBottom": "1px solid rgb(226, 232, 240)"
+      },
+      "firstHeader": {
+        "rect": {
+          "x": 285,
+          "y": 971.3,
+          "top": 971.3,
+          "bottom": 1013.3,
+          "width": 1130,
+          "height": 42
+        },
+        "height": 42,
+        "padding": "8px 13px",
+        "background": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 100%)"
+      },
+      "firstHeaderTag": {
+        "rect": {
+          "x": 298,
+          "y": 981.3,
+          "top": 981.3,
+          "bottom": 1003.3,
+          "width": 47.3,
+          "height": 22
+        },
+        "fontSize": "11px"
+      },
+      "academicLabel": {
+        "rect": {
+          "x": 351.3,
+          "y": 983.5,
+          "top": 983.5,
+          "bottom": 1001.1,
+          "width": 853.7,
+          "height": 17.5
+        },
+        "fontSize": "13.5px",
+        "text": "Financial Risks Faced by Institutional Investors"
+      },
+      "firstBody": {
+        "rect": {
+          "x": 285,
+          "y": 1013.3,
+          "top": 1013.3,
+          "bottom": 1129.5,
+          "width": 1130,
+          "height": 116.3
+        },
+        "padding": "12px 14px 13px"
+      },
+      "firstStem": {
+        "rect": {
+          "x": 299,
+          "y": 1025.3,
+          "top": 1025.3,
+          "bottom": 1048.5,
+          "width": 1102,
+          "height": 23.3
+        },
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "8px"
+      },
+      "deleteButton": {
+        "rect": {
+          "x": 1376,
+          "y": 979.3,
+          "top": 979.3,
+          "bottom": 1005.3,
+          "width": 26,
+          "height": 26
+        },
+        "ariaLabel": "Remove from revision list"
+      },
+      "caseStudyParagraphStyle": {
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "6px"
+      },
+      "visibleButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1318.1,
+            "y": 86.6,
+            "top": 86.6,
+            "bottom": 122.6,
+            "width": 97.9,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 284,
+            "y": 221.2,
+            "top": 221.2,
+            "bottom": 258.2,
+            "width": 46,
+            "height": 37
+          },
+          "height": 37
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 1376,
+            "y": 979.3,
+            "top": 979.3,
+            "bottom": 1005.3,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 299,
+            "y": 1084.5,
+            "top": 1084.5,
+            "bottom": 1116.5,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 406,
+            "y": 1084.5,
+            "top": 1084.5,
+            "bottom": 1116.5,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 1376,
+            "y": 1862.1,
+            "top": 1862.1,
+            "bottom": 1888.1,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Edit note",
+          "rect": {
+            "x": 1360,
+            "y": 1982.4,
+            "top": 1982.4,
+            "bottom": 2012.4,
+            "width": 30,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 299,
+            "y": 2033.1,
+            "top": 2033.1,
+            "bottom": 2065.1,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 1376,
+            "y": 2087.1,
+            "top": 2087.1,
+            "bottom": 2113.1,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 299,
+            "y": 2192.4,
+            "top": 2192.4,
+            "bottom": 2224.4,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 406,
+            "y": 2192.4,
+            "top": 2192.4,
+            "bottom": 2224.4,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 1376,
+            "y": 2246.4,
+            "top": 2246.4,
+            "bottom": 2272.4,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 299,
+            "y": 2351.6,
+            "top": 2351.6,
+            "bottom": 2383.6,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 406,
+            "y": 2351.6,
+            "top": 2351.6,
+            "bottom": 2383.6,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 1376,
+            "y": 2405.6,
+            "top": 2405.6,
+            "bottom": 2431.6,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 299,
+            "y": 2510.9,
+            "top": 2510.9,
+            "bottom": 2542.9,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        }
+      ],
+      "tabLabels": [
+        "All (5)",
+        "Pending (4)",
+        "High Priority (1)",
+        "Reviewed (1)"
+      ],
+      "cardTextsStart": [
+        "HARD Financial Risks Faced by Institutional Investors Low Low Based on Exhibit 1, the endowment's projected net cash need for the next year is closest",
+        "HARD Adjusting a Global Portfolio Medium Medium Given Dunmore's outlook, the most appropriate adjustment is to: View Details & Answer YOUR NOTE Review",
+        "HARD Forecasting Volatility High High Today's forecast of daily volatility is closest to: View Details & Answer Add Note Mark as Reviewed",
+        "HARD Forecasting Exchange Rates Low Low While the peg holds, Dunmore's forecast of the HKD/EUR exchange rate should be based mainly on: View Details &",
+        "MEDIUM Forecasting Real Estate Returns Medium Medium Which statement in Exhibit 1 is least accurate? View Details & Answer Add Note"
+      ],
+      "spacing": {
+        "headerTop": 78,
+        "headingToDescription": 6,
+        "headerToStats": 12,
+        "statsToTabs": 12,
+        "tabsToFirstCard": 12,
+        "headerTopToFirstCaseStudyTop": 192.2,
+        "headerTopToFirstStemTop": 947.3,
+        "betweenGroups": 12,
+        "caseStudyHeight": 701.1,
+        "statsHeight": 66,
+        "firstCardHeight": 861.3,
+        "firstCardHeaderHeight": 42,
+        "firstBodyPadding": "12px 14px 13px"
+      }
+    },
+    "revision-390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 4883,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "contentPadding": "14px 16px 24px",
+      "root": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 4814,
+          "width": 358,
+          "height": 4690
+        },
+        "gap": "12px"
+      },
+      "header": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 220.8,
+          "width": 358,
+          "height": 96.8
+        },
+        "height": 96.8
+      },
+      "heading": {
+        "rect": {
+          "x": 65,
+          "y": 124,
+          "top": 124,
+          "bottom": 150,
+          "width": 228.1,
+          "height": 26
+        },
+        "text": "Revision List",
+        "margin": "0px"
+      },
+      "description": {
+        "rect": {
+          "x": 65,
+          "y": 156,
+          "top": 156,
+          "bottom": 174.8,
+          "width": 228.1,
+          "height": 18.9
+        },
+        "text": "Questions saved for focused review",
+        "marginTop": "6px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 16,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 358,
+            "height": 36
+          },
+          "height": "36px"
+        }
+      ],
+      "stats": {
+        "rect": {
+          "x": 16,
+          "y": 232.8,
+          "top": 232.8,
+          "bottom": 346.6,
+          "width": 358,
+          "height": 113.8
+        },
+        "height": 113.8,
+        "grid": "178px 178px",
+        "borderRadius": "10px",
+        "padding": "0px",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "statSections": [
+        {
+          "rect": {
+            "x": 17,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 289.2,
+            "width": 178,
+            "height": 55.4
+          },
+          "text": "Total Items 5",
+          "icon": {
+            "x": 25,
+            "y": 246.5,
+            "top": 246.5,
+            "bottom": 276.5,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 195,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 289.2,
+            "width": 178,
+            "height": 55.4
+          },
+          "text": "Pending Review 4",
+          "icon": {
+            "x": 204,
+            "y": 246.5,
+            "top": 246.5,
+            "bottom": 276.5,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 17,
+            "y": 289.2,
+            "top": 289.2,
+            "bottom": 345.6,
+            "width": 178,
+            "height": 56.4
+          },
+          "text": "High Priority 1",
+          "icon": {
+            "x": 25,
+            "y": 302.9,
+            "top": 302.9,
+            "bottom": 332.9,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 195,
+            "y": 289.2,
+            "top": 289.2,
+            "bottom": 345.6,
+            "width": 178,
+            "height": 56.4
+          },
+          "text": "Reviewed 1",
+          "icon": {
+            "x": 204,
+            "y": 302.9,
+            "top": 302.9,
+            "bottom": 332.9,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 16,
+          "y": 358.6,
+          "top": 358.6,
+          "bottom": 395.6,
+          "width": 358,
+          "height": 37
+        },
+        "height": 37,
+        "margin": "0px"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 16,
+          "y": 358.6,
+          "top": 358.6,
+          "bottom": 395.6,
+          "width": 39.8,
+          "height": 37
+        },
+        "height": 37,
+        "fontSize": "13.5px"
+      },
+      "groupCount": 2,
+      "questionCount": 5,
+      "caseStudyCount": 2,
+      "duplicateCaseStudies": 0,
+      "totalVignetteTextLen": 5130,
+      "firstCard": {
+        "rect": {
+          "x": 16,
+          "y": 407.6,
+          "top": 407.6,
+          "bottom": 2229.9,
+          "width": 358,
+          "height": 1822.3
+        },
+        "borderRadius": "10px",
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "firstCase": {
+        "rect": {
+          "x": 17,
+          "y": 408.6,
+          "top": 408.6,
+          "bottom": 2026.2,
+          "width": 356,
+          "height": 1617.6
+        },
+        "padding": "12px",
+        "height": 1617.6,
+        "background": "rgb(248, 250, 252)",
+        "borderBottom": "1px solid rgb(226, 232, 240)"
+      },
+      "firstHeader": {
+        "rect": {
+          "x": 17,
+          "y": 2026.2,
+          "top": 2026.2,
+          "bottom": 2066.2,
+          "width": 356,
+          "height": 40
+        },
+        "height": 40,
+        "padding": "7px 11px",
+        "background": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 100%)"
+      },
+      "firstHeaderTag": {
+        "rect": {
+          "x": 28,
+          "y": 2035.2,
+          "top": 2035.2,
+          "bottom": 2057.2,
+          "width": 47.3,
+          "height": 22
+        },
+        "fontSize": "11px"
+      },
+      "academicLabel": {
+        "rect": {
+          "x": 81.3,
+          "y": 2037.4,
+          "top": 2037.4,
+          "bottom": 2055,
+          "width": 93.7,
+          "height": 17.5
+        },
+        "fontSize": "13.5px",
+        "text": "Financial Risks Faced by Institutional Investors"
+      },
+      "firstBody": {
+        "rect": {
+          "x": 17,
+          "y": 2066.2,
+          "top": 2066.2,
+          "bottom": 2228.9,
+          "width": 356,
+          "height": 162.8
+        },
+        "padding": "12px 12px 13px"
+      },
+      "firstStem": {
+        "rect": {
+          "x": 29,
+          "y": 2078.2,
+          "top": 2078.2,
+          "bottom": 2147.9,
+          "width": 332,
+          "height": 69.8
+        },
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "8px"
+      },
+      "deleteButton": {
+        "rect": {
+          "x": 336,
+          "y": 2033.2,
+          "top": 2033.2,
+          "bottom": 2059.2,
+          "width": 26,
+          "height": 26
+        },
+        "ariaLabel": "Remove from revision list"
+      },
+      "caseStudyParagraphStyle": {
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "6px"
+      },
+      "visibleButtons": [
+        {
+          "text": "Menu",
+          "rect": {
+            "x": 16,
+            "y": 78,
+            "top": 78,
+            "bottom": 114,
+            "width": 89,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 16,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 358,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 328,
+            "y": 358.6,
+            "top": 358.6,
+            "bottom": 395.6,
+            "width": 46,
+            "height": 37
+          },
+          "height": 37
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 336,
+            "y": 2033.2,
+            "top": 2033.2,
+            "bottom": 2059.2,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 29,
+            "y": 2183.9,
+            "top": 2183.9,
+            "bottom": 2215.9,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 136,
+            "y": 2183.9,
+            "top": 2183.9,
+            "bottom": 2215.9,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 336,
+            "y": 3988.8,
+            "top": 3988.8,
+            "bottom": 4014.8,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Edit note",
+          "rect": {
+            "x": 325.1,
+            "y": 4131.3,
+            "top": 4131.3,
+            "bottom": 4161.3,
+            "width": 24.9,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 29,
+            "y": 4203.3,
+            "top": 4203.3,
+            "bottom": 4235.3,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 336,
+            "y": 4256.3,
+            "top": 4256.3,
+            "bottom": 4282.3,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 29,
+            "y": 4383.8,
+            "top": 4383.8,
+            "bottom": 4415.8,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 136,
+            "y": 4383.8,
+            "top": 4383.8,
+            "bottom": 4415.8,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 336,
+            "y": 4436.8,
+            "top": 4436.8,
+            "bottom": 4462.8,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 29,
+            "y": 4587.5,
+            "top": 4587.5,
+            "bottom": 4619.5,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 136,
+            "y": 4587.5,
+            "top": 4587.5,
+            "bottom": 4619.5,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 336,
+            "y": 4640.5,
+            "top": 4640.5,
+            "bottom": 4666.5,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 29,
+            "y": 4768,
+            "top": 4768,
+            "bottom": 4800,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        }
+      ],
+      "tabLabels": [
+        "All (5)",
+        "Pending (4)",
+        "High Priority (1)",
+        "Reviewed (1)"
+      ],
+      "cardTextsStart": [
+        "HARD Financial Risks Faced by Institutional Investors Low Low Based on Exhibit 1, the endowment's projected net cash need for the next year is closest",
+        "HARD Adjusting a Global Portfolio Medium Medium Given Dunmore's outlook, the most appropriate adjustment is to: View Details & Answer YOUR NOTE Review",
+        "HARD Forecasting Volatility High High Today's forecast of daily volatility is closest to: View Details & Answer Add Note Mark as Reviewed",
+        "HARD Forecasting Exchange Rates Low Low While the peg holds, Dunmore's forecast of the HKD/EUR exchange rate should be based mainly on: View Details &",
+        "MEDIUM Forecasting Real Estate Returns Medium Medium Which statement in Exhibit 1 is least accurate? View Details & Answer Add Note"
+      ],
+      "spacing": {
+        "headerTop": 124,
+        "headingToDescription": 6,
+        "headerToStats": 12,
+        "statsToTabs": 12,
+        "tabsToFirstCard": 12,
+        "headerTopToFirstCaseStudyTop": 284.6,
+        "headerTopToFirstStemTop": 1954.2,
+        "betweenGroups": 12,
+        "caseStudyHeight": 1617.6,
+        "statsHeight": 113.8,
+        "firstCardHeight": 1822.3,
+        "firstCardHeaderHeight": 40,
+        "firstBodyPadding": "12px 12px 13px"
+      }
+    },
+    "revision-360x800": {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "scrollHeight": 5134,
+      "scrollWidth": 360,
+      "horizontalOverflow": false,
+      "contentPadding": "14px 16px 24px",
+      "root": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 5065.3,
+          "width": 328,
+          "height": 4941.3
+        },
+        "gap": "12px"
+      },
+      "header": {
+        "rect": {
+          "x": 16,
+          "y": 124,
+          "top": 124,
+          "bottom": 220.8,
+          "width": 328,
+          "height": 96.8
+        },
+        "height": 96.8
+      },
+      "heading": {
+        "rect": {
+          "x": 65,
+          "y": 124,
+          "top": 124,
+          "bottom": 150,
+          "width": 228.1,
+          "height": 26
+        },
+        "text": "Revision List",
+        "margin": "0px"
+      },
+      "description": {
+        "rect": {
+          "x": 65,
+          "y": 156,
+          "top": 156,
+          "bottom": 174.8,
+          "width": 228.1,
+          "height": 18.9
+        },
+        "text": "Questions saved for focused review",
+        "marginTop": "6px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 16,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 328,
+            "height": 36
+          },
+          "height": "36px"
+        }
+      ],
+      "stats": {
+        "rect": {
+          "x": 16,
+          "y": 232.8,
+          "top": 232.8,
+          "bottom": 346.6,
+          "width": 328,
+          "height": 113.8
+        },
+        "height": 113.8,
+        "grid": "163px 163px",
+        "borderRadius": "10px",
+        "padding": "0px",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "statSections": [
+        {
+          "rect": {
+            "x": 17,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 289.2,
+            "width": 163,
+            "height": 55.4
+          },
+          "text": "Total Items 5",
+          "icon": {
+            "x": 25,
+            "y": 246.5,
+            "top": 246.5,
+            "bottom": 276.5,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 180,
+            "y": 233.8,
+            "top": 233.8,
+            "bottom": 289.2,
+            "width": 163,
+            "height": 55.4
+          },
+          "text": "Pending Review 4",
+          "icon": {
+            "x": 189,
+            "y": 246.5,
+            "top": 246.5,
+            "bottom": 276.5,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 17,
+            "y": 289.2,
+            "top": 289.2,
+            "bottom": 345.6,
+            "width": 163,
+            "height": 56.4
+          },
+          "text": "High Priority 1",
+          "icon": {
+            "x": 25,
+            "y": 302.9,
+            "top": 302.9,
+            "bottom": 332.9,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        },
+        {
+          "rect": {
+            "x": 180,
+            "y": 289.2,
+            "top": 289.2,
+            "bottom": 345.6,
+            "width": 163,
+            "height": 56.4
+          },
+          "text": "Reviewed 1",
+          "icon": {
+            "x": 189,
+            "y": 302.9,
+            "top": 302.9,
+            "bottom": 332.9,
+            "width": 30,
+            "height": 30
+          },
+          "value": "22px",
+          "label": "11px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 16,
+          "y": 358.6,
+          "top": 358.6,
+          "bottom": 395.6,
+          "width": 328,
+          "height": 37
+        },
+        "height": 37,
+        "margin": "0px"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 16,
+          "y": 358.6,
+          "top": 358.6,
+          "bottom": 395.6,
+          "width": 39.8,
+          "height": 37
+        },
+        "height": 37,
+        "fontSize": "13.5px"
+      },
+      "groupCount": 2,
+      "questionCount": 5,
+      "caseStudyCount": 2,
+      "duplicateCaseStudies": 0,
+      "totalVignetteTextLen": 5130,
+      "firstCard": {
+        "rect": {
+          "x": 16,
+          "y": 407.6,
+          "top": 407.6,
+          "bottom": 2346.2,
+          "width": 328,
+          "height": 1938.6
+        },
+        "borderRadius": "10px",
+        "background": "rgb(255, 255, 255)",
+        "boxShadow": "rgba(16, 37, 64, 0.04) 0px 1px 2px 0px"
+      },
+      "firstCase": {
+        "rect": {
+          "x": 17,
+          "y": 408.6,
+          "top": 408.6,
+          "bottom": 2142.4,
+          "width": 326,
+          "height": 1733.8
+        },
+        "padding": "12px",
+        "height": 1733.8,
+        "background": "rgb(248, 250, 252)",
+        "borderBottom": "1px solid rgb(226, 232, 240)"
+      },
+      "firstHeader": {
+        "rect": {
+          "x": 17,
+          "y": 2142.4,
+          "top": 2142.4,
+          "bottom": 2182.4,
+          "width": 326,
+          "height": 40
+        },
+        "height": 40,
+        "padding": "7px 11px",
+        "background": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 100%)"
+      },
+      "firstHeaderTag": {
+        "rect": {
+          "x": 28,
+          "y": 2151.4,
+          "top": 2151.4,
+          "bottom": 2173.4,
+          "width": 47.3,
+          "height": 22
+        },
+        "fontSize": "11px"
+      },
+      "academicLabel": {
+        "rect": {
+          "x": 81.3,
+          "y": 2153.7,
+          "top": 2153.7,
+          "bottom": 2171.2,
+          "width": 63.7,
+          "height": 17.5
+        },
+        "fontSize": "13.5px",
+        "text": "Financial Risks Faced by Institutional Investors"
+      },
+      "firstBody": {
+        "rect": {
+          "x": 17,
+          "y": 2182.4,
+          "top": 2182.4,
+          "bottom": 2345.2,
+          "width": 326,
+          "height": 162.8
+        },
+        "padding": "12px 12px 13px"
+      },
+      "firstStem": {
+        "rect": {
+          "x": 29,
+          "y": 2194.4,
+          "top": 2194.4,
+          "bottom": 2264.2,
+          "width": 302,
+          "height": 69.8
+        },
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "8px"
+      },
+      "deleteButton": {
+        "rect": {
+          "x": 306,
+          "y": 2149.4,
+          "top": 2149.4,
+          "bottom": 2175.4,
+          "width": 26,
+          "height": 26
+        },
+        "ariaLabel": "Remove from revision list"
+      },
+      "caseStudyParagraphStyle": {
+        "fontSize": "15px",
+        "lineHeight": "23.25px",
+        "marginBottom": "6px"
+      },
+      "visibleButtons": [
+        {
+          "text": "Menu",
+          "rect": {
+            "x": 16,
+            "y": 78,
+            "top": 78,
+            "bottom": 114,
+            "width": 89,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 16,
+            "y": 184.8,
+            "top": 184.8,
+            "bottom": 220.8,
+            "width": 328,
+            "height": 36
+          },
+          "height": 36
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 298,
+            "y": 358.6,
+            "top": 358.6,
+            "bottom": 395.6,
+            "width": 46,
+            "height": 37
+          },
+          "height": 37
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 306,
+            "y": 2149.4,
+            "top": 2149.4,
+            "bottom": 2175.4,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 29,
+            "y": 2300.2,
+            "top": 2300.2,
+            "bottom": 2332.2,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 136,
+            "y": 2300.2,
+            "top": 2300.2,
+            "bottom": 2332.2,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 306,
+            "y": 4240,
+            "top": 4240,
+            "bottom": 4266,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Edit note",
+          "rect": {
+            "x": 297.4,
+            "y": 4382.5,
+            "top": 4382.5,
+            "bottom": 4412.5,
+            "width": 22.6,
+            "height": 30
+          },
+          "height": 30
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 29,
+            "y": 4454.5,
+            "top": 4454.5,
+            "bottom": 4486.5,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 306,
+            "y": 4507.5,
+            "top": 4507.5,
+            "bottom": 4533.5,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 29,
+            "y": 4635,
+            "top": 4635,
+            "bottom": 4667,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 136,
+            "y": 4635,
+            "top": 4635,
+            "bottom": 4667,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 306,
+            "y": 4688,
+            "top": 4688,
+            "bottom": 4714,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 29,
+            "y": 4838.8,
+            "top": 4838.8,
+            "bottom": 4870.8,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Mark as Reviewed",
+          "rect": {
+            "x": 136,
+            "y": 4838.8,
+            "top": 4838.8,
+            "bottom": 4870.8,
+            "width": 149.8,
+            "height": 32
+          },
+          "height": 32
+        },
+        {
+          "text": "Remove from revision list",
+          "rect": {
+            "x": 306,
+            "y": 4891.8,
+            "top": 4891.8,
+            "bottom": 4917.8,
+            "width": 26,
+            "height": 26
+          },
+          "height": 26
+        },
+        {
+          "text": "Add Note",
+          "rect": {
+            "x": 29,
+            "y": 5019.3,
+            "top": 5019.3,
+            "bottom": 5051.3,
+            "width": 99,
+            "height": 32
+          },
+          "height": 32
+        }
+      ],
+      "tabLabels": [
+        "All (5)",
+        "Pending (4)",
+        "High Priority (1)",
+        "Reviewed (1)"
+      ],
+      "cardTextsStart": [
+        "HARD Financial Risks Faced by Institutional Investors Low Low Based on Exhibit 1, the endowment's projected net cash need for the next year is closest",
+        "HARD Adjusting a Global Portfolio Medium Medium Given Dunmore's outlook, the most appropriate adjustment is to: View Details & Answer YOUR NOTE Review",
+        "HARD Forecasting Volatility High High Today's forecast of daily volatility is closest to: View Details & Answer Add Note Mark as Reviewed",
+        "HARD Forecasting Exchange Rates Low Low While the peg holds, Dunmore's forecast of the HKD/EUR exchange rate should be based mainly on: View Details &",
+        "MEDIUM Forecasting Real Estate Returns Medium Medium Which statement in Exhibit 1 is least accurate? View Details & Answer Add Note"
+      ],
+      "spacing": {
+        "headerTop": 124,
+        "headingToDescription": 6,
+        "headerToStats": 12,
+        "statsToTabs": 12,
+        "tabsToFirstCard": 12,
+        "headerTopToFirstCaseStudyTop": 284.6,
+        "headerTopToFirstStemTop": 2070.4,
+        "betweenGroups": 12,
+        "caseStudyHeight": 1733.8,
+        "statsHeight": 113.8,
+        "firstCardHeight": 1938.6,
+        "firstCardHeaderHeight": 40,
+        "firstBodyPadding": "12px 12px 13px"
+      }
+    }
+  },
+  "interactions": {
+    "mistakes": {
+      "beforeDelete": {
+        "groups": 2,
+        "questions": 5,
+        "texts": [
+          "HARD\nFinancial Risks Faced by Institutional Investors\nBased on Exhibit 1, the en",
+          "HARD\nAdjusting a Global Portfolio\nGiven Dunmore's outlook, the most appropriate ",
+          "HARD\nForecasting Volatility\nToday's forecast of daily volatility is closest to:\n",
+          "HARD\nForecasting Exchange Rates\nWhile the peg holds, Dunmore's forecast of the H",
+          "MEDIUM\nForecasting Real Estate Returns\nWhich statement in Exhibit 1 is least acc"
+        ]
+      },
+      "deleteTarget": {
+        "header": "HARD\nAdjusting a Global Portfolio",
+        "ariaLabel": "Remove from mistakes"
+      },
+      "afterDelete": {
+        "groups": 3,
+        "questions": 8
+      },
+      "quickPracticeOpen": true,
+      "quickPracticeModal": {
+        "open": true,
+        "hasAnswerGroup": true,
+        "text": "Quick Practice Answer this question Based on Exhibit 1, the endowment's projected net cash need for the next year is closest to: Practice answer options A. INR 1.2 billion B. INR 1.7 billion C. INR 3.0 billion"
+      },
+      "retestModal": {
+        "text": "Start Retest (17)",
+        "height": "36px",
+        "background": "linear-gradient(135deg, rgb(16, 37, 64) 0%, rgb(27, 58, 91) 100%)"
+      },
+      "retestModalState": {
+        "open": true,
+        "title": "Quick PracticeAnswer this questionBased on Exhibit 1, the endowment's projected net cash need for the next year is closest to:Practice answer optionsA.INR 1.2 billionB.INR 1.7 billionC.INR 3.0 billion"
+      },
+      "reviewedTab": true,
+      "reviewedEmpty": {
+        "tabLabels": [
+          "All (16)",
+          "Pending (17)",
+          "Reviewed (0)"
+        ],
+        "emptyText": "No reviewed mistakes yet",
+        "caseStudies": 0
+      },
+      "allTab": true,
+      "paginationNext": true,
+      "page2": {
+        "current": "2",
+        "groups": 3,
+        "questions": 8,
+        "cases": 3
+      }
+    },
+    "revision": {
+      "revisionBefore": {
+        "groups": 2,
+        "questions": 5,
+        "noteText": "YOUR NOTE\nReview the duration formula before the next attempt.",
+        "detailsOpen": 0
+      },
+      "revisionCollapseOpen": true,
+      "revisionDetails": {
+        "open": true,
+        "text": "Revision answer review A. INR 1.2 billionCorrect B. INR 1.7 billion C. INR 3.0 billion Worked Solution Step 1: Spending = 0.05 × 20.0 = 1.0 =0.05×20.0=1.0. Step 2: Capital calls = 0.35 × 2.0 = 0.7 =0.35×2.0=0.7. Step 3: Net need = 1.0 + 0.7 − 0.5 = 1.2 =1.0+0.7−0.5=1.2. Conclusion: INR 1.2 billion. ",
+        "infoBlocks": 8,
+        "answerRows": 3,
+        "notesButton": true,
+        "aiButton": true
+      },
+      "revisionReviewedBefore": 5,
+      "revisionMarkButton": true,
+      "revisionAfterReview": {
+        "mutedBlocks": 2,
+        "reviewedCount": "Reviewed (1)"
+      }
+    }
+  },
+  "consoleErrors": []
+}

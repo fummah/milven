@@ -1,0 +1,2571 @@
+{
+  "mode": "before",
+  "page": "revision",
+  "base": "https://dev.milven.zbsburial.com",
+  "capturedAt": "2026-12-16T14:55:43.837Z",
+  "viewports": {
+    "1920x1080": {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "scrollHeight": 1237,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "bodyTextStart": "Student Portal Milven Finance School STUDY Dashboard My Courses Learning Exams & Practice Practice Questions Mock Exam Milven Mock Exams My Mistakes Revision List Performance Account & Billing Revision List Questions saved for focused review Refresh Total Items 0 Pending Review 0 High Priority 0 Reviewed 0 All (0) Pending (0) High Priority (0) Reviewed (0) No items in revision list yet",
+      "content": {
+        "rect": {
+          "x": 370,
+          "y": 88,
+          "top": 88,
+          "bottom": 1168,
+          "width": 1440,
+          "height": 1080
+        },
+        "padding": "0px 32px 32px"
+      },
+      "root": {
+        "rect": {
+          "x": 402,
+          "y": 88,
+          "top": 88,
+          "bottom": 639,
+          "width": 1376,
+          "height": 551
+        },
+        "className": "space-y-6",
+        "gap": "normal",
+        "padding": "0px"
+      },
+      "header": {
+        "rect": {
+          "x": 402,
+          "y": 88,
+          "top": 88,
+          "bottom": 153,
+          "width": 1376,
+          "height": 65
+        },
+        "className": "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
+        "marginBottom": "0px",
+        "padding": "0px"
+      },
+      "heading": {
+        "rect": {
+          "x": 402,
+          "y": 88,
+          "top": 88,
+          "bottom": 128,
+          "width": 236.5,
+          "height": 40
+        },
+        "text": "Revision List",
+        "fontSize": "24px",
+        "lineHeight": "30.4px",
+        "margin": "0px 0px 4px"
+      },
+      "description": {
+        "rect": {
+          "x": 402,
+          "y": 134,
+          "top": 134,
+          "bottom": 151,
+          "width": 236.5,
+          "height": 17
+        },
+        "text": "Questions saved for focused review",
+        "fontSize": "14px",
+        "margin": "0px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1672.3,
+            "y": 102.5,
+            "top": 102.5,
+            "bottom": 138.5,
+            "width": 105.8,
+            "height": 36
+          }
+        }
+      ],
+      "statsStrip": {
+        "rect": {
+          "x": 402,
+          "y": 177,
+          "top": 177,
+          "bottom": 265,
+          "width": 1376,
+          "height": 88
+        },
+        "className": "grid grid-cols-1 sm:grid-cols-4 gap-4",
+        "display": "grid",
+        "gridColumns": "332px 332px 332px 332px",
+        "gap": "16px"
+      },
+      "statCards": [
+        {
+          "rect": {
+            "x": 402,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 332,
+            "height": 88
+          },
+          "text": "Total Items 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 750,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 332,
+            "height": 88
+          },
+          "text": "Pending Review 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 1098,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 332,
+            "height": 88
+          },
+          "text": "High Priority 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 1446,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 332,
+            "height": 88
+          },
+          "text": "Reviewed 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 402,
+          "y": 289,
+          "top": 289,
+          "bottom": 346,
+          "width": 1376,
+          "height": 57
+        },
+        "className": "ant-tabs ant-tabs-top css-j43ofr",
+        "height": "57px",
+        "margin": "24px 0px 0px"
+      },
+      "filterTabs": [
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 402,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 40.2,
+            "height": 41
+          }
+        },
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 402,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 40.2,
+            "height": 21
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 466.2,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 77.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 466.2,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 77.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 568.1,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 105.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 568.1,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 105.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 698,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 87.6,
+            "height": 41
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 698,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 87.6,
+            "height": 21
+          }
+        }
+      ],
+      "firstCard": {
+        "rect": {
+          "x": 402,
+          "y": 370,
+          "top": 370,
+          "bottom": 639,
+          "width": 1376,
+          "height": 269
+        },
+        "className": "ant-card ant-card-bordered border-0 shadow-md text-center py-12 css-j43ofr",
+        "borderRadius": "20px",
+        "text": "No items in revision list yet"
+      },
+      "firstCardHeader": {
+        "rect": {
+          "x": 402,
+          "y": 418,
+          "top": 418,
+          "bottom": 591,
+          "width": 1376,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px",
+        "height": "173px",
+        "background": "none"
+      },
+      "firstCardBody": {
+        "rect": {
+          "x": 402,
+          "y": 418,
+          "top": 418,
+          "bottom": 591,
+          "width": 1376,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px"
+      },
+      "caseStudy": null,
+      "firstStem": null,
+      "firstQuestionBlock": null,
+      "cardCount": 1,
+      "caseStudyCount": 0,
+      "firstVignetteLen": 0,
+      "maxVignetteLen": 0,
+      "totalVignetteTextLen": 0,
+      "duplicateVignettes": 0,
+      "cardTextsStart": [
+        "No items in revision list yet"
+      ],
+      "pagination": null,
+      "visibleButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1672.3,
+            "y": 102.5,
+            "top": 102.5,
+            "bottom": 138.5,
+            "width": 105.8,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 402,
+            "y": 289,
+            "top": 289,
+            "bottom": 326,
+            "width": 46,
+            "height": 37
+          },
+          "height": "37px"
+        }
+      ],
+      "spacing": {
+        "contentTopToHeaderTop": 0,
+        "headerTop": 88,
+        "headingToDescription": 6,
+        "headerToStats": 24,
+        "statsToTabs": 24,
+        "tabsToFirstCard": 24,
+        "headerTopToFirstCardTop": 282,
+        "headerTopToFirstCaseStudyTop": null,
+        "headerTopToFirstStemTop": null,
+        "pageTopToFirstCaseStudyTop": null,
+        "caseStudyHeight": null,
+        "statsStripHeight": 88,
+        "firstCardHeight": 269,
+        "firstCardHeaderHeight": 173,
+        "betweenFirstSecondCards": null
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "scrollHeight": 1057,
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "bodyTextStart": "Student Portal Milven Finance School STUDY Dashboard My Courses Learning Exams & Practice Practice Questions Mock Exam Milven Mock Exams My Mistakes Revision List Performance Account & Billing Revision List Questions saved for focused review Refresh Total Items 0 Pending Review 0 High Priority 0 Reviewed 0 All (0) Pending (0) High Priority (0) Reviewed (0) No items in revision list yet",
+      "content": {
+        "rect": {
+          "x": 284,
+          "y": 88,
+          "top": 88,
+          "bottom": 988,
+          "width": 1132,
+          "height": 900
+        },
+        "padding": "0px 32px 32px"
+      },
+      "root": {
+        "rect": {
+          "x": 316,
+          "y": 88,
+          "top": 88,
+          "bottom": 639,
+          "width": 1068,
+          "height": 551
+        },
+        "className": "space-y-6",
+        "gap": "normal",
+        "padding": "0px"
+      },
+      "header": {
+        "rect": {
+          "x": 316,
+          "y": 88,
+          "top": 88,
+          "bottom": 153,
+          "width": 1068,
+          "height": 65
+        },
+        "className": "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
+        "marginBottom": "0px",
+        "padding": "0px"
+      },
+      "heading": {
+        "rect": {
+          "x": 316,
+          "y": 88,
+          "top": 88,
+          "bottom": 128,
+          "width": 236.5,
+          "height": 40
+        },
+        "text": "Revision List",
+        "fontSize": "24px",
+        "lineHeight": "30.4px",
+        "margin": "0px 0px 4px"
+      },
+      "description": {
+        "rect": {
+          "x": 316,
+          "y": 134,
+          "top": 134,
+          "bottom": 151,
+          "width": 236.5,
+          "height": 17
+        },
+        "text": "Questions saved for focused review",
+        "fontSize": "14px",
+        "margin": "0px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1278.3,
+            "y": 102.5,
+            "top": 102.5,
+            "bottom": 138.5,
+            "width": 105.8,
+            "height": 36
+          }
+        }
+      ],
+      "statsStrip": {
+        "rect": {
+          "x": 316,
+          "y": 177,
+          "top": 177,
+          "bottom": 265,
+          "width": 1068,
+          "height": 88
+        },
+        "className": "grid grid-cols-1 sm:grid-cols-4 gap-4",
+        "display": "grid",
+        "gridColumns": "255px 255px 255px 255px",
+        "gap": "16px"
+      },
+      "statCards": [
+        {
+          "rect": {
+            "x": 316,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 255,
+            "height": 88
+          },
+          "text": "Total Items 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 587,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 255,
+            "height": 88
+          },
+          "text": "Pending Review 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 858,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 255,
+            "height": 88
+          },
+          "text": "High Priority 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 1129,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 255,
+            "height": 88
+          },
+          "text": "Reviewed 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 316,
+          "y": 289,
+          "top": 289,
+          "bottom": 346,
+          "width": 1068,
+          "height": 57
+        },
+        "className": "ant-tabs ant-tabs-top css-j43ofr",
+        "height": "57px",
+        "margin": "24px 0px 0px"
+      },
+      "filterTabs": [
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 316,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 40.2,
+            "height": 41
+          }
+        },
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 316,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 40.2,
+            "height": 21
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 380.2,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 77.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 380.2,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 77.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 482.1,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 105.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 482.1,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 105.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 612,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 87.6,
+            "height": 41
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 612,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 87.6,
+            "height": 21
+          }
+        }
+      ],
+      "firstCard": {
+        "rect": {
+          "x": 316,
+          "y": 370,
+          "top": 370,
+          "bottom": 639,
+          "width": 1068,
+          "height": 269
+        },
+        "className": "ant-card ant-card-bordered border-0 shadow-md text-center py-12 css-j43ofr",
+        "borderRadius": "20px",
+        "text": "No items in revision list yet"
+      },
+      "firstCardHeader": {
+        "rect": {
+          "x": 316,
+          "y": 418,
+          "top": 418,
+          "bottom": 591,
+          "width": 1068,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px",
+        "height": "173px",
+        "background": "none"
+      },
+      "firstCardBody": {
+        "rect": {
+          "x": 316,
+          "y": 418,
+          "top": 418,
+          "bottom": 591,
+          "width": 1068,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px"
+      },
+      "caseStudy": null,
+      "firstStem": null,
+      "firstQuestionBlock": null,
+      "cardCount": 1,
+      "caseStudyCount": 0,
+      "firstVignetteLen": 0,
+      "maxVignetteLen": 0,
+      "totalVignetteTextLen": 0,
+      "duplicateVignettes": 0,
+      "cardTextsStart": [
+        "No items in revision list yet"
+      ],
+      "pagination": null,
+      "visibleButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1278.3,
+            "y": 102.5,
+            "top": 102.5,
+            "bottom": 138.5,
+            "width": 105.8,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 316,
+            "y": 289,
+            "top": 289,
+            "bottom": 326,
+            "width": 46,
+            "height": 37
+          },
+          "height": "37px"
+        }
+      ],
+      "spacing": {
+        "contentTopToHeaderTop": 0,
+        "headerTop": 88,
+        "headingToDescription": 6,
+        "headerToStats": 24,
+        "statsToTabs": 24,
+        "tabsToFirstCard": 24,
+        "headerTopToFirstCardTop": 282,
+        "headerTopToFirstCaseStudyTop": null,
+        "headerTopToFirstStemTop": null,
+        "pageTopToFirstCaseStudyTop": null,
+        "caseStudyHeight": null,
+        "statsStripHeight": 88,
+        "firstCardHeight": 269,
+        "firstCardHeaderHeight": 173,
+        "betweenFirstSecondCards": null
+      }
+    },
+    "1366x768": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "scrollHeight": 925,
+      "scrollWidth": 1366,
+      "horizontalOverflow": false,
+      "bodyTextStart": "Student Portal Milven Finance School STUDY Dashboard My Courses Learning Exams & Practice Practice Questions Mock Exam Milven Mock Exams My Mistakes Revision List Performance Account & Billing Revision List Questions saved for focused review Refresh Total Items 0 Pending Review 0 High Priority 0 Reviewed 0 All (0) Pending (0) High Priority (0) Reviewed (0) No items in revision list yet",
+      "content": {
+        "rect": {
+          "x": 284,
+          "y": 88,
+          "top": 88,
+          "bottom": 856,
+          "width": 1058,
+          "height": 768
+        },
+        "padding": "0px 32px 32px"
+      },
+      "root": {
+        "rect": {
+          "x": 316,
+          "y": 88,
+          "top": 88,
+          "bottom": 639,
+          "width": 994,
+          "height": 551
+        },
+        "className": "space-y-6",
+        "gap": "normal",
+        "padding": "0px"
+      },
+      "header": {
+        "rect": {
+          "x": 316,
+          "y": 88,
+          "top": 88,
+          "bottom": 153,
+          "width": 994,
+          "height": 65
+        },
+        "className": "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
+        "marginBottom": "0px",
+        "padding": "0px"
+      },
+      "heading": {
+        "rect": {
+          "x": 316,
+          "y": 88,
+          "top": 88,
+          "bottom": 128,
+          "width": 236.5,
+          "height": 40
+        },
+        "text": "Revision List",
+        "fontSize": "24px",
+        "lineHeight": "30.4px",
+        "margin": "0px 0px 4px"
+      },
+      "description": {
+        "rect": {
+          "x": 316,
+          "y": 134,
+          "top": 134,
+          "bottom": 151,
+          "width": 236.5,
+          "height": 17
+        },
+        "text": "Questions saved for focused review",
+        "fontSize": "14px",
+        "margin": "0px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1204.3,
+            "y": 102.5,
+            "top": 102.5,
+            "bottom": 138.5,
+            "width": 105.8,
+            "height": 36
+          }
+        }
+      ],
+      "statsStrip": {
+        "rect": {
+          "x": 316,
+          "y": 177,
+          "top": 177,
+          "bottom": 265,
+          "width": 994,
+          "height": 88
+        },
+        "className": "grid grid-cols-1 sm:grid-cols-4 gap-4",
+        "display": "grid",
+        "gridColumns": "236.5px 236.5px 236.5px 236.5px",
+        "gap": "16px"
+      },
+      "statCards": [
+        {
+          "rect": {
+            "x": 316,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 236.5,
+            "height": 88
+          },
+          "text": "Total Items 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 568.5,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 236.5,
+            "height": 88
+          },
+          "text": "Pending Review 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 821,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 236.5,
+            "height": 88
+          },
+          "text": "High Priority 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 1073.5,
+            "y": 177,
+            "top": 177,
+            "bottom": 265,
+            "width": 236.5,
+            "height": 88
+          },
+          "text": "Reviewed 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 316,
+          "y": 289,
+          "top": 289,
+          "bottom": 346,
+          "width": 994,
+          "height": 57
+        },
+        "className": "ant-tabs ant-tabs-top css-j43ofr",
+        "height": "57px",
+        "margin": "24px 0px 0px"
+      },
+      "filterTabs": [
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 316,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 40.2,
+            "height": 41
+          }
+        },
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 316,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 40.2,
+            "height": 21
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 380.2,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 77.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 380.2,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 77.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 482.1,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 105.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 482.1,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 105.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 612,
+            "y": 289,
+            "top": 289,
+            "bottom": 330,
+            "width": 87.6,
+            "height": 41
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 612,
+            "y": 299,
+            "top": 299,
+            "bottom": 320,
+            "width": 87.6,
+            "height": 21
+          }
+        }
+      ],
+      "firstCard": {
+        "rect": {
+          "x": 316,
+          "y": 370,
+          "top": 370,
+          "bottom": 639,
+          "width": 994,
+          "height": 269
+        },
+        "className": "ant-card ant-card-bordered border-0 shadow-md text-center py-12 css-j43ofr",
+        "borderRadius": "20px",
+        "text": "No items in revision list yet"
+      },
+      "firstCardHeader": {
+        "rect": {
+          "x": 316,
+          "y": 418,
+          "top": 418,
+          "bottom": 591,
+          "width": 994,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px",
+        "height": "173px",
+        "background": "none"
+      },
+      "firstCardBody": {
+        "rect": {
+          "x": 316,
+          "y": 418,
+          "top": 418,
+          "bottom": 591,
+          "width": 994,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px"
+      },
+      "caseStudy": null,
+      "firstStem": null,
+      "firstQuestionBlock": null,
+      "cardCount": 1,
+      "caseStudyCount": 0,
+      "firstVignetteLen": 0,
+      "maxVignetteLen": 0,
+      "totalVignetteTextLen": 0,
+      "duplicateVignettes": 0,
+      "cardTextsStart": [
+        "No items in revision list yet"
+      ],
+      "pagination": null,
+      "visibleButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 1204.3,
+            "y": 102.5,
+            "top": 102.5,
+            "bottom": 138.5,
+            "width": 105.8,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 316,
+            "y": 289,
+            "top": 289,
+            "bottom": 326,
+            "width": 46,
+            "height": 37
+          },
+          "height": "37px"
+        }
+      ],
+      "spacing": {
+        "contentTopToHeaderTop": 0,
+        "headerTop": 88,
+        "headingToDescription": 6,
+        "headerToStats": 24,
+        "statsToTabs": 24,
+        "tabsToFirstCard": 24,
+        "headerTopToFirstCardTop": 282,
+        "headerTopToFirstCaseStudyTop": null,
+        "headerTopToFirstStemTop": null,
+        "pageTopToFirstCaseStudyTop": null,
+        "caseStudyHeight": null,
+        "statsStripHeight": 88,
+        "firstCardHeight": 269,
+        "firstCardHeaderHeight": 173,
+        "betweenFirstSecondCards": null
+      }
+    },
+    "1024x768": {
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "scrollHeight": 925,
+      "scrollWidth": 1024,
+      "horizontalOverflow": false,
+      "bodyTextStart": "Student Portal Milven Finance School STUDY Dashboard My Courses Learning Exams & Practice Practice Questions Mock Exam Milven Mock Exams My Mistakes Revision List Performance Account & Billing Revision List Questions saved for focused review Refresh Total Items 0 Pending Review 0 High Priority 0 Reviewed 0 All (0) Pending (0) High Priority (0) Reviewed (0) No items in revision list yet",
+      "content": {
+        "rect": {
+          "x": 284,
+          "y": 88,
+          "top": 88,
+          "bottom": 856,
+          "width": 716,
+          "height": 768
+        },
+        "padding": "0px 32px 32px"
+      },
+      "root": {
+        "rect": {
+          "x": 316,
+          "y": 88,
+          "top": 88,
+          "bottom": 659.7,
+          "width": 652,
+          "height": 571.7
+        },
+        "className": "space-y-6",
+        "gap": "normal",
+        "padding": "0px"
+      },
+      "header": {
+        "rect": {
+          "x": 316,
+          "y": 88,
+          "top": 88,
+          "bottom": 153,
+          "width": 652,
+          "height": 65
+        },
+        "className": "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
+        "marginBottom": "0px",
+        "padding": "0px"
+      },
+      "heading": {
+        "rect": {
+          "x": 316,
+          "y": 88,
+          "top": 88,
+          "bottom": 128,
+          "width": 236.5,
+          "height": 40
+        },
+        "text": "Revision List",
+        "fontSize": "24px",
+        "lineHeight": "30.4px",
+        "margin": "0px 0px 4px"
+      },
+      "description": {
+        "rect": {
+          "x": 316,
+          "y": 134,
+          "top": 134,
+          "bottom": 151,
+          "width": 236.5,
+          "height": 17
+        },
+        "text": "Questions saved for focused review",
+        "fontSize": "14px",
+        "margin": "0px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 862.3,
+            "y": 102.5,
+            "top": 102.5,
+            "bottom": 138.5,
+            "width": 105.8,
+            "height": 36
+          }
+        }
+      ],
+      "statsStrip": {
+        "rect": {
+          "x": 316,
+          "y": 177,
+          "top": 177,
+          "bottom": 285.7,
+          "width": 652,
+          "height": 108.7
+        },
+        "className": "grid grid-cols-1 sm:grid-cols-4 gap-4",
+        "display": "grid",
+        "gridColumns": "151px 151px 151px 151px",
+        "gap": "16px"
+      },
+      "statCards": [
+        {
+          "rect": {
+            "x": 316,
+            "y": 177,
+            "top": 177,
+            "bottom": 285.7,
+            "width": 151,
+            "height": 108.7
+          },
+          "text": "Total Items 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 483,
+            "y": 177,
+            "top": 177,
+            "bottom": 285.7,
+            "width": 151,
+            "height": 108.7
+          },
+          "text": "Pending Review 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 650,
+            "y": 177,
+            "top": 177,
+            "bottom": 285.7,
+            "width": 151,
+            "height": 108.7
+          },
+          "text": "High Priority 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 817,
+            "y": 177,
+            "top": 177,
+            "bottom": 285.7,
+            "width": 151,
+            "height": 108.7
+          },
+          "text": "Reviewed 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 316,
+          "y": 309.7,
+          "top": 309.7,
+          "bottom": 366.7,
+          "width": 652,
+          "height": 57
+        },
+        "className": "ant-tabs ant-tabs-top css-j43ofr",
+        "height": "57px",
+        "margin": "24px 0px 0px"
+      },
+      "filterTabs": [
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 316,
+            "y": 309.7,
+            "top": 309.7,
+            "bottom": 350.7,
+            "width": 40.2,
+            "height": 41
+          }
+        },
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 316,
+            "y": 319.7,
+            "top": 319.7,
+            "bottom": 340.7,
+            "width": 40.2,
+            "height": 21
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 380.2,
+            "y": 309.7,
+            "top": 309.7,
+            "bottom": 350.7,
+            "width": 77.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 380.2,
+            "y": 319.7,
+            "top": 319.7,
+            "bottom": 340.7,
+            "width": 77.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 482.1,
+            "y": 309.7,
+            "top": 309.7,
+            "bottom": 350.7,
+            "width": 105.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 482.1,
+            "y": 319.7,
+            "top": 319.7,
+            "bottom": 340.7,
+            "width": 105.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 612,
+            "y": 309.7,
+            "top": 309.7,
+            "bottom": 350.7,
+            "width": 87.6,
+            "height": 41
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 612,
+            "y": 319.7,
+            "top": 319.7,
+            "bottom": 340.7,
+            "width": 87.6,
+            "height": 21
+          }
+        }
+      ],
+      "firstCard": {
+        "rect": {
+          "x": 316,
+          "y": 390.7,
+          "top": 390.7,
+          "bottom": 659.7,
+          "width": 652,
+          "height": 269
+        },
+        "className": "ant-card ant-card-bordered border-0 shadow-md text-center py-12 css-j43ofr",
+        "borderRadius": "20px",
+        "text": "No items in revision list yet"
+      },
+      "firstCardHeader": {
+        "rect": {
+          "x": 316,
+          "y": 438.7,
+          "top": 438.7,
+          "bottom": 611.7,
+          "width": 652,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px",
+        "height": "173px",
+        "background": "none"
+      },
+      "firstCardBody": {
+        "rect": {
+          "x": 316,
+          "y": 438.7,
+          "top": 438.7,
+          "bottom": 611.7,
+          "width": 652,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px"
+      },
+      "caseStudy": null,
+      "firstStem": null,
+      "firstQuestionBlock": null,
+      "cardCount": 1,
+      "caseStudyCount": 0,
+      "firstVignetteLen": 0,
+      "maxVignetteLen": 0,
+      "totalVignetteTextLen": 0,
+      "duplicateVignettes": 0,
+      "cardTextsStart": [
+        "No items in revision list yet"
+      ],
+      "pagination": null,
+      "visibleButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 862.3,
+            "y": 102.5,
+            "top": 102.5,
+            "bottom": 138.5,
+            "width": 105.8,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 316,
+            "y": 309.7,
+            "top": 309.7,
+            "bottom": 346.7,
+            "width": 46,
+            "height": 37
+          },
+          "height": "37px"
+        }
+      ],
+      "spacing": {
+        "contentTopToHeaderTop": 0,
+        "headerTop": 88,
+        "headingToDescription": 6,
+        "headerToStats": 24,
+        "statsToTabs": 24,
+        "tabsToFirstCard": 24,
+        "headerTopToFirstCardTop": 302.7,
+        "headerTopToFirstCaseStudyTop": null,
+        "headerTopToFirstStemTop": null,
+        "pageTopToFirstCaseStudyTop": null,
+        "caseStudyHeight": null,
+        "statsStripHeight": 108.7,
+        "firstCardHeight": 269,
+        "firstCardHeaderHeight": 173,
+        "betweenFirstSecondCards": null
+      }
+    },
+    "768x1024": {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "scrollHeight": 1181,
+      "scrollWidth": 768,
+      "horizontalOverflow": false,
+      "bodyTextStart": "Menu Revision List Questions saved for focused review Refresh Total Items 0 Pending Review 0 High Priority 0 Reviewed 0 All (0) Pending (0) High Priority (0) Reviewed (0) No items in revision list yet",
+      "content": {
+        "rect": {
+          "x": 24,
+          "y": 88,
+          "top": 88,
+          "bottom": 1112,
+          "width": 720,
+          "height": 1024
+        },
+        "padding": "12px"
+      },
+      "root": {
+        "rect": {
+          "x": 36,
+          "y": 146,
+          "top": 146,
+          "bottom": 717.7,
+          "width": 696,
+          "height": 571.7
+        },
+        "className": "space-y-6",
+        "gap": "normal",
+        "padding": "0px"
+      },
+      "header": {
+        "rect": {
+          "x": 36,
+          "y": 146,
+          "top": 146,
+          "bottom": 211,
+          "width": 696,
+          "height": 65
+        },
+        "className": "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
+        "marginBottom": "0px",
+        "padding": "0px"
+      },
+      "heading": {
+        "rect": {
+          "x": 36,
+          "y": 146,
+          "top": 146,
+          "bottom": 186,
+          "width": 236.5,
+          "height": 40
+        },
+        "text": "Revision List",
+        "fontSize": "24px",
+        "lineHeight": "30.4px",
+        "margin": "0px 0px 4px"
+      },
+      "description": {
+        "rect": {
+          "x": 36,
+          "y": 192,
+          "top": 192,
+          "bottom": 209,
+          "width": 236.5,
+          "height": 17
+        },
+        "text": "Questions saved for focused review",
+        "fontSize": "14px",
+        "margin": "0px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 626.3,
+            "y": 160.5,
+            "top": 160.5,
+            "bottom": 196.5,
+            "width": 105.8,
+            "height": 36
+          }
+        }
+      ],
+      "statsStrip": {
+        "rect": {
+          "x": 36,
+          "y": 235,
+          "top": 235,
+          "bottom": 343.7,
+          "width": 696,
+          "height": 108.7
+        },
+        "className": "grid grid-cols-1 sm:grid-cols-4 gap-4",
+        "display": "grid",
+        "gridColumns": "162px 162px 162px 162px",
+        "gap": "16px"
+      },
+      "statCards": [
+        {
+          "rect": {
+            "x": 36,
+            "y": 235,
+            "top": 235,
+            "bottom": 343.7,
+            "width": 162,
+            "height": 108.7
+          },
+          "text": "Total Items 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 214,
+            "y": 235,
+            "top": 235,
+            "bottom": 343.7,
+            "width": 162,
+            "height": 108.7
+          },
+          "text": "Pending Review 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 392,
+            "y": 235,
+            "top": 235,
+            "bottom": 343.7,
+            "width": 162,
+            "height": 108.7
+          },
+          "text": "High Priority 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 570,
+            "y": 235,
+            "top": 235,
+            "bottom": 343.7,
+            "width": 162,
+            "height": 108.7
+          },
+          "text": "Reviewed 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 36,
+          "y": 367.7,
+          "top": 367.7,
+          "bottom": 424.7,
+          "width": 696,
+          "height": 57
+        },
+        "className": "ant-tabs ant-tabs-top css-j43ofr",
+        "height": "57px",
+        "margin": "24px 0px 0px"
+      },
+      "filterTabs": [
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 36,
+            "y": 367.7,
+            "top": 367.7,
+            "bottom": 408.7,
+            "width": 40.2,
+            "height": 41
+          }
+        },
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 36,
+            "y": 377.7,
+            "top": 377.7,
+            "bottom": 398.7,
+            "width": 40.2,
+            "height": 21
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 100.2,
+            "y": 367.7,
+            "top": 367.7,
+            "bottom": 408.7,
+            "width": 77.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 100.2,
+            "y": 377.7,
+            "top": 377.7,
+            "bottom": 398.7,
+            "width": 77.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 202.1,
+            "y": 367.7,
+            "top": 367.7,
+            "bottom": 408.7,
+            "width": 105.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 202.1,
+            "y": 377.7,
+            "top": 377.7,
+            "bottom": 398.7,
+            "width": 105.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 332,
+            "y": 367.7,
+            "top": 367.7,
+            "bottom": 408.7,
+            "width": 87.6,
+            "height": 41
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 332,
+            "y": 377.7,
+            "top": 377.7,
+            "bottom": 398.7,
+            "width": 87.6,
+            "height": 21
+          }
+        }
+      ],
+      "firstCard": {
+        "rect": {
+          "x": 36,
+          "y": 448.7,
+          "top": 448.7,
+          "bottom": 717.7,
+          "width": 696,
+          "height": 269
+        },
+        "className": "ant-card ant-card-bordered border-0 shadow-md text-center py-12 css-j43ofr",
+        "borderRadius": "20px",
+        "text": "No items in revision list yet"
+      },
+      "firstCardHeader": {
+        "rect": {
+          "x": 36,
+          "y": 496.7,
+          "top": 496.7,
+          "bottom": 669.7,
+          "width": 696,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px",
+        "height": "173px",
+        "background": "none"
+      },
+      "firstCardBody": {
+        "rect": {
+          "x": 36,
+          "y": 496.7,
+          "top": 496.7,
+          "bottom": 669.7,
+          "width": 696,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px"
+      },
+      "caseStudy": null,
+      "firstStem": null,
+      "firstQuestionBlock": null,
+      "cardCount": 1,
+      "caseStudyCount": 0,
+      "firstVignetteLen": 0,
+      "maxVignetteLen": 0,
+      "totalVignetteTextLen": 0,
+      "duplicateVignettes": 0,
+      "cardTextsStart": [
+        "No items in revision list yet"
+      ],
+      "pagination": null,
+      "visibleButtons": [
+        {
+          "text": "Menu",
+          "rect": {
+            "x": 36,
+            "y": 100,
+            "top": 100,
+            "bottom": 136,
+            "width": 89,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 626.3,
+            "y": 160.5,
+            "top": 160.5,
+            "bottom": 196.5,
+            "width": 105.8,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 36,
+            "y": 367.7,
+            "top": 367.7,
+            "bottom": 404.7,
+            "width": 46,
+            "height": 37
+          },
+          "height": "37px"
+        }
+      ],
+      "spacing": {
+        "contentTopToHeaderTop": 58,
+        "headerTop": 146,
+        "headingToDescription": 6,
+        "headerToStats": 24,
+        "statsToTabs": 24,
+        "tabsToFirstCard": 24,
+        "headerTopToFirstCardTop": 302.7,
+        "headerTopToFirstCaseStudyTop": null,
+        "headerTopToFirstStemTop": null,
+        "pageTopToFirstCaseStudyTop": null,
+        "caseStudyHeight": null,
+        "statsStripHeight": 108.7,
+        "firstCardHeight": 269,
+        "firstCardHeaderHeight": 173,
+        "betweenFirstSecondCards": null
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scrollHeight": 1118,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "bodyTextStart": "Menu Revision List Questions saved for focused review Refresh Total Items 0 Pending Review 0 High Priority 0 Reviewed 0 All (0) Pending (0) High Priority (0) Reviewed (0) No items in revision list yet",
+      "content": {
+        "rect": {
+          "x": 12,
+          "y": 76,
+          "top": 76,
+          "bottom": 1061,
+          "width": 366,
+          "height": 985
+        },
+        "padding": "12px"
+      },
+      "root": {
+        "rect": {
+          "x": 24,
+          "y": 134,
+          "top": 134,
+          "bottom": 1049,
+          "width": 342,
+          "height": 915
+        },
+        "className": "space-y-6",
+        "gap": "normal",
+        "padding": "0px"
+      },
+      "header": {
+        "rect": {
+          "x": 24,
+          "y": 134,
+          "top": 134,
+          "bottom": 251,
+          "width": 342,
+          "height": 117
+        },
+        "className": "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
+        "marginBottom": "0px",
+        "padding": "0px"
+      },
+      "heading": {
+        "rect": {
+          "x": 24,
+          "y": 134,
+          "top": 134,
+          "bottom": 174,
+          "width": 342,
+          "height": 40
+        },
+        "text": "Revision List",
+        "fontSize": "24px",
+        "lineHeight": "30.4px",
+        "margin": "0px 0px 4px"
+      },
+      "description": {
+        "rect": {
+          "x": 24,
+          "y": 180,
+          "top": 180,
+          "bottom": 197,
+          "width": 236.5,
+          "height": 17
+        },
+        "text": "Questions saved for focused review",
+        "fontSize": "14px",
+        "margin": "0px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 24,
+            "y": 215,
+            "top": 215,
+            "bottom": 251,
+            "width": 342,
+            "height": 36
+          }
+        }
+      ],
+      "statsStrip": {
+        "rect": {
+          "x": 24,
+          "y": 275,
+          "top": 275,
+          "bottom": 675,
+          "width": 342,
+          "height": 400
+        },
+        "className": "grid grid-cols-1 sm:grid-cols-4 gap-4",
+        "display": "grid",
+        "gridColumns": "342px",
+        "gap": "16px"
+      },
+      "statCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 275,
+            "top": 275,
+            "bottom": 363,
+            "width": 342,
+            "height": 88
+          },
+          "text": "Total Items 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 379,
+            "top": 379,
+            "bottom": 467,
+            "width": 342,
+            "height": 88
+          },
+          "text": "Pending Review 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 483,
+            "top": 483,
+            "bottom": 571,
+            "width": 342,
+            "height": 88
+          },
+          "text": "High Priority 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 587,
+            "top": 587,
+            "bottom": 675,
+            "width": 342,
+            "height": 88
+          },
+          "text": "Reviewed 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 24,
+          "y": 699,
+          "top": 699,
+          "bottom": 756,
+          "width": 342,
+          "height": 57
+        },
+        "className": "ant-tabs ant-tabs-top css-j43ofr",
+        "height": "57px",
+        "margin": "24px 0px 0px"
+      },
+      "filterTabs": [
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 24,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 40.2,
+            "height": 41
+          }
+        },
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 24,
+            "y": 709,
+            "top": 709,
+            "bottom": 730,
+            "width": 40.2,
+            "height": 21
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 88.2,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 77.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 88.2,
+            "y": 709,
+            "top": 709,
+            "bottom": 730,
+            "width": 77.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 190.1,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 105.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 190.1,
+            "y": 709,
+            "top": 709,
+            "bottom": 730,
+            "width": 105.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 320,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 87.6,
+            "height": 41
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 320,
+            "y": 709,
+            "top": 709,
+            "bottom": 730,
+            "width": 87.6,
+            "height": 21
+          }
+        }
+      ],
+      "firstCard": {
+        "rect": {
+          "x": 24,
+          "y": 780,
+          "top": 780,
+          "bottom": 1049,
+          "width": 342,
+          "height": 269
+        },
+        "className": "ant-card ant-card-bordered border-0 shadow-md text-center py-12 css-j43ofr",
+        "borderRadius": "20px",
+        "text": "No items in revision list yet"
+      },
+      "firstCardHeader": {
+        "rect": {
+          "x": 24,
+          "y": 828,
+          "top": 828,
+          "bottom": 1001,
+          "width": 342,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px",
+        "height": "173px",
+        "background": "none"
+      },
+      "firstCardBody": {
+        "rect": {
+          "x": 24,
+          "y": 828,
+          "top": 828,
+          "bottom": 1001,
+          "width": 342,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px"
+      },
+      "caseStudy": null,
+      "firstStem": null,
+      "firstQuestionBlock": null,
+      "cardCount": 1,
+      "caseStudyCount": 0,
+      "firstVignetteLen": 0,
+      "maxVignetteLen": 0,
+      "totalVignetteTextLen": 0,
+      "duplicateVignettes": 0,
+      "cardTextsStart": [
+        "No items in revision list yet"
+      ],
+      "pagination": null,
+      "visibleButtons": [
+        {
+          "text": "Menu",
+          "rect": {
+            "x": 24,
+            "y": 88,
+            "top": 88,
+            "bottom": 124,
+            "width": 89,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 24,
+            "y": 215,
+            "top": 215,
+            "bottom": 251,
+            "width": 342,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 320,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 46,
+            "height": 41
+          },
+          "height": "41px"
+        }
+      ],
+      "spacing": {
+        "contentTopToHeaderTop": 58,
+        "headerTop": 134,
+        "headingToDescription": 6,
+        "headerToStats": 24,
+        "statsToTabs": 24,
+        "tabsToFirstCard": 24,
+        "headerTopToFirstCardTop": 646,
+        "headerTopToFirstCaseStudyTop": null,
+        "headerTopToFirstStemTop": null,
+        "pageTopToFirstCaseStudyTop": null,
+        "caseStudyHeight": null,
+        "statsStripHeight": 400,
+        "firstCardHeight": 269,
+        "firstCardHeaderHeight": 173,
+        "betweenFirstSecondCards": null
+      }
+    },
+    "360x800": {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "scrollHeight": 1118,
+      "scrollWidth": 360,
+      "horizontalOverflow": false,
+      "bodyTextStart": "Menu Revision List Questions saved for focused review Refresh Total Items 0 Pending Review 0 High Priority 0 Reviewed 0 All (0) Pending (0) High Priority (0) Reviewed (0) No items in revision list yet",
+      "content": {
+        "rect": {
+          "x": 12,
+          "y": 76,
+          "top": 76,
+          "bottom": 1061,
+          "width": 336,
+          "height": 985
+        },
+        "padding": "12px"
+      },
+      "root": {
+        "rect": {
+          "x": 24,
+          "y": 134,
+          "top": 134,
+          "bottom": 1049,
+          "width": 312,
+          "height": 915
+        },
+        "className": "space-y-6",
+        "gap": "normal",
+        "padding": "0px"
+      },
+      "header": {
+        "rect": {
+          "x": 24,
+          "y": 134,
+          "top": 134,
+          "bottom": 251,
+          "width": 312,
+          "height": 117
+        },
+        "className": "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
+        "marginBottom": "0px",
+        "padding": "0px"
+      },
+      "heading": {
+        "rect": {
+          "x": 24,
+          "y": 134,
+          "top": 134,
+          "bottom": 174,
+          "width": 312,
+          "height": 40
+        },
+        "text": "Revision List",
+        "fontSize": "24px",
+        "lineHeight": "30.4px",
+        "margin": "0px 0px 4px"
+      },
+      "description": {
+        "rect": {
+          "x": 24,
+          "y": 180,
+          "top": 180,
+          "bottom": 197,
+          "width": 236.5,
+          "height": 17
+        },
+        "text": "Questions saved for focused review",
+        "fontSize": "14px",
+        "margin": "0px"
+      },
+      "headerButtons": [
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 24,
+            "y": 215,
+            "top": 215,
+            "bottom": 251,
+            "width": 312,
+            "height": 36
+          }
+        }
+      ],
+      "statsStrip": {
+        "rect": {
+          "x": 24,
+          "y": 275,
+          "top": 275,
+          "bottom": 675,
+          "width": 312,
+          "height": 400
+        },
+        "className": "grid grid-cols-1 sm:grid-cols-4 gap-4",
+        "display": "grid",
+        "gridColumns": "312px",
+        "gap": "16px"
+      },
+      "statCards": [
+        {
+          "rect": {
+            "x": 24,
+            "y": 275,
+            "top": 275,
+            "bottom": 363,
+            "width": 312,
+            "height": 88
+          },
+          "text": "Total Items 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 379,
+            "top": 379,
+            "bottom": 467,
+            "width": 312,
+            "height": 88
+          },
+          "text": "Pending Review 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 483,
+            "top": 483,
+            "bottom": 571,
+            "width": 312,
+            "height": 88
+          },
+          "text": "High Priority 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        },
+        {
+          "rect": {
+            "x": 24,
+            "y": 587,
+            "top": 587,
+            "bottom": 675,
+            "width": 312,
+            "height": 88
+          },
+          "text": "Reviewed 0",
+          "background": "rgb(255, 255, 255)",
+          "borderRadius": "16px",
+          "padding": "0px",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+        }
+      ],
+      "tabs": {
+        "rect": {
+          "x": 24,
+          "y": 699,
+          "top": 699,
+          "bottom": 756,
+          "width": 312,
+          "height": 57
+        },
+        "className": "ant-tabs ant-tabs-top css-j43ofr",
+        "height": "57px",
+        "margin": "24px 0px 0px"
+      },
+      "filterTabs": [
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 24,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 40.2,
+            "height": 41
+          }
+        },
+        {
+          "text": "All (0)",
+          "rect": {
+            "x": 24,
+            "y": 709,
+            "top": 709,
+            "bottom": 730,
+            "width": 40.2,
+            "height": 21
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 88.2,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 77.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "Pending (0)",
+          "rect": {
+            "x": 88.2,
+            "y": 709,
+            "top": 709,
+            "bottom": 730,
+            "width": 77.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 190.1,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 105.9,
+            "height": 41
+          }
+        },
+        {
+          "text": "High Priority (0)",
+          "rect": {
+            "x": 190.1,
+            "y": 709,
+            "top": 709,
+            "bottom": 730,
+            "width": 105.9,
+            "height": 21
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 320,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 87.6,
+            "height": 41
+          }
+        },
+        {
+          "text": "Reviewed (0)",
+          "rect": {
+            "x": 320,
+            "y": 709,
+            "top": 709,
+            "bottom": 730,
+            "width": 87.6,
+            "height": 21
+          }
+        }
+      ],
+      "firstCard": {
+        "rect": {
+          "x": 24,
+          "y": 780,
+          "top": 780,
+          "bottom": 1049,
+          "width": 312,
+          "height": 269
+        },
+        "className": "ant-card ant-card-bordered border-0 shadow-md text-center py-12 css-j43ofr",
+        "borderRadius": "20px",
+        "text": "No items in revision list yet"
+      },
+      "firstCardHeader": {
+        "rect": {
+          "x": 24,
+          "y": 828,
+          "top": 828,
+          "bottom": 1001,
+          "width": 312,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px",
+        "height": "173px",
+        "background": "none"
+      },
+      "firstCardBody": {
+        "rect": {
+          "x": 24,
+          "y": 828,
+          "top": 828,
+          "bottom": 1001,
+          "width": 312,
+          "height": 173
+        },
+        "className": "ant-card-body",
+        "padding": "20px"
+      },
+      "caseStudy": null,
+      "firstStem": null,
+      "firstQuestionBlock": null,
+      "cardCount": 1,
+      "caseStudyCount": 0,
+      "firstVignetteLen": 0,
+      "maxVignetteLen": 0,
+      "totalVignetteTextLen": 0,
+      "duplicateVignettes": 0,
+      "cardTextsStart": [
+        "No items in revision list yet"
+      ],
+      "pagination": null,
+      "visibleButtons": [
+        {
+          "text": "Menu",
+          "rect": {
+            "x": 24,
+            "y": 88,
+            "top": 88,
+            "bottom": 124,
+            "width": 89,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "Refresh",
+          "rect": {
+            "x": 24,
+            "y": 215,
+            "top": 215,
+            "bottom": 251,
+            "width": 312,
+            "height": 36
+          },
+          "height": "36px"
+        },
+        {
+          "text": "",
+          "rect": {
+            "x": 290,
+            "y": 699,
+            "top": 699,
+            "bottom": 740,
+            "width": 46,
+            "height": 41
+          },
+          "height": "41px"
+        }
+      ],
+      "spacing": {
+        "contentTopToHeaderTop": 58,
+        "headerTop": 134,
+        "headingToDescription": 6,
+        "headerToStats": 24,
+        "statsToTabs": 24,
+        "tabsToFirstCard": 24,
+        "headerTopToFirstCardTop": 646,
+        "headerTopToFirstCaseStudyTop": null,
+        "headerTopToFirstStemTop": null,
+        "pageTopToFirstCaseStudyTop": null,
+        "caseStudyHeight": null,
+        "statsStripHeight": 400,
+        "firstCardHeight": 269,
+        "firstCardHeaderHeight": 173,
+        "betweenFirstSecondCards": null
+      }
+    }
+  }
+}
