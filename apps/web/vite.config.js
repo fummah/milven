@@ -8,9 +8,12 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      '@': path.resolve(rootDir, './src')
-    }
+    alias: [
+      // Tabler icons behind Ant Design icon names (see src/lib/antIconCompat.jsx).
+      // Exact match only, so antd's internal deep imports keep their own icons.
+      { find: /^@ant-design\/icons$/, replacement: path.resolve(rootDir, './src/lib/antIconCompat.jsx') },
+      { find: '@', replacement: path.resolve(rootDir, './src') }
+    ]
   },
   server: {
     port: 5173,

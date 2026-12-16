@@ -1,15 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Row, Col, Typography } from 'antd';
-import { 
-  UserOutlined, 
-  TeamOutlined, 
-  BookOutlined, 
-  DollarOutlined, 
-  ScheduleOutlined,
-  ArrowRightOutlined,
-  FileTextOutlined,
-  BarChartOutlined
-} from '@ant-design/icons';
+import { IconUsers, IconUserCheck, IconBook, IconCreditCard, IconCalendarEvent, IconArrowRight, IconHelpCircle, IconChartBar, IconCurrencyDollar } from '@tabler/icons-react';
 import { Line, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js';
 import { Link } from 'react-router-dom';
@@ -32,7 +23,7 @@ const QuickActionCard = ({ to, icon, title, subtitle }) => (
       <span className="quick-action-title">{title}</span>
       <span className="quick-action-sub">{subtitle}</span>
     </span>
-    <ArrowRightOutlined className="quick-action-arrow" />
+    <IconArrowRight size={16} stroke={1.75} className="quick-action-arrow" />
   </Link>
 );
 
@@ -129,7 +120,7 @@ export function AdminDashboard() {
         <Col xs={24} md={8}>
           <QuickActionCard 
             to="/admin/users"
-            icon={<UserOutlined />}
+            icon={<IconUsers size={18} stroke={1.75} />}
             title="Manage Users"
             subtitle="View and manage all users"
             gradient="linear-gradient(135deg, #102540 0%, #1e3a5f 100%)"
@@ -138,7 +129,7 @@ export function AdminDashboard() {
         <Col xs={24} md={8}>
           <QuickActionCard 
             to="/admin/exams"
-            icon={<ScheduleOutlined />}
+            icon={<IconCalendarEvent size={18} stroke={1.75} />}
             title="Exams"
             subtitle="Create and manage exams"
             gradient="linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)"
@@ -147,7 +138,7 @@ export function AdminDashboard() {
         <Col xs={24} md={8}>
           <QuickActionCard 
             to="/admin/questions"
-            icon={<FileTextOutlined />}
+            icon={<IconHelpCircle size={18} stroke={1.75} />}
             title="Question bank"
             subtitle="Create and manage question bank"
             gradient="linear-gradient(135deg, #0891b2 0%, #0e7490 100%)"
@@ -162,7 +153,7 @@ export function AdminDashboard() {
           <MilvenMetricCard
             title="Total Users"
             value={counts.users}
-            icon={<UserOutlined style={{ fontSize: 22, color: '#2563eb' }} />}
+            icon={<IconUsers size={16} stroke={1.75} />}
             iconBg="linear-gradient(135deg, #dbeafe, #bfdbfe)"
             loading={loading}
           />
@@ -171,7 +162,7 @@ export function AdminDashboard() {
           <MilvenMetricCard
             title="Candidates"
             value={counts.students}
-            icon={<TeamOutlined style={{ fontSize: 22, color: '#7c3aed' }} />}
+            icon={<IconUserCheck size={16} stroke={1.75} />}
             iconBg="linear-gradient(135deg, #ede9fe, #ddd6fe)"
             loading={loading}
           />
@@ -180,7 +171,7 @@ export function AdminDashboard() {
           <MilvenMetricCard
             title="Courses"
             value={counts.courses}
-            icon={<BookOutlined style={{ fontSize: 22, color: '#059669' }} />}
+            icon={<IconBook size={16} stroke={1.75} />}
             iconBg="linear-gradient(135deg, #dcfce7, #bbf7d0)"
             loading={loading}
           />
@@ -189,7 +180,7 @@ export function AdminDashboard() {
           <MilvenMetricCard
             title="Subscriptions"
             value={counts.subscriptions}
-            icon={<DollarOutlined style={{ fontSize: 22, color: '#d97706' }} />}
+            icon={<IconCreditCard size={16} stroke={1.75} />}
             iconBg="linear-gradient(135deg, #fef3c7, #fde68a)"
             loading={loading}
           />
@@ -205,7 +196,7 @@ export function AdminDashboard() {
             heading={
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div className="icon-badge-sm icon-badge-blue">
-                  <BarChartOutlined />
+                  <IconChartBar size={15} stroke={1.75} />
                 </div>
                 <span>User Signups</span>
               </div>
@@ -246,7 +237,7 @@ export function AdminDashboard() {
             heading={
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div className="icon-badge-sm icon-badge-green">
-                  <DollarOutlined />
+                  <IconCurrencyDollar size={15} stroke={1.75} />
                 </div>
                 <span>Subscription Status</span>
               </div>

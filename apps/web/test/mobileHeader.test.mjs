@@ -12,8 +12,8 @@ test('global header keeps the Milven logo and compact mobile controls', () => {
 	assert.match(app, /milven-header-logo/);
 	assert.match(app, /src=\{logoUrl\}/);
 	assert.match(app, /milven-header-actions/);
-	assert.match(app, /MenuIcon/);
-	assert.match(app, /Smartphone/);
+	assert.match(app, /IconMenu2/);
+	assert.match(app, /IconDeviceMobile/);
 	assert.match(app, /milven-account-button/);
 	assert.match(app, /aria-label="Get Mobile App"/);
 	assert.match(app, /aria-label="Open navigation menu"/);

@@ -26,7 +26,7 @@ export const tokens = {
 	info: '#2563eb'
 };
 
-const fontFamily = '"Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+const fontFamily = '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 const focusRing = '0 0 0 3px rgba(16, 37, 64, 0.10)';
 
 export function buildAntdTheme(brandColor = tokens.navy) {
@@ -100,7 +100,7 @@ export function buildAntdTheme(brandColor = tokens.navy) {
 		},
 		components: {
 			Layout: {
-				bodyBg: tokens.canvas,
+				bodyBg: 'transparent', // the academic canvas is painted on <body> (design-system.css)
 				headerBg: tokens.surface,
 				siderBg: tokens.surface,
 				headerHeight: 64,

@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Layout, Menu, Grid, Drawer, Button } from 'antd';
-import { HomeOutlined, BookOutlined, ReadOutlined, DollarOutlined, FileTextOutlined, UserOutlined, MenuFoldOutlined, MenuUnfoldOutlined, ExclamationCircleOutlined, StarOutlined, TeamOutlined, ExperimentOutlined, FunctionOutlined, SolutionOutlined, SnippetsOutlined, BarChartOutlined, FilePptOutlined } from '@ant-design/icons';
+import {
+  IconHome, IconBooks, IconNotebook, IconFileText, IconMathFunction, IconPresentation, IconBook,
+  IconPencil, IconClipboardCheck, IconCertificate, IconAlertTriangle, IconStar, IconTrendingUp,
+  IconUserCircle, IconCreditCard, IconFileInvoice, IconUser, IconSchool,
+  IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconMenu2
+} from '@tabler/icons-react';
+const I = (C) => <C size={18} stroke={1.75} />;
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 const { Sider, Content } = Layout;
@@ -23,22 +29,22 @@ const childToParentKey = {
 };
 
 const buildMenuItems = onParentTitleClick => [
-  { key: 'student-home', path: '/student', title: 'Dashboard', icon: modernBadge(<HomeOutlined />, 'linear-gradient(135deg, #3b82f6, #1d4ed8)'), label: <Link to="/student">Dashboard</Link> },
-  { key: 'student-courses', path: '/student/courses', title: 'My Courses', icon: modernBadge(<BookOutlined />, 'linear-gradient(135deg, #0ea5e9, #0284c7)'), label: <Link to="/student/courses">My Courses</Link> },
+  { key: 'student-home', path: '/student', title: 'Dashboard', icon: modernBadge(I(IconHome)), label: <Link to="/student">Dashboard</Link> },
+  { key: 'student-courses', path: '/student/courses', title: 'My Courses', icon: modernBadge(I(IconBooks)), label: <Link to="/student/courses">My Courses</Link> },
   {
     key: 'learning',
     title: 'Learning',
     popupClassName: 'student-submenu-popup student-submenu-learning',
     popupOffset: [10, 0],
     onTitleClick: () => onParentTitleClick?.('learning'),
-    icon: modernBadge(<ReadOutlined />, 'linear-gradient(135deg, #8b5cf6, #7c3aed)'),
+    icon: modernBadge(I(IconBook)),
     label: 'Learning',
     children: [
-      { key: 'student-learning', icon: subMenuBadge(<ReadOutlined />, '#8b5cf6'), label: <Link to="/student/learning">Learning Center</Link> },
-      { key: 'student-module-notes', icon: subMenuBadge(<SnippetsOutlined />, '#8b5cf6'), label: <Link to="/student/module-notes">Milven Notes</Link> },
-      { key: 'student-summary-sheets', icon: subMenuBadge(<FileTextOutlined />, '#8b5cf6'), title: 'Milven Summary', label: <Link to="/student/summary-sheets">Milven Summary</Link> },
-      { key: 'student-formula-book', icon: subMenuBadge(<FunctionOutlined />, '#8b5cf6'), label: <Link to="/student/formula-book">Milven Formula Book</Link> },
-      { key: 'student-slides', icon: subMenuBadge(<FilePptOutlined />, '#8b5cf6'), label: <Link to="/student/slides">Milven Slides</Link> }
+      { key: 'student-learning', icon: subMenuBadge(I(IconSchool)), label: <Link to="/student/learning">Learning Center</Link> },
+      { key: 'student-module-notes', icon: subMenuBadge(I(IconNotebook)), label: <Link to="/student/module-notes">Milven Notes</Link> },
+      { key: 'student-summary-sheets', icon: subMenuBadge(I(IconFileText)), title: 'Milven Summary', label: <Link to="/student/summary-sheets">Milven Summary</Link> },
+      { key: 'student-formula-book', icon: subMenuBadge(I(IconMathFunction)), label: <Link to="/student/formula-book">Milven Formula Book</Link> },
+      { key: 'student-slides', icon: subMenuBadge(I(IconPresentation)), label: <Link to="/student/slides">Milven Slides</Link> }
     ]
   },
   {
@@ -47,29 +53,29 @@ const buildMenuItems = onParentTitleClick => [
     popupClassName: 'student-submenu-popup student-submenu-exams',
     popupOffset: [10, 0],
     onTitleClick: () => onParentTitleClick?.('exams-group'),
-    icon: modernBadge(<ReadOutlined />, 'linear-gradient(135deg, #f97316, #ea580c)'),
+    icon: modernBadge(I(IconPencil)),
     label: 'Exams & Practice',
     children: [
-      { key: 'student-exams', icon: subMenuBadge(<ReadOutlined />, '#f97316'), label: <Link to="/student/exams">Practice Questions</Link> },
-      { key: 'student-mock-exams', icon: subMenuBadge(<ExperimentOutlined />, '#6366f1'), label: <Link to="/student/mock-exams">Mock Exam</Link> },
-      { key: 'student-milven-mocks', icon: subMenuBadge(<SolutionOutlined />, '#102540'), label: <Link to="/student/milven-mocks">Milven Mock Exams</Link> },
-      { key: 'student-mistakes', icon: subMenuBadge(<ExclamationCircleOutlined />, '#ef4444'), label: <Link to="/student/mistakes">My Mistakes</Link> },
-      { key: 'student-revision', icon: subMenuBadge(<StarOutlined />, '#eab308'), label: <Link to="/student/revision">Revision List</Link> }
+      { key: 'student-exams', icon: subMenuBadge(I(IconPencil)), label: <Link to="/student/exams">Practice Questions</Link> },
+      { key: 'student-mock-exams', icon: subMenuBadge(I(IconClipboardCheck)), label: <Link to="/student/mock-exams">Mock Exam</Link> },
+      { key: 'student-milven-mocks', icon: subMenuBadge(I(IconCertificate)), label: <Link to="/student/milven-mocks">Milven Mock Exams</Link> },
+      { key: 'student-mistakes', icon: subMenuBadge(I(IconAlertTriangle)), label: <Link to="/student/mistakes">My Mistakes</Link> },
+      { key: 'student-revision', icon: subMenuBadge(I(IconStar)), label: <Link to="/student/revision">Revision List</Link> }
     ]
   },
-  { key: 'student-comparison', path: '/student/comparison', title: 'Performance', icon: modernBadge(<BarChartOutlined />, 'linear-gradient(135deg, #0ea5e9, #0284c7)'), label: <Link to="/student/comparison">Performance</Link> },
+  { key: 'student-comparison', path: '/student/comparison', title: 'Performance', icon: modernBadge(I(IconTrendingUp)), label: <Link to="/student/comparison">Performance</Link> },
   {
     key: 'account-group',
     title: 'Account & Billing',
     popupClassName: 'student-submenu-popup student-submenu-account',
     popupOffset: [10, 0],
     onTitleClick: () => onParentTitleClick?.('account-group'),
-    icon: modernBadge(<UserOutlined />, 'linear-gradient(135deg, #64748b, #475569)'),
+    icon: modernBadge(I(IconUserCircle)),
     label: 'Account & Billing',
     children: [
-      { key: 'student-billing', icon: subMenuBadge(<DollarOutlined />, '#22c55e'), label: <Link to="/student/billing">Billing</Link> },
-      { key: 'student-invoices', icon: subMenuBadge(<FileTextOutlined />, '#6366f1'), label: <Link to="/student/invoices">Invoices</Link> },
-      { key: 'student-account', icon: subMenuBadge(<UserOutlined />, '#64748b'), label: <Link to="/student/account">Account</Link> }
+      { key: 'student-billing', icon: subMenuBadge(I(IconCreditCard)), label: <Link to="/student/billing">Billing</Link> },
+      { key: 'student-invoices', icon: subMenuBadge(I(IconFileInvoice)), label: <Link to="/student/invoices">Invoices</Link> },
+      { key: 'student-account', icon: subMenuBadge(I(IconUser)), label: <Link to="/student/account">Account</Link> }
     ]
   }
 ];
@@ -210,7 +216,7 @@ export default function StudentLayout() {
         >
           {/* Sidebar header */}
           <div className="sider-brand">
-            <span className="sider-brand-mark"><ReadOutlined /></span>
+            <span className="sider-brand-mark"><IconSchool size={18} stroke={1.75} /></span>
             {!collapsed && (
               <div style={{ minWidth: 0, flex: 1 }}>
                 <span className="sider-brand-title">Student Portal</span>
@@ -223,7 +229,7 @@ export default function StudentLayout() {
                 size="small"
                 aria-label="Collapse sidebar"
                 className="sider-collapse-btn"
-                icon={<MenuFoldOutlined />}
+                icon={<IconLayoutSidebarLeftCollapse size={18} stroke={1.75} />}
                 onClick={() => handleSidebarCollapse(true)}
               />
             )}
@@ -235,7 +241,7 @@ export default function StudentLayout() {
                 size="small"
                 aria-label="Expand sidebar"
                 className="sider-collapse-btn"
-                icon={<MenuUnfoldOutlined />}
+                icon={<IconLayoutSidebarLeftExpand size={18} stroke={1.75} />}
                 onClick={() => handleSidebarCollapse(false)}
               />
             </div>
@@ -263,14 +269,14 @@ export default function StudentLayout() {
             <div style={{ marginBottom: 8 }}>
               <Button 
                 onClick={() => setMobileOpen(true)}
-                icon={<MenuUnfoldOutlined />}
+                icon={<IconMenu2 size={16} stroke={1.75} />}
               >
                 Menu
               </Button>
               <Drawer
                 title={
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span className="sider-brand-mark"><ReadOutlined /></span>
+                    <span className="sider-brand-mark"><IconSchool size={18} stroke={1.75} /></span>
                     <span>Candidate Menu</span>
                   </div>
                 }

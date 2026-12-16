@@ -1,26 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Layout, Menu, Grid, Drawer, Button, Breadcrumb } from 'antd';
 import {
-  DashboardOutlined,
-  UserOutlined,
-  TeamOutlined,
-  BookOutlined,
-  DollarOutlined,
-  FileTextOutlined,
-  BarChartOutlined,
-  PieChartOutlined,
-  SettingOutlined,
-  ScheduleOutlined,
-  SolutionOutlined,
-  ProfileOutlined,
-  FolderOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  FunctionOutlined,
-  ReadOutlined,
-  RobotOutlined,
-  FilePptOutlined
-} from '@ant-design/icons';
+  IconLayoutDashboard, IconUsers, IconUser, IconUserShield, IconBook, IconFolder, IconListDetails,
+  IconHelpCircle, IconRobot, IconFiles, IconStairs, IconMathFunction, IconFileText, IconNotebook,
+  IconPresentation, IconFolders, IconMap2, IconCalendarEvent, IconTool, IconClipboardCheck,
+  IconChartBar, IconChartPie, IconCreditCard, IconPackage, IconShoppingCart, IconFileInvoice,
+  IconRepeat, IconReceiptTax, IconSettings, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand,
+  IconSchool, IconMenu2
+} from '@tabler/icons-react';
+const I = (C) => <C size={18} stroke={1.75} />;
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
 const { Sider, Content } = Layout;
@@ -30,75 +18,75 @@ const modernBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
 const subMenuBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
 
 const menuItems = [
-  { key: 'dashboard', icon: modernBadge(<DashboardOutlined />, 'linear-gradient(135deg, #3b82f6, #1d4ed8)'), label: <Link to="/admin">Dashboard</Link> },
+  { key: 'dashboard', icon: modernBadge(I(IconLayoutDashboard)), label: <Link to="/admin">Dashboard</Link> },
   {
     key: 'users',
-    icon: modernBadge(<UserOutlined />, 'linear-gradient(135deg, #06b6d4, #0891b2)'),
+    icon: modernBadge(I(IconUsers)),
     label: 'Users',
     children: [
-      { key: 'users-list', icon: subMenuBadge(<TeamOutlined />, '#06b6d4'), label: <Link to="/admin/users">Users</Link> },
-      { key: 'students', icon: subMenuBadge(<TeamOutlined />, '#06b6d4'), label: <Link to="/admin/students">Candidates</Link> },
-      { key: 'roles', icon: subMenuBadge(<SolutionOutlined />, '#06b6d4'), label: <Link to="/admin/roles">Roles</Link> }
+      { key: 'users-list', icon: subMenuBadge(I(IconUser)), label: <Link to="/admin/users">Users</Link> },
+      { key: 'students', icon: subMenuBadge(I(IconUsers)), label: <Link to="/admin/students">Candidates</Link> },
+      { key: 'roles', icon: subMenuBadge(I(IconUserShield)), label: <Link to="/admin/roles">Roles</Link> }
     ]
   },
   {
     key: 'courses',
-    icon: modernBadge(<BookOutlined />, 'linear-gradient(135deg, #8b5cf6, #7c3aed)'),
+    icon: modernBadge(I(IconBook)),
     label: 'Courses',
     children: [
-      { key: 'courses-list', icon: subMenuBadge(<BookOutlined />, '#8b5cf6'), label: <Link to="/admin/courses">Courses</Link> },
-      { key: 'volumes', icon: subMenuBadge(<FolderOutlined />, '#8b5cf6'), label: <Link to="/admin/volumes">Volumes</Link> },
-      { key: 'topics', icon: subMenuBadge(<FileTextOutlined />, '#8b5cf6'), label: <Link to="/admin/topics">Learning Modules</Link> },
-      { key: 'questions', icon: subMenuBadge(<FileTextOutlined />, '#8b5cf6'), label: <Link to="/admin/questions">Questions</Link> },
-      { key: 'mcp-imports', icon: subMenuBadge(<RobotOutlined />, '#8b5cf6'), label: <Link to="/admin/mcp-imports">MCP Imports</Link> },
-      { key: 'materials', icon: subMenuBadge(<FileTextOutlined />, '#8b5cf6'), label: <Link to="/admin/materials">Learning Materials</Link> },
-      { key: 'levels', icon: subMenuBadge(<ProfileOutlined />, '#8b5cf6'), label: <Link to="/admin/levels">Levels</Link> }
+      { key: 'courses-list', icon: subMenuBadge(I(IconBook)), label: <Link to="/admin/courses">Courses</Link> },
+      { key: 'volumes', icon: subMenuBadge(I(IconFolder)), label: <Link to="/admin/volumes">Volumes</Link> },
+      { key: 'topics', icon: subMenuBadge(I(IconListDetails)), label: <Link to="/admin/topics">Learning Modules</Link> },
+      { key: 'questions', icon: subMenuBadge(I(IconHelpCircle)), label: <Link to="/admin/questions">Questions</Link> },
+      { key: 'mcp-imports', icon: subMenuBadge(I(IconRobot)), label: <Link to="/admin/mcp-imports">MCP Imports</Link> },
+      { key: 'materials', icon: subMenuBadge(I(IconFiles)), label: <Link to="/admin/materials">Learning Materials</Link> },
+      { key: 'levels', icon: subMenuBadge(I(IconStairs)), label: <Link to="/admin/levels">Levels</Link> }
     ]
   },
   {
     key: 'learning',
-    icon: modernBadge(<ReadOutlined />, 'linear-gradient(135deg, #14b8a6, #0d9488)'),
+    icon: modernBadge(I(IconNotebook)),
     label: 'Learning',
     children: [
-      { key: 'formulas', icon: subMenuBadge(<FunctionOutlined />, '#14b8a6'), label: <Link to="/admin/formulas">Milven Formula Book</Link> },
-      { key: 'summary-sheets', icon: subMenuBadge(<FileTextOutlined />, '#14b8a6'), label: <Link to="/admin/summary-sheets">Milven Summary Sheets</Link> },
-      { key: 'module-notes', icon: subMenuBadge(<BookOutlined />, '#14b8a6'), label: <Link to="/admin/module-notes">Milven Module Notes</Link> },
-      { key: 'milven-slides', icon: subMenuBadge(<FilePptOutlined />, '#14b8a6'), label: <Link to="/admin/slides">Milven Slides</Link> },
-      { key: 'documents', icon: subMenuBadge(<FolderOutlined />, '#14b8a6'), label: <Link to="/admin/documents">Curriculum Docs</Link> },
-      { key: 'pdf-mapping', icon: subMenuBadge(<FileTextOutlined />, '#14b8a6'), label: <Link to="/admin/pdf-mapping">PDF Mapping</Link> }
+      { key: 'formulas', icon: subMenuBadge(I(IconMathFunction)), label: <Link to="/admin/formulas">Milven Formula Book</Link> },
+      { key: 'summary-sheets', icon: subMenuBadge(I(IconFileText)), label: <Link to="/admin/summary-sheets">Milven Summary Sheets</Link> },
+      { key: 'module-notes', icon: subMenuBadge(I(IconNotebook)), label: <Link to="/admin/module-notes">Milven Module Notes</Link> },
+      { key: 'milven-slides', icon: subMenuBadge(I(IconPresentation)), label: <Link to="/admin/slides">Milven Slides</Link> },
+      { key: 'documents', icon: subMenuBadge(I(IconFolders)), label: <Link to="/admin/documents">Curriculum Docs</Link> },
+      { key: 'pdf-mapping', icon: subMenuBadge(I(IconMap2)), label: <Link to="/admin/pdf-mapping">PDF Mapping</Link> }
     ]
   },
   {
     key: 'exams',
-    icon: modernBadge(<ScheduleOutlined />, 'linear-gradient(135deg, #f97316, #ea580c)'),
+    icon: modernBadge(I(IconCalendarEvent)),
     label: 'Exams',
     children: [
-      { key: 'exams-list', icon: subMenuBadge(<FileTextOutlined />, '#f97316'), label: <Link to="/admin/exams">Exams</Link> },
-      { key: 'exam-builder', icon: subMenuBadge(<ScheduleOutlined />, '#f97316'), label: <Link to="/admin/exams/builder">Exam Builder</Link> },
-      { key: 'mock-exams', icon: subMenuBadge(<SolutionOutlined />, '#f97316'), label: <Link to="/admin/mock-exams">Mock Exams</Link> }
+      { key: 'exams-list', icon: subMenuBadge(I(IconFileText)), label: <Link to="/admin/exams">Exams</Link> },
+      { key: 'exam-builder', icon: subMenuBadge(I(IconTool)), label: <Link to="/admin/exams/builder">Exam Builder</Link> },
+      { key: 'mock-exams', icon: subMenuBadge(I(IconClipboardCheck)), label: <Link to="/admin/mock-exams">Mock Exams</Link> }
     ]
   },
   {
     key: 'reports',
-    icon: modernBadge(<BarChartOutlined />, 'linear-gradient(135deg, #eab308, #ca8a04)'),
+    icon: modernBadge(I(IconChartBar)),
     label: 'Reports',
     children: [
-      { key: 'reports-overview', icon: subMenuBadge(<PieChartOutlined />, '#eab308'), label: <Link to="/admin/reports">Overview</Link> }
+      { key: 'reports-overview', icon: subMenuBadge(I(IconChartPie)), label: <Link to="/admin/reports">Overview</Link> }
     ]
   },
   {
     key: 'billing',
-    icon: modernBadge(<DollarOutlined />, 'linear-gradient(135deg, #22c55e, #16a34a)'),
+    icon: modernBadge(I(IconCreditCard)),
     label: 'Billing',
     children: [
-      { key: 'products', icon: subMenuBadge(<DollarOutlined />, '#22c55e'), label: <Link to="/admin/products">Products</Link> },
-      { key: 'purchases', icon: subMenuBadge(<DollarOutlined />, '#22c55e'), label: <Link to="/admin/purchases">Purchases</Link> },
-      { key: 'invoices', icon: subMenuBadge(<FileTextOutlined />, '#22c55e'), label: <Link to="/admin/invoices">Invoices</Link> },
-      { key: 'subscriptions', icon: subMenuBadge(<DollarOutlined />, '#22c55e'), label: <Link to="/admin/subscriptions">Subscriptions</Link> },
-      { key: 'taxes', icon: subMenuBadge(<FileTextOutlined />, '#22c55e'), label: <Link to="/admin/taxes">Taxes</Link> }
+      { key: 'products', icon: subMenuBadge(I(IconPackage)), label: <Link to="/admin/products">Products</Link> },
+      { key: 'purchases', icon: subMenuBadge(I(IconShoppingCart)), label: <Link to="/admin/purchases">Purchases</Link> },
+      { key: 'invoices', icon: subMenuBadge(I(IconFileInvoice)), label: <Link to="/admin/invoices">Invoices</Link> },
+      { key: 'subscriptions', icon: subMenuBadge(I(IconRepeat)), label: <Link to="/admin/subscriptions">Subscriptions</Link> },
+      { key: 'taxes', icon: subMenuBadge(I(IconReceiptTax)), label: <Link to="/admin/taxes">Taxes</Link> }
     ]
   },
-  { key: 'settings', icon: modernBadge(<SettingOutlined />, 'linear-gradient(135deg, #64748b, #475569)'), label: <Link to="/admin/settings">Settings</Link> }
+  { key: 'settings', icon: modernBadge(I(IconSettings)), label: <Link to="/admin/settings">Settings</Link> }
 ];
 
 const isPreviewPath = (pathname) => /^\/admin\/courses\/[^/]+\/preview$/.test(pathname);
@@ -251,7 +239,7 @@ export default function AdminLayout() {
         >
           {/* Sidebar header */}
           <div className="sider-brand">
-            <span className="sider-brand-mark"><DashboardOutlined /></span>
+            <span className="sider-brand-mark"><IconSchool size={18} stroke={1.75} /></span>
             {!collapsed && (
               <div style={{ minWidth: 0, flex: 1 }}>
                 <span className="sider-brand-title">Milven Admin</span>
@@ -264,7 +252,7 @@ export default function AdminLayout() {
                 size="small"
                 aria-label="Collapse sidebar"
                 className="sider-collapse-btn"
-                icon={<MenuFoldOutlined />}
+                icon={<IconLayoutSidebarLeftCollapse size={18} stroke={1.75} />}
                 onClick={() => setCollapsed(true)}
               />
             )}
@@ -276,7 +264,7 @@ export default function AdminLayout() {
                 size="small"
                 aria-label="Expand sidebar"
                 className="sider-collapse-btn"
-                icon={<MenuUnfoldOutlined />}
+                icon={<IconLayoutSidebarLeftExpand size={18} stroke={1.75} />}
                 onClick={() => setCollapsed(false)}
               />
             </div>
@@ -303,14 +291,14 @@ export default function AdminLayout() {
             <div style={{ marginBottom: 12 }}>
               <Button 
                 onClick={() => setMobileOpen(true)}
-                icon={<MenuUnfoldOutlined />}
+                icon={<IconMenu2 size={16} stroke={1.75} />}
               >
                 Menu
               </Button>
               <Drawer
                 title={
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span className="sider-brand-mark"><DashboardOutlined /></span>
+                    <span className="sider-brand-mark"><IconSchool size={18} stroke={1.75} /></span>
                     <span>Milven Admin</span>
                   </div>
                 }

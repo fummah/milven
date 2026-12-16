@@ -26,7 +26,7 @@ const AnimatedWord = () => {
 					transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
 					style={{
 						display: 'inline-block',
-						background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #06b6d4 100%)',
+						background: 'linear-gradient(135deg, #e2b13c 0%, #f3d58c 100%)',
 						WebkitBackgroundClip: 'text',
 						WebkitTextFillColor: 'transparent',
 						backgroundClip: 'text'
@@ -204,7 +204,7 @@ export function Home() {
 			case 'CFA Level II':
 				return { icon: <LineChartOutlined />, from: 'from-pink-500', to: 'to-rose-500', iconColor: '#f43f5e' };
 			case 'CFA Level III':
-				return { icon: <TeamOutlined />, from: 'from-blue-500', to: 'to-indigo-500', iconColor: '#3b82f6' };
+				return { icon: <TeamOutlined />, from: 'from-blue-500', to: 'to-blue-700', iconColor: '#3b82f6' };
 			default:
 				return { icon: null, from: 'from-gray-400', to: 'to-gray-500', iconColor: '#64748b' };
 		}
@@ -246,7 +246,7 @@ export function Home() {
 									<br />
 									<span style={{ display: 'inline-block', marginTop: 8 }}>
 										<AnimatedWord />{' '}
-										<span style={{ background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #06b6d4 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+										<span style={{ background: 'linear-gradient(135deg, #e2b13c 0%, #f3d58c 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
 											the CFA® Exam.
 										</span>
 									</span>
@@ -268,7 +268,7 @@ export function Home() {
 									</div>
 									<div className="flex items-center gap-3">
 										<div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'rgba(139, 92, 246, 0.2)' }}>
-											<AuditOutlined style={{ fontSize: 22, color: '#8b5cf6' }} />
+											<AuditOutlined style={{ fontSize: 22, color: '#c8961e' }} />
 										</div>
 										<div>
 											<div className="text-2xl font-bold text-white">50+</div>
@@ -298,7 +298,7 @@ export function Home() {
 											paddingInline: 32, 
 											fontSize: 16, 
 											fontWeight: 600,
-											background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
+											background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
 											border: 'none',
 											borderRadius: 12
 										}}
@@ -354,7 +354,7 @@ export function Home() {
 									}}
 								>
 									<div className="flex items-center gap-3 mb-4">
-										<div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+										<div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#1b3557] to-[#2563eb] flex items-center justify-center">
 											<UserOutlined style={{ color: 'white' }} />
 										</div>
 										<div>
@@ -435,7 +435,7 @@ export function Home() {
 
 				{/* Decorative elements */}
 				<div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
-				<div className="pointer-events-none absolute -left-32 -bottom-32 h-96 w-96 rounded-full bg-purple-500/10 blur-3xl" />
+				<div className="pointer-events-none absolute -left-32 -bottom-32 h-96 w-96 rounded-full bg-amber-400/10 blur-3xl" />
 			</section>
 
 			{/* Advanced Analytics Showcase */}
@@ -458,42 +458,42 @@ export function Home() {
 								icon: <DashboardOutlined />, 
 								title: 'Readiness Score', 
 								desc: 'AI-calculated probability of passing based on your performance, coverage, and time efficiency.',
-								gradient: 'linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%)',
+								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(59, 130, 246, 0.08)'
 							},
 							{ 
 								icon: <PieChartOutlined />, 
 								title: 'Topic Heat Map', 
 								desc: 'Visual breakdown of every topic. Green (>70%), Yellow (60-70%), Red (<60%). Know your weak spots instantly.',
-								gradient: 'linear-gradient(135deg, #22c55e 0%, #4ade80 100%)',
+								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(34, 197, 94, 0.08)'
 							},
 							{ 
 								icon: <AlertOutlined />, 
 								title: 'Weakness Detection', 
 								desc: 'Sub-topic level analysis. "Fixed Income → Term Structure → Weak". Surgical precision.',
-								gradient: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
+								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(245, 158, 11, 0.08)'
 							},
 							{ 
 								icon: <FieldTimeOutlined />, 
 								title: 'Speed Analytics', 
 								desc: 'Track time per question, identify slowest topics, compare against peers.',
-								gradient: 'linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)',
+								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(139, 92, 246, 0.08)'
 							},
 							{ 
 								icon: <FundOutlined />, 
 								title: 'Improvement Trends', 
 								desc: 'Visual progress from first mock to latest. See your growth curve.',
-								gradient: 'linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%)',
+								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(6, 182, 212, 0.08)'
 							},
 							{ 
 								icon: <AimOutlined />, 
 								title: 'Percentile Ranking', 
 								desc: 'See how you compare against other candidates. Top 10%? Top 25%?',
-								gradient: 'linear-gradient(135deg, #ec4899 0%, #f472b6 100%)',
+								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(236, 72, 153, 0.08)'
 							}
 						].map((item, idx) => (
@@ -593,8 +593,8 @@ export function Home() {
 							</div>
 							<div className="hidden md:block w-px h-10 bg-white/10" />
 							<div className="flex items-center gap-3">
-								<span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/20">
-									<AuditOutlined style={{ color: '#8b5cf6', fontSize: 18 }} />
+								<span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/20">
+									<AuditOutlined style={{ color: '#c8961e', fontSize: 18 }} />
 								</span>
 								<div className="text-left">
 									<span className="text-2xl font-bold text-white">50+</span>
@@ -644,7 +644,7 @@ export function Home() {
 							viewport={{ once: true }}
 							transition={{ duration: 0.5 }}
 						>
-							<Tag color="purple" style={{ borderRadius: 20, padding: '4px 14px', marginBottom: 16 }}>
+							<Tag color="gold" style={{ borderRadius: 20, padding: '4px 14px', marginBottom: 16 }}>
 								<ControlOutlined /> Powerful Feature
 							</Tag>
 							<Typography.Title level={2} style={{ color: '#0f172a', marginBottom: 16 }}>
@@ -662,7 +662,7 @@ export function Home() {
 									{ icon: <BarChartOutlined />, text: 'Instant analytics after each session' }
 								].map((item, idx) => (
 									<div key={idx} className="flex items-center gap-3">
-										<div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)' }}>
+										<div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)' }}>
 											<span style={{ color: 'white', fontSize: 14 }}>{item.icon}</span>
 										</div>
 										<span className="text-gray-700">{item.text}</span>
@@ -678,7 +678,7 @@ export function Home() {
 									style={{ 
 										height: 48, 
 										paddingInline: 28,
-										background: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+										background: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 										border: 'none',
 										borderRadius: 10,
 										fontWeight: 600
@@ -703,7 +703,7 @@ export function Home() {
 							>
 								<div className="text-center mb-6">
 									<Typography.Title level={4} style={{ margin: 0, color: '#0f172a' }}>
-										<ControlOutlined style={{ marginRight: 8, color: '#8b5cf6' }} />
+										<ControlOutlined style={{ marginRight: 8, color: '#c8961e' }} />
 										Exam Builder
 									</Typography.Title>
 								</div>
@@ -722,7 +722,7 @@ export function Home() {
 									</div>
 									<div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
 										<span className="text-gray-600">Questions</span>
-										<Tag color="purple">40 Questions</Tag>
+										<Tag color="gold">40 Questions</Tag>
 									</div>
 									<div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
 										<span className="text-gray-600">Difficulty</span>
@@ -740,7 +740,7 @@ export function Home() {
 									style={{ 
 										marginTop: 20, 
 										height: 44,
-										background: 'linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%)',
+										background: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 										border: 'none',
 										borderRadius: 10
 									}}
@@ -754,7 +754,7 @@ export function Home() {
 			</section>
 
 			{/* CFA Level courses grid */}
-			<section className="rounded-b-3xl rounded-t-none text-white p-6 md:p-10 !mt-0" style={{ background: 'linear-gradient(135deg, #102540 0%, #1b3a5b 25%, #2563eb 50%, #6366f1 75%, #8b5cf6 100%)' }}>
+			<section className="rounded-b-3xl rounded-t-none text-white p-6 md:p-10 !mt-0" style={{ background: 'linear-gradient(135deg, #0b1930 0%, #102540 55%, #1b3557 100%)' }}>
 				<Typography.Title level={2} style={{ color: 'white', textAlign: 'center', marginBottom: 24 }}>
 					CFA Level Courses
 				</Typography.Title>
@@ -797,7 +797,7 @@ export function Home() {
 			{/* Our Courses (from system) */}
 			<section className="mt-20 pt-8">
 				<div className="text-center mb-12">
-					<Tag color="purple" style={{ borderRadius: 20, padding: '4px 14px', marginBottom: 16 }}>
+					<Tag color="gold" style={{ borderRadius: 20, padding: '4px 14px', marginBottom: 16 }}>
 						<BookOutlined /> Exam Prep Courses
 					</Tag>
 					<Typography.Title level={2} style={{ textAlign: 'center', marginBottom: 8, color: '#0f172a', fontWeight: 700 }}>
@@ -909,9 +909,9 @@ export function Home() {
 				</div>
 				<Row gutter={[28, 28]}>
 					{[
-						{ icon: <ReadOutlined />, title: 'Structured curriculum', desc: 'Topics and modules aligned to the CFA curriculum. Study at your own pace with volumes and learning materials.', gradient: 'linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%)', bgLight: 'rgba(59, 130, 246, 0.08)' },
-						{ icon: <FileTextOutlined />, title: 'Practice exams & MCQs', desc: 'Mock exams and vignette-style questions to build exam readiness and time management.', gradient: 'linear-gradient(135deg, #22c55e 0%, #4ade80 100%)', bgLight: 'rgba(34, 197, 94, 0.08)' },
-						{ icon: <ExperimentOutlined />, title: 'Track progress', desc: 'See what you’ve covered and where to focus. Stay on track for your exam date.', gradient: 'linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)', bgLight: 'rgba(139, 92, 246, 0.08)' }
+						{ icon: <ReadOutlined />, title: 'Structured curriculum', desc: 'Topics and modules aligned to the CFA curriculum. Study at your own pace with volumes and learning materials.', gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)', bgLight: 'rgba(59, 130, 246, 0.08)' },
+						{ icon: <FileTextOutlined />, title: 'Practice exams & MCQs', desc: 'Mock exams and vignette-style questions to build exam readiness and time management.', gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)', bgLight: 'rgba(34, 197, 94, 0.08)' },
+						{ icon: <ExperimentOutlined />, title: 'Track progress', desc: 'See what you’ve covered and where to focus. Stay on track for your exam date.', gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)', bgLight: 'rgba(139, 92, 246, 0.08)' }
 					].map((item, idx) => (
 						<Col xs={24} md={8} key={idx}>
 							<motion.div initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ delay: idx * 0.08, duration: 0.4 }}>
@@ -931,7 +931,7 @@ export function Home() {
 									>
 										<div 
 											className="w-10 h-10 rounded-xl flex items-center justify-center"
-											style={{ background: item.gradient || 'linear-gradient(135deg, #2563eb 0%, #6366f1 100%)' }}
+											style={{ background: item.gradient || 'linear-gradient(135deg, #102540 0%, #1b3557 100%)' }}
 										>
 											<span style={{ fontSize: 20, color: '#ffffff' }}>{item.icon}</span>
 										</div>

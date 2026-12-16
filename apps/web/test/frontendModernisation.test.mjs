@@ -25,7 +25,7 @@ test('approved modern frontend libraries are installed', () => {
 		assert.ok(pkg.dependencies[dependency], `${dependency} should be installed`);
 	}
 	assert.equal(pkg.dependencies['tw-animate-css'], undefined);
-	assert.equal(pkg.dependencies['@tabler/icons-react'], undefined);
+	assert.ok(pkg.dependencies['@tabler/icons-react'], 'Tabler icons are the app icon set');
 	assert.equal(pkg.dependencies.next, undefined);
 	assert.equal(pkg.dependencies['nextjs-toploader'], undefined);
 	assert.equal(pkg.devDependencies.tailwindcss.startsWith('^3.'), true);

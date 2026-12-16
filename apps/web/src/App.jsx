@@ -1,7 +1,7 @@
 import { Layout, Menu, Button, Typography, Grid, Dropdown, Space, Tag, Row, Col, Card, Modal, Drawer, Tooltip } from 'antd';
 import { Routes, Route, Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { DownOutlined, UserOutlined, PlayCircleFilled, BookOutlined, SolutionOutlined, DollarCircleOutlined, FacebookFilled, TwitterSquareFilled, LinkedinFilled, YoutubeFilled, LoginOutlined, UserAddOutlined, CrownOutlined, AndroidOutlined, AppleOutlined } from '@ant-design/icons';
-import { Menu as MenuIcon, Smartphone, UserRound } from 'lucide-react';
+import { IconMenu2, IconDeviceMobile, IconUserCircle, IconChevronDown, IconPlayerPlayFilled, IconBrandAndroid, IconBrandApple } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import React, { Suspense, useEffect, useState } from 'react';
 
@@ -214,7 +214,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 						<a className="milven-nav-link">
 							<Space size={4}>
 								CFA
-								<DownOutlined />
+								<IconChevronDown size={14} stroke={2} className="milven-nav-chevron" />
 							</Space>
 						</a>
 					</Dropdown>
@@ -226,7 +226,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					<a className="milven-nav-link">
 						<Space size={4}>
 							Explore Courses
-							<DownOutlined />
+							<IconChevronDown size={14} stroke={2} className="milven-nav-chevron" />
 						</Space>
 					</a>
 				</Dropdown>
@@ -235,7 +235,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					<a className="milven-nav-link">
 						<Space size={4}>
 							Find Jobs & Careers
-							<DownOutlined />
+							<IconChevronDown size={14} stroke={2} className="milven-nav-chevron" />
 						</Space>
 					</a>
 				</Dropdown>
@@ -245,7 +245,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					className="site-mobile-menu-button milven-menu-button"
 					type="text"
 					aria-label="Open navigation menu"
-					icon={<MenuIcon size={22} strokeWidth={2.2} />}
+					icon={<IconMenu2 size={22} stroke={1.75} />}
 					onClick={() => setMobileNavOpen(true)}
 				/>
 				<Drawer
@@ -263,7 +263,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					/>
 					{user?.role === 'STUDENT' && courseInProgress && !location.pathname.startsWith('/admin') && (
 						<div style={{ marginTop: 16 }}>
-							<Button block type="primary" icon={<PlayCircleFilled />} onClick={() => { setMobileNavOpen(false); navigate(`/student/learn/${courseInProgress.courseId}`); }}>
+							<Button block type="primary" icon={<IconPlayerPlayFilled size={14} />} onClick={() => { setMobileNavOpen(false); navigate(`/student/learn/${courseInProgress.courseId}`); }}>
 								Continue Learning
 							</Button>
 						</div>
@@ -273,7 +273,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 				<Tooltip title="Get the mobile app" placement="bottom">
 					<Button
 						aria-label="Get Mobile App"
-						icon={<Smartphone size={16} />}
+						icon={<IconDeviceMobile size={16} stroke={1.75} />}
 						onClick={() => setMobileAppModalOpen(true)}
 						className="milven-app-button"
 					>
@@ -299,7 +299,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 							style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}
 						>
 							<div style={{ width: 48, height: 48, borderRadius: 12, background: '#f0fdf4', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-								<AndroidOutlined style={{ fontSize: 24, color: '#15803d' }} />
+								<IconBrandAndroid size={24} stroke={1.75} color="#15803d" />
 							</div>
 							<div>
 								<div style={{ fontWeight: 600, fontSize: 15, color: '#0f172a' }}>Android</div>
@@ -315,7 +315,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 							style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}
 						>
 							<div style={{ width: 48, height: 48, borderRadius: 12, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-								<AppleOutlined style={{ fontSize: 24, color: '#0f172a' }} />
+								<IconBrandApple size={24} stroke={1.75} color="#0f172a" />
 							</div>
 							<div>
 								<div style={{ fontWeight: 600, fontSize: 15, color: '#0f172a' }}>iOS</div>
@@ -331,16 +331,16 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					placement="bottomRight"
 				>
 					<button type="button" className="milven-account-button" aria-label="Account menu" title="Account">
-						<UserRound size={20} />
+						<IconUserCircle size={20} stroke={1.6} />
 						<span className="milven-account-label">Account</span>
-						<DownOutlined className="milven-account-chevron" />
+						<IconChevronDown size={14} stroke={2} className="milven-account-chevron" />
 					</button>
 				</Dropdown>
 				{screens.md && user?.role === 'STUDENT' && courseInProgress && !location.pathname.startsWith('/admin') && (
 					<motion.div className="milven-continue-learning">
 						<Button
 							type="primary"
-							icon={<PlayCircleFilled />}
+							icon={<IconPlayerPlayFilled size={14} />}
 							onClick={() => navigate(`/student/learn/${courseInProgress.courseId}`)}
 						>
 							Continue Learning
@@ -693,7 +693,7 @@ export default function App() {
 	const isMarketingPage = isPublicPage && (marketingPaths.has(location.pathname) || location.pathname.startsWith('/course/'));
 
 	return (
-		<Layout style={{ minHeight: '100vh' }} className="bg-background">
+		<Layout style={{ minHeight: '100vh' }} className="bg-transparent">
 			{isPublicPage && (
 				<div
 					style={{
@@ -767,39 +767,39 @@ export default function App() {
 			/>}
 			{/* CTA strip below header (only on homepage and when logged out) */}
 			{!isLoggedIn && location.pathname === '/' && (
-			<div className="bg-gray-50 border-b border-gray-100 mt-6 md:mt-8">
+			<div className="mt-6 md:mt-8">
 				<div className="max-w-screen-xl mx-auto px-4 py-3">
 					<div className="flex justify-center">
 						<motion.div
-							className="p-[3px] rounded-full bg-gradient-to-r from-sky-400/40 via-blue-400/35 to-indigo-400/40 shadow-xl"
+							className="p-px rounded-full bg-border shadow-[0_1px_2px_rgba(15,23,42,0.05),0_8px_24px_-12px_rgba(15,23,42,0.15)]"
 							initial={{ opacity: 0, y: -4 }}
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ duration: 0.4 }}
 						>
-							<div className="flex items-center gap-5 rounded-full px-2 pr-4 py-2 bg-white/80 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+							<div className="flex items-center gap-5 rounded-full px-2 pr-4 py-2 bg-white">
 								<Button
 									type="primary"
 									size="large"
 									icon={<BookOutlined />}
 									shape="round"
 									style={{
-										background: 'linear-gradient(135deg,#102540 0%,#1b3a5b 50%,#274a74 100%)',
+										background: '#102540',
 										color: '#ffffff',
 										border: 'none',
-										boxShadow: '0 10px 22px rgba(16,37,64,0.35)'
+										boxShadow: 'none'
 									}}
 									onClick={() => navigate('/courses')}
 								>
 									Learn & Get Certificates
 								</Button>
 								<div className="hidden sm:flex items-center gap-2 text-[#102540] hover:text-[#0c1e33] transition">
-									<span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-sky-400/25 via-indigo-400/25 to-violet-400/25 text-[#102540] shadow-md ring-1 ring-[#102540]/20">
+									<span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-[#102540] ring-1 ring-slate-200">
 										<SolutionOutlined />
 									</span>
 									<span>Build Your Career</span>
 								</div>
 								<div className="hidden sm:flex items-center gap-2 text-[#102540] hover:text-[#0c1e33] transition">
-									<span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-400/25 via-teal-400/25 to-cyan-400/25 text-[#102540] shadow-md ring-1 ring-[#102540]/20">
+									<span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 text-[#a16207] ring-1 ring-amber-200">
 										<DollarCircleOutlined />
 									</span>
 									<span>Earn On MILVEN</span>

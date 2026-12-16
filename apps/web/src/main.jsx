@@ -4,6 +4,7 @@ import { ConfigProvider, App as AntApp } from 'antd';
 import { BrowserRouter } from 'react-router-dom';
 import '@ant-design/v5-patch-for-react-19';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/plus-jakarta-sans';
 import App from './App.jsx';
 import 'antd/dist/reset.css';
 import './index.css';

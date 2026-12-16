@@ -316,7 +316,7 @@ export function StudentDashboard() {
             <Typography.Title level={2} style={{ margin: 0, color: NAVY }}>Welcome, {userName}!</Typography.Title>
             <Typography.Text type="secondary">Subscribe to a course to unlock your personalised dashboard.</Typography.Text>
           </div>
-          <Card style={{ borderRadius: 16, background: 'linear-gradient(135deg, #f0f7ff 0%, #e6f4ff 100%)', border: '1px solid #91caff' }}>
+          <Card style={{ borderRadius: 12 }}>
             <div style={{ marginBottom: 20, display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{ width: 48, height: 48, borderRadius: 12, background: `linear-gradient(135deg, ${NAVY}, ${NAVY_LIGHT})`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <BookOutlined style={{ fontSize: 24, color: '#fff' }} />

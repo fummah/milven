@@ -28,8 +28,9 @@
 	/* ── Milven design tokens (shadcn/ui convention, HSL channels) ──
 	   One source of truth: Tailwind/shadcn read these, and src/lib/theme.js
 	   mirrors them for Ant Design so both libraries render identically. */
-	--font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
-	--font-heading: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+	--font-heading: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 	--font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', Times, serif;
 	--brand: #102540;
 	--brand-gold: #c8961e;
@@ -362,7 +363,7 @@ body {
 	font-family: var(--font-sans);
 	font-size: 14px;
 	line-height: 1.5;
-	font-feature-settings: 'cv11', 'ss01';
+	font-variant-numeric: tabular-nums;
 	color: hsl(var(--foreground));
 	background-color: hsl(var(--background));
 }
@@ -621,9 +622,7 @@ ul.formula-variables-list li strong {
   flex-shrink: 0;
   font-weight: 600;
 }
-.milven-admin-ui {
-  background: hsl(var(--background));
-}
+
 
 /* Practice exam dialog */
 .practice-exam-modal .ant-modal-content {

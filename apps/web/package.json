@@ -24,6 +24,7 @@
     "@radix-ui/react-toggle": "^1.2.1",
     "@radix-ui/react-toggle-group": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.4.1",
+    "@tabler/icons-react": "^3.59.0",
     "@tanstack/react-table": "^8.21.3",
     "antd": "^5.29.3",
     "apexcharts": "^4.5.0",

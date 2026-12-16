@@ -12,6 +12,34 @@
    - Status colour lives in small tinted chips, never in large gradients.
    ========================================================================== */
 
+/* ---------- Academic canvas (page background) ----------
+   Soft cool-grey paper, a faint navy wash at the top and a fine ruled grid
+   that fades out after the first screen — the pattern used by modern
+   university portals. Cards sit on top as clean white sheets. */
+body {
+	background-color: #f5f7fa;
+	background-image:
+		radial-gradient(1100px 420px at 50% -160px, rgba(16, 37, 64, 0.10), transparent 70%),
+		radial-gradient(700px 320px at 100% 0%, rgba(200, 150, 30, 0.06), transparent 70%);
+	background-attachment: fixed;
+	background-repeat: no-repeat;
+}
+body::before {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image:
+		linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+		linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+	background-size: 40px 40px;
+	-webkit-mask-image: linear-gradient(to bottom, #000 0, rgba(0, 0, 0, 0.6) 220px, transparent 560px);
+	mask-image: linear-gradient(to bottom, #000 0, rgba(0, 0, 0, 0.6) 220px, transparent 560px);
+}
+#root { position: relative; z-index: 0; isolation: isolate; }
+.ant-layout { background: transparent; }
+
 /* ---------- Typography ---------- */
 .ant-typography h1, h1.ant-typography,
 .ant-typography h2, h2.ant-typography,
@@ -21,6 +49,9 @@
 	letter-spacing: -0.02em;
 }
 .font-heading { letter-spacing: -0.015em; }
+/* Tabler icons: consistent 1.75 stroke, sized by the surrounding font */
+.tabler-icon { stroke-width: 1.75; flex-shrink: 0; }
+.ant-btn .tabler-icon { width: 16px; height: 16px; }
 
 /* ---------- App shell: sidebars ---------- */
 .admin-sider.ant-layout-sider,
@@ -469,3 +500,8 @@ a:focus-visible {
 	transition: transform 120ms ease, color 120ms ease;
 }
 .quick-action-card:hover .quick-action-arrow { transform: translateX(2px); color: hsl(var(--foreground)); }
+.milven-nav-chevron { margin-left: 2px; opacity: 0.6; }
+
+/* Tabler icons rendered through the Ant icon names */
+.tabler-anticon { display: inline-flex; align-items: center; justify-content: center; line-height: 0; vertical-align: -0.15em; }
+.tabler-anticon > svg { width: 1em; height: 1em; }

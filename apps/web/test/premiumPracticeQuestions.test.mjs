@@ -40,7 +40,7 @@ test('practice questions preserves the simplified create-exam dialog', () => {
 test('local approved fonts and academic typography are installed', () => {
 	assert.ok(existsSync(new URL('../public/fonts/inter-latin-variable.woff2', import.meta.url)));
 	assert.ok(existsSync(new URL('../public/fonts/source-serif-4-latin-variable.woff2', import.meta.url)));
-	assert.match(html, /\/fonts\/inter-latin-variable\.woff2/);
+	assert.match(readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8'), /@fontsource-variable\/plus-jakarta-sans/);
 	assert.match(html, /\/fonts\/source-serif-4-latin-variable\.woff2/);
 	assert.match(indexCss, /font-family: 'Inter Variable'/);
 	assert.match(indexCss, /font-family: 'Source Serif 4 Variable'/);
