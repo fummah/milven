@@ -40,8 +40,10 @@ export function StudentSummarySheets() {
 		volumeId: searchParams.get('volumeId') || '',
 		moduleId: searchParams.get('moduleId') || '',
 		search: searchParams.get('q') || '',
-		page: Number(searchParams.get('page') || 1)
+		page: Number(searchParams.get('page') || 1),
+		focus: (searchParams.get('focus') || searchParams.get('mode') || searchParams.get('view') || '').toLowerCase()
 	});
+	const focusMode = (searchParams.get('focus') || searchParams.get('mode') || searchParams.get('view') || initial.current.focus || '').toLowerCase();
 	const initialNavigationApplied = useRef(false);
 	const requestSequence = useRef(0);
 
@@ -118,6 +120,8 @@ export function StudentSummarySheets() {
 						if (initial.current.moduleId && volume.modules.some(module => module.id === initial.current.moduleId)) {
 							setFilterModuleId(initial.current.moduleId);
 						}
+					} else if (initial.current.focus === 'modules') {
+						setExpandedVolumes(new Set(list.map(item => item.id)));
 					}
 					initialNavigationApplied.current = true;
 				}
@@ -369,6 +373,7 @@ export function StudentSummarySheets() {
 			onClose={() => setSidebarOpen(false)}
 			loading={hierarchyLoading}
 			error={hierarchyError}
+			showModules={focusMode !== 'volumes'}
 		/>
 	);
 

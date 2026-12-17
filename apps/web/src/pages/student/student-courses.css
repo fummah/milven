@@ -292,7 +292,18 @@ a.milven-featured-course-card:hover {
 	box-shadow: 0 14px 32px -22px rgba(16, 37, 64, 0.46);
 }
 
+.milven-featured-course-card:hover {
+	border-color: rgba(200, 150, 30, 0.66);
+	box-shadow: 0 14px 32px -22px rgba(16, 37, 64, 0.46);
+}
+
 a.milven-featured-course-card:focus-visible {
+	outline: 2px solid #c9a227;
+	outline-offset: 2px;
+	border-color: #c9a227;
+}
+
+.milven-featured-course-card:focus-within {
 	outline: 2px solid #c9a227;
 	outline-offset: 2px;
 	border-color: #c9a227;
@@ -300,10 +311,19 @@ a.milven-featured-course-card:focus-visible {
 
 .milven-featured-course-cover {
 	position: relative;
+	display: block;
 	flex: 0 0 41%;
 	width: 41%;
 	min-width: 0;
 	background: #0b1930;
+	text-decoration: none;
+}
+
+.milven-featured-course-cover:focus-visible,
+.milven-featured-course-title-link:focus-visible {
+	outline: 2px solid #c9a227;
+	outline-offset: 2px;
+	border-radius: 8px;
 }
 
 .milven-featured-course-cover .milven-course-cover {
@@ -339,6 +359,16 @@ a.milven-featured-course-card:focus-visible {
 	overflow-wrap: anywhere;
 }
 
+.milven-featured-course-title-link {
+	color: inherit;
+	text-decoration: none;
+	transition: color 160ms ease;
+}
+
+.milven-featured-course-title-link:hover {
+	color: #1b3557;
+}
+
 .milven-featured-course-description {
 	display: -webkit-box;
 	margin: 8px 0 0;
@@ -364,23 +394,46 @@ a.milven-featured-course-card:focus-visible {
 	align-items: center;
 	gap: 7px;
 	height: 40px;
-	padding: 0 12px;
-	border: 1px solid #e0e8f2;
-	border-radius: 9px;
+	padding: 0 11px 0 12px;
+	border: 1px solid #e4e9f1;
+	border-radius: 999px;
 	background: #f8fafc;
 	color: var(--sc-navy);
 	font-family: var(--font-sans);
 	font-size: 13.5px;
-	font-weight: 600;
+	font-weight: 500;
 	line-height: 1;
 	white-space: nowrap;
+	text-decoration: none;
+	transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+a.milven-academic-metric {
+	cursor: pointer;
+}
+
+.milven-academic-metric.is-interactive:hover {
+	border-color: #e4cf98;
+	background: #fff8e8;
+	color: var(--sc-navy);
+	box-shadow: 0 2px 6px -4px rgba(200, 150, 30, 0.28);
+}
+
+.milven-academic-metric.is-interactive:active {
+	background: #fff3d6;
+}
+
+.milven-academic-metric.is-interactive:focus-visible {
+	outline: 2px solid #c9a227;
+	outline-offset: 2px;
 }
 
 .milven-academic-metric-icon {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	color: #b07d10;
+	flex: 0 0 auto;
+	color: var(--sc-gold);
 }
 
 .milven-academic-metric-label {
@@ -390,6 +443,7 @@ a.milven-featured-course-card:focus-visible {
 
 .milven-academic-metric-value {
 	color: var(--sc-navy);
+	font-size: 14px;
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
@@ -399,12 +453,41 @@ a.milven-featured-course-card:focus-visible {
 	font-weight: 600;
 }
 
+.milven-academic-metric-chevron {
+	flex: 0 0 auto;
+	margin-left: 1px;
+	color: #9aa8ba;
+	transition: color 180ms ease, transform 180ms ease;
+}
+
+.milven-academic-metric.is-interactive:hover .milven-academic-metric-chevron {
+	color: #a16207;
+	transform: translateX(2px);
+}
+
 .milven-academic-metric.is-compact {
 	height: 30px;
-	padding: 0 9px;
+	padding: 0 10px;
 	gap: 5px;
-	border-radius: 8px;
 	font-size: 12px;
+}
+
+.milven-academic-metric.is-compact .milven-academic-metric-value {
+	font-size: 12.5px;
+}
+
+@media (max-width: 767px) {
+	.milven-featured-course-metrics {
+		gap: 8px;
+	}
+
+	.milven-academic-metric {
+		height: 38px;
+	}
+
+	.milven-academic-metric.is-compact {
+		height: 30px;
+	}
 }
 
 /* ---------- Course catalogue grid ---------- */
