@@ -36,7 +36,7 @@ const isExamResultPath = (pathname) => /^\/student\/(?:exams\/result|mock-exams\
 const isCompactReviewPath = (pathname) => /^\/student\/(?:mistakes|revision)$/.test(pathname);
 const isCompactLearningPath = (pathname) => isLearningPreviewPath(pathname) || isResourceExplorerPath(pathname) || isExamResultPath(pathname);
 
-const icon = (Icon, size = 18) => <Icon size={size} strokeWidth={1.75} aria-hidden="true" />;
+const icon = (Icon, size = 20) => <Icon size={size} strokeWidth={1.75} aria-hidden="true" />;
 
 // Sidebar icons: monochrome, inherit the menu colour.
 const modernBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
@@ -77,28 +77,28 @@ const buildMenuItems = onParentTitleClick => [
 		children: [
 			{
 				key: 'student-learning',
-				icon: subMenuBadge(icon(BookOpenText, 17)),
+				icon: subMenuBadge(icon(BookOpenText, 18)),
 				label: <MilvenNavigationItem to="/student/learning">Learning Center</MilvenNavigationItem>
 			},
 			{
 				key: 'student-module-notes',
-				icon: subMenuBadge(icon(NotebookText, 17)),
+				icon: subMenuBadge(icon(NotebookText, 18)),
 				label: <Link to="/student/module-notes">Milven Notes</Link>
 			},
 			{
 				key: 'student-summary-sheets',
-				icon: subMenuBadge(icon(FileText, 17)),
+				icon: subMenuBadge(icon(FileText, 18)),
 				title: 'Milven Summary',
 				label: <Link to="/student/summary-sheets">Milven Summary</Link>
 			},
 			{
 				key: 'student-formula-book',
-				icon: subMenuBadge(icon(Calculator, 17)),
+				icon: subMenuBadge(icon(Calculator, 18)),
 				label: <MilvenNavigationItem to="/student/formula-book">Milven Formula Book</MilvenNavigationItem>
 			},
 			{
 				key: 'student-slides',
-				icon: subMenuBadge(icon(Presentation, 17)),
+				icon: subMenuBadge(icon(Presentation, 18)),
 				label: <MilvenNavigationItem to="/student/slides">Milven Slides</MilvenNavigationItem>
 			}
 		]
@@ -114,27 +114,27 @@ const buildMenuItems = onParentTitleClick => [
 		children: [
 			{
 				key: 'student-exams',
-				icon: subMenuBadge(icon(ListChecks, 17)),
+				icon: subMenuBadge(icon(ListChecks, 18)),
 				label: <MilvenNavigationItem to="/student/exams">Practice Questions</MilvenNavigationItem>
 			},
 			{
 				key: 'student-mock-exams',
-				icon: subMenuBadge(icon(ClipboardCheck, 17)),
+				icon: subMenuBadge(icon(ClipboardCheck, 18)),
 				label: <MilvenNavigationItem to="/student/mock-exams">Mock Exam</MilvenNavigationItem>
 			},
 			{
 				key: 'student-milven-mocks',
-				icon: subMenuBadge(icon(Files, 17)),
+				icon: subMenuBadge(icon(Files, 18)),
 				label: <MilvenNavigationItem to="/student/milven-mocks">Milven Mock Exams</MilvenNavigationItem>
 			},
 			{
 				key: 'student-mistakes',
-				icon: subMenuBadge(icon(CircleAlert, 17)),
+				icon: subMenuBadge(icon(CircleAlert, 18)),
 				label: <MilvenNavigationItem to="/student/mistakes">My Mistakes</MilvenNavigationItem>
 			},
 			{
 				key: 'student-revision',
-				icon: subMenuBadge(icon(ListTodo, 17)),
+				icon: subMenuBadge(icon(ListTodo, 18)),
 				label: <MilvenNavigationItem to="/student/revision">Revision List</MilvenNavigationItem>
 			}
 		]
@@ -159,17 +159,17 @@ const buildMenuItems = onParentTitleClick => [
 		children: [
 			{
 				key: 'student-account',
-				icon: subMenuBadge(icon(UserRound, 17)),
+				icon: subMenuBadge(icon(UserRound, 18)),
 				label: <MilvenNavigationItem to="/student/account">Profile</MilvenNavigationItem>
 			},
 			{
 				key: 'student-billing',
-				icon: subMenuBadge(icon(CreditCard, 17)),
+				icon: subMenuBadge(icon(CreditCard, 18)),
 				label: <MilvenNavigationItem to="/student/billing">Subscriptions</MilvenNavigationItem>
 			},
 			{
 				key: 'student-invoices',
-				icon: subMenuBadge(icon(Receipt, 17)),
+				icon: subMenuBadge(icon(Receipt, 18)),
 				label: <MilvenNavigationItem to="/student/invoices">Invoices</MilvenNavigationItem>
 			}
 		]

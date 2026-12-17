@@ -11,6 +11,7 @@ const layout = read('src/pages/admin/AdminLayout.jsx');
 const css = read('src/styles/admin-sidebar.css');
 const main = read('src/main.jsx');
 const designSystem = read('src/styles/design-system.css');
+const sharedCss = read('src/styles/sidebar-menu.css');
 
 test('admin sidebar uses Lucide icons for every existing menu and submenu', () => {
 	assert.match(layout, /from 'lucide-react'/);
@@ -28,29 +29,29 @@ test('admin sidebar uses Lucide icons for every existing menu and submenu', () =
 		"parentBadge(Wallet, 'Billing')",
 		'icon(Settings)',
 		// Submenu items.
-		'icon(UserRound)',
-		'icon(Users)',
-		'icon(ShieldCheck)',
-		'icon(Library)',
-		'icon(BookMarked)',
-		'icon(Database)',
-		'icon(FileInput)',
-		'icon(Files)',
-		'icon(Layers)',
-		'icon(Calculator)',
-		'icon(FileText)',
-		'icon(NotebookPen)',
-		'icon(Presentation)',
-		'icon(FileStack)',
-		'icon(FolderTree)',
-		'icon(ClipboardPenLine)',
-		'icon(ClipboardList)',
-		'icon(ChartPie)',
-		'icon(Package)',
-		'icon(ShoppingCart)',
-		'icon(ReceiptText)',
-		'icon(CreditCard)',
-		'icon(Percent)'
+		'icon(UserRound, 18)',
+		'icon(Users, 18)',
+		'icon(ShieldCheck, 18)',
+		'icon(Library, 18)',
+		'icon(BookMarked, 18)',
+		'icon(Database, 18)',
+		'icon(FileInput, 18)',
+		'icon(Files, 18)',
+		'icon(Layers, 18)',
+		'icon(Calculator, 18)',
+		'icon(FileText, 18)',
+		'icon(NotebookPen, 18)',
+		'icon(Presentation, 18)',
+		'icon(FileStack, 18)',
+		'icon(FolderTree, 18)',
+		'icon(ClipboardPenLine, 18)',
+		'icon(ClipboardList, 18)',
+		'icon(ChartPie, 18)',
+		'icon(Package, 18)',
+		'icon(ShoppingCart, 18)',
+		'icon(ReceiptText, 18)',
+		'icon(CreditCard, 18)',
+		'icon(Percent, 18)'
 	];
 	for (const marker of expectedIconMarkup) {
 		assert.ok(layout.includes(marker), `expected Lucide icon markup: ${marker}`);
@@ -124,15 +125,14 @@ test('collapsed admin sidebar supports direct navigation, flyouts, tooltips, and
 });
 
 test('admin sidebar styles define compact icon submenus, navy/gold states, and unclipped flyouts', () => {
-	assert.match(main, /import '\.\/styles\/student-portal\.css';\s*import '\.\/styles\/admin-sidebar\.css';/);
+	assert.match(main, /import '\.\/styles\/student-portal\.css';\s*import '\.\/styles\/admin-sidebar\.css';\s*import '\.\/styles\/sidebar-menu\.css';/);
 	assert.match(designSystem, /\.admin-sider \.ant-menu-sub \.nav-icon/);
 
-	assert.match(css, /\.milven-admin-surface \.ant-menu-item,\s*\.milven-admin-surface \.ant-menu-submenu-title\s*\{[^}]*display:\s*flex;[^}]*\}/s);
-	assert.match(css, /\.milven-admin-surface \.ant-menu-item-icon\s*\{[^}]*flex:\s*0 0 16px;[^}]*margin-inline-end:\s*10px !important;/s);
+	assert.match(css, /\.milven-admin-surface \.ant-menu-item,\s*\.milven-admin-surface \.ant-menu-submenu-title\s*\{[^}]*display:\s*flex;[^}]*align-items:\s*center;[^}]*\}/s);
 	assert.match(css, /\.milven-admin-surface \.ant-menu-sub \.ant-menu-item\s*\{[^}]*height:\s*34px !important;[^}]*padding-left:\s*42px !important;/s);
-	assert.match(css, /\.milven-admin-surface \.ant-menu-sub \.ant-menu-item \.nav-icon\s*\{[^}]*display:\s*inline-flex !important;[^}]*width:\s*16px;[^}]*height:\s*16px;/s);
-	assert.match(css, /\.milven-admin-surface \.nav-icon\s*\{[^}]*display:\s*inline-flex !important;[^}]*width:\s*16px;[^}]*height:\s*16px;/s);
-	assert.match(css, /\.milven-admin-surface \.ant-menu-item \.ant-menu-title-content,[\s\S]*?min-width:\s*0;[^}]*margin-inline-start:\s*0 !important;[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/s);
+	assert.match(css, /\.milven-admin-surface \.ant-menu-item \.ant-menu-title-content,[\s\S]*?overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/s);
+	assert.doesNotMatch(css, /margin-inline-end:\s*(?:8|10)px/);
+	assert.match(sharedCss, /\.milven-admin-surface \.nav-icon,/);
 
 	assert.match(css, /#081528 0%[\s\S]*#102a4c 100%/);
 	assert.match(css, /\.milven-admin-surface \.ant-menu-item:hover,[\s\S]*?background:\s*rgba\(255, 255, 255, 0\.055\) !important;/s);
@@ -146,8 +146,7 @@ test('admin sidebar styles define compact icon submenus, navy/gold states, and u
 	assert.match(css, /\.admin-submenu-popup\.ant-menu-submenu-popup,\s*\.admin-submenu-popup\s*\{[^}]*z-index:\s*1060 !important;/s);
 	assert.match(css, /\.admin-submenu-popup \.ant-menu\s*\{[^}]*overflow-y:\s*auto;[^}]*border-radius:\s*12px !important;[^}]*linear-gradient\(180deg, #0b1d35 0%, #102a4c 100%\) !important;/s);
 	assert.match(css, /\.admin-submenu-popup \.ant-menu-item\s*\{[^}]*height:\s*34px !important;[^}]*line-height:\s*34px !important;/s);
-	assert.match(css, /\.admin-submenu-popup \.ant-menu-item \.ant-menu-item-icon\s*\{[^}]*flex:\s*0 0 16px;[^}]*margin-inline-end:\s*10px !important;/s);
-	assert.match(css, /\.admin-submenu-popup \.ant-menu-item \.ant-menu-title-content\s*\{[^}]*margin-inline-start:\s*0 !important;[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/s);
+	assert.match(css, /\.admin-submenu-popup \.ant-menu-item \.ant-menu-title-content\s*\{[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/s);
 
 	assert.match(css, /\.admin-mobile-menu-trigger\.ant-btn\s*\{/);
 	assert.match(css, /\.milven-admin-drawer \.ant-drawer-body\s*\{[^}]*overflow-x:\s*hidden;/s);

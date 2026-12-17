@@ -202,26 +202,16 @@
 
 .milven-student-surface .ant-menu-item .ant-menu-title-content,
 .milven-student-surface .ant-menu-submenu-title .ant-menu-title-content {
-	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
 .milven-student-surface .ant-menu-item-icon {
-	display: inline-flex !important;
-	align-items: center;
-	justify-content: center;
 	color: inherit;
 }
 
 .milven-student-surface .nav-icon {
-	display: inline-flex !important;
-	align-items: center;
-	justify-content: center;
-	width: 18px;
-	min-width: 18px;
-	height: 18px;
 	color: #8ea5c1;
 	transition: color 150ms ease;
 }
@@ -286,7 +276,7 @@
 	width: calc(100% - 20px) !important;
 	height: 34px !important;
 	margin: 1px 10px !important;
-	padding-left: 40px !important;
+	padding-left: 42px !important;
 	padding-right: 12px !important;
 	border-radius: 7px !important;
 	font-size: 13.5px !important;
@@ -295,11 +285,6 @@
 }
 
 .milven-student-surface .ant-menu-sub .ant-menu-item .nav-icon {
-	display: inline-flex !important;
-	width: 16px;
-	min-width: 16px;
-	height: 16px;
-	margin-inline-end: 8px;
 	color: #8199b7;
 }
 
@@ -376,10 +361,6 @@
 	display: none !important;
 }
 
-.milven-student-sider.ant-layout-sider-collapsed .ant-menu-item-icon {
-	margin: 0 !important;
-}
-
 .milven-student-sider.ant-layout-sider-collapsed .ant-menu-item-selected::before {
 	top: 10px;
 	bottom: 10px;
@@ -426,10 +407,6 @@
 }
 
 .student-submenu-popup.milven-student-popup .ant-menu-item .nav-icon {
-	display: inline-flex !important;
-	width: 16px;
-	min-width: 16px;
-	height: 16px;
 	color: #8ea5c1;
 }
 

@@ -11,6 +11,7 @@ import './index.css';
 import './styles/design-system.css';
 import './styles/student-portal.css';
 import './styles/admin-sidebar.css';
+import './styles/sidebar-menu.css';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext.jsx';
 import NavProgress from './components/NavProgress.jsx';
 import { Toaster } from './components/ui/toaster.jsx';

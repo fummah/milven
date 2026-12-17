@@ -115,36 +115,16 @@
 }
 
 .milven-admin-surface .ant-menu-item-icon {
-	display: inline-flex !important;
-	align-items: center;
-	justify-content: center;
-	flex: 0 0 16px;
-	margin-inline-end: 10px !important;
 	color: inherit;
 }
 
 .milven-admin-surface .nav-icon {
-	display: inline-flex !important;
-	align-items: center;
-	justify-content: center;
-	width: 16px;
-	min-width: 16px;
-	height: 16px;
 	color: #8ea5c1;
 	transition: color 140ms ease;
 }
 
-.milven-admin-surface .nav-icon svg {
-	width: 16px;
-	height: 16px;
-	flex-shrink: 0;
-}
-
 .milven-admin-surface .ant-menu-item .ant-menu-title-content,
 .milven-admin-surface .ant-menu-submenu-title .ant-menu-title-content {
-	flex: 1 1 auto;
-	min-width: 0;
-	margin-inline-start: 0 !important;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -201,8 +181,6 @@
 }
 
 .milven-admin-surface .ant-menu-submenu-arrow {
-	flex: 0 0 auto;
-	margin-inline-start: 8px;
 	color: rgba(167, 187, 213, 0.7) !important;
 	font-size: 10px;
 }
@@ -231,15 +209,7 @@
 	color: #b5c5da !important;
 }
 
-.milven-admin-surface .ant-menu-sub .ant-menu-item .ant-menu-item-icon {
-	margin-inline-end: 10px !important;
-}
-
 .milven-admin-surface .ant-menu-sub .ant-menu-item .nav-icon {
-	display: inline-flex !important;
-	width: 16px;
-	min-width: 16px;
-	height: 16px;
 	color: #8199b7;
 }
 
@@ -292,10 +262,6 @@
 	display: none !important;
 }
 
-.milven-admin-sider.ant-layout-sider-collapsed .ant-menu-item-icon {
-	margin: 0 !important;
-}
-
 .milven-admin-sider.ant-layout-sider-collapsed .ant-menu-item-selected::before {
 	top: 10px;
 	bottom: 10px;
@@ -338,7 +304,6 @@
 .admin-submenu-popup .ant-menu-item .ant-menu-title-content {
 	flex: 1 1 auto;
 	min-width: 0;
-	margin-inline-start: 0 !important;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
@@ -353,28 +318,8 @@
 	white-space: nowrap;
 }
 
-.admin-submenu-popup .ant-menu-item .ant-menu-item-icon {
-	display: inline-flex !important;
-	align-items: center;
-	justify-content: center;
-	flex: 0 0 16px;
-	margin-inline-end: 10px !important;
-}
-
 .admin-submenu-popup .ant-menu-item .nav-icon {
-	display: inline-flex !important;
-	align-items: center;
-	justify-content: center;
-	width: 16px;
-	min-width: 16px;
-	height: 16px;
 	color: #8ea5c1;
-}
-
-.admin-submenu-popup .ant-menu-item .nav-icon svg {
-	width: 16px;
-	height: 16px;
-	flex-shrink: 0;
 }
 
 .admin-submenu-popup .ant-menu-item:hover {

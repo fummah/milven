@@ -11,7 +11,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 const { Sider, Content } = Layout;
 
-const icon = (Icon) => <Icon size={16} strokeWidth={1.75} aria-hidden="true" />;
+const icon = (Icon, size = 20) => <Icon size={size} strokeWidth={1.75} aria-hidden="true" />;
 const modernBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
 const subMenuBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
 
@@ -42,9 +42,9 @@ const menuItems = [
     icon: parentBadge(Users, 'Users'),
     label: 'Users',
     children: [
-      { key: 'users-list', icon: subMenuBadge(icon(UserRound)), label: <Link to="/admin/users">Users</Link> },
-      { key: 'students', icon: subMenuBadge(icon(Users)), label: <Link to="/admin/students">Candidates</Link> },
-      { key: 'roles', icon: subMenuBadge(icon(ShieldCheck)), label: <Link to="/admin/roles">Roles</Link> }
+      { key: 'users-list', icon: subMenuBadge(icon(UserRound, 18)), label: <Link to="/admin/users">Users</Link> },
+      { key: 'students', icon: subMenuBadge(icon(Users, 18)), label: <Link to="/admin/students">Candidates</Link> },
+      { key: 'roles', icon: subMenuBadge(icon(ShieldCheck, 18)), label: <Link to="/admin/roles">Roles</Link> }
     ]
   },
   {
@@ -54,13 +54,13 @@ const menuItems = [
     icon: parentBadge(BookOpen, 'Courses'),
     label: 'Courses',
     children: [
-      { key: 'courses-list', icon: subMenuBadge(icon(BookOpen)), label: <Link to="/admin/courses">Courses</Link> },
-      { key: 'volumes', icon: subMenuBadge(icon(Library)), label: <Link to="/admin/volumes">Volumes</Link> },
-      { key: 'topics', icon: subMenuBadge(icon(BookMarked)), label: <Link to="/admin/topics">Learning Modules</Link> },
-      { key: 'questions', icon: subMenuBadge(icon(Database)), label: <Link to="/admin/questions">Questions</Link> },
-      { key: 'mcp-imports', icon: subMenuBadge(icon(FileInput)), label: <Link to="/admin/mcp-imports">MCP Imports</Link> },
-      { key: 'materials', icon: subMenuBadge(icon(Files)), label: <Link to="/admin/materials">Learning Materials</Link> },
-      { key: 'levels', icon: subMenuBadge(icon(Layers)), label: <Link to="/admin/levels">Levels</Link> }
+      { key: 'courses-list', icon: subMenuBadge(icon(BookOpen, 18)), label: <Link to="/admin/courses">Courses</Link> },
+      { key: 'volumes', icon: subMenuBadge(icon(Library, 18)), label: <Link to="/admin/volumes">Volumes</Link> },
+      { key: 'topics', icon: subMenuBadge(icon(BookMarked, 18)), label: <Link to="/admin/topics">Learning Modules</Link> },
+      { key: 'questions', icon: subMenuBadge(icon(Database, 18)), label: <Link to="/admin/questions">Questions</Link> },
+      { key: 'mcp-imports', icon: subMenuBadge(icon(FileInput, 18)), label: <Link to="/admin/mcp-imports">MCP Imports</Link> },
+      { key: 'materials', icon: subMenuBadge(icon(Files, 18)), label: <Link to="/admin/materials">Learning Materials</Link> },
+      { key: 'levels', icon: subMenuBadge(icon(Layers, 18)), label: <Link to="/admin/levels">Levels</Link> }
     ]
   },
   {
@@ -70,12 +70,12 @@ const menuItems = [
     icon: parentBadge(BookOpenText, 'Learning'),
     label: 'Learning',
     children: [
-      { key: 'formulas', icon: subMenuBadge(icon(Calculator)), label: <Link to="/admin/formulas">Milven Formula Book</Link> },
-      { key: 'summary-sheets', icon: subMenuBadge(icon(FileText)), label: <Link to="/admin/summary-sheets">Milven Summary Sheets</Link> },
-      { key: 'module-notes', icon: subMenuBadge(icon(NotebookPen)), label: <Link to="/admin/module-notes">Milven Module Notes</Link> },
-      { key: 'milven-slides', icon: subMenuBadge(icon(Presentation)), label: <Link to="/admin/slides">Milven Slides</Link> },
-      { key: 'documents', icon: subMenuBadge(icon(FileStack)), label: <Link to="/admin/documents">Curriculum Docs</Link> },
-      { key: 'pdf-mapping', icon: subMenuBadge(icon(FolderTree)), label: <Link to="/admin/pdf-mapping">PDF Mapping</Link> }
+      { key: 'formulas', icon: subMenuBadge(icon(Calculator, 18)), label: <Link to="/admin/formulas">Milven Formula Book</Link> },
+      { key: 'summary-sheets', icon: subMenuBadge(icon(FileText, 18)), label: <Link to="/admin/summary-sheets">Milven Summary Sheets</Link> },
+      { key: 'module-notes', icon: subMenuBadge(icon(NotebookPen, 18)), label: <Link to="/admin/module-notes">Milven Module Notes</Link> },
+      { key: 'milven-slides', icon: subMenuBadge(icon(Presentation, 18)), label: <Link to="/admin/slides">Milven Slides</Link> },
+      { key: 'documents', icon: subMenuBadge(icon(FileStack, 18)), label: <Link to="/admin/documents">Curriculum Docs</Link> },
+      { key: 'pdf-mapping', icon: subMenuBadge(icon(FolderTree, 18)), label: <Link to="/admin/pdf-mapping">PDF Mapping</Link> }
     ]
   },
   {
@@ -85,9 +85,9 @@ const menuItems = [
     icon: parentBadge(CalendarDays, 'Exams'),
     label: 'Exams',
     children: [
-      { key: 'exams-list', icon: subMenuBadge(icon(FileText)), label: <Link to="/admin/exams">Exams</Link> },
-      { key: 'exam-builder', icon: subMenuBadge(icon(ClipboardPenLine)), label: <Link to="/admin/exams/builder">Exam Builder</Link> },
-      { key: 'mock-exams', icon: subMenuBadge(icon(ClipboardList)), label: <Link to="/admin/mock-exams">Mock Exams</Link> }
+      { key: 'exams-list', icon: subMenuBadge(icon(FileText, 18)), label: <Link to="/admin/exams">Exams</Link> },
+      { key: 'exam-builder', icon: subMenuBadge(icon(ClipboardPenLine, 18)), label: <Link to="/admin/exams/builder">Exam Builder</Link> },
+      { key: 'mock-exams', icon: subMenuBadge(icon(ClipboardList, 18)), label: <Link to="/admin/mock-exams">Mock Exams</Link> }
     ]
   },
   {
@@ -97,7 +97,7 @@ const menuItems = [
     icon: parentBadge(ChartNoAxesCombined, 'Reports'),
     label: 'Reports',
     children: [
-      { key: 'reports-overview', icon: subMenuBadge(icon(ChartPie)), label: <Link to="/admin/reports">Overview</Link> }
+      { key: 'reports-overview', icon: subMenuBadge(icon(ChartPie, 18)), label: <Link to="/admin/reports">Overview</Link> }
     ]
   },
   {
@@ -107,11 +107,11 @@ const menuItems = [
     icon: parentBadge(Wallet, 'Billing'),
     label: 'Billing',
     children: [
-      { key: 'products', icon: subMenuBadge(icon(Package)), label: <Link to="/admin/products">Products</Link> },
-      { key: 'purchases', icon: subMenuBadge(icon(ShoppingCart)), label: <Link to="/admin/purchases">Purchases</Link> },
-      { key: 'invoices', icon: subMenuBadge(icon(ReceiptText)), label: <Link to="/admin/invoices">Invoices</Link> },
-      { key: 'subscriptions', icon: subMenuBadge(icon(CreditCard)), label: <Link to="/admin/subscriptions">Subscriptions</Link> },
-      { key: 'taxes', icon: subMenuBadge(icon(Percent)), label: <Link to="/admin/taxes">Taxes</Link> }
+      { key: 'products', icon: subMenuBadge(icon(Package, 18)), label: <Link to="/admin/products">Products</Link> },
+      { key: 'purchases', icon: subMenuBadge(icon(ShoppingCart, 18)), label: <Link to="/admin/purchases">Purchases</Link> },
+      { key: 'invoices', icon: subMenuBadge(icon(ReceiptText, 18)), label: <Link to="/admin/invoices">Invoices</Link> },
+      { key: 'subscriptions', icon: subMenuBadge(icon(CreditCard, 18)), label: <Link to="/admin/subscriptions">Subscriptions</Link> },
+      { key: 'taxes', icon: subMenuBadge(icon(Percent, 18)), label: <Link to="/admin/taxes">Taxes</Link> }
     ]
   },
   { key: 'settings', title: 'Settings', icon: modernBadge(icon(Settings)), label: <Link to="/admin/settings">Settings</Link> }
