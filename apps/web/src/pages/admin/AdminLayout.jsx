@@ -1,93 +1,126 @@
 import React, { useEffect, useState } from 'react';
-import { Layout, Menu, Grid, Drawer, Button, Breadcrumb } from 'antd';
+import { Layout, Menu, Grid, Drawer, Button, Breadcrumb, Tooltip } from 'antd';
 import {
-  IconLayoutDashboard, IconUsers, IconUser, IconUserShield, IconBook, IconFolder, IconListDetails,
-  IconHelpCircle, IconRobot, IconFiles, IconStairs, IconMathFunction, IconFileText, IconNotebook,
-  IconPresentation, IconFolders, IconMap2, IconCalendarEvent, IconTool, IconClipboardCheck,
-  IconChartBar, IconChartPie, IconCreditCard, IconPackage, IconShoppingCart, IconFileInvoice,
-  IconRepeat, IconReceiptTax, IconSettings, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand,
-  IconBuildingBank, IconMenu2
-} from '@tabler/icons-react';
-const I = (C) => <C size={18} stroke={1.75} />;
-import { Link, Outlet, useLocation } from 'react-router-dom';
+  LayoutDashboard, Users, UserRound, ShieldCheck, BookOpen, Library, BookMarked, Database,
+  FileInput, Files, Layers, BookOpenText, Calculator, FileText, NotebookPen, Presentation,
+  FileStack, FolderTree, CalendarDays, ClipboardPenLine, ClipboardList, ChartNoAxesCombined,
+  ChartPie, Wallet, Package, ShoppingCart, ReceiptText, CreditCard, Percent, Settings,
+  Building2, PanelLeftClose, PanelLeftOpen, Menu as MenuIcon
+} from 'lucide-react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 const { Sider, Content } = Layout;
 
-// Sidebar icons: monochrome, inherit the menu colour (shadcn sidebar style).
+const icon = (Icon) => <Icon size={16} strokeWidth={1.75} aria-hidden="true" />;
 const modernBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
 const subMenuBadge = (iconNode) => <span className="nav-icon">{iconNode}</span>;
 
+const AdminSidebarContext = React.createContext({ collapsed: false });
+
+function AdminParentIcon({ icon: Icon, label }) {
+  const { collapsed } = React.useContext(AdminSidebarContext);
+  const glyph = icon(Icon);
+  return (
+    <span className="nav-icon">
+      {collapsed ? (
+        <Tooltip title={label} placement="top" mouseEnterDelay={0.45}>
+          {glyph}
+        </Tooltip>
+      ) : glyph}
+    </span>
+  );
+}
+
+const parentBadge = (Icon, label) => <AdminParentIcon icon={Icon} label={label} />;
+
 const menuItems = [
-  { key: 'dashboard', icon: modernBadge(I(IconLayoutDashboard)), label: <Link to="/admin">Dashboard</Link> },
+  { key: 'dashboard', title: 'Dashboard', icon: modernBadge(icon(LayoutDashboard)), label: <Link to="/admin">Dashboard</Link> },
   {
     key: 'users',
-    icon: modernBadge(I(IconUsers)),
+    popupClassName: 'admin-submenu-popup admin-submenu-users milven-admin-popup',
+    popupOffset: [10, 0],
+    icon: parentBadge(Users, 'Users'),
     label: 'Users',
     children: [
-      { key: 'users-list', icon: subMenuBadge(I(IconUser)), label: <Link to="/admin/users">Users</Link> },
-      { key: 'students', icon: subMenuBadge(I(IconUsers)), label: <Link to="/admin/students">Candidates</Link> },
-      { key: 'roles', icon: subMenuBadge(I(IconUserShield)), label: <Link to="/admin/roles">Roles</Link> }
+      { key: 'users-list', icon: subMenuBadge(icon(UserRound)), label: <Link to="/admin/users">Users</Link> },
+      { key: 'students', icon: subMenuBadge(icon(Users)), label: <Link to="/admin/students">Candidates</Link> },
+      { key: 'roles', icon: subMenuBadge(icon(ShieldCheck)), label: <Link to="/admin/roles">Roles</Link> }
     ]
   },
   {
     key: 'courses',
-    icon: modernBadge(I(IconBook)),
+    popupClassName: 'admin-submenu-popup admin-submenu-courses milven-admin-popup',
+    popupOffset: [10, 0],
+    icon: parentBadge(BookOpen, 'Courses'),
     label: 'Courses',
     children: [
-      { key: 'courses-list', icon: subMenuBadge(I(IconBook)), label: <Link to="/admin/courses">Courses</Link> },
-      { key: 'volumes', icon: subMenuBadge(I(IconFolder)), label: <Link to="/admin/volumes">Volumes</Link> },
-      { key: 'topics', icon: subMenuBadge(I(IconListDetails)), label: <Link to="/admin/topics">Learning Modules</Link> },
-      { key: 'questions', icon: subMenuBadge(I(IconHelpCircle)), label: <Link to="/admin/questions">Questions</Link> },
-      { key: 'mcp-imports', icon: subMenuBadge(I(IconRobot)), label: <Link to="/admin/mcp-imports">MCP Imports</Link> },
-      { key: 'materials', icon: subMenuBadge(I(IconFiles)), label: <Link to="/admin/materials">Learning Materials</Link> },
-      { key: 'levels', icon: subMenuBadge(I(IconStairs)), label: <Link to="/admin/levels">Levels</Link> }
+      { key: 'courses-list', icon: subMenuBadge(icon(BookOpen)), label: <Link to="/admin/courses">Courses</Link> },
+      { key: 'volumes', icon: subMenuBadge(icon(Library)), label: <Link to="/admin/volumes">Volumes</Link> },
+      { key: 'topics', icon: subMenuBadge(icon(BookMarked)), label: <Link to="/admin/topics">Learning Modules</Link> },
+      { key: 'questions', icon: subMenuBadge(icon(Database)), label: <Link to="/admin/questions">Questions</Link> },
+      { key: 'mcp-imports', icon: subMenuBadge(icon(FileInput)), label: <Link to="/admin/mcp-imports">MCP Imports</Link> },
+      { key: 'materials', icon: subMenuBadge(icon(Files)), label: <Link to="/admin/materials">Learning Materials</Link> },
+      { key: 'levels', icon: subMenuBadge(icon(Layers)), label: <Link to="/admin/levels">Levels</Link> }
     ]
   },
   {
     key: 'learning',
-    icon: modernBadge(I(IconNotebook)),
+    popupClassName: 'admin-submenu-popup admin-submenu-learning milven-admin-popup',
+    popupOffset: [10, 0],
+    icon: parentBadge(BookOpenText, 'Learning'),
     label: 'Learning',
     children: [
-      { key: 'formulas', icon: subMenuBadge(I(IconMathFunction)), label: <Link to="/admin/formulas">Milven Formula Book</Link> },
-      { key: 'summary-sheets', icon: subMenuBadge(I(IconFileText)), label: <Link to="/admin/summary-sheets">Milven Summary Sheets</Link> },
-      { key: 'module-notes', icon: subMenuBadge(I(IconNotebook)), label: <Link to="/admin/module-notes">Milven Module Notes</Link> },
-      { key: 'milven-slides', icon: subMenuBadge(I(IconPresentation)), label: <Link to="/admin/slides">Milven Slides</Link> },
-      { key: 'documents', icon: subMenuBadge(I(IconFolders)), label: <Link to="/admin/documents">Curriculum Docs</Link> },
-      { key: 'pdf-mapping', icon: subMenuBadge(I(IconMap2)), label: <Link to="/admin/pdf-mapping">PDF Mapping</Link> }
+      { key: 'formulas', icon: subMenuBadge(icon(Calculator)), label: <Link to="/admin/formulas">Milven Formula Book</Link> },
+      { key: 'summary-sheets', icon: subMenuBadge(icon(FileText)), label: <Link to="/admin/summary-sheets">Milven Summary Sheets</Link> },
+      { key: 'module-notes', icon: subMenuBadge(icon(NotebookPen)), label: <Link to="/admin/module-notes">Milven Module Notes</Link> },
+      { key: 'milven-slides', icon: subMenuBadge(icon(Presentation)), label: <Link to="/admin/slides">Milven Slides</Link> },
+      { key: 'documents', icon: subMenuBadge(icon(FileStack)), label: <Link to="/admin/documents">Curriculum Docs</Link> },
+      { key: 'pdf-mapping', icon: subMenuBadge(icon(FolderTree)), label: <Link to="/admin/pdf-mapping">PDF Mapping</Link> }
     ]
   },
   {
     key: 'exams',
-    icon: modernBadge(I(IconCalendarEvent)),
+    popupClassName: 'admin-submenu-popup admin-submenu-exams milven-admin-popup',
+    popupOffset: [10, 0],
+    icon: parentBadge(CalendarDays, 'Exams'),
     label: 'Exams',
     children: [
-      { key: 'exams-list', icon: subMenuBadge(I(IconFileText)), label: <Link to="/admin/exams">Exams</Link> },
-      { key: 'exam-builder', icon: subMenuBadge(I(IconTool)), label: <Link to="/admin/exams/builder">Exam Builder</Link> },
-      { key: 'mock-exams', icon: subMenuBadge(I(IconClipboardCheck)), label: <Link to="/admin/mock-exams">Mock Exams</Link> }
+      { key: 'exams-list', icon: subMenuBadge(icon(FileText)), label: <Link to="/admin/exams">Exams</Link> },
+      { key: 'exam-builder', icon: subMenuBadge(icon(ClipboardPenLine)), label: <Link to="/admin/exams/builder">Exam Builder</Link> },
+      { key: 'mock-exams', icon: subMenuBadge(icon(ClipboardList)), label: <Link to="/admin/mock-exams">Mock Exams</Link> }
     ]
   },
   {
     key: 'reports',
-    icon: modernBadge(I(IconChartBar)),
+    popupClassName: 'admin-submenu-popup admin-submenu-reports milven-admin-popup',
+    popupOffset: [10, 0],
+    icon: parentBadge(ChartNoAxesCombined, 'Reports'),
     label: 'Reports',
     children: [
-      { key: 'reports-overview', icon: subMenuBadge(I(IconChartPie)), label: <Link to="/admin/reports">Overview</Link> }
+      { key: 'reports-overview', icon: subMenuBadge(icon(ChartPie)), label: <Link to="/admin/reports">Overview</Link> }
     ]
   },
   {
     key: 'billing',
-    icon: modernBadge(I(IconCreditCard)),
+    popupClassName: 'admin-submenu-popup admin-submenu-billing milven-admin-popup',
+    popupOffset: [10, 0],
+    icon: parentBadge(Wallet, 'Billing'),
     label: 'Billing',
     children: [
-      { key: 'products', icon: subMenuBadge(I(IconPackage)), label: <Link to="/admin/products">Products</Link> },
-      { key: 'purchases', icon: subMenuBadge(I(IconShoppingCart)), label: <Link to="/admin/purchases">Purchases</Link> },
-      { key: 'invoices', icon: subMenuBadge(I(IconFileInvoice)), label: <Link to="/admin/invoices">Invoices</Link> },
-      { key: 'subscriptions', icon: subMenuBadge(I(IconRepeat)), label: <Link to="/admin/subscriptions">Subscriptions</Link> },
-      { key: 'taxes', icon: subMenuBadge(I(IconReceiptTax)), label: <Link to="/admin/taxes">Taxes</Link> }
+      { key: 'products', icon: subMenuBadge(icon(Package)), label: <Link to="/admin/products">Products</Link> },
+      { key: 'purchases', icon: subMenuBadge(icon(ShoppingCart)), label: <Link to="/admin/purchases">Purchases</Link> },
+      { key: 'invoices', icon: subMenuBadge(icon(ReceiptText)), label: <Link to="/admin/invoices">Invoices</Link> },
+      { key: 'subscriptions', icon: subMenuBadge(icon(CreditCard)), label: <Link to="/admin/subscriptions">Subscriptions</Link> },
+      { key: 'taxes', icon: subMenuBadge(icon(Percent)), label: <Link to="/admin/taxes">Taxes</Link> }
     ]
   },
-  { key: 'settings', icon: modernBadge(I(IconSettings)), label: <Link to="/admin/settings">Settings</Link> }
+  { key: 'settings', title: 'Settings', icon: modernBadge(icon(Settings)), label: <Link to="/admin/settings">Settings</Link> }
 ];
+
+const directNavigationPaths = {
+  dashboard: '/admin',
+  settings: '/admin/settings'
+};
 
 const isPreviewPath = (pathname) => /^\/admin\/courses\/[^/]+\/preview$/.test(pathname);
 
@@ -119,6 +152,7 @@ const adminBreadcrumbs = {
 
 export default function AdminLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.md;
   const isPreview = isPreviewPath(location.pathname);
@@ -126,6 +160,7 @@ export default function AdminLayout() {
   // Only collapse by default on preview pages
   const [collapsed, setCollapsed] = useState(isPreview);
   const [openKeys, setOpenKeys] = useState([]);
+  const [collapsedOpenKeys, setCollapsedOpenKeys] = useState([]);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Auto-collapse/expand based on preview page
@@ -191,12 +226,50 @@ export default function AdminLayout() {
 
   useEffect(() => {
     if (collapsed) setOpenKeys([]);
+    else setCollapsedOpenKeys([]);
   }, [collapsed]);
 
   useEffect(() => {
     if (isMobile) setCollapsed(true);
     if (isMobile) setMobileOpen(false);
+    setCollapsedOpenKeys([]);
   }, [isMobile, location.pathname]);
+
+  useEffect(() => {
+    if (isMobile || !collapsed || collapsedOpenKeys.length === 0) return undefined;
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') setCollapsedOpenKeys([]);
+    };
+    const closeOutside = event => {
+      const target = event.target;
+      if (target instanceof Element && (target.closest('.admin-sider') || target.closest('.admin-submenu-popup'))) return;
+      setCollapsedOpenKeys([]);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOutside, true);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOutside, true);
+    };
+  }, [isMobile, collapsed, collapsedOpenKeys.length]);
+
+  const handleMenuNavigation = ({ key }) => {
+    if (isMobile || !collapsed) return;
+    const path = directNavigationPaths[key];
+    if (path) navigate(path);
+    setCollapsedOpenKeys([]);
+  };
+
+  const handleCollapsedMenuKeyDown = event => {
+    if (isMobile || !collapsed || (event.key !== ' ' && event.key !== 'Spacebar')) return;
+    const title = event.target instanceof Element ? event.target.closest('.ant-menu-submenu-title') : null;
+    if (!title) return;
+    const menuId = title.getAttribute('data-menu-id') || '';
+    const key = ['users', 'courses', 'learning', 'exams', 'reports', 'billing'].find(item => menuId.includes(item));
+    if (!key) return;
+    event.preventDefault();
+    setCollapsedOpenKeys(previous => (previous.includes(key) ? [] : [key]));
+  };
 
   const siderWidth = (isMobile ? 0 : (collapsed ? 72 : 256));
   const HEADER_OFFSET = 64;
@@ -213,118 +286,129 @@ export default function AdminLayout() {
   })();
   
   return (
-    <Layout style={{ minHeight: '100vh' }}>
-      {!isMobile && (
-        <Sider
-          collapsible
-          collapsed={collapsed}
-          onCollapse={(v) => {
-            setCollapsed(v);
-            if (v) setOpenKeys([]);
-          }}
-          trigger={null}
-          theme="light"
-          width={256}
-          collapsedWidth={72}
-          style={{
-            position: 'fixed',
-            left: 0,
-            top: HEADER_OFFSET + SIDER_TOP_GAP,
-            bottom: 0,
-            height: `calc(100vh - ${HEADER_OFFSET + SIDER_TOP_GAP}px)`,
-            overflow: 'auto',
-            zIndex: 999,
-          }}
-          className="admin-sider"
-        >
-          {/* Sidebar header */}
-          <div className="sider-brand">
-            <span className="sider-brand-mark"><IconBuildingBank size={18} stroke={1.75} /></span>
-            {!collapsed && (
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <span className="sider-brand-title">Milven Admin</span>
-                <span className="sider-brand-sub">Control panel</span>
+    <AdminSidebarContext.Provider value={{ collapsed: !isMobile && collapsed }}>
+      <Layout style={{ minHeight: '100vh' }}>
+        {!isMobile && (
+          <Sider
+            collapsible
+            collapsed={collapsed}
+            onCollapse={(v) => {
+              setCollapsed(v);
+              if (v) setOpenKeys([]);
+            }}
+            trigger={null}
+            theme="dark"
+            width={256}
+            collapsedWidth={72}
+            style={{
+              position: 'fixed',
+              left: 0,
+              top: HEADER_OFFSET + SIDER_TOP_GAP,
+              bottom: 0,
+              height: `calc(100vh - ${HEADER_OFFSET + SIDER_TOP_GAP}px)`,
+              overflow: 'auto',
+              zIndex: 999,
+            }}
+            className="admin-sider milven-admin-sider milven-admin-surface"
+          >
+            {/* Sidebar header */}
+            <div className="sider-brand">
+              <span className="sider-brand-mark"><Building2 size={18} strokeWidth={1.75} aria-hidden="true" /></span>
+              {!collapsed && (
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <span className="sider-brand-title">Milven Admin</span>
+                  <span className="sider-brand-sub">Control panel</span>
+                </div>
+              )}
+              {!collapsed && (
+                <Button
+                  type="text"
+                  size="small"
+                  aria-label="Collapse sidebar"
+                  className="sider-collapse-btn"
+                  icon={<PanelLeftClose size={18} strokeWidth={1.75} aria-hidden="true" />}
+                  onClick={() => setCollapsed(true)}
+                />
+              )}
+            </div>
+            {collapsed && (
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 4 }}>
+                <Button
+                  type="text"
+                  size="small"
+                  aria-label="Expand sidebar"
+                  className="sider-collapse-btn"
+                  icon={<PanelLeftOpen size={18} strokeWidth={1.75} aria-hidden="true" />}
+                  onClick={() => setCollapsed(false)}
+                />
               </div>
             )}
-            {!collapsed && (
-              <Button
-                type="text"
-                size="small"
-                aria-label="Collapse sidebar"
-                className="sider-collapse-btn"
-                icon={<IconLayoutSidebarLeftCollapse size={18} stroke={1.75} />}
-                onClick={() => setCollapsed(true)}
-              />
-            )}
-          </div>
-          {collapsed && (
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 4 }}>
-              <Button
-                type="text"
-                size="small"
-                aria-label="Expand sidebar"
-                className="sider-collapse-btn"
-                icon={<IconLayoutSidebarLeftExpand size={18} stroke={1.75} />}
-                onClick={() => setCollapsed(false)}
-              />
-            </div>
-          )}
-          <div className="sider-section-label" style={{ display: collapsed ? 'none' : 'block' }}>Platform</div>
+            <div className="sider-section-label" style={{ display: collapsed ? 'none' : 'block' }}>Platform</div>
 
-          <Menu
-            mode="inline"
-            inlineCollapsed={collapsed}
-            triggerSubMenuAction="hover"
-            items={menuItems}
-            selectedKeys={selected}
-            openKeys={collapsed ? undefined : openKeys}
-            onOpenChange={(keys) => {
-              if (!collapsed) setOpenKeys(keys);
-            }}
-            style={{ borderRight: 0, background: 'transparent', paddingBottom: 16 }}
-          />
-        </Sider>
-      )}
-      <Layout style={{ marginLeft: siderWidth, minHeight: '100vh', transition: 'margin-left 0.2s ease' }}>
-        <Content className="milven-admin-ui" style={{ padding: isMobile ? 4 : '0 32px 32px', maxWidth: 1440, width: '100%', margin: '0 auto' }}>
-          {isMobile && (
-            <div style={{ marginBottom: 12 }}>
-              <Button 
-                onClick={() => setMobileOpen(true)}
-                icon={<IconMenu2 size={16} stroke={1.75} />}
-              >
-                Menu
-              </Button>
-              <Drawer
-                title={
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span className="sider-brand-mark"><IconBuildingBank size={18} stroke={1.75} /></span>
-                    <span>Milven Admin</span>
-                  </div>
-                }
-                placement="left"
-                open={mobileOpen}
-                onClose={() => setMobileOpen(false)}
-                width={Math.min(320, typeof window !== 'undefined' ? window.innerWidth * 0.86 : 320)}
-                className="modern-drawer"
-              >
-                <Menu
-                  mode="inline"
-                  items={menuItems}
-                  selectedKeys={selected}
-                  defaultOpenKeys={selected[0] && childToParentKey[selected[0]] ? [childToParentKey[selected[0]]] : []}
-                  onClick={() => setMobileOpen(false)}
-                />
-              </Drawer>
-            </div>
-          )}
-          {!isPreview && breadcrumbItems && (
-            <Breadcrumb style={{ marginBottom: 16 }} items={breadcrumbItems} />
-          )}
-          <Outlet />
-        </Content>
+            <Menu
+              mode="inline"
+              theme="dark"
+              inlineCollapsed={collapsed}
+              triggerSubMenuAction="hover"
+              items={menuItems}
+              selectedKeys={selected}
+              openKeys={collapsed ? collapsedOpenKeys : openKeys}
+              onOpenChange={(keys) => {
+                if (collapsed) setCollapsedOpenKeys(keys);
+                else setOpenKeys(keys);
+              }}
+              onClick={handleMenuNavigation}
+              onKeyDown={handleCollapsedMenuKeyDown}
+              inlineIndent={18}
+              style={{ borderRight: 0, background: 'transparent', paddingBottom: 16 }}
+            />
+          </Sider>
+        )}
+        <Layout style={{ marginLeft: siderWidth, minHeight: '100vh', transition: 'margin-left 0.2s ease' }}>
+          <Content className="milven-admin-ui" style={{ padding: isMobile ? 4 : '0 32px 32px', maxWidth: 1440, width: '100%', margin: '0 auto' }}>
+            {isMobile && (
+              <div style={{ marginBottom: 12 }}>
+                <Button
+                  className="admin-mobile-menu-trigger"
+                  onClick={() => setMobileOpen(true)}
+                  icon={<MenuIcon size={16} strokeWidth={1.75} aria-hidden="true" />}
+                >
+                  Menu
+                </Button>
+                <Drawer
+                  title={
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <span className="sider-brand-mark"><Building2 size={18} strokeWidth={1.75} aria-hidden="true" /></span>
+                      <span>Milven Admin</span>
+                    </div>
+                  }
+                  placement="left"
+                  open={mobileOpen}
+                  onClose={() => setMobileOpen(false)}
+                  width={Math.min(320, typeof window !== 'undefined' ? window.innerWidth * 0.86 : 320)}
+                  className="modern-drawer milven-admin-drawer milven-admin-surface"
+                  rootClassName="milven-admin-drawer-root"
+                >
+                  <Menu
+                    mode="inline"
+                    theme="dark"
+                    items={menuItems}
+                    selectedKeys={selected}
+                    defaultOpenKeys={selected[0] && childToParentKey[selected[0]] ? [childToParentKey[selected[0]]] : []}
+                    onClick={() => setMobileOpen(false)}
+                    inlineIndent={18}
+                    style={{ borderRight: 0, background: 'transparent' }}
+                  />
+                </Drawer>
+              </div>
+            )}
+            {!isPreview && breadcrumbItems && (
+              <Breadcrumb style={{ marginBottom: 16 }} items={breadcrumbItems} />
+            )}
+            <Outlet />
+          </Content>
+        </Layout>
       </Layout>
-    </Layout>
+    </AdminSidebarContext.Provider>
   );
 }
-

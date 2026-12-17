@@ -61,7 +61,7 @@ test('nav: childToParentKey maps moved items to the Learning parent', () => {
 });
 
 test('nav: Learning parent keeps an education icon and a badge', () => {
-	assert.ok(/(?:ReadOutlined|IconNotebook|IconBook|IconSchool)/.test(learningBlock), 'Learning should use an education icon');
+	assert.ok(/(?:ReadOutlined|IconNotebook|IconBook|IconSchool|BookOpenText|BookMarked|NotebookPen|NotebookText)/.test(learningBlock), 'Learning should use an education icon');
 	assert.ok(/key: 'learning'[\s\S]{0,200}label: 'Learning'/.test(src), 'Learning label present');
 });
 

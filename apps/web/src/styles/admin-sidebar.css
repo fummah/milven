@@ -1,0 +1,455 @@
+/* ==========================================================================
+   Milven Admin sidebar — navy/gold navigation with compact icon submenus
+   Loaded after design-system.css and student-portal.css so it owns the admin
+   navigation surface while shared page styles remain untouched.
+   ========================================================================== */
+
+.admin-sider.milven-admin-sider.ant-layout-sider {
+	background:
+		radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.13), transparent 70%),
+		linear-gradient(180deg, #081528 0%, #0c203b 46%, #102a4c 100%) !important;
+	border-right: 1px solid rgba(214, 173, 74, 0.18) !important;
+	box-shadow: 16px 0 40px -34px rgba(3, 10, 22, 0.85) !important;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.milven-admin-sider .ant-layout-sider-children {
+	display: flex;
+	flex-direction: column;
+	min-height: 100%;
+}
+
+/* ---------- Brand header ---------- */
+
+.milven-admin-sider .sider-brand,
+.milven-admin-drawer .sider-brand {
+	margin: 12px 12px 8px;
+	padding: 8px;
+}
+
+.milven-admin-sider .sider-brand-mark,
+.milven-admin-drawer .sider-brand-mark {
+	border: 1px solid rgba(232, 195, 104, 0.68);
+	border-radius: 10px;
+	background: linear-gradient(135deg, rgba(212, 167, 44, 0.24), rgba(212, 167, 44, 0.06));
+	color: #f3d58a;
+	box-shadow: inset 0 0 0 3px rgba(8, 21, 40, 0.2);
+}
+
+.milven-admin-sider .sider-brand-title {
+	color: #ffffff;
+	font-family: var(--font-heading);
+	font-size: 14.5px;
+	font-weight: 600;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+
+.milven-admin-sider .sider-brand-sub {
+	margin-top: 2px;
+	color: #9cb0ca;
+	font-size: 10.5px;
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+}
+
+.milven-admin-sider .sider-section-label {
+	padding: 8px 22px 4px;
+	color: #738aa8 !important;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.15em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+.milven-admin-sider .sider-collapse-btn.ant-btn {
+	color: #a7bbd5;
+}
+
+.milven-admin-sider .sider-collapse-btn.ant-btn:hover {
+	background: rgba(212, 167, 44, 0.15) !important;
+	color: #f3d58a !important;
+}
+
+.milven-admin-sider .sider-collapse-btn.ant-btn:focus-visible {
+	outline: 2px solid #e2b13c;
+	outline-offset: 2px;
+}
+
+.milven-admin-sider.ant-layout-sider-collapsed .sider-brand {
+	justify-content: center;
+	margin: 12px 8px 8px;
+	padding: 8px 0;
+}
+
+/* ---------- Sidebar menu ---------- */
+
+.milven-admin-surface .ant-menu {
+	border-inline-end: 0 !important;
+	background: transparent !important;
+	color: #c7d5e7 !important;
+	font-family: var(--font-sans);
+}
+
+.milven-admin-surface .ant-menu-item,
+.milven-admin-surface .ant-menu-submenu-title {
+	position: relative;
+	display: flex;
+	align-items: center;
+	width: calc(100% - 20px) !important;
+	height: 36px !important;
+	margin: 1px 10px !important;
+	padding-inline: 12px !important;
+	border-radius: 8px !important;
+	color: #c7d5e7 !important;
+	font-size: 13.5px !important;
+	font-weight: 500;
+	line-height: 36px !important;
+	letter-spacing: -0.005em;
+	transition: background-color 140ms ease, color 140ms ease;
+}
+
+.milven-admin-surface .ant-menu-item-icon {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 16px;
+	margin-inline-end: 10px !important;
+	color: inherit;
+}
+
+.milven-admin-surface .nav-icon {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	color: #8ea5c1;
+	transition: color 140ms ease;
+}
+
+.milven-admin-surface .nav-icon svg {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+}
+
+.milven-admin-surface .ant-menu-item .ant-menu-title-content,
+.milven-admin-surface .ant-menu-submenu-title .ant-menu-title-content {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin-inline-start: 0 !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.milven-admin-surface .ant-menu-item .ant-menu-title-content > a,
+.milven-admin-surface .ant-menu-sub .ant-menu-item a {
+	display: block;
+	overflow: hidden;
+	color: inherit !important;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.milven-admin-surface .ant-menu-item:hover,
+.milven-admin-surface .ant-menu-submenu-title:hover {
+	background: rgba(255, 255, 255, 0.055) !important;
+	color: #ffffff !important;
+}
+
+.milven-admin-surface .ant-menu-item:hover .nav-icon,
+.milven-admin-surface .ant-menu-submenu-title:hover .nav-icon {
+	color: #dbe6f4;
+}
+
+.milven-admin-surface .ant-menu-item-selected,
+.milven-admin-surface .ant-menu-submenu-selected > .ant-menu-submenu-title {
+	background: linear-gradient(90deg, rgba(212, 167, 44, 0.16) 0%, rgba(255, 255, 255, 0.075) 100%) !important;
+	color: #ffffff !important;
+	font-weight: 600 !important;
+}
+
+.milven-admin-surface .ant-menu-item-selected::after,
+.milven-admin-surface .ant-menu-submenu-title::after {
+	display: none !important;
+}
+
+.milven-admin-surface .ant-menu-item-selected::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 8px;
+	bottom: 8px;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: #e2b13c;
+	box-shadow: 0 0 12px rgba(226, 177, 60, 0.45);
+}
+
+.milven-admin-surface .ant-menu-item-selected .nav-icon,
+.milven-admin-surface .ant-menu-submenu-selected > .ant-menu-submenu-title .nav-icon {
+	color: #f0cf7a;
+}
+
+.milven-admin-surface .ant-menu-submenu-arrow {
+	flex: 0 0 auto;
+	margin-inline-start: 8px;
+	color: rgba(167, 187, 213, 0.7) !important;
+	font-size: 10px;
+}
+
+.milven-admin-surface .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-submenu-arrow {
+	color: #e2b13c !important;
+}
+
+.milven-admin-surface .ant-menu-sub.ant-menu-inline {
+	background: transparent !important;
+}
+
+.milven-admin-surface .ant-menu-sub.ant-menu-inline::before {
+	display: none !important;
+}
+
+.milven-admin-surface .ant-menu-sub .ant-menu-item {
+	width: calc(100% - 20px) !important;
+	height: 34px !important;
+	margin: 1px 10px !important;
+	padding-left: 42px !important;
+	padding-right: 12px !important;
+	border-radius: 7px !important;
+	font-size: 13px !important;
+	line-height: 34px !important;
+	color: #b5c5da !important;
+}
+
+.milven-admin-surface .ant-menu-sub .ant-menu-item .ant-menu-item-icon {
+	margin-inline-end: 10px !important;
+}
+
+.milven-admin-surface .ant-menu-sub .ant-menu-item .nav-icon {
+	display: inline-flex !important;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	color: #8199b7;
+}
+
+.milven-admin-surface .ant-menu-sub .ant-menu-item:hover {
+	background: rgba(255, 255, 255, 0.055) !important;
+	color: #ffffff !important;
+}
+
+.milven-admin-surface .ant-menu-sub .ant-menu-item-selected {
+	background: linear-gradient(90deg, rgba(212, 167, 44, 0.16), rgba(255, 255, 255, 0.06)) !important;
+	color: #ffffff !important;
+	font-weight: 600 !important;
+}
+
+.milven-admin-surface .ant-menu-sub .ant-menu-item-selected::before {
+	top: 6px;
+	bottom: 6px;
+	width: 2px;
+}
+
+.milven-admin-surface .ant-menu-sub .ant-menu-item-selected .nav-icon {
+	color: #f0cf7a;
+}
+
+.milven-admin-surface .ant-menu-item:focus-visible,
+.milven-admin-surface .ant-menu-submenu-title:focus-visible,
+.milven-admin-surface .ant-menu-item a:focus-visible {
+	outline: 2px solid #e2b13c !important;
+	outline-offset: -2px;
+	border-radius: 8px;
+}
+
+/* ---------- Collapsed sidebar ---------- */
+
+.milven-admin-sider.ant-layout-sider-collapsed .ant-menu-inline-collapsed {
+	width: 100%;
+}
+
+.milven-admin-sider.ant-layout-sider-collapsed .ant-menu-item,
+.milven-admin-sider.ant-layout-sider-collapsed .ant-menu-submenu-title {
+	justify-content: center;
+	width: 48px !important;
+	margin: 3px 12px !important;
+	padding: 0 !important;
+}
+
+.milven-admin-sider.ant-layout-sider-collapsed .ant-menu-item .ant-menu-title-content,
+.milven-admin-sider.ant-layout-sider-collapsed .ant-menu-submenu-title .ant-menu-title-content,
+.milven-admin-sider.ant-layout-sider-collapsed .ant-menu-submenu-arrow {
+	display: none !important;
+}
+
+.milven-admin-sider.ant-layout-sider-collapsed .ant-menu-item-icon {
+	margin: 0 !important;
+}
+
+.milven-admin-sider.ant-layout-sider-collapsed .ant-menu-item-selected::before {
+	top: 10px;
+	bottom: 10px;
+}
+
+/* ---------- Collapsed flyout menus ---------- */
+
+.admin-submenu-popup.ant-menu-submenu-popup,
+.admin-submenu-popup {
+	z-index: 1060 !important;
+}
+
+.admin-submenu-popup .ant-menu {
+	width: 236px;
+	max-width: min(280px, calc(100vw - 96px));
+	max-height: min(70vh, 560px);
+	padding: 6px !important;
+	overflow-y: auto;
+	border: 1px solid rgba(214, 173, 74, 0.28) !important;
+	border-radius: 12px !important;
+	background:
+		radial-gradient(220px 130px at 100% 0%, rgba(212, 167, 44, 0.13), transparent 70%),
+		linear-gradient(180deg, #0b1d35 0%, #102a4c 100%) !important;
+	box-shadow: 0 20px 46px -18px rgba(3, 10, 22, 0.65) !important;
+}
+
+.admin-submenu-popup .ant-menu-item {
+	display: flex !important;
+	align-items: center;
+	width: calc(100% - 8px) !important;
+	height: 34px !important;
+	margin: 1px 4px !important;
+	padding: 0 10px !important;
+	border-radius: 8px !important;
+	color: #c7d5e7 !important;
+	font-size: 13px !important;
+	line-height: 34px !important;
+}
+
+.admin-submenu-popup .ant-menu-item .ant-menu-title-content {
+	flex: 1 1 auto;
+	min-width: 0;
+	margin-inline-start: 0 !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.admin-submenu-popup .ant-menu-item .ant-menu-title-content > a {
+	display: block;
+	overflow: hidden;
+	color: inherit !important;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.admin-submenu-popup .ant-menu-item .ant-menu-item-icon {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 16px;
+	margin-inline-end: 10px !important;
+}
+
+.admin-submenu-popup .ant-menu-item .nav-icon {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	color: #8ea5c1;
+}
+
+.admin-submenu-popup .ant-menu-item .nav-icon svg {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+}
+
+.admin-submenu-popup .ant-menu-item:hover {
+	background: rgba(255, 255, 255, 0.06) !important;
+	color: #ffffff !important;
+}
+
+.admin-submenu-popup .ant-menu-item:hover .nav-icon {
+	color: #dbe6f4;
+}
+
+.admin-submenu-popup .ant-menu-item-selected {
+	background: rgba(212, 167, 44, 0.16) !important;
+	color: #ffffff !important;
+	font-weight: 600 !important;
+}
+
+.admin-submenu-popup .ant-menu-item-selected .nav-icon {
+	color: #f0cf7a;
+}
+
+.admin-submenu-popup .ant-menu-item:focus-within,
+.admin-submenu-popup .ant-menu-item:focus-visible {
+	background: rgba(212, 167, 44, 0.16) !important;
+	outline: 2px solid #e2b13c !important;
+	outline-offset: -2px;
+}
+
+/* ---------- Mobile drawer ---------- */
+
+.admin-mobile-menu-trigger.ant-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	height: 36px;
+	padding: 0 13px;
+	border: 1px solid #dbe3ee;
+	border-radius: 9px;
+	background: #ffffff;
+	color: #102540;
+	font-family: var(--font-sans);
+	font-size: 13.5px;
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.05);
+}
+
+.admin-mobile-menu-trigger.ant-btn:hover {
+	border-color: #d9b75c !important;
+	background: #fffaf0 !important;
+	color: #102540 !important;
+}
+
+.milven-admin-drawer-root .ant-drawer-content,
+.milven-admin-drawer.ant-drawer-content,
+.milven-admin-drawer .ant-drawer-content {
+	background:
+		radial-gradient(260px 180px at 100% 0%, rgba(200, 150, 30, 0.14), transparent 70%),
+		linear-gradient(180deg, #081528 0%, #0c203b 46%, #102a4c 100%) !important;
+	color: #ffffff !important;
+}
+
+.milven-admin-drawer .ant-drawer-header {
+	border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.milven-admin-drawer .ant-drawer-title {
+	color: #ffffff;
+}
+
+.milven-admin-drawer .ant-drawer-close {
+	color: #a7bbd5;
+}
+
+.milven-admin-drawer .ant-drawer-body {
+	overflow-x: hidden;
+	background: transparent !important;
+	color: #ffffff;
+}
