@@ -6,42 +6,45 @@ import { Card } from './card';
 
 const TONES = {
 	blue: {
-		icon: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]',
-		bar: 'from-[#1d4ed8] to-[#60a5fa]',
-		value: 'text-[#1d4ed8]'
+		icon: 'bg-[#eff6ff] text-[#1d4ed8]',
+		bar: 'from-[#1d4ed8] to-[#60a5fa]'
 	},
 	green: {
-		icon: 'border-[#dcfce7] bg-[#f0fdf4] text-[#16a34a]',
-		bar: 'from-[#16a34a] to-[#4ade80]',
-		value: 'text-[#16a34a]'
+		icon: 'bg-[#ecfdf3] text-[#166534]',
+		bar: 'from-[#16a34a] to-[#4ade80]'
 	},
 	amber: {
-		icon: 'border-[#fef3c7] bg-[#fffbeb] text-[#d97706]',
-		bar: 'from-[#d97706] to-[#fbbf24]',
-		value: 'text-[#d97706]'
+		icon: 'bg-[#fff7e6] text-[#92400e]',
+		bar: 'from-[#d97706] to-[#fbbf24]'
 	},
 	navy: {
-		icon: 'border-[#dbe3ee] bg-[#f4f7fb] text-[#102540]',
-		bar: 'from-[#102540] to-[#1e3a5f]',
-		value: 'text-[#102540]'
+		icon: 'bg-[#eef2f7] text-[#102540]',
+		bar: 'from-[#102540] to-[#1e3a5f]'
 	},
 	cyan: {
-		icon: 'border-[#cffafe] bg-[#ecfeff] text-[#0891b2]',
-		bar: 'from-[#0891b2] to-[#22d3ee]',
-		value: 'text-[#0891b2]'
+		icon: 'bg-[#ecfeff] text-[#0e7490]',
+		bar: 'from-[#0891b2] to-[#22d3ee]'
 	},
 	violet: {
-		icon: 'border-[#ede9fe] bg-[#f5f3ff] text-[#7c3aed]',
-		bar: 'from-[#7c3aed] to-[#a78bfa]',
-		value: 'text-[#7c3aed]'
+		icon: 'bg-[#f5f3ff] text-[#6d28d9]',
+		bar: 'from-[#7c3aed] to-[#a78bfa]'
 	}
 };
 
 export function Progress({ value = 0, className, barClassName }) {
 	const safe = Math.max(0, Math.min(100, Number(value) || 0));
 	return (
-		<div className={cn('h-1.5 w-full overflow-hidden rounded-full bg-[#eef2f7]', className)} role="progressbar" aria-valuenow={safe} aria-valuemin={0} aria-valuemax={100}>
-			<div className={cn('h-full rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#60a5fa] transition-[width] duration-500', barClassName)} style={{ width: `${safe}%` }} />
+		<div
+			className={cn('h-[7px] w-full overflow-hidden rounded-full bg-[#eef2f7]', className)}
+			role="progressbar"
+			aria-valuenow={safe}
+			aria-valuemin={0}
+			aria-valuemax={100}
+		>
+			<div
+				className={cn('h-full rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#60a5fa] transition-[width] duration-500', barClassName)}
+				style={{ width: `${safe}%` }}
+			/>
 		</div>
 	);
 }
@@ -63,8 +66,8 @@ export function StatCard({
 	return (
 		<Card
 			className={cn(
-				'group relative overflow-hidden border-border bg-white shadow-milven transition-all duration-200',
-				onClick && 'cursor-pointer text-left hover:-translate-y-0.5 hover:border-[#c7d7ea] hover:shadow-milven-lg',
+				'group relative h-full overflow-hidden rounded-[14px] border border-[#e4eaf2] bg-white text-card-foreground shadow-[0_1px_2px_rgba(16,37,64,0.04)] transition-[transform,border-color,box-shadow] duration-200 ease-out',
+				onClick && 'cursor-pointer hover:-translate-y-0.5 hover:border-[#d4dfec] hover:shadow-[0_12px_28px_-18px_rgba(16,37,64,0.32)]',
 				className
 			)}
 		>
@@ -73,32 +76,44 @@ export function StatCard({
 				tabIndex={onClick ? 0 : undefined}
 				onClick={onClick}
 				onKeyDown={onClick ? (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onClick(event); } } : undefined}
-				className="block w-full p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93c5fd]"
+				className="flex h-full min-h-[184px] w-full flex-col p-[18px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#102540]/20"
 			>
 				<div className="flex items-start justify-between gap-3">
 					<div className="min-w-0">
-						<p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7c8ba1]">{label}</p>
+						<p className="text-[13px] font-medium leading-5 text-[#64748b]">{label}</p>
 						<div className="mt-2 flex flex-wrap items-baseline gap-1.5">
-							<span className={cn('text-[30px] font-bold leading-none tracking-tight text-[#102540]', palette.value)}>{value}</span>
-							{suffix ? <span className="text-xs font-medium text-muted-foreground">{suffix}</span> : null}
+							<span className="text-[32px] font-bold leading-none tracking-[-0.03em] text-[#102540]">{value}</span>
+							{suffix ? <span className="text-xs font-medium text-[#64748b]">{suffix}</span> : null}
 						</div>
-						{hint ? <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p> : null}
 					</div>
 					{icon ? (
-						<span className={cn('flex h-11 w-11 flex-none items-center justify-center rounded-xl border shadow-sm', palette.icon)}>
+						<span className={cn('flex h-10 w-10 flex-none items-center justify-center rounded-xl', palette.icon)}>
 							{icon}
 						</span>
 					) : null}
 				</div>
-				{typeof progress === 'number' ? (
-					<Progress value={progress} className="mt-4" barClassName={palette.bar} />
+				{hint ? (
+					<p className="mt-2.5 min-h-[18px] text-xs leading-[18px] text-[#64748b]">{hint}</p>
 				) : (
-					<div className="mt-4 h-1.5" aria-hidden="true" />
+					<div className="mt-2.5 min-h-[18px]" aria-hidden="true" />
 				)}
+				<div className="mt-auto pt-4">
+					{typeof progress === 'number' ? (
+						<Progress value={progress} barClassName={palette.bar} />
+					) : (
+						<div className="h-[7px] w-full" aria-hidden="true" />
+					)}
+				</div>
 				{(footer || badge) ? (
-					<div className="mt-3.5 flex items-center justify-between gap-2">
-						<span className="text-xs font-semibold text-[#1d4ed8] group-hover:underline">{footer}</span>
-						{badge || (onClick ? <ArrowUpRight className="h-3.5 w-3.5 text-[#94a3b8]" /> : null)}
+					<div className="mt-3 flex items-center justify-between gap-2">
+						{footer ? (
+							<span className="inline-flex items-center gap-1 text-xs font-medium text-[#102540] transition-colors group-hover:text-[#1b3557] group-hover:underline">
+								{footer}
+							</span>
+						) : <span />}
+						{badge || (onClick ? (
+							<ArrowUpRight className="h-4 w-4 text-[#64748b] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#102540]" />
+						) : null)}
 					</div>
 				) : null}
 			</div>
