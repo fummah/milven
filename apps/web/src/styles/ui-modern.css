@@ -1,0 +1,587 @@
+/* ==========================================================================
+   Milven UI modernization — shared controls, badges and filters
+   Loaded last so Ant Design, shadcn/ui and page-specific controls share one
+   softer academic SaaS geometry: 10px controls, 24px soft pills, subtle
+   shadows, 8px icon gaps and calm 160–200ms transitions.
+   ========================================================================== */
+
+/* ---------- Ant Design buttons ---------- */
+
+.ant-btn {
+	font-family: var(--font-sans);
+	font-weight: 500;
+	box-shadow: var(--shadow-control);
+	transition:
+		background-color var(--transition-control),
+		border-color var(--transition-control),
+		color var(--transition-control),
+		box-shadow var(--transition-control),
+		transform var(--transition-control) !important;
+}
+
+button.ant-btn.ant-btn.ant-btn {
+	gap: 8px !important;
+}
+
+button.ant-btn.ant-btn.ant-btn:not(.ant-btn-circle):not(.ant-btn-round) {
+	border-radius: var(--radius-control) !important;
+}
+
+.ant-btn > .anticon,
+.ant-btn > .ant-btn-icon,
+.ant-btn > svg {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.ant-btn .anticon {
+	font-size: 16px;
+}
+
+.ant-btn > .anticon + span,
+.ant-btn > .ant-btn-icon + span,
+.ant-btn > .anticon + .ant-btn-icon + span,
+.ant-btn > .ant-btn-icon + .anticon + span {
+	margin-inline-start: 0 !important;
+}
+
+.ant-btn:not(.ant-btn-sm):not(.ant-btn-lg):not(.ant-btn-icon-only) {
+	height: 38px;
+}
+
+.ant-btn-sm:not(.ant-btn-icon-only) {
+	height: 32px;
+	padding-inline: 12px;
+	border-radius: 9px !important;
+	font-size: 13px;
+}
+
+.ant-btn-lg:not(.ant-btn-icon-only) {
+	height: 40px;
+	padding-inline: 18px;
+	border-radius: 11px !important;
+}
+
+.ant-btn-icon-only {
+	width: 38px;
+	height: 38px;
+	padding: 0;
+}
+
+.ant-btn-icon-only.ant-btn-sm {
+	width: 32px;
+	height: 32px;
+}
+
+.ant-btn-default:not(:disabled) {
+	border-color: #dbe3ee;
+	background: #ffffff;
+	color: #334155;
+	box-shadow: var(--shadow-control);
+}
+
+.ant-btn-default:not(:disabled):hover {
+	border-color: #cbd5e1 !important;
+	background: #f8fafc !important;
+	color: #0f172a !important;
+	box-shadow: var(--shadow-control-hover);
+}
+
+.ant-btn-default:not(:disabled):active {
+	border-color: #cbd5e1 !important;
+	background: #f1f5f9 !important;
+	color: #0f172a !important;
+	box-shadow: var(--shadow-control);
+}
+
+.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous) {
+	border-color: #102540;
+	background: #102540;
+	color: #ffffff;
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.16);
+}
+
+.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):hover {
+	border-color: #1b3557 !important;
+	background: #1b3557 !important;
+	color: #ffffff !important;
+	box-shadow: 0 2px 6px -2px rgba(16, 37, 64, 0.24);
+}
+
+.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):active {
+	border-color: #0c1d33 !important;
+	background: #0c1d33 !important;
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.16);
+}
+
+.ant-btn-dashed:not(:disabled) {
+	border-color: #cbd5e1;
+	background: #ffffff;
+	color: #334155;
+	box-shadow: var(--shadow-control);
+}
+
+.ant-btn-dashed:not(:disabled):hover {
+	border-color: #94a3b8 !important;
+	background: #f8fafc !important;
+	color: #102540 !important;
+}
+
+.ant-btn-text:not(:disabled) {
+	border-color: transparent;
+	background: transparent;
+	color: #475569;
+	box-shadow: none;
+}
+
+.ant-btn-text:not(:disabled):hover {
+	background: #f1f5f9 !important;
+	color: #102540 !important;
+	box-shadow: none;
+}
+
+.ant-btn-link:not(:disabled) {
+	box-shadow: none;
+}
+
+.ant-btn-dangerous.ant-btn-primary:not(:disabled) {
+	border-color: #dc2626;
+	background: #dc2626;
+	color: #ffffff;
+	box-shadow: 0 1px 2px rgba(220, 38, 38, 0.16);
+}
+
+.ant-btn-dangerous.ant-btn-primary:not(:disabled):hover {
+	border-color: #b91c1c !important;
+	background: #b91c1c !important;
+	color: #ffffff !important;
+}
+
+.ant-btn-dangerous.ant-btn-default:not(:disabled) {
+	border-color: #fecaca;
+	background: #ffffff;
+	color: #b91c1c;
+}
+
+.ant-btn-dangerous.ant-btn-default:not(:disabled):hover {
+	border-color: #fca5a5 !important;
+	background: #fef2f2 !important;
+	color: #991b1b !important;
+}
+
+.ant-btn:disabled,
+.ant-btn.ant-btn-disabled {
+	box-shadow: none !important;
+	opacity: 0.52;
+}
+
+.ant-btn:focus-visible {
+	outline: 2px solid #102540 !important;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 4px rgba(16, 37, 64, 0.1) !important;
+}
+
+/* ---------- Ant Design tags / status pills ---------- */
+
+span.ant-tag.ant-tag.ant-tag {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 24px !important;
+	min-height: 24px;
+	margin-inline-end: 6px;
+	padding: 0 10px !important;
+	border: 1px solid transparent !important;
+	border-radius: var(--radius-pill) !important;
+	box-shadow: none !important;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+	line-height: 1 !important;
+	letter-spacing: 0;
+	text-transform: none;
+	white-space: nowrap;
+	transition: background-color var(--transition-control), color var(--transition-control);
+}
+
+span.ant-tag.ant-tag.ant-tag .anticon {
+	font-size: 12px;
+}
+
+span.ant-tag.ant-tag.ant-tag:not([class*="bg-"]):not(.ant-tag-green):not(.ant-tag-success):not(.ant-tag-blue):not(.ant-tag-processing):not(.ant-tag-geekblue):not(.ant-tag-orange):not(.ant-tag-volcano):not(.ant-tag-gold):not(.ant-tag-warning):not(.ant-tag-red):not(.ant-tag-error):not(.ant-tag-purple):not(.ant-tag-magenta):not(.ant-tag-cyan):not(.ant-tag-lime) {
+	background: var(--status-slate-bg);
+	color: var(--status-slate-fg);
+}
+
+span.ant-tag.ant-tag-green,
+span.ant-tag.ant-tag-success {
+	background: var(--status-success-bg) !important;
+	color: var(--status-success-fg) !important;
+}
+
+span.ant-tag.ant-tag-blue,
+span.ant-tag.ant-tag-processing {
+	background: var(--status-info-bg) !important;
+	color: var(--status-info-fg) !important;
+}
+
+span.ant-tag.ant-tag-geekblue {
+	background: #eef2ff !important;
+	color: #4338ca !important;
+}
+
+span.ant-tag.ant-tag-orange,
+span.ant-tag.ant-tag-volcano {
+	background: #fff7ed !important;
+	color: #c2410c !important;
+}
+
+span.ant-tag.ant-tag-gold,
+span.ant-tag.ant-tag-warning {
+	background: var(--status-warning-bg) !important;
+	color: var(--status-warning-fg) !important;
+}
+
+span.ant-tag.ant-tag-red,
+span.ant-tag.ant-tag-error {
+	background: var(--status-danger-bg) !important;
+	color: var(--status-danger-fg) !important;
+}
+
+span.ant-tag.ant-tag-purple,
+span.ant-tag.ant-tag-magenta {
+	background: var(--status-purple-bg) !important;
+	color: var(--status-purple-fg) !important;
+}
+
+span.ant-tag.ant-tag-cyan {
+	background: var(--status-cyan-bg) !important;
+	color: var(--status-cyan-fg) !important;
+}
+
+span.ant-tag.ant-tag-lime {
+	background: #f7fee7 !important;
+	color: #4d7c0f !important;
+}
+
+/* ---------- Ant Design inputs, selects, pickers ---------- */
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-picker,
+.ant-select .ant-select-selector {
+	border-color: #dbe3ee !important;
+	border-radius: var(--radius-control) !important;
+	transition:
+		border-color var(--transition-control),
+		box-shadow var(--transition-control),
+		background-color var(--transition-control) !important;
+}
+
+.ant-input:not(textarea),
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-picker,
+.ant-select-single .ant-select-selector {
+	min-height: 38px;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-picker {
+	box-shadow: var(--shadow-control) !important;
+}
+
+.ant-select .ant-select-selector {
+	box-shadow: var(--shadow-control) !important;
+}
+
+.ant-input-affix-wrapper {
+	background: #ffffff;
+}
+
+.ant-input-affix-wrapper > input.ant-input {
+	border: 0 !important;
+	background: transparent;
+	box-shadow: none !important;
+}
+
+.ant-input:hover,
+.ant-input-affix-wrapper:hover,
+.ant-input-number:hover,
+.ant-picker:hover,
+.ant-select:not(.ant-select-disabled):hover .ant-select-selector {
+	border-color: #cbd5e1 !important;
+}
+
+.ant-input:focus,
+.ant-input-focused,
+.ant-input-affix-wrapper-focused,
+.ant-input-number-focused,
+.ant-picker-focused,
+.ant-select-focused:not(.ant-select-disabled) .ant-select-selector {
+	border-color: rgba(16, 37, 64, 0.42) !important;
+	box-shadow: 0 0 0 3px rgba(16, 37, 64, 0.1) !important;
+}
+
+.ant-input::placeholder,
+.ant-picker-input > input::placeholder {
+	color: #94a3b8;
+}
+
+.ant-select-disabled .ant-select-selector,
+.ant-input:disabled,
+.ant-input-number-disabled,
+.ant-picker-disabled {
+	background: #f8fafc !important;
+	opacity: 0.65;
+}
+
+.ant-input-number .ant-input-number-handler-wrap {
+	border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.ant-select-dropdown,
+.ant-picker-dropdown .ant-picker-panel-container {
+	border: 1px solid #e2e8f0;
+	border-radius: 12px !important;
+	box-shadow: var(--shadow-popover) !important;
+}
+
+.ant-select-dropdown {
+	padding: 6px !important;
+}
+
+.ant-select-item {
+	border-radius: 8px !important;
+	padding: 7px 10px !important;
+	transition: background-color var(--transition-control), color var(--transition-control);
+}
+
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+	background: #f1f5f9 !important;
+	color: #102540 !important;
+	font-weight: 500;
+}
+
+.ant-picker-dropdown .ant-picker-cell-inner {
+	border-radius: 8px !important;
+}
+
+.ant-picker-dropdown .ant-picker-cell-selected .ant-picker-cell-inner {
+	background: #102540 !important;
+}
+
+.ant-form-item-label > label {
+	font-weight: 500;
+}
+
+/* ---------- Modals, popconfirms, dropdowns, tooltips ---------- */
+
+.ant-modal .ant-modal-content {
+	border: 1px solid rgba(226, 232, 240, 0.92);
+	border-radius: 16px !important;
+	padding: 22px 24px;
+	box-shadow: 0 24px 64px -16px rgba(15, 23, 42, 0.22) !important;
+}
+
+.ant-modal .ant-modal-header {
+	margin-bottom: 16px;
+}
+
+.ant-modal .ant-modal-footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 20px;
+}
+
+.ant-modal .ant-modal-footer .ant-btn + .ant-btn {
+	margin-inline-start: 0;
+}
+
+.ant-modal-confirm .ant-modal-confirm-btns {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.ant-modal-confirm .ant-modal-confirm-btns .ant-btn + .ant-btn {
+	margin-inline-start: 0;
+}
+
+.ant-popover .ant-popover-inner,
+.ant-popconfirm .ant-popover-inner {
+	border: 1px solid #e2e8f0;
+	border-radius: 12px !important;
+	box-shadow: var(--shadow-popover) !important;
+}
+
+.ant-popconfirm .ant-popconfirm-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.ant-popconfirm .ant-popconfirm-buttons .ant-btn + .ant-btn {
+	margin-inline-start: 0;
+}
+
+.ant-dropdown .ant-dropdown-menu {
+	padding: 6px;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	box-shadow: var(--shadow-popover);
+}
+
+.ant-dropdown .ant-dropdown-menu-item {
+	border-radius: 8px !important;
+	padding: 7px 10px !important;
+	transition: background-color var(--transition-control), color var(--transition-control);
+}
+
+.ant-tooltip .ant-tooltip-inner {
+	border-radius: 8px !important;
+	padding: 6px 10px;
+	font-size: 12px;
+	font-weight: 500;
+	box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.35);
+}
+
+.ant-drawer .ant-drawer-content {
+	box-shadow: var(--shadow-popover);
+}
+
+/* ---------- Filter chip groups and shared custom controls ---------- */
+
+.premium-filter-group,
+.mock-filter-tabs,
+.whole-exam-filter-tabs {
+	border-color: #e2e8f0 !important;
+	border-radius: 12px !important;
+	background: #f1f5f9 !important;
+}
+
+.premium-filter-item,
+.mock-filter-tab,
+.whole-exam-filter-tab {
+	border-radius: 9px !important;
+	font-weight: 500 !important;
+	transition:
+		background-color var(--transition-control),
+		color var(--transition-control),
+		box-shadow var(--transition-control) !important;
+}
+
+.premium-filter-item:hover,
+.mock-filter-tab:hover,
+.whole-exam-filter-tab:hover {
+	background: rgba(255, 255, 255, 0.72) !important;
+	color: #102540 !important;
+}
+
+.premium-filter-item[data-state='on'],
+.mock-filter-tab.is-active,
+.whole-exam-filter-tab.is-active {
+	background: #102540 !important;
+	color: #ffffff !important;
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.18) !important;
+}
+
+.premium-filter-item:focus-visible,
+.mock-filter-tab:focus-visible,
+.whole-exam-filter-tab:focus-visible {
+	outline: 2px solid #102540 !important;
+	outline-offset: 2px;
+}
+
+.premium-result-action,
+.premium-start-action,
+.premium-missed-action {
+	border-radius: 10px !important;
+	font-weight: 500 !important;
+}
+
+.premium-delete-action {
+	border-radius: 10px !important;
+	transition: background-color var(--transition-control), color var(--transition-control);
+}
+
+.premium-delete-action:hover {
+	background: #fef2f2 !important;
+	color: #b91c1c !important;
+}
+
+/* Compact review delete control: subtle red treatment */
+.compact-review-group .compact-review-delete.ant-btn:hover,
+.compact-review-group .compact-review-delete.ant-btn:focus-visible {
+	background: rgba(254, 226, 226, 0.16) !important;
+	color: #fecaca !important;
+}
+
+/* Soft tinted chips in learning explorer */
+.learning-type-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	height: 24px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 999px;
+	font-size: 11.5px;
+	font-weight: 600;
+	line-height: 1;
+	white-space: nowrap;
+}
+.learning-type-blue { background: var(--status-info-bg); color: var(--status-info-fg); }
+.learning-type-red { background: var(--status-danger-bg); color: var(--status-danger-fg); }
+.learning-type-gold { background: var(--status-warning-bg); color: var(--status-warning-fg); }
+.learning-type-purple { background: var(--status-purple-bg); color: var(--status-purple-fg); }
+.learning-type-cyan { background: var(--status-cyan-bg); color: var(--status-cyan-fg); }
+.learning-type-green { background: var(--status-success-bg); color: var(--status-success-fg); }
+.learning-type-slate { background: var(--status-slate-bg); color: var(--status-slate-fg); }
+
+/* Student catalogue billing chip */
+.milven-catalogue-billing {
+	height: 24px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--status-slate-bg);
+	color: var(--status-slate-fg);
+	font-size: 11.5px;
+	font-weight: 500;
+}
+
+/* Button-like link controls */
+.milven-courses-link-btn {
+	border-radius: 10px;
+	transition: background-color var(--transition-control), border-color var(--transition-control), box-shadow var(--transition-control);
+}
+.milven-courses-link-btn:focus-visible,
+.milven-catalogue-subscribe-btn.ant-btn:focus-visible {
+	outline: 2px solid #102540 !important;
+	outline-offset: 2px;
+}
+
+/* Exam briefing chips */
+.exam-briefing-chip,
+.exam-briefing-chip-gold,
+.exam-briefing-break-chip,
+.exam-briefing-session-tag,
+.exam-session-current-badge {
+	border-radius: 999px !important;
+}
+
+/* Ensure focus states are visible on custom buttons and links */
+button:focus-visible,
+[role='button']:focus-visible {
+	outline: 2px solid #102540;
+	outline-offset: 2px;
+}

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Typography, Input, Space, Button, Modal, Form, Select, InputNumber, Switch, message, Drawer, Radio, Tooltip, Grid, Card, Tag } from 'antd';
 import { PlusOutlined, EditOutlined, EyeOutlined, DeleteOutlined, FilterOutlined, BookOutlined, SearchOutlined, DollarOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { MilvenIconButton } from '../../components/ui/MilvenUI.jsx';
 import { useNavigate } from 'react-router-dom';
 
 export function AdminCourses() {
@@ -147,30 +149,22 @@ export function AdminCourses() {
       width: 140,
       render: (_, record) => (
         <Space size={8}>
-          <Tooltip title="View Details">
-            <button
-              className="action-btn action-btn-view"
-              onClick={() => navigate(`/admin/courses/${record.id}`)}
-            >
-              <EyeOutlined />
-            </button>
-          </Tooltip>
-          <Tooltip title="Edit">
-            <button
-              className="action-btn action-btn-edit"
-              onClick={() => { setEditing(record); form.setFieldsValue(record); setOpen(true); }}
-            >
-              <EditOutlined />
-            </button>
-          </Tooltip>
-          <Tooltip title="Delete">
-            <button
-              className="action-btn action-btn-delete"
-              onClick={() => removeCourse(record)}
-            >
-              <DeleteOutlined />
-            </button>
-          </Tooltip>
+          <MilvenIconButton
+            label="View details"
+            icon={<Eye size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => navigate(`/admin/courses/${record.id}`)}
+          />
+          <MilvenIconButton
+            label="Edit course"
+            icon={<Pencil size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => { setEditing(record); form.setFieldsValue(record); setOpen(true); }}
+          />
+          <MilvenIconButton
+            label="Delete course"
+            tone="delete"
+            icon={<Trash2 size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => removeCourse(record)}
+          />
         </Space>
       )
     }
@@ -208,14 +202,6 @@ export function AdminCourses() {
             const none = levelsList.find(l => l.value === 'NONE');
             form.setFieldsValue({ active: true, level: none ? 'NONE' : undefined });
             setOpen(true);
-          }}
-          style={{ 
-            background: 'linear-gradient(135deg, #7c3aed, #6d28d9)',
-            border: 'none',
-            borderRadius: 12,
-            height: 44,
-            paddingInline: 24,
-            fontWeight: 600
           }}
         >
           Create Course

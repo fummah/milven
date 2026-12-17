@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Table, Typography, Input, Space, Button, Modal, Form, Select, message, Drawer, Row, Col, Popconfirm, Tooltip, Grid, Tag } from 'antd';
 import { countriesOptions } from '../../constants/countries';
 import { PlusOutlined, EyeOutlined, EditOutlined, DeleteOutlined, FilterOutlined, TeamOutlined, UserAddOutlined } from '@ant-design/icons';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/dateFormat';
 import { useEffect as useReactEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MilvenCard, MilvenEmptyState, MilvenPageHeader, MilvenSearchInput, MilvenSpinner, MilvenStatusBadge } from '../../components/ui/MilvenUI.jsx';
+import { MilvenCard, MilvenEmptyState, MilvenIconButton, MilvenPageHeader, MilvenSearchInput, MilvenSpinner, MilvenStatusBadge } from '../../components/ui/MilvenUI.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -158,28 +159,22 @@ export function AdminStudents() {
       width: 140,
       render: (_, record) => (
         <Space size={8}>
-          <Tooltip title="View Details">
-            <button
-              className="action-btn action-btn-view"
-              onClick={() => navigate(`/admin/students/${record.id}`)}
-            >
-              <EyeOutlined />
-            </button>
-          </Tooltip>
-          <Tooltip title="Edit">
-            <button
-              className="action-btn action-btn-edit"
-              onClick={() => { setEditing(record); editForm.setFieldsValue(record); setEditOpen(true); }}
-            >
-              <EditOutlined />
-            </button>
-          </Tooltip>
+          <MilvenIconButton
+            label="View details"
+            icon={<Eye size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => navigate(`/admin/students/${record.id}`)}
+          />
+          <MilvenIconButton
+            label="Edit candidate"
+            icon={<Pencil size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => { setEditing(record); editForm.setFieldsValue(record); setEditOpen(true); }}
+          />
           <Popconfirm title="Delete this candidate?" onConfirm={() => removeUser(record)}>
-            <Tooltip title="Delete">
-              <button className="action-btn action-btn-delete">
-                <DeleteOutlined />
-              </button>
-            </Tooltip>
+            <MilvenIconButton
+              label="Delete candidate"
+              tone="delete"
+              icon={<Trash2 size={17} strokeWidth={1.75} aria-hidden="true" />}
+            />
           </Popconfirm>
         </Space>
       )
@@ -208,14 +203,6 @@ export function AdminStudents() {
             size="large"
             icon={<UserAddOutlined />}
             onClick={() => setOpen(true)}
-            style={{
-              background: 'linear-gradient(135deg, #102540, #1e3a5f)',
-              border: 'none',
-              borderRadius: 12,
-              height: 44,
-              paddingInline: 24,
-              fontWeight: 600
-            }}
           >
             Add Candidate
           </Button>
@@ -297,7 +284,6 @@ export function AdminStudents() {
             type="primary" 
             loading={saving} 
             onClick={() => editForm.submit()}
-            style={{ borderRadius: 10, background: 'linear-gradient(135deg, #102540, #1e3a5f)', border: 'none' }}
           >
             Save Changes
           </Button>
@@ -387,10 +373,6 @@ export function AdminStudents() {
         width={720}
         confirmLoading={creating}
         className="modern-modal"
-        okButtonProps={{ 
-          style: { borderRadius: 10, background: 'linear-gradient(135deg, #102540, #1e3a5f)', border: 'none' }
-        }}
-        cancelButtonProps={{ style: { borderRadius: 10 } }}
       >
         <Form form={form} layout="vertical" onFinish={onCreate} initialValues={{ level: 'LEVEL1' }}>
           <Row gutter={12}>

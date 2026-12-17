@@ -288,7 +288,6 @@ export default function StudentMilvenMocks() {
                                 type="primary"
                                 icon={<PlayCircleOutlined />}
                                 onClick={() => startSession(mock.id, 1)}
-                                style={{ background: locked ? '#94a3b8' : 'linear-gradient(135deg, #3b82f6, #2563eb)' }}
                                 disabled={locked}
                               >
                                 Start Session 1
@@ -300,7 +299,6 @@ export default function StudentMilvenMocks() {
                               type="primary"
                               icon={<PlayCircleOutlined />}
                               onClick={() => startSession(mock.id, 2)}
-                              style={{ background: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' }}
                             >
                               Start Session 2
                             </Button>

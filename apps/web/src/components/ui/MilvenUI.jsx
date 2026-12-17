@@ -1,4 +1,5 @@
 import React from 'react';
+import { Tooltip } from 'antd';
 import { Loader2, Search, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardTitle } from '@/components/ui/card';
@@ -61,11 +62,47 @@ export function MilvenCard({ className = '', style, styles, children, ...props }
 	);
 }
 
-export function MilvenStatusBadge({ tone = 'neutral', children }) {
+export function MilvenStatusBadge({ tone = 'neutral', children, dot = true, className = '', ...props }) {
+	const normalizedTone = String(tone || 'neutral').toLowerCase();
 	return (
-		<Badge variant="outline" className={`milven-status-badge milven-status-${tone}`}>
+		<Badge
+			variant="outline"
+			dot={dot}
+			className={cn('milven-status-badge', `milven-status-${normalizedTone}`, className)}
+			{...props}
+		>
 			{children}
 		</Badge>
+	);
+}
+
+export const MilvenIconButton = React.forwardRef(({ label, tone = 'default', icon, className = '', ...props }, ref) => (
+	<Tooltip title={label} mouseEnterDelay={0.35}>
+		<button
+			ref={ref}
+			type="button"
+			aria-label={label}
+			className={cn('action-btn', `action-btn-${tone}`, className)}
+			{...props}
+		>
+			{icon}
+		</button>
+	</Tooltip>
+));
+MilvenIconButton.displayName = 'MilvenIconButton';
+
+export function MilvenFilterChip({ active = false, icon, count, children, className = '', ...props }) {
+	return (
+		<button
+			type="button"
+			aria-pressed={active}
+			className={cn('milven-filter-chip', active && 'is-active', className)}
+			{...props}
+		>
+			{icon}
+			<span>{children}</span>
+			{count !== undefined && count !== null ? <span className="milven-filter-chip-count">{count}</span> : null}
+		</button>
 	);
 }
 
@@ -121,13 +158,13 @@ export function MilvenSearchInput({ value, onChange, placeholder = 'Search...', 
 					if (event.key === 'Enter') onPressEnter?.();
 				}}
 				placeholder={placeholder}
-				className="h-9 bg-white pl-9 pr-9"
+				className="h-[38px] rounded-[10px] border-[#dbe3ee] bg-white pl-9 pr-9"
 				{...props}
 			/>
 			{allowClear && value ? (
 				<button
 					type="button"
-					className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+					className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[#f1f5f9] hover:text-[#102540]"
 					aria-label="Clear search"
 					onClick={() => onChange?.({ target: { value: '' } })}
 				>

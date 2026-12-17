@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Typography, Input, Space, Button, Form, Select, InputNumber, Switch, message, Drawer, Descriptions, Tag, Grid, Card, Tooltip } from 'antd';
 import { PlusOutlined, EditOutlined, EyeOutlined, DeleteOutlined, DollarOutlined, BookOutlined, SearchOutlined, FilterOutlined, ShoppingOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { MilvenIconButton } from '../../components/ui/MilvenUI.jsx';
 
 export function AdminProducts() {
   const screens = Grid.useBreakpoint();
@@ -112,35 +114,33 @@ export function AdminProducts() {
       width: 140,
       render: (_, record) => (
         <Space size={8}>
-          <Tooltip title="View Details">
-            <button className="action-btn action-btn-view" onClick={() => setViewing(record)}>
-              <EyeOutlined />
-            </button>
-          </Tooltip>
-          <Tooltip title="Edit">
-            <button 
-              className="action-btn action-btn-edit" 
-              onClick={() => { 
-                setEditing(record); 
-                form.setFieldsValue({
-                  name: record.name,
-                  description: record.description,
-                  price: (record.priceCents || 0)/100,
-                  interval: record.interval,
-                  active: record.active,
-                  courseIds: (record.courses || []).map(c => c.id)
-                }); 
-                setOpen(true); 
-              }}
-            >
-              <EditOutlined />
-            </button>
-          </Tooltip>
-          <Tooltip title="Delete">
-            <button className="action-btn action-btn-delete" onClick={() => removeProduct(record)}>
-              <DeleteOutlined />
-            </button>
-          </Tooltip>
+          <MilvenIconButton
+            label="View details"
+            icon={<Eye size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => setViewing(record)}
+          />
+          <MilvenIconButton
+            label="Edit product"
+            icon={<Pencil size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => {
+              setEditing(record);
+              form.setFieldsValue({
+                name: record.name,
+                description: record.description,
+                price: (record.priceCents || 0)/100,
+                interval: record.interval,
+                active: record.active,
+                courseIds: (record.courses || []).map(c => c.id)
+              });
+              setOpen(true);
+            }}
+          />
+          <MilvenIconButton
+            label="Delete product"
+            tone="delete"
+            icon={<Trash2 size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => removeProduct(record)}
+          />
         </Space>
       )
     }

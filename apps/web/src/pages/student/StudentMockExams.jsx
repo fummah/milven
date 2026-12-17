@@ -228,7 +228,6 @@ export default function StudentMockExams() {
           icon={<PlusOutlined />}
           onClick={openCreateModal}
           className="mock-exams-new-btn"
-          style={{ background: 'linear-gradient(135deg, #3b82f6, #6366f1)' }}
         >
           New Mock Exam
         </Button>
@@ -292,8 +291,7 @@ export default function StudentMockExams() {
                   type="primary"
                   icon={<PlusOutlined />}
                   onClick={openCreateModal}
-                  className="rounded-lg mt-2"
-                  style={{ background: 'linear-gradient(135deg, #3b82f6, #6366f1)' }}
+                  className="mt-2"
                 >
                   Create Your First Mock Exam
                 </Button>
@@ -426,7 +424,6 @@ export default function StudentMockExams() {
                                 type="primary"
                                 icon={<PlayCircleOutlined />}
                                 onClick={() => startSession(mock.id, 1)}
-                                style={{ background: locked ? '#94a3b8' : 'linear-gradient(135deg, #3b82f6, #2563eb)' }}
                                 disabled={locked}
                               >
                                 {isSingleSession ? 'Start Exam' : 'Start Session 1'}
@@ -438,7 +435,6 @@ export default function StudentMockExams() {
                               type="primary"
                               icon={<PlayCircleOutlined />}
                               onClick={() => startSession(mock.id, 2)}
-                              style={{ background: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' }}
                             >
                               Start Session 2
                             </Button>
@@ -453,7 +449,6 @@ export default function StudentMockExams() {
                                 type="primary"
                                 icon={<PlayCircleOutlined />}
                                 onClick={() => navigate(`/student/exam/${attemptId}?mode=mock&mockExamId=${mock.id}&session=${session}`)}
-                                style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}
                               >
                                 Continue Exam
                               </Button>
@@ -539,8 +534,6 @@ export default function StudentMockExams() {
             loading={creating}
             disabled={!selectedCourseId || eligibleCourses.length === 0}
             onClick={handleCreate}
-            className="rounded-xl"
-            style={{ background: 'linear-gradient(135deg, #3b82f6, #6366f1)', height: 48 }}
           >
             Generate Mock Exam
           </Button>

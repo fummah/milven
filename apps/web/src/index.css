@@ -56,7 +56,33 @@
 	--border: 214 32% 91%;              /* #e2e8f0 */
 	--input: 214 32% 91%;
 	--ring: 214 60% 30%;
-	--radius: 0.625rem;
+	--radius: 0.75rem;
+	--radius-control: 10px;
+	--radius-card: 12px;
+	--radius-pill: 999px;
+
+	/* Refined academic SaaS surfaces and interaction tokens */
+	--shadow-control: 0 1px 2px rgba(16, 37, 64, 0.06);
+	--shadow-control-hover: 0 2px 6px -2px rgba(16, 37, 64, 0.14);
+	--shadow-card: 0 1px 2px rgba(16, 37, 64, 0.04), 0 10px 30px -22px rgba(16, 37, 64, 0.22);
+	--shadow-popover: 0 16px 40px -16px rgba(15, 23, 42, 0.22);
+	--transition-control: 160ms cubic-bezier(0.2, 0, 0, 1);
+
+	/* Soft semantic status palette: tinted surface + readable dark foreground */
+	--status-success-bg: #ecfdf3;
+	--status-success-fg: #166534;
+	--status-warning-bg: #fff7e6;
+	--status-warning-fg: #92400e;
+	--status-danger-bg: #fef2f2;
+	--status-danger-fg: #b91c1c;
+	--status-info-bg: #eff6ff;
+	--status-info-fg: #1d4ed8;
+	--status-purple-bg: #f5f3ff;
+	--status-purple-fg: #6d28d9;
+	--status-cyan-bg: #ecfeff;
+	--status-cyan-fg: #0e7490;
+	--status-slate-bg: #f1f5f9;
+	--status-slate-fg: #475569;
 
 	--sidebar-background: 0 0% 100%;
 	--sidebar-foreground: 215 25% 27%;

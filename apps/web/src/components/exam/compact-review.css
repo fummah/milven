@@ -412,8 +412,8 @@
 
 .compact-review-group .compact-review-delete.ant-btn:hover,
 .compact-review-group .compact-review-delete.ant-btn:focus-visible {
-	background: rgba(255, 255, 255, 0.1) !important;
-	color: #fff !important;
+	background: rgba(254, 226, 226, 0.16) !important;
+	color: #fecaca !important;
 }
 
 .compact-review-group .compact-review-priority-select.ant-select {

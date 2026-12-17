@@ -309,27 +309,58 @@ h1.page-header-title,
 	justify-content: center;
 	width: 32px;
 	height: 32px;
+	padding: 0;
 	border: 1px solid transparent;
-	border-radius: 6px;
-	background: transparent;
-	color: hsl(var(--muted-foreground));
+	border-radius: 10px;
+	background: #f8fafc;
+	color: #64748b;
 	cursor: pointer;
-	transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+	transition: background-color var(--transition-control), color var(--transition-control), border-color var(--transition-control), box-shadow var(--transition-control);
 }
+.action-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
 .action-btn.ant-btn { box-shadow: none; }
 .action-btn:hover,
 .action-btn.ant-btn:not(:disabled):hover {
-	border-color: hsl(var(--border)) !important;
-	background: hsl(var(--accent)) !important;
-	color: hsl(var(--foreground)) !important;
+	border-color: #e2e8f0 !important;
+	background: #eef2f7 !important;
+	color: #102540 !important;
+	box-shadow: var(--shadow-control);
 }
 .action-btn-view,
-.action-btn-edit { color: hsl(var(--muted-foreground)); }
+.action-btn-edit { color: #64748b; }
+.action-btn-delete {
+	background: #fff7f7;
+	color: #b91c1c;
+}
 .action-btn-delete:hover,
 .action-btn-delete.ant-btn:not(:disabled):hover {
 	border-color: #fecaca !important;
 	background: #fef2f2 !important;
-	color: #dc2626 !important;
+	color: #b91c1c !important;
+}
+.action-btn-warning {
+	background: var(--status-warning-bg);
+	color: var(--status-warning-fg);
+}
+.action-btn-warning:hover,
+.action-btn-warning.ant-btn:not(:disabled):hover {
+	border-color: #fde68a !important;
+	background: #fef3c7 !important;
+	color: var(--status-warning-fg) !important;
+}
+.action-btn-success {
+	background: var(--status-success-bg);
+	color: var(--status-success-fg);
+}
+.action-btn-success:hover,
+.action-btn-success.ant-btn:not(:disabled):hover {
+	border-color: #bbf7d0 !important;
+	background: #dcfce7 !important;
+	color: var(--status-success-fg) !important;
+}
+.action-btn:focus-visible {
+	outline: 2px solid #102540 !important;
+	outline-offset: 2px;
 }
 
 /* ---------- Icon badges (tinted, not gradients) ---------- */
@@ -363,31 +394,34 @@ h1.page-header-title,
 .ant-tag {
 	display: inline-flex;
 	align-items: center;
-	gap: 4px;
+	gap: 6px;
 	margin-inline-end: 6px;
-	padding-inline: 8px;
+	padding-inline: 10px;
 	font-weight: 500;
-	line-height: 20px;
+	line-height: 22px;
 }
-.ant-tag .anticon { font-size: 11px; }
-/* softer preset palettes: tinted bg + subtle border */
-.ant-tag-green,  .ant-tag-success    { background: #f0fdf4 !important; border-color: #bbf7d0 !important; color: #15803d !important; }
-.ant-tag-blue,   .ant-tag-processing { background: #eff6ff !important; border-color: #bfdbfe !important; color: #1d4ed8 !important; }
-.ant-tag-geekblue                    { background: #eef2ff !important; border-color: #c7d2fe !important; color: #4338ca !important; }
-.ant-tag-orange, .ant-tag-volcano    { background: #fff7ed !important; border-color: #fed7aa !important; color: #c2410c !important; }
-.ant-tag-gold,   .ant-tag-warning    { background: #fffbeb !important; border-color: #fde68a !important; color: #b45309 !important; }
-.ant-tag-red,    .ant-tag-error      { background: #fef2f2 !important; border-color: #fecaca !important; color: #b91c1c !important; }
-.ant-tag-purple, .ant-tag-magenta    { background: #f5f3ff !important; border-color: #ddd6fe !important; color: #6d28d9 !important; }
-.ant-tag-cyan                        { background: #ecfeff !important; border-color: #a5f3fc !important; color: #0e7490 !important; }
-.ant-tag-lime                        { background: #f7fee7 !important; border-color: #d9f99d !important; color: #4d7c0f !important; }
+.ant-tag .anticon { font-size: 12px; }
+/* softer preset palettes: tinted bg + readable dark text, no harsh borders */
+.ant-tag-green,  .ant-tag-success    { background: #ecfdf3 !important; border-color: transparent !important; color: #166534 !important; }
+.ant-tag-blue,   .ant-tag-processing { background: #eff6ff !important; border-color: transparent !important; color: #1d4ed8 !important; }
+.ant-tag-geekblue                    { background: #eef2ff !important; border-color: transparent !important; color: #4338ca !important; }
+.ant-tag-orange, .ant-tag-volcano    { background: #fff7ed !important; border-color: transparent !important; color: #c2410c !important; }
+.ant-tag-gold,   .ant-tag-warning    { background: #fff7e6 !important; border-color: transparent !important; color: #92400e !important; }
+.ant-tag-red,    .ant-tag-error      { background: #fef2f2 !important; border-color: transparent !important; color: #b91c1c !important; }
+.ant-tag-purple, .ant-tag-magenta    { background: #f5f3ff !important; border-color: transparent !important; color: #6d28d9 !important; }
+.ant-tag-cyan                        { background: #ecfeff !important; border-color: transparent !important; color: #0e7490 !important; }
+.ant-tag-lime                        { background: #f7fee7 !important; border-color: transparent !important; color: #4d7c0f !important; }
 
 .status-badge {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	padding: 2px 8px;
-	border: 1px solid hsl(var(--border));
+	height: 24px;
+	padding: 0 10px;
+	border: 0;
 	border-radius: 999px;
+	background: var(--status-slate-bg);
+	color: var(--status-slate-fg);
 	font-size: 12px;
 	font-weight: 500;
 }

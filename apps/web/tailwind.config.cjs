@@ -75,12 +75,23 @@ module.exports = {
 			borderRadius: {
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',
-				sm: 'calc(var(--radius) - 4px)'
+				sm: 'calc(var(--radius) - 4px)',
+				control: 'var(--radius-control)',
+				card: 'var(--radius-card)',
+				pill: 'var(--radius-pill)'
 			},
 			boxShadow: {
+				control: 'var(--shadow-control)',
+				'control-hover': 'var(--shadow-control-hover)',
+				card: 'var(--shadow-card)',
+				popover: 'var(--shadow-popover)',
 				'xl-soft': '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.10)',
 				milven: '0 1px 2px rgba(15, 23, 42, 0.05)',
 				'milven-lg': '0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.14)'
+			},
+			transitionDuration: {
+				control: '160ms',
+				controlSlow: '200ms'
 			},
 			keyframes: {
 				'accordion-down': {

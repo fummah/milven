@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Card, Table, Space, Button, Typography, Tag, Popconfirm, message, Tooltip, Select, Modal, Form, Input, InputNumber, Tabs, Drawer, Descriptions, Divider, List, Row, Col } from 'antd';
 import { EditOutlined, DeleteOutlined, EyeOutlined, CheckCircleOutlined, StopOutlined, ScheduleOutlined, PlusOutlined, FilterOutlined, FileTextOutlined, UserOutlined, TeamOutlined, ClockCircleOutlined, QuestionCircleOutlined, FormOutlined } from '@ant-design/icons';
+import { Eye, Pencil, Trash2, CirclePause, CirclePlay } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/dateFormat';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
 import { GradeAttemptDrawer } from '../../components/GradeAttemptDrawer.jsx';
+import { MilvenIconButton } from '../../components/ui/MilvenUI.jsx';
 
 const { Option } = Select;
 
@@ -325,44 +327,38 @@ export function AdminExams() {
       width: 160,
       fixed: 'right',
       render: (_, r) => (
-        <Space size={6}>
-          <Tooltip title="Preview">
-            <button className="action-btn action-btn-view" onClick={() => openPreview(r)}>
-              <EyeOutlined />
-            </button>
-          </Tooltip>
-          <Tooltip title="Edit">
-            <button className="action-btn action-btn-edit" onClick={() => navigate(`/admin/exams/${r.id}/edit`)}>
-              <EditOutlined />
-            </button>
-          </Tooltip>
+        <Space size={8}>
+          <MilvenIconButton
+            label="Preview exam"
+            icon={<Eye size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => openPreview(r)}
+          />
+          <MilvenIconButton
+            label="Edit exam"
+            icon={<Pencil size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => navigate(`/admin/exams/${r.id}/edit`)}
+          />
           {r.active ? (
-            <Tooltip title="Deactivate">
-              <button 
-                className="action-btn" 
-                style={{ background: 'linear-gradient(135deg, #fef3c7, #fde68a)', color: '#d97706' }}
-                onClick={() => setActive(r, false)}
-              >
-                <StopOutlined />
-              </button>
-            </Tooltip>
+            <MilvenIconButton
+              label="Deactivate exam"
+              tone="warning"
+              icon={<CirclePause size={17} strokeWidth={1.75} aria-hidden="true" />}
+              onClick={() => setActive(r, false)}
+            />
           ) : (
-            <Tooltip title="Activate">
-              <button 
-                className="action-btn" 
-                style={{ background: 'linear-gradient(135deg, #dcfce7, #bbf7d0)', color: '#16a34a' }}
-                onClick={() => setActive(r, true)}
-              >
-                <CheckCircleOutlined />
-              </button>
-            </Tooltip>
+            <MilvenIconButton
+              label="Activate exam"
+              tone="success"
+              icon={<CirclePlay size={17} strokeWidth={1.75} aria-hidden="true" />}
+              onClick={() => setActive(r, true)}
+            />
           )}
           <Popconfirm title="Delete exam?" onConfirm={() => remove(r)}>
-            <Tooltip title="Delete">
-              <button className="action-btn action-btn-delete">
-                <DeleteOutlined />
-              </button>
-            </Tooltip>
+            <MilvenIconButton
+              label="Delete exam"
+              tone="delete"
+              icon={<Trash2 size={17} strokeWidth={1.75} aria-hidden="true" />}
+            />
           </Popconfirm>
         </Space>
       )
@@ -461,14 +457,6 @@ export function AdminExams() {
               timeLimitMinutes: 90,
               replaceExisting: true
             });
-          }}
-          style={{ 
-            background: 'linear-gradient(135deg, #f97316, #ea580c)',
-            border: 'none',
-            borderRadius: 12,
-            height: 44,
-            paddingInline: 24,
-            fontWeight: 600
           }}
         >
           Create from Pool

@@ -211,8 +211,7 @@ export default function AdminMockExams() {
         </div>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={fetchScheduled} loading={loading}>Refresh</Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}
-            style={{ background: 'linear-gradient(135deg, #102540, #1e3a5f)' }}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
             Schedule Mock Exam
           </Button>
         </Space>
@@ -316,7 +315,6 @@ export default function AdminMockExams() {
               htmlType="submit"
               loading={creating}
               icon={<CalendarOutlined />}
-              style={{ background: 'linear-gradient(135deg, #102540, #1e3a5f)' }}
             >
               Schedule
             </Button>

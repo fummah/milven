@@ -9,6 +9,8 @@ import { RichTextEditor } from '../../components/RichTextEditor.jsx';
 import { ModuleNotesDrawer } from '../../components/ModuleNotesDrawer.jsx';
 import AIQuestionEditModal from '../../components/AIQuestionEditModal.jsx';
 import { DataTable } from '../../components/ui/data-table';
+import { MilvenIconButton } from '../../components/ui/MilvenUI.jsx';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 function QuestionDetails({ question }) {
@@ -1180,21 +1182,22 @@ export function AdminQuestions() {
 			enableHiding: false,
 			cell: ({ row }) => (
 				<Space size={8}>
-					<Tooltip title="Preview">
-						<button className="action-btn action-btn-view" onClick={() => openPreview(row.original)}>
-							<EyeOutlined />
-						</button>
-					</Tooltip>
-					<Tooltip title="Edit">
-						<button className="action-btn action-btn-edit" onClick={() => navigate(`/admin/questions/${row.original.id}/edit`)}>
-							<EditOutlined />
-						</button>
-					</Tooltip>
-					<Tooltip title="Delete">
-						<button className="action-btn action-btn-delete" onClick={() => deleteQuestion(row.original)}>
-							<DeleteOutlined />
-						</button>
-					</Tooltip>
+					<MilvenIconButton
+						label="Preview question"
+						icon={<Eye size={17} strokeWidth={1.75} aria-hidden="true" />}
+						onClick={() => openPreview(row.original)}
+					/>
+					<MilvenIconButton
+						label="Edit question"
+						icon={<Pencil size={17} strokeWidth={1.75} aria-hidden="true" />}
+						onClick={() => navigate(`/admin/questions/${row.original.id}/edit`)}
+					/>
+					<MilvenIconButton
+						label="Delete question"
+						tone="delete"
+						icon={<Trash2 size={17} strokeWidth={1.75} aria-hidden="true" />}
+						onClick={() => deleteQuestion(row.original)}
+					/>
 				</Space>
 			)
 		}

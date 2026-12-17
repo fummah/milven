@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Typography, Input, Space, Select, Button, Modal, Form, message, Drawer, Popconfirm, Descriptions, Tag, Divider, Row, Col, Switch, Grid } from 'antd';
 import { PlusOutlined, EditOutlined, EyeOutlined, DeleteOutlined, UserOutlined, MailOutlined, PhoneOutlined, GlobalOutlined, SafetyCertificateOutlined, CalendarOutlined, FilterOutlined, UserAddOutlined, TeamOutlined } from '@ant-design/icons';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate, formatDateTime } from '../../lib/dateFormat';
 import { countriesOptions } from '../../constants/countries';
-import { MilvenCard, MilvenEmptyState, MilvenPageHeader, MilvenSearchInput, MilvenSpinner, MilvenUserCard } from '../../components/ui/MilvenUI.jsx';
+import { MilvenCard, MilvenEmptyState, MilvenIconButton, MilvenPageHeader, MilvenSearchInput, MilvenSpinner, MilvenUserCard } from '../../components/ui/MilvenUI.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -117,11 +118,14 @@ export function AdminUsers() {
       width: 140,
       render: (_, record) => (
         <Space size={8}>
-          <button className="action-btn action-btn-view" onClick={() => setViewing(record)}>
-            <EyeOutlined />
-          </button>
-          <button 
-            className="action-btn action-btn-edit" 
+          <MilvenIconButton
+            label="View user"
+            icon={<Eye size={17} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => setViewing(record)}
+          />
+          <MilvenIconButton
+            label="Edit user"
+            icon={<Pencil size={17} strokeWidth={1.75} aria-hidden="true" />}
             onClick={() => {
               setEditing(record);
               form.setFieldsValue({
@@ -135,13 +139,13 @@ export function AdminUsers() {
               });
               setOpen(true);
             }}
-          >
-            <EditOutlined />
-          </button>
+          />
           <Popconfirm title="Delete user?" onConfirm={() => removeUser(record)}>
-            <button className="action-btn action-btn-delete">
-              <DeleteOutlined />
-            </button>
+            <MilvenIconButton
+              label="Delete user"
+              tone="delete"
+              icon={<Trash2 size={17} strokeWidth={1.75} aria-hidden="true" />}
+            />
           </Popconfirm>
         </Space>
       )
@@ -160,14 +164,6 @@ export function AdminUsers() {
             size="large"
             icon={<UserAddOutlined />}
             onClick={() => { setEditing(null); form.resetFields(); setOpen(true); }}
-            style={{
-              background: 'linear-gradient(135deg, #102540, #1e3a5f)',
-              border: 'none',
-              borderRadius: 12,
-              height: 44,
-              paddingInline: 24,
-              fontWeight: 600
-            }}
           >
             Add User
           </Button>
@@ -259,7 +255,6 @@ export function AdminUsers() {
                 form.setFieldsValue({ role: u.role, level: u.level, firstName: u.firstName, lastName: u.lastName, phone: u.phone, country: u.country, verified: !!u.emailVerifiedAt });
                 setOpen(true);
               }}
-              style={{ borderRadius: 10, background: 'linear-gradient(135deg, #102540, #1e3a5f)', border: 'none' }}
             >
               Edit User
             </Button>
@@ -384,10 +379,6 @@ export function AdminUsers() {
         onOk={() => form.submit()}
         okText={editing ? 'Save Changes' : 'Create User'}
         className="modern-modal"
-        okButtonProps={{ 
-          style: { borderRadius: 10, background: 'linear-gradient(135deg, #102540, #1e3a5f)', border: 'none' }
-        }}
-        cancelButtonProps={{ style: { borderRadius: 10 } }}
       >
         <Form form={form} layout="vertical" onFinish={async (values) => {
           try {

@@ -52,7 +52,7 @@ function DataTablePagination({ table, totalRows, pageSizeOptions }) {
 				<label className="flex items-center gap-2 text-xs text-muted-foreground">
 					Rows
 					<select
-						className="h-8 rounded-md border border-border bg-white px-2 text-xs text-[#334155] outline-none focus:ring-2 focus:ring-[#93c5fd]"
+						className="h-8 rounded-[9px] border border-[#dbe3ee] bg-white px-2 text-xs text-[#334155] shadow-[0_1px_2px_rgba(16,37,64,0.04)] outline-none transition-[border-color,box-shadow] focus:border-[#102540]/40 focus:ring-[3px] focus:ring-[#102540]/10"
 						value={pageSize}
 						onChange={(event) => table.setPageSize(Number(event.target.value))}
 					>
@@ -261,7 +261,7 @@ export function DataTable({
 										else setInternalSearch(event.target.value);
 									}}
 									placeholder={searchPlaceholder}
-									className="h-10 rounded-lg bg-white pl-9"
+									className="h-[38px] rounded-[10px] bg-white pl-9"
 									aria-label={searchPlaceholder}
 								/>
 							</div>
@@ -270,7 +270,7 @@ export function DataTable({
 					</div>
 					<div className="flex items-center gap-2">
 						{selectedCount > 0 && (
-							<span className="rounded-full bg-[#eff6ff] px-2.5 py-1 text-xs font-semibold text-[#1d4ed8]">
+							<span className="inline-flex h-6 items-center rounded-full bg-[#eff6ff] px-2.5 text-xs font-medium text-[#1d4ed8]">
 								{selectedCount} selected
 							</span>
 						)}

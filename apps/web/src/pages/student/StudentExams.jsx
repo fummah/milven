@@ -901,10 +901,6 @@ export function StudentExams() {
         confirmLoading={practiceSubmitting}
         destroyOnClose
         className="modern-modal"
-        okButtonProps={{ 
-          style: { borderRadius: 10, background: 'linear-gradient(135deg, #3b82f6, #2563eb)', border: 'none' }
-        }}
-        cancelButtonProps={{ style: { borderRadius: 10 } }}
       >
         <RhfForm {...practiceForm}>
           <form onSubmit={practiceForm.handleSubmit(onGeneratePractice)} className="space-y-4">
