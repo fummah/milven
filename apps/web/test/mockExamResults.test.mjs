@@ -267,7 +267,7 @@ test('score formatting matches displayed mock card values including decimals', (
 	assert.equal(formatScoreValue(null), '—');
 });
 
-test('mock cards and the combined route expose Whole Exam Results consistently', () => {
+test('mock cards and the combined route expose Full Exam Results consistently', () => {
 	const standard = read('../src/pages/student/StudentMockExams.jsx');
 	const milven = read('../src/pages/student/StudentMilvenMocks.jsx');
 	const scoreGrid = read('../src/components/exam/MockExamScoreGrid.jsx');
@@ -282,12 +282,13 @@ test('mock cards and the combined route expose Whole Exam Results consistently',
 	for (const required of [
 		/canShowWholeExamResults/,
 		/resolveMockExamScores/,
-		/Whole Exam Results/,
+		/Full Exam Results/,
 		/ChartColumnIncreasing/,
 		/getWholeExamResultsPath/
 	]) {
 		assert.match(scoreGrid, required);
 	}
+	assert.doesNotMatch(scoreGrid, /Whole Exam Results/);
 	assert.match(mockCss, /\.mock-score-btn--whole\.ant-btn\s*\{[^}]*background:\s*#102540/s);
 	assert.match(standard, /isSingleSessionMock/);
 	assert.match(app, /<Route path="mock-exams\/:mockExamId\/results" element=\{<WholeExamResult \/>\} \/>/);

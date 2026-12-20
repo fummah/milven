@@ -49,7 +49,7 @@ test('filter toolbar supports status filters, search and date sorting in one des
 	assert.match(css, /@media \(min-width: 900px\)\s*\{[\s\S]*\.mock-exams-toolbar\s*\{[^}]*flex-wrap:\s*nowrap;/);
 });
 
-test('completed cards render aligned Session 1, Session 2 and Overall score columns with bars and buttons', () => {
+test('completed cards render aligned Overall, Session 1 and Session 2 score columns with bars and buttons', () => {
 	assert.match(page, /mock\.status === 'COMPLETED' && \([\s\S]*<MockExamScoreGrid mock=\{mock\} isSingleSession=\{isSingleSession\} \/>/);
 	assert.match(scoreGrid, /function ScoreColumn/);
 	assert.match(scoreGrid, /className="mock-score-bar"/);
@@ -60,7 +60,12 @@ test('completed cards render aligned Session 1, Session 2 and Overall score colu
 	assert.match(scoreGrid, /label="Overall Score"/);
 	assert.match(scoreGrid, /Session 1 Results/);
 	assert.match(scoreGrid, /Session 2 Results/);
-	assert.match(scoreGrid, /Whole Exam Results/);
+	assert.match(scoreGrid, /Full Exam Results/);
+	assert.doesNotMatch(scoreGrid, /Whole Exam Results/);
+	assert.match(
+		scoreGrid,
+		/<ScoreColumn label="Overall Score"[^>]*\/>[\s\S]*<ScoreColumn label="Session 1"[^>]*\/>[\s\S]*\{!isSingleSession && \([\s\S]*<ScoreColumn label="Session 2"/
+	);
 	assert.match(scoreGrid, /getPerformanceTone\(numeric \?\? 0\)/);
 	assert.match(scoreGrid, /mock-score-tone--\$\{tone\}/);
 	assert.match(css, /\.mock-score-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);/s);

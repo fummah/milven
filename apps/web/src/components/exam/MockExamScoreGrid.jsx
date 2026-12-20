@@ -87,7 +87,7 @@ export function MockExamScoreGrid({ mock, isSingleSession = isSingleSessionMock(
 			icon={<ChartColumnIncreasing size={15} strokeWidth={2.2} aria-hidden="true" />}
 			onClick={() => navigate(getWholeExamResultsPath(mock.id))}
 		>
-			Whole Exam Results
+			Full Exam Results
 		</ResultButton>
 	) : (
 		<span className="mock-score-action-placeholder" aria-hidden="true" />
@@ -95,11 +95,11 @@ export function MockExamScoreGrid({ mock, isSingleSession = isSingleSessionMock(
 
 	return (
 		<div className={`mock-score-grid${isSingleSession ? ' mock-score-grid--single' : ''}`}>
+			<ScoreColumn label="Overall Score" score={scores.totalScore} action={overallAction} />
 			<ScoreColumn label="Session 1" score={scores.session1Score} action={session1Action} />
 			{!isSingleSession && (
 				<ScoreColumn label="Session 2" score={scores.session2Score} action={session2Action} />
 			)}
-			<ScoreColumn label="Overall Score" score={scores.totalScore} action={overallAction} />
 		</div>
 	);
 }
