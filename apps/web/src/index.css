@@ -11,11 +11,20 @@
 	display: none;
 }
 @font-face {
-	font-family: 'Inter Variable';
-	src: url('/fonts/inter-latin-variable.woff2') format('woff2');
-	font-weight: 100 900;
+	font-family: 'Plus Jakarta Sans Variable';
+	src: url('/fonts/plus-jakarta-sans-latin-ext-variable.woff2') format('woff2-variations');
+	font-weight: 200 800;
 	font-style: normal;
 	font-display: swap;
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'Plus Jakarta Sans Variable';
+	src: url('/fonts/plus-jakarta-sans-latin-variable.woff2') format('woff2-variations');
+	font-weight: 200 800;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
 	font-family: 'Source Serif 4 Variable';
@@ -25,13 +34,17 @@
 	font-display: swap;
 }
 :root {
-	/* ── Milven design tokens (shadcn/ui convention, HSL channels) ──
+	/* Milven design tokens (shadcn/ui convention, HSL channels)
 	   One source of truth: Tailwind/shadcn read these, and src/lib/theme.js
 	   mirrors them for Ant Design so both libraries render identically. */
-	--font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 	--font-heading: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 	--font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', Times, serif;
+	--font-weight-regular: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+	--font-weight-bold: 700;
 	--brand: #102540;
 	--brand-gold: #c8961e;
 
@@ -58,15 +71,27 @@
 	--ring: 214 60% 30%;
 	--radius: 0.75rem;
 	--radius-control: 10px;
-	--radius-card: 12px;
+	--radius-card: 14px;
+	--radius-card-sm: 12px;
 	--radius-pill: 999px;
 
 	/* Refined academic SaaS surfaces and interaction tokens */
+	--text-strong: #0f172a;
+	--text-body: #334155;
+	--text-muted: #64748b;
+	--text-subtle: #94a3b8;
+	--border-subtle: #e4eaf2;
+	--border-default: #dbe3ee;
+	--border-strong: #cbd5e1;
+	--space-card: 18px;
+	--space-section: 20px;
 	--shadow-control: 0 1px 2px rgba(16, 37, 64, 0.06);
 	--shadow-control-hover: 0 2px 6px -2px rgba(16, 37, 64, 0.14);
-	--shadow-card: 0 1px 2px rgba(16, 37, 64, 0.04), 0 10px 30px -22px rgba(16, 37, 64, 0.22);
+	--shadow-card: 0 1px 2px rgba(16, 37, 64, 0.04), 0 12px 30px -24px rgba(16, 37, 64, 0.28);
+	--shadow-card-hover: 0 2px 4px rgba(16, 37, 64, 0.04), 0 16px 34px -22px rgba(16, 37, 64, 0.3);
 	--shadow-popover: 0 16px 40px -16px rgba(15, 23, 42, 0.22);
 	--transition-control: 160ms cubic-bezier(0.2, 0, 0, 1);
+	--transition-slow: 200ms cubic-bezier(0.2, 0, 0, 1);
 
 	/* Soft semantic status palette: tinted surface + readable dark foreground */
 	--status-success-bg: #ecfdf3;
@@ -378,23 +403,38 @@ body {
 	-moz-osx-font-smoothing: grayscale;
 	font-family: var(--font-sans);
 	font-size: 14px;
+	font-weight: var(--font-weight-regular);
 	line-height: 1.5;
+	letter-spacing: -0.005em;
 	font-variant-numeric: tabular-nums;
 	color: hsl(var(--foreground));
 	background-color: hsl(var(--background));
 }
 
+button,
+input,
+select,
+textarea {
+	font-family: inherit;
+}
+
+strong,
+b {
+	font-weight: var(--font-weight-semibold);
+}
+
 h1, h2, h3, h4 {
 	font-family: var(--font-heading);
 	color: hsl(var(--foreground));
-	letter-spacing: -0.02em;
-	font-weight: 600;
+	letter-spacing: -0.025em;
+	font-weight: var(--font-weight-semibold);
 }
 
 h5, h6 {
-	font-family: var(--font-sans);
+	font-family: var(--font-heading);
 	color: hsl(var(--foreground));
 	letter-spacing: -0.015em;
+	font-weight: var(--font-weight-semibold);
 }
 
 .font-academic-heading {

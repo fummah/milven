@@ -40,9 +40,14 @@ test('practice questions preserves the simplified create-exam dialog', () => {
 test('local approved fonts and academic typography are installed', () => {
 	assert.ok(existsSync(new URL('../public/fonts/inter-latin-variable.woff2', import.meta.url)));
 	assert.ok(existsSync(new URL('../public/fonts/source-serif-4-latin-variable.woff2', import.meta.url)));
-	assert.match(readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8'), /@fontsource-variable\/plus-jakarta-sans/);
+	assert.match(readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8'), /import '\.\/index\.css';/);
+	assert.ok(existsSync(new URL('../public/fonts/plus-jakarta-sans-latin-variable.woff2', import.meta.url)));
+	assert.ok(existsSync(new URL('../public/fonts/plus-jakarta-sans-latin-ext-variable.woff2', import.meta.url)));
+	assert.match(html, /\/fonts\/plus-jakarta-sans-latin-variable\.woff2/);
 	assert.match(html, /\/fonts\/source-serif-4-latin-variable\.woff2/);
-	assert.match(indexCss, /font-family: 'Inter Variable'/);
+	assert.match(indexCss, /font-family: 'Plus Jakarta Sans Variable'/);
+	assert.match(indexCss, /--font-weight-regular: 400;/);
+	assert.match(indexCss, /--font-weight-bold: 700;/);
 	assert.match(indexCss, /font-family: 'Source Serif 4 Variable'/);
 	assert.match(indexCss, /\.font-academic-heading/);
 });

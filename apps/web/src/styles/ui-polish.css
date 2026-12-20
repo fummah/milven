@@ -1,0 +1,339 @@
+/* ==========================================================================
+   Milven UI polish — tables, pagination, states, notifications, typography
+   Loaded after ui-modern.css. Keeps Ant Design and shadcn surfaces aligned
+   with the Plus Jakarta Sans academic SaaS system.
+   ========================================================================== */
+
+/* ---------- Typography & shared surfaces ---------- */
+
+.ant-typography,
+.ant-table,
+.ant-form,
+.ant-modal,
+.ant-drawer,
+.ant-dropdown,
+.ant-select,
+.ant-picker,
+.ant-popover,
+.ant-tooltip,
+.ant-message {
+	font-family: var(--font-sans);
+}
+
+.ant-card {
+	border-color: var(--border-subtle);
+	border-radius: var(--radius-card);
+}
+
+.ant-card-head-title,
+.ant-modal-title,
+.ant-drawer-title {
+	font-weight: var(--font-weight-semibold);
+	letter-spacing: -0.015em;
+}
+
+.ant-typography h1,
+.ant-typography h2,
+.ant-typography h3,
+.ant-typography h4 {
+	font-weight: var(--font-weight-semibold);
+	letter-spacing: -0.025em;
+}
+
+.milven-page-header-title,
+.page-header-title {
+	font-weight: var(--font-weight-bold);
+	letter-spacing: -0.03em;
+}
+
+.milven-page-header-subtitle,
+.page-header-subtitle {
+	color: var(--text-muted);
+}
+
+/* ---------- Tables ---------- */
+
+.ant-table-wrapper .ant-table {
+	color: var(--text-body);
+	font-size: 13.5px;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+	padding: 10px 14px !important;
+	border-bottom: 1px solid var(--border-subtle) !important;
+	background: #f8fafc !important;
+	color: var(--text-muted) !important;
+	font-size: 12px;
+	font-weight: var(--font-weight-semibold);
+	letter-spacing: 0.01em;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr > td {
+	padding: 12px 14px;
+	border-bottom: 1px solid #eef2f7;
+	transition: background-color var(--transition-control);
+}
+
+.ant-table-wrapper .ant-table-tbody > tr:hover > td,
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td {
+	background: #f8fbff !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td {
+	background: #f4f7fb !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr:last-child > td {
+	border-bottom: 0;
+}
+
+.ant-table-wrapper .ant-table-cell-fix-right,
+.ant-table-wrapper .ant-table-cell-fix-left {
+	background: #ffffff;
+}
+
+.ant-table-wrapper .ant-table-thead .ant-table-cell-fix-right,
+.ant-table-wrapper .ant-table-thead .ant-table-cell-fix-left {
+	background: #f8fafc !important;
+}
+
+.modern-table .ant-table {
+	border-color: var(--border-subtle);
+	border-radius: var(--radius-card-sm);
+}
+
+.ant-table-wrapper .ant-table-placeholder > td {
+	padding: 24px 16px !important;
+}
+
+/* ---------- Pagination ---------- */
+
+.ant-pagination {
+	font-family: var(--font-sans);
+	font-size: 13px;
+}
+
+.ant-pagination .ant-pagination-item,
+.ant-pagination .ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination .ant-pagination-next .ant-pagination-item-link,
+.ant-pagination .ant-pagination-jump-prev .ant-pagination-item-container .ant-pagination-item-ellipsis,
+.ant-pagination .ant-pagination-jump-next .ant-pagination-item-container .ant-pagination-item-ellipsis {
+	border-color: var(--border-default);
+	border-radius: 9px;
+	background: #ffffff;
+	transition:
+		background-color var(--transition-control),
+		border-color var(--transition-control),
+		color var(--transition-control),
+		box-shadow var(--transition-control);
+}
+
+.ant-pagination .ant-pagination-item {
+	min-width: 32px;
+	height: 32px;
+	line-height: 30px;
+}
+
+.ant-pagination .ant-pagination-item a {
+	color: var(--text-body);
+	font-weight: 500;
+}
+
+.ant-pagination .ant-pagination-item:hover,
+.ant-pagination .ant-pagination-prev:hover .ant-pagination-item-link,
+.ant-pagination .ant-pagination-next:hover .ant-pagination-item-link {
+	border-color: #d9c28a;
+	background: #fffaf0;
+}
+
+.ant-pagination .ant-pagination-item-active {
+	border-color: #102540 !important;
+	background: #102540 !important;
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.16);
+}
+
+.ant-pagination .ant-pagination-item-active a {
+	color: #ffffff !important;
+	font-weight: 600;
+}
+
+.ant-pagination .ant-pagination-item-active:hover {
+	border-color: #1b3557 !important;
+	background: #1b3557 !important;
+}
+
+.ant-pagination .ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination .ant-pagination-next .ant-pagination-item-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ant-pagination .ant-pagination-disabled .ant-pagination-item-link {
+	opacity: 0.45;
+}
+
+.ant-pagination .ant-pagination-item:focus-visible,
+.ant-pagination .ant-pagination-prev:focus-visible .ant-pagination-item-link,
+.ant-pagination .ant-pagination-next:focus-visible .ant-pagination-item-link {
+	outline: 2px solid #102540;
+	outline-offset: 2px;
+}
+
+/* ---------- Loading, empty and placeholder states ---------- */
+
+.ant-empty {
+	margin: 20px 0;
+	color: var(--text-muted);
+}
+
+.ant-empty .ant-empty-description {
+	color: var(--text-muted);
+	font-size: 13px;
+}
+
+.ant-spin .ant-spin-dot-item {
+	background-color: #102540 !important;
+}
+
+.ant-spin-text {
+	color: var(--text-muted);
+	font-size: 13px;
+}
+
+.ant-skeleton .ant-skeleton-title,
+.ant-skeleton .ant-skeleton-paragraph > li,
+.ant-skeleton-element .ant-skeleton-input,
+.ant-skeleton-element .ant-skeleton-button {
+	border-radius: 8px !important;
+	background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%) !important;
+	background-size: 400% 100% !important;
+}
+
+/* ---------- Inputs, dropdowns and menus ---------- */
+
+.ant-input-affix-wrapper .ant-input-prefix,
+.ant-input-affix-wrapper .ant-input-suffix {
+	color: var(--text-subtle);
+}
+
+.ant-input-number-input {
+	font-variant-numeric: tabular-nums;
+}
+
+.ant-dropdown .ant-dropdown-menu-item:hover,
+.ant-dropdown .ant-dropdown-menu-submenu-title:hover {
+	background: #f8fafc !important;
+	color: #102540 !important;
+}
+
+.ant-dropdown .ant-dropdown-menu-item-selected {
+	background: #f1f5f9 !important;
+	color: #102540 !important;
+	font-weight: 500;
+}
+
+.ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+	background: #f8fafc !important;
+}
+
+.ant-menu-light .ant-menu-item-selected,
+.ant-menu-light .ant-menu-submenu-selected > .ant-menu-submenu-title {
+	color: #102540;
+}
+
+/* ---------- Header and navigation chrome ---------- */
+
+.ant-layout-header.milven-global-header {
+	border-bottom: 1px solid rgba(226, 232, 240, 0.82);
+	box-shadow: 0 1px 2px rgba(16, 37, 64, 0.03);
+}
+
+.milven-nav-link {
+	border-radius: 9px;
+	transition: color var(--transition-control), background-color var(--transition-control);
+}
+
+/* ---------- Toast notifications (Sonner + legacy Ant messages) ---------- */
+
+[data-sonner-toaster] {
+	font-family: var(--font-sans) !important;
+}
+
+.milven-toast {
+	padding: 12px 14px !important;
+	border: 1px solid var(--border-subtle) !important;
+	border-radius: 14px !important;
+	background: #ffffff !important;
+	color: var(--text-strong) !important;
+	box-shadow: var(--shadow-popover) !important;
+	font-family: var(--font-sans) !important;
+}
+
+.milven-toast-title {
+	font-size: 13.5px !important;
+	font-weight: var(--font-weight-semibold) !important;
+	line-height: 1.35 !important;
+}
+
+.milven-toast-description {
+	color: var(--text-muted) !important;
+	font-size: 12.5px !important;
+	line-height: 1.45 !important;
+}
+
+.milven-toast-action,
+.milven-toast-cancel {
+	border-radius: 8px !important;
+	font-weight: 500 !important;
+}
+
+.ant-message {
+	font-family: var(--font-sans);
+}
+
+.ant-message .ant-message-notice-content {
+	padding: 10px 14px;
+	border: 1px solid var(--border-subtle);
+	border-radius: 12px;
+	background: #ffffff;
+	color: var(--text-strong);
+	font-size: 13px;
+	font-weight: 500;
+	box-shadow: var(--shadow-popover);
+}
+
+/* ---------- Modal / drawer / popover polish ---------- */
+
+.ant-modal .ant-modal-content,
+.ant-drawer .ant-drawer-content,
+.ant-popover .ant-popover-inner,
+.ant-popconfirm .ant-popover-inner {
+	font-family: var(--font-sans);
+}
+
+.ant-modal .ant-modal-title {
+	font-size: 17px;
+}
+
+.ant-drawer .ant-drawer-header {
+	border-bottom-color: var(--border-subtle);
+}
+
+.ant-popover .ant-popover-inner,
+.ant-popconfirm .ant-popover-inner {
+	border-radius: 12px;
+}
+
+/* ---------- Responsive refinements ---------- */
+
+@media (max-width: 767px) {
+	.ant-table-wrapper .ant-table-thead > tr > th,
+	.ant-table-wrapper .ant-table-tbody > tr > td {
+		padding-inline: 12px !important;
+	}
+
+	.ant-pagination .ant-pagination-options {
+		display: none;
+	}
+}

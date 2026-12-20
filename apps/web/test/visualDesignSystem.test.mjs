@@ -17,7 +17,7 @@ const main = read('src/main.jsx');
 test('shared design tokens define soft control radii, shadows, transitions and status palettes', () => {
 	assert.match(indexCss, /--radius:\s*0\.75rem;/);
 	assert.match(indexCss, /--radius-control:\s*10px;/);
-	assert.match(indexCss, /--radius-card:\s*12px;/);
+	assert.match(indexCss, /--radius-card:\s*14px;/);
 	assert.match(indexCss, /--radius-pill:\s*999px;/);
 	assert.match(indexCss, /--shadow-control:\s*0 1px 2px rgba\(16, 37, 64, 0\.06\);/);
 	assert.match(indexCss, /--transition-control:\s*160ms/);
@@ -38,7 +38,7 @@ test('Ant Design theme uses 10px controls, 38px standard height, 32px compact he
 	assert.match(theme, /defaultBg:\s*tokens\.surface,/);
 	assert.match(theme, /defaultBorderColor:\s*'#dbe3ee'/);
 	assert.match(theme, /primaryShadow:\s*'0 1px 2px rgba\(16, 37, 64, 0\.16\)'/);
-	assert.match(theme, /borderRadius:\s*10,\s*borderRadiusSM:\s*9,\s*borderRadiusLG:\s*11/);
+	assert.match(theme, /borderRadius:\s*10,\s*borderRadiusSM:\s*9,\s*borderRadiusLG:\s*10/);
 	assert.match(theme, /Tag:\s*\{[\s\S]*?borderRadiusSM:\s*999,/);
 	assert.match(theme, /Modal:\s*\{[\s\S]*?borderRadiusLG:\s*16/);
 	assert.match(theme, /Tooltip:\s*\{[^}]*borderRadius:\s*8/);
@@ -58,7 +58,7 @@ test('shadcn button and badge primitives provide soft variants, loading and stat
 	assert.match(button, /link:/);
 	assert.match(button, /default:\s*"h-9 px-4 py-2"/);
 	assert.match(button, /sm:\s*"h-8 rounded-\[9px\] px-3 text-xs"/);
-	assert.match(button, /lg:\s*"h-10 rounded-\[11px\] px-6"/);
+	assert.match(button, /lg:\s*"h-10 rounded-\[10px\] px-6"/);
 	assert.match(button, /loading = false/);
 	assert.match(button, /Loader2/);
 	assert.match(button, /disabled=\{disabled \|\| loading\}/);

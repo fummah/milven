@@ -182,12 +182,12 @@ test('academic module and volume counts come from existing hierarchy endpoints p
 });
 
 test('typography roles and clean blue-grey application background follow the academic design', () => {
-	assert.match(indexCss, /--font-sans:\s*'Inter Variable', Inter,/);
+	assert.match(indexCss, /--font-sans:\s*'Plus Jakarta Sans Variable', 'Plus Jakarta Sans',/);
 	assert.match(indexCss, /--font-heading:\s*'Plus Jakarta Sans Variable', 'Plus Jakarta Sans',/);
 	assert.match(indexCss, /--font-serif:\s*'Source Serif 4 Variable'/);
-	assert.match(tailwind, /sans:\s*\['"Inter Variable"', 'Inter'/);
+	assert.match(tailwind, /sans:\s*\['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"'/);
 	assert.match(tailwind, /heading:\s*\['"Plus Jakarta Sans Variable"'/);
-	assert.match(theme, /Inter Variable/);
+	assert.match(theme, /Plus Jakarta Sans Variable/);
 	assert.match(theme, /Plus Jakarta Sans/);
 	assert.match(designCss, /body\s*\{[\s\S]*background-color:\s*#f4f7fb;[\s\S]*linear-gradient\(180deg, #f8fafc 0%, #f1f5fa 100%\);/s);
 	assert.match(designCss, /body::before\s*\{\s*display:\s*none;\s*\}/);

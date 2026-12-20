@@ -10,7 +10,7 @@ export const MILVEN_CHART_COLORS = ['#1d4ed8', '#d4a72c', '#0ea5e9', '#8b5cf6', 
 
 const BASE_OPTIONS = {
 	chart: {
-		fontFamily: "'Inter Variable', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+		fontFamily: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
 		toolbar: { show: false },
 		zoom: { enabled: false },
 		animations: { enabled: true, speed: 450 },
@@ -20,7 +20,7 @@ const BASE_OPTIONS = {
 	dataLabels: { enabled: false },
 	grid: { borderColor: '#eef2f7', strokeDashArray: 4 },
 	tooltip: { theme: 'light' },
-	legend: { fontFamily: "'Inter Variable', sans-serif", fontSize: '12px' },
+	legend: { fontFamily: "'Plus Jakarta Sans Variable', sans-serif", fontSize: '12px' },
 	stroke: { curve: 'smooth', width: 2.5 }
 };
 

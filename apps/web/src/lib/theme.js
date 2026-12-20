@@ -26,8 +26,7 @@ export const tokens = {
 	info: '#2563eb'
 };
 
-const fontFamily = '"Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
-// Headings use Plus Jakarta Sans through --font-heading (index.css / Tailwind).
+const fontFamily = '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 export const headingFontFamily = '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
 const focusRing = '0 0 0 3px rgba(16, 37, 64, 0.10)';
 
@@ -129,7 +128,7 @@ export function buildAntdTheme(brandColor = tokens.navy) {
 				contentFontSizeLG: 14,
 				borderRadius: 10,
 				borderRadiusSM: 9,
-				borderRadiusLG: 11
+				borderRadiusLG: 10
 			},
 			Card: {
 				headerFontSize: 15,
@@ -138,7 +137,8 @@ export function buildAntdTheme(brandColor = tokens.navy) {
 				headerHeightSM: 44,
 				headerBg: 'transparent',
 				paddingLG: 20,
-				boxShadowTertiary: '0 1px 2px rgba(15, 23, 42, 0.04)',
+				borderRadiusLG: 14,
+				boxShadowTertiary: '0 1px 2px rgba(16, 37, 64, 0.04)',
 				extraColor: tokens.muted
 			},
 			Table: {

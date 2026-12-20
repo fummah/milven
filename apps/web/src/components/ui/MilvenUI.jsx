@@ -28,9 +28,9 @@ export function MilvenPageHeader({ title, subtitle, eyebrow = 'MILVEN ADMINISTRA
 	);
 }
 
-export function MilvenMetricCard({ title, value, icon, iconBg, loading, trend, suffix }) {
+export function MilvenMetricCard({ title, value, icon, iconBg, tone = 'navy', loading, trend, suffix }) {
 	return (
-		<Card className="milven-metric-card">
+		<Card className={cn('milven-metric-card', `milven-metric-${tone}`)}>
 			<div className="milven-metric-body">
 				<div className="milven-metric-copy">
 					<span className="milven-metric-label text-muted-foreground">{title}</span>
@@ -45,7 +45,7 @@ export function MilvenMetricCard({ title, value, icon, iconBg, loading, trend, s
 					{trend && <span className="milven-metric-trend">{trend}</span>}
 				</div>
 				{icon && (
-					<div className="milven-metric-icon" style={{ background: iconBg }}>
+					<div className={cn('milven-metric-icon', `milven-metric-icon-${tone}`)} style={iconBg ? { background: iconBg } : undefined}>
 						{icon}
 					</div>
 				)}

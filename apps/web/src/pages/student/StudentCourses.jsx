@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { message } from 'antd';
+import { toast } from 'sonner';
 import {
 	AlertCircle,
 	BookOpen,
@@ -159,7 +159,7 @@ export function StudentCourses() {
 			try {
 				const res = await api.post(`/api/learning/courses/${pendingCourseId}/enroll`);
 				if (res.data.enrolled) {
-					message.success('You are enrolled.');
+					toast.success('You are enrolled.');
 					loadMyCourses();
 					loadBrowseCourses('');
 					return;
@@ -174,10 +174,10 @@ export function StudentCourses() {
 						window.location.href = checkout.data.url;
 						return;
 					}
-					message.error('Unable to start checkout');
+					toast.error('Unable to start checkout');
 				}
 			} catch (err) {
-				message.error(err.response?.data?.error || 'Failed to enroll');
+				toast.error(err.response?.data?.error || 'Failed to enroll');
 			} finally {
 				setSubscribingId(null);
 			}
@@ -193,7 +193,7 @@ export function StudentCourses() {
 			try {
 				await api.post('/api/billing/checkout-success', { session_id: stripeSessionId });
 				if (!cancelled) {
-					message.success('Payment recorded. You are now enrolled.');
+					toast.success('Payment recorded. You are now enrolled.');
 					setSearchParams({}, { replace: true });
 					loadMyCourses();
 					loadBrowseCourses('');
@@ -201,7 +201,7 @@ export function StudentCourses() {
 			} catch (err) {
 				if (!cancelled) {
 					const msg = err.response?.data?.error || err.message || 'Failed to record payment';
-					message.error(msg);
+					toast.error(msg);
 					setSearchParams({}, { replace: true });
 				}
 			}
@@ -239,7 +239,7 @@ export function StudentCourses() {
 		try {
 			const res = await api.post(`/api/learning/courses/${course.id}/enroll`);
 			if (res.data.enrolled) {
-				message.success(`Enrolled in ${course.name}`);
+				toast.success(`Enrolled in ${course.name}`);
 				loadMyCourses();
 				setBrowseCourses(prev => prev.filter(item => item.id !== course.id));
 				return;
@@ -254,10 +254,10 @@ export function StudentCourses() {
 					window.location.href = checkout.data.url;
 					return;
 				}
-				message.error('Unable to start checkout');
+				toast.error('Unable to start checkout');
 			}
 		} catch (err) {
-			message.error(err.response?.data?.error || 'Failed to subscribe');
+			toast.error(err.response?.data?.error || 'Failed to subscribe');
 		} finally {
 			setSubscribingId(null);
 		}

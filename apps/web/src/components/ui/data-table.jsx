@@ -44,7 +44,7 @@ function DataTablePagination({ table, totalRows, pageSizeOptions }) {
 	const to = Math.min(total, (pageIndex + 1) * pageSize);
 
 	return (
-		<div className="flex flex-col gap-3 border-t border-border px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+		<div className="flex flex-col gap-3 border-t border-[#e4eaf2] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
 			<div className="text-xs text-muted-foreground">
 				{total === 0 ? 'No rows' : `Showing ${from}–${to} of ${total}`}
 			</div>
@@ -52,7 +52,7 @@ function DataTablePagination({ table, totalRows, pageSizeOptions }) {
 				<label className="flex items-center gap-2 text-xs text-muted-foreground">
 					Rows
 					<select
-						className="h-8 rounded-[9px] border border-[#dbe3ee] bg-white px-2 text-xs text-[#334155] shadow-[0_1px_2px_rgba(16,37,64,0.04)] outline-none transition-[border-color,box-shadow] focus:border-[#102540]/40 focus:ring-[3px] focus:ring-[#102540]/10"
+						className="h-8 rounded-[9px] border border-[#dbe3ee] bg-white px-2.5 text-xs font-medium text-[#334155] shadow-[0_1px_2px_rgba(16,37,64,0.04)] outline-none transition-[border-color,box-shadow] duration-150 focus:border-[#102540]/40 focus:ring-[3px] focus:ring-[#102540]/10"
 						value={pageSize}
 						onChange={(event) => table.setPageSize(Number(event.target.value))}
 					>
@@ -247,9 +247,9 @@ export function DataTable({
 	const selectedCount = Object.keys(selection).length;
 
 	return (
-		<div className={cn('w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-white shadow-milven', className)}>
+		<div className={cn('w-full min-w-0 max-w-full overflow-hidden rounded-[14px] border border-[#e4eaf2] bg-white shadow-card', className)}>
 			{(!hideSearch || toolbar || selectedCount > 0) && (
-				<div className="flex flex-col gap-3 border-b border-border bg-gradient-to-r from-white to-[#f8fbff] px-3 py-3 md:flex-row md:items-center md:justify-between">
+				<div className="flex flex-col gap-3 border-b border-[#e4eaf2] bg-white px-3.5 py-3 md:flex-row md:items-center md:justify-between">
 					<div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
 						{!hideSearch && (
 							<div className="relative w-full sm:max-w-xs">
@@ -276,7 +276,7 @@ export function DataTable({
 						)}
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
-								<Button variant="outline" size="sm" className="h-9 gap-2">
+								<Button variant="outline" size="sm" className="h-9 gap-2 rounded-[9px]">
 									<Columns3 className="h-4 w-4" />
 									Columns
 								</Button>

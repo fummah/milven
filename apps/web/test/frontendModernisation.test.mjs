@@ -102,7 +102,7 @@ test('Milven branding and existing specialist integrations are preserved', () =>
 	assert.match(theme, /--brand: #102540/);
 	assert.match(theme, /--brand-gold: #c8961e/);
 	assert.match(theme, /--primary: 214 60% 16%/);
-	assert.match(theme, /Inter Variable/);
+	assert.match(theme, /Plus Jakarta Sans Variable/);
 	assert.match(theme, /Source Serif 4 Variable/);
 	const pkg = JSON.parse(read('package.json'));
 	assert.ok(pkg.dependencies.katex);

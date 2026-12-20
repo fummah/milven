@@ -61,7 +61,7 @@ button.ant-btn.ant-btn.ant-btn:not(.ant-btn-circle):not(.ant-btn-round) {
 .ant-btn-lg:not(.ant-btn-icon-only) {
 	height: 40px;
 	padding-inline: 18px;
-	border-radius: 11px !important;
+	border-radius: 10px !important;
 }
 
 .ant-btn-icon-only {

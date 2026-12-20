@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Row, Col, Typography } from 'antd';
-import { IconUsers, IconUserCheck, IconBook, IconCreditCard, IconCalendarEvent, IconArrowRight, IconHelpCircle, IconChartBar, IconCurrencyDollar } from '@tabler/icons-react';
+import { Row, Col } from 'antd';
+import { Users, UserCheck, BookOpen, CreditCard, CalendarDays, ArrowRight, CircleHelp, ChartColumn, DollarSign } from 'lucide-react';
 import { Line, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler } from 'chart.js';
 import { Link } from 'react-router-dom';
@@ -8,6 +8,8 @@ import { api } from '../../lib/api';
 import { MilvenChartCard, MilvenMetricCard, MilvenPageHeader, MilvenSectionHeader } from '../../components/ui/MilvenUI.jsx';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Tooltip, Legend, Filler);
+ChartJS.defaults.font.family = '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+ChartJS.defaults.color = '#64748b';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -16,14 +18,14 @@ function formatMonthLabel(key) {
   return `${MONTH_NAMES[(m || 1) - 1]} ${y}`;
 }
 
-const QuickActionCard = ({ to, icon, title, subtitle }) => (
-  <Link to={to} className="quick-action-card group">
+const QuickActionCard = ({ to, icon, title, subtitle, tone = 'navy' }) => (
+  <Link to={to} className={`quick-action-card is-${tone} group`}>
     <span className="quick-action-icon">{icon}</span>
     <span className="quick-action-copy">
       <span className="quick-action-title">{title}</span>
       <span className="quick-action-sub">{subtitle}</span>
     </span>
-    <IconArrowRight size={16} stroke={1.75} className="quick-action-arrow" />
+    <ArrowRight size={16} strokeWidth={1.75} className="quick-action-arrow" aria-hidden="true" />
   </Link>
 );
 
@@ -72,17 +74,17 @@ export function AdminDashboard() {
       {
         label: 'User signups',
         data: signupsMonthly.data,
-        borderColor: '#3b82f6',
+        borderColor: '#102540',
         backgroundColor: (context) => {
           const ctx = context.chart.ctx;
           const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-          gradient.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
-          gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+          gradient.addColorStop(0, 'rgba(16, 37, 64, 0.18)');
+          gradient.addColorStop(1, 'rgba(16, 37, 64, 0)');
           return gradient;
         },
         tension: 0.4,
         fill: true,
-        pointBackgroundColor: '#3b82f6',
+        pointBackgroundColor: '#102540',
         pointBorderColor: '#fff',
         pointBorderWidth: 2,
         pointRadius: 4,
@@ -118,30 +120,30 @@ export function AdminDashboard() {
       {/* Quick Actions */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
         <Col xs={24} md={8}>
-          <QuickActionCard 
+          <QuickActionCard
             to="/admin/users"
-            icon={<IconUsers size={18} stroke={1.75} />}
+            icon={<Users size={18} strokeWidth={1.75} />}
             title="Manage Users"
             subtitle="View and manage all users"
-            gradient="linear-gradient(135deg, #102540 0%, #1e3a5f 100%)"
+            tone="navy"
           />
         </Col>
         <Col xs={24} md={8}>
-          <QuickActionCard 
+          <QuickActionCard
             to="/admin/exams"
-            icon={<IconCalendarEvent size={18} stroke={1.75} />}
+            icon={<CalendarDays size={18} strokeWidth={1.75} />}
             title="Exams"
             subtitle="Create and manage exams"
-            gradient="linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)"
+            tone="gold"
           />
         </Col>
         <Col xs={24} md={8}>
-          <QuickActionCard 
+          <QuickActionCard
             to="/admin/questions"
-            icon={<IconHelpCircle size={18} stroke={1.75} />}
+            icon={<CircleHelp size={18} strokeWidth={1.75} />}
             title="Question bank"
             subtitle="Create and manage question bank"
-            gradient="linear-gradient(135deg, #0891b2 0%, #0e7490 100%)"
+            tone="cyan"
           />
         </Col>
       </Row>
@@ -153,8 +155,8 @@ export function AdminDashboard() {
           <MilvenMetricCard
             title="Total Users"
             value={counts.users}
-            icon={<IconUsers size={16} stroke={1.75} />}
-            iconBg="linear-gradient(135deg, #dbeafe, #bfdbfe)"
+            icon={<Users size={18} strokeWidth={1.75} />}
+            tone="blue"
             loading={loading}
           />
         </Col>
@@ -162,8 +164,8 @@ export function AdminDashboard() {
           <MilvenMetricCard
             title="Candidates"
             value={counts.students}
-            icon={<IconUserCheck size={16} stroke={1.75} />}
-            iconBg="linear-gradient(135deg, #ede9fe, #ddd6fe)"
+            icon={<UserCheck size={18} strokeWidth={1.75} />}
+            tone="violet"
             loading={loading}
           />
         </Col>
@@ -171,8 +173,8 @@ export function AdminDashboard() {
           <MilvenMetricCard
             title="Courses"
             value={counts.courses}
-            icon={<IconBook size={16} stroke={1.75} />}
-            iconBg="linear-gradient(135deg, #dcfce7, #bbf7d0)"
+            icon={<BookOpen size={18} strokeWidth={1.75} />}
+            tone="green"
             loading={loading}
           />
         </Col>
@@ -180,8 +182,8 @@ export function AdminDashboard() {
           <MilvenMetricCard
             title="Subscriptions"
             value={counts.subscriptions}
-            icon={<IconCreditCard size={16} stroke={1.75} />}
-            iconBg="linear-gradient(135deg, #fef3c7, #fde68a)"
+            icon={<CreditCard size={18} strokeWidth={1.75} />}
+            tone="amber"
             loading={loading}
           />
         </Col>
@@ -196,7 +198,7 @@ export function AdminDashboard() {
             heading={
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div className="icon-badge-sm icon-badge-blue">
-                  <IconChartBar size={15} stroke={1.75} />
+                  <ChartColumn size={15} strokeWidth={1.75} />
                 </div>
                 <span>User Signups</span>
               </div>
@@ -237,7 +239,7 @@ export function AdminDashboard() {
             heading={
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div className="icon-badge-sm icon-badge-green">
-                  <IconCurrencyDollar size={15} stroke={1.75} />
+                  <DollarSign size={15} strokeWidth={1.75} />
                 </div>
                 <span>Subscription Status</span>
               </div>
