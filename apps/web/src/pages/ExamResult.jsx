@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { api } from '../lib/api';
 import { Card, Typography, Button, Space, Collapse, Tag, Spin, Tree, Progress, InputNumber, Radio, message } from 'antd';
 import { AIHelpPanel } from '../components/AIHelpPanel.jsx';
@@ -23,12 +23,14 @@ import { MilvenNotesButton } from '../components/MilvenNotesButton.jsx';
 import { ExamReviewList, ReviewDetails, fixNestedNumbering } from '../components/exam/ExamReviewList.jsx';
 import { PerformanceBreakdown } from '../components/exam/PerformanceBreakdown.jsx';
 import { hasMilvenNotesAcademicContext } from '../lib/milvenNotes';
+import { isSingleSessionMock } from '../lib/mockExamResults';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
 import '../components/exam/exam-spacing.css';
 
 export function ExamResult() {
 	const { attemptId } = useParams();
 	const navigate = useNavigate();
+	const location = useLocation();
 	const [attempt, setAttempt] = useState(null);
 	const [topics, setTopics] = useState([]);
 	const [analyticsTree, setAnalyticsTree] = useState([]);
@@ -42,6 +44,7 @@ export function ExamResult() {
 	const [selfMarkPage, setSelfMarkPage] = useState(0);
 	const [siblingAttemptId, setSiblingAttemptId] = useState(null);
 	const [mainAnswerIds, setMainAnswerIds] = useState(new Set());
+	const [fullExamResultsPath, setFullExamResultsPath] = useState(null);
 	const topRef = useRef(null);
 
 	const toRoman = (num) => {
@@ -55,6 +58,8 @@ export function ExamResult() {
 	};
 	useEffect(() => {
 		let mounted = true;
+		const stateMockExamId = location.state?.mockExamId;
+		setFullExamResultsPath(stateMockExamId ? `/student/mock-exams/${stateMockExamId}/results` : null);
 		(async () => {
 			try {
 				const [a, analytics] = await Promise.all([
@@ -84,6 +89,17 @@ export function ExamResult() {
 					setAttempt(mainAttempt);
 					setTopics(analytics?.data?.byTopic ?? []);
 					setAnalyticsTree(analytics?.data?.tree ?? []);
+					if (mainAttempt.mockExamId) {
+						api.get(`/api/exams/mock/${mainAttempt.mockExamId}`)
+							.then((mockRes) => {
+								if (!mounted) return;
+								const parentMock = mockRes.data?.mockExam;
+								if (parentMock && parentMock.status === 'COMPLETED' && !isSingleSessionMock(parentMock)) {
+									setFullExamResultsPath(`/student/mock-exams/${mainAttempt.mockExamId}/results`);
+								}
+							})
+							.catch(() => {});
+					}
 				}
 			} finally {
 				if (mounted) setLoading(false);
@@ -251,12 +267,16 @@ export function ExamResult() {
 			type="default"
 			size="small"
 			icon={<ArrowLeft size={15} strokeWidth={2.2} aria-hidden="true" />}
-			onClick={() => navigate(-1)}
+			onClick={() => navigate(fullExamResultsPath || -1)}
 			className="exam-result-back-btn"
+			aria-label={fullExamResultsPath ? 'Back to Full Exam Results' : 'Back'}
+			title={fullExamResultsPath ? 'Back to Full Exam Results' : undefined}
 		>
 			Back
 		</Button>
 	);
+	const dashboardPath = window.location.pathname.startsWith('/student/') ? '/student' : -1;
+	const bottomBackPath = fullExamResultsPath || dashboardPath;
 
 	return (
 		<div ref={topRef} className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50">
@@ -621,11 +641,11 @@ export function ExamResult() {
 					<Button
 						type="primary"
 						size="large"
-						onClick={() => navigate(window.location.pathname.startsWith('/student/') ? '/student' : -1)}
+						onClick={() => navigate(bottomBackPath)}
 						className="rounded-xl px-8 font-semibold"
 						style={{ background: '#102540', borderColor: '#102540' }}
 					>
-						Back to Dashboard
+						{fullExamResultsPath ? 'Back to Full Exam Results' : 'Back to Dashboard'}
 					</Button>
 				</div>
 			</div>

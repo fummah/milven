@@ -7,7 +7,7 @@ import {
 	RobotOutlined,
 	TrophyOutlined
 } from '@ant-design/icons';
-import { ArrowLeft, ChartColumnIncreasing } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChartColumnIncreasing } from 'lucide-react';
 import { api } from '../../lib/api';
 import {
 	calculateMarksScorePercent,
@@ -43,6 +43,21 @@ function scoreToneClass(score) {
 	return 'whole-exam-score--red';
 }
 
+function hasPendingSelfMark(attempt) {
+	return attempt?.markingPreference === 'SELF'
+		&& (attempt.answers || []).some(answer =>
+			!answer?.excludedFromMarking
+			&& answer?.question?.type === 'CONSTRUCTED_RESPONSE'
+			&& answer.marksAwarded == null
+		);
+}
+
+function getSessionResultPath(entry) {
+	const attempt = entry?.attempt;
+	if (!attempt?.id) return null;
+	return `/student/exams/result/${attempt.id}${hasPendingSelfMark(attempt) ? '?selfMark=1' : ''}`;
+}
+
 export function WholeExamResult() {
 	const { mockExamId } = useParams();
 	const navigate = useNavigate();
@@ -74,14 +89,14 @@ export function WholeExamResult() {
 				if (loadedMock.status !== 'COMPLETED') {
 					setError({
 						type: 'not-completed',
-						message: 'Whole Exam Results are available after the mock examination is completed.'
+						message: 'Full Exam Results are available after the mock examination is completed.'
 					});
 					return;
 				}
 				if (isSingleSessionMock(loadedMock)) {
 					setError({
 						type: 'single-session',
-						message: 'Whole Exam Results are available for multi-session mock examinations.'
+						message: 'Full Exam Results are available for multi-session mock examinations.'
 					});
 					return;
 				}
@@ -187,7 +202,7 @@ export function WholeExamResult() {
 	if (loading) {
 		return (
 			<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white flex items-center justify-center p-6">
-				<Spin size="large" tip="Loading whole exam results..." />
+				<Spin size="large" tip="Loading full exam results..." />
 			</div>
 		);
 	}
@@ -198,7 +213,7 @@ export function WholeExamResult() {
 			<div className="min-h-screen bg-gradient-to-b from-slate-50 to-white flex items-center justify-center p-6">
 				<Card className="shadow-lg rounded-2xl max-w-md">
 					<Typography.Title level={4} className="!mb-2 !text-[#102540]">
-						Whole Exam Results unavailable
+						Full Exam Results unavailable
 					</Typography.Title>
 					<Typography.Text type="secondary" className="block">
 						{error?.type === 'not-completed' || error?.type === 'single-session'
@@ -233,14 +248,21 @@ export function WholeExamResult() {
 	const passed = scoreKnown && Number(overallScore) >= 70;
 	const progressColor = passed ? '#34d399' : scoreKnown && Number(overallScore) >= 50 ? '#fbbf24' : '#f87171';
 	const session2Missed = !session2.attempt && !session2.error && resolvedScores.session2Score === 0;
-	const pendingSelfMarkAttempt = [session1, session2].find(entry =>
-		entry?.attempt?.markingPreference === 'SELF'
-		&& (entry.attempt.answers || []).some(answer =>
-			!answer?.excludedFromMarking
-			&& answer?.question?.type === 'CONSTRUCTED_RESPONSE'
-			&& answer.marksAwarded == null
-		)
-	)?.attempt;
+	const pendingSelfMarkAttempt = [session1, session2].find(entry => hasPendingSelfMark(entry?.attempt))?.attempt;
+	const session1ResultPath = getSessionResultPath(session1);
+	const session2ResultPath = getSessionResultPath(session2);
+	const openSessionResult = (session, path) => {
+		const entry = session === 1 ? session1 : session2;
+		const attemptId = entry?.attempt?.id;
+		if (!path || !attemptId) return;
+		navigate(path, {
+			state: {
+				mockExamId: mock.id,
+				mockSession: session,
+				attemptId
+			}
+		});
+	};
 	const failedCount = [session1, session2].reduce((total, entry) => {
 		const answers = entry?.attempt?.answers || [];
 		return total + answers.filter(answer => {
@@ -254,12 +276,22 @@ export function WholeExamResult() {
 		{
 			label: 'Session 1 Score',
 			value: sessionScoreLabel(session1, session1Metrics, resolvedScores.session1Score),
-			tone: sessionScoreLabel(session1, session1Metrics, resolvedScores.session1Score)
+			tone: sessionScoreLabel(session1, session1Metrics, resolvedScores.session1Score),
+			action: session1ResultPath ? {
+				label: 'View results',
+				ariaLabel: 'View Session 1 results and question review',
+				onClick: () => openSessionResult(1, session1ResultPath)
+			} : null
 		},
 		{
 			label: 'Session 2 Score',
 			value: sessionScoreLabel(session2, session2Metrics, resolvedScores.session2Score),
-			hint: session2Missed ? 'Not attempted · scored 0%' : ''
+			hint: session2Missed ? 'Not attempted · scored 0%' : '',
+			action: session2ResultPath ? {
+				label: 'View results',
+				ariaLabel: 'View Session 2 results and question review',
+				onClick: () => openSessionResult(2, session2ResultPath)
+			} : null
 		},
 		{
 			label: 'Total Questions',
@@ -342,7 +374,7 @@ export function WholeExamResult() {
 								</span>
 								<div className="min-w-0">
 									<Typography.Title level={4} className="!mb-0 !text-white">
-										Whole Exam Results
+										Full Exam Results
 									</Typography.Title>
 									<Typography.Text className="text-white/80 text-sm block truncate">
 										{examTitle}
@@ -368,7 +400,7 @@ export function WholeExamResult() {
 								</span>
 								<div className="min-w-0">
 									<Typography.Title level={4} className="!mb-0 !text-white">
-										Whole Exam Results
+										Full Exam Results
 									</Typography.Title>
 									<Typography.Text className="text-white/80 text-sm block truncate">
 										{examTitle}
@@ -403,13 +435,36 @@ export function WholeExamResult() {
 
 					<div className="whole-exam-overview">
 						<div className="whole-exam-metrics">
-							{metricItems.map(item => (
-								<div key={item.label} className="whole-exam-metric">
-									<span className="whole-exam-metric-label">{item.label}</span>
-									<strong className={`whole-exam-metric-value ${scoreToneClass(item.tone)}`}>{item.value}</strong>
-									{item.hint ? <span className="whole-exam-metric-hint">{item.hint}</span> : null}
-								</div>
-							))}
+							{metricItems.map(item => {
+								const content = (
+									<>
+										<span className="whole-exam-metric-label">{item.label}</span>
+										<strong className={`whole-exam-metric-value ${scoreToneClass(item.tone)}`}>{item.value}</strong>
+										{item.hint ? <span className="whole-exam-metric-hint">{item.hint}</span> : null}
+										{item.action ? (
+											<span className="whole-exam-metric-action">
+												{item.action.label}
+												<ArrowRight size={13} strokeWidth={2} aria-hidden="true" />
+											</span>
+										) : null}
+									</>
+								);
+								return item.action ? (
+									<button
+										key={item.label}
+										type="button"
+										className="whole-exam-metric whole-exam-metric--link"
+										onClick={item.action.onClick}
+										aria-label={item.action.ariaLabel}
+									>
+										{content}
+									</button>
+								) : (
+									<div key={item.label} className="whole-exam-metric">
+										{content}
+									</div>
+								);
+							})}
 						</div>
 						{session2Missed && (
 							<div className="whole-exam-note whole-exam-note--missed">

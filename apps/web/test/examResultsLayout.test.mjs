@@ -19,7 +19,7 @@ test('exam results header embeds a compact outlined Lucide Back button on every 
 	assert.doesNotMatch(examResult, /ArrowLeftOutlined/);
 	assert.match(examResult, /className="exam-result-back-btn"/);
 	assert.match(examResult, /<ArrowLeft size=\{15\} strokeWidth=\{2\.2\} aria-hidden="true" \/>/);
-	assert.match(examResult, /onClick=\{\(\) => navigate\(-1\)\}/);
+	assert.match(examResult, /onClick=\{\(\) => navigate\(fullExamResultsPath \|\| -1\)\}/);
 	const backUsages = examResult.match(/\{backButton\}/g) || [];
 	assert.equal(backUsages.length, 2);
 	assert.doesNotMatch(examResult, /icon=\{<ArrowLeftOutlined/);
@@ -30,6 +30,16 @@ test('exam results header embeds a compact outlined Lucide Back button on every 
 	assert.match(styles, /\.exam-result-back-btn\.ant-btn\s*\{[^}]*height:\s*32px;[^}]*padding:\s*0 11px;[^}]*border:\s*1px solid rgba\(255, 255, 255, 0\.38\) !important;[^}]*border-radius:\s*9px;/s);
 	assert.match(styles, /\.exam-result-back-btn\.ant-btn:hover,\s*\.exam-result-back-btn\.ant-btn:focus-visible\s*\{[^}]*border-color:\s*rgba\(242, 210, 122, 0\.85\) !important;/s);
 	assert.match(styles, /\.exam-result-back-btn\.ant-btn:focus-visible\s*\{[^}]*outline:\s*2px solid #f2d27a/s);
+});
+
+test('session results link back to Full Exam Results for completed multi-session mocks', () => {
+	assert.match(examResult, /import \{ isSingleSessionMock \} from '\.\.\/lib\/mockExamResults';/);
+	assert.match(examResult, /const stateMockExamId = location\.state\?\.mockExamId;/);
+	assert.match(examResult, /api\.get\(`\/api\/exams\/mock\/\$\{mainAttempt\.mockExamId\}`\)/);
+	assert.match(examResult, /parentMock\.status === 'COMPLETED' && !isSingleSessionMock\(parentMock\)/);
+	assert.match(examResult, /setFullExamResultsPath\(`\/student\/mock-exams\/\$\{mainAttempt\.mockExamId\}\/results`\)/);
+	assert.match(examResult, /aria-label=\{fullExamResultsPath \? 'Back to Full Exam Results' : 'Back'\}/);
+	assert.match(examResult, /fullExamResultsPath \? 'Back to Full Exam Results' : 'Back to Dashboard'/);
 });
 
 test('exam results automatically collapse the Student Portal sidebar', () => {
