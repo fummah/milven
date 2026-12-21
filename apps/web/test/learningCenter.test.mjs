@@ -100,7 +100,7 @@ test('collapsed floating menus support escape, outside click and keyboard activa
 });
 
 test('floating submenu styling is premium, layered and viewport-safe', () => {
-	assert.match(globalCss, /\.student-submenu-popup[\s\S]*z-index: 1050/);
+	assert.match(globalCss, /\.student-submenu-popup[\s\S]*z-index: var\(--z-nav-popover\)/);
 	assert.match(globalCss, /\.student-submenu-popup \.ant-menu[\s\S]*width: 278px/);
 	assert.match(globalCss, /max-height: min\(70vh, 520px\)/);
 	assert.match(globalCss, /\.student-submenu-popup \.ant-menu-item:focus-within/);

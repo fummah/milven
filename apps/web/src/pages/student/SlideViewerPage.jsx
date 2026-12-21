@@ -435,7 +435,7 @@ export default function SlideViewerPage() {
   return (
     <div
       ref={viewerRef}
-      style={{ position: 'fixed', inset: 0, zIndex: 1200, background: '#0b1220', display: 'flex', flexDirection: 'column' }}
+      style={{ position: 'fixed', inset: 0, zIndex: 'var(--z-viewer)', background: '#0b1220', display: 'flex', flexDirection: 'column' }}
     >
       <div style={{ minHeight: 56, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: '#111827', borderBottom: '1px solid #1f2937', flexWrap: 'wrap' }}>
         <Tooltip title="Back to slides library">

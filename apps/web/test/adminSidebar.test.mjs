@@ -143,7 +143,7 @@ test('admin sidebar styles define compact icon submenus, navy/gold states, and u
 	assert.match(css, /\.milven-admin-sider\.ant-layout-sider-collapsed \.ant-menu-item,\s*\.milven-admin-sider\.ant-layout-sider-collapsed \.ant-menu-submenu-title\s*\{[^}]*justify-content:\s*center;[^}]*width:\s*48px !important;/s);
 	assert.match(css, /\.milven-admin-sider\.ant-layout-sider-collapsed \.ant-menu-item \.ant-menu-title-content,[\s\S]*?display:\s*none !important;/s);
 
-	assert.match(css, /\.admin-submenu-popup\.ant-menu-submenu-popup,\s*\.admin-submenu-popup\s*\{[^}]*z-index:\s*1060 !important;/s);
+	assert.match(css, /\.admin-submenu-popup\.ant-menu-submenu-popup,\s*\.admin-submenu-popup\s*\{[^}]*z-index:\s*var\(--z-nav-popover\) !important;/s);
 	assert.match(css, /\.admin-submenu-popup \.ant-menu\s*\{[^}]*overflow-y:\s*auto;[^}]*border-radius:\s*12px !important;[^}]*linear-gradient\(180deg, #0b1d35 0%, #102a4c 100%\) !important;/s);
 	assert.match(css, /\.admin-submenu-popup \.ant-menu-item\s*\{[^}]*height:\s*34px !important;[^}]*line-height:\s*34px !important;/s);
 	assert.match(css, /\.admin-submenu-popup \.ant-menu-item \.ant-menu-title-content\s*\{[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/s);

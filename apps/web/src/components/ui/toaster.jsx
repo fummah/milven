@@ -1,7 +1,9 @@
+import { createPortal } from 'react-dom';
 import { Toaster as SonnerToaster } from 'sonner';
 
 export function Toaster() {
-	return (
+	if (typeof document === 'undefined') return null;
+	return createPortal(
 		<SonnerToaster
 			position="top-right"
 			theme="light"
@@ -10,6 +12,8 @@ export function Toaster() {
 			duration={4200}
 			offset={18}
 			gap={10}
+			style={{ zIndex: 'var(--z-toast)' }}
+			containerAriaLabel="Notifications"
 			toastOptions={{
 				classNames: {
 					toast: 'milven-toast',
@@ -20,6 +24,7 @@ export function Toaster() {
 					closeButton: 'milven-toast-close'
 				}
 			}}
-		/>
+		/>,
+		document.body
 	);
 }

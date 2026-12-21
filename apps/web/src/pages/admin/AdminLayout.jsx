@@ -307,7 +307,7 @@ export default function AdminLayout() {
               bottom: 0,
               height: `calc(100vh - ${HEADER_OFFSET + SIDER_TOP_GAP}px)`,
               overflow: 'auto',
-              zIndex: 999,
+              zIndex: 'var(--z-sidebar)',
             }}
             className="admin-sider milven-admin-sider milven-admin-surface"
           >

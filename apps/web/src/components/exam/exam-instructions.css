@@ -653,7 +653,7 @@
 	position: -webkit-sticky;
 	position: sticky;
 	bottom: 8px;
-	z-index: 60;
+	z-index: var(--z-sticky);
 	display: flex;
 	align-items: center;
 	justify-content: space-between;

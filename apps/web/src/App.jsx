@@ -169,7 +169,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 				top: headerTop,
 				left: 0,
 				right: 0,
-				zIndex: 1000,
+				zIndex: 'var(--z-sticky)',
 				width: '100%'
 			}}
 			className={`milven-global-header border-b border-border transition-shadow duration-200 ${scrolled ? 'shadow-[0_1px_3px_rgba(15,23,42,0.06)]' : ''}`}
@@ -199,6 +199,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 				)}
 				{cfaCourses.length > 0 && (
 					<Dropdown
+						overlayClassName="milven-header-dropdown"
 						trigger={['hover', 'click']}
 						menu={{
 							items: cfaCourses.map(course => ({
@@ -220,6 +221,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					</Dropdown>
 				)}
 				<Dropdown
+					overlayClassName="milven-header-dropdown"
 					trigger={['hover', 'click']}
 					dropdownRender={() => exploreDropdownContent}
 				>
@@ -231,7 +233,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					</a>
 				</Dropdown>
 				<Link to={user ? (user.role === 'ADMIN' ? '/admin' : '/student') : '/login'} className="milven-nav-link">Claim Your Certificates</Link>
-				<Dropdown menu={jobsMenu} trigger={['hover']}>
+				<Dropdown overlayClassName="milven-header-dropdown" menu={jobsMenu} trigger={['hover']}>
 					<a className="milven-nav-link">
 						<Space size={4}>
 							Find Jobs & Careers
@@ -670,7 +672,7 @@ export default function App() {
 						right: 0,
 						height: TOP_BAR_HEIGHT,
 						background: '#0b2a3a',
-						zIndex: 1001,
+						zIndex: 'var(--z-sticky)',
 						display: 'flex',
 						alignItems: 'center',
 						overflow: 'hidden'

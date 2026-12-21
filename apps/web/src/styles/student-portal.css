@@ -369,7 +369,7 @@
 /* Collapsed floating submenus */
 
 .student-submenu-popup.milven-student-popup {
-	z-index: 1050 !important;
+	z-index: var(--z-nav-popover) !important;
 }
 
 .student-submenu-popup.milven-student-popup .ant-menu {

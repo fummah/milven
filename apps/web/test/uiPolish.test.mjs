@@ -61,7 +61,7 @@ test('central design tokens cover typography, surfaces, borders, spacing, shadow
 });
 
 test('polish layer refines tables, pagination, loading/empty states and notifications', () => {
-	assert.match(main, /import '\.\/styles\/ui-modern\.css';\s*import '\.\/styles\/ui-polish\.css';/);
+	assert.match(main, /import '\.\/styles\/ui-modern\.css';\s*import '\.\/styles\/ui-polish\.css';\s*import '\.\/styles\/layers\.css';/);
 	assert.match(polish, /\.ant-table-wrapper \.ant-table-thead > tr > th\s*\{[^}]*background:\s*#f8fafc !important;[^}]*font-weight:\s*var\(--font-weight-semibold\);/s);
 	assert.match(polish, /\.ant-table-wrapper \.ant-table-tbody > tr > td\s*\{[^}]*transition:\s*background-color var\(--transition-control\);/s);
 	assert.match(polish, /\.ant-table-wrapper \.ant-table-tbody > tr:hover > td,[\s\S]*?background:\s*#f8fbff !important;/s);

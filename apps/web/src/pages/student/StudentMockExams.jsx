@@ -20,6 +20,7 @@ import {
 } from '../../lib/mockExamResults';
 import { CompactSessionTimeline } from '../../components/exam/CompactMockSummary.jsx';
 import { MockExamScoreGrid } from '../../components/exam/MockExamScoreGrid.jsx';
+import { ModalInlineError } from '../../components/ui/modal-inline-error.jsx';
 import { useNavigate } from 'react-router-dom';
 import './mock-exams.css';
 
@@ -57,6 +58,7 @@ export default function StudentMockExams() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [selectedCourseId, setSelectedCourseId] = useState(null);
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState('newest');
@@ -85,18 +87,28 @@ export default function StudentMockExams() {
   };
 
   const handleCreate = async () => {
-    if (!selectedCourseId) { message.warning('Select a course'); return; }
+    if (!selectedCourseId) {
+      const errorMsg = 'Select a course to continue.';
+      setCreateError(errorMsg);
+      message.warning(errorMsg);
+      return;
+    }
     setCreating(true);
+    setCreateError('');
     try {
       await api.post('/api/exams/mock/create', { courseId: selectedCourseId });
       message.success('Mock exam created!');
       setCreateModalOpen(false);
+      setCreateError('');
       setSelectedCourseId(null);
       loadData();
     } catch (err) {
       if (err.response?.data?.mockExamId) {
-        message.info('You already have an active mock exam for this course. Please complete or cancel it first.');
+        const errorMsg = 'You already have an active mock exam for this course. Please complete or cancel it first.';
+        setCreateError(errorMsg);
+        message.info(errorMsg);
       } else if (err.response?.data?.code === 'PATHWAY_REQUIRED') {
+        setCreateError(err.response?.data?.error || 'Complete your pathway selection before creating this mock exam.');
         Modal.confirm({
           title: 'Pathway Selection Required',
           content: (
@@ -112,6 +124,7 @@ export default function StudentMockExams() {
       } else {
         const errorMsg = err.response?.data?.error || 'Failed to create mock exam';
         const advice = err.response?.data?.advice || 'Please try again. If the problem persists, contact your course administrator.';
+        setCreateError(errorMsg);
         Modal.error({
           title: 'Could not create mock exam',
           content: (
@@ -128,6 +141,7 @@ export default function StudentMockExams() {
 
   // Auto-select latest eligible course when opening create modal
   const openCreateModal = () => {
+    setCreateError('');
     if (eligibleCourses.length > 0) {
       setSelectedCourseId(eligibleCourses[0].id);
     } else {
@@ -484,11 +498,12 @@ export default function StudentMockExams() {
           </div>
         }
         open={createModalOpen}
-        onCancel={() => setCreateModalOpen(false)}
+        onCancel={() => { setCreateModalOpen(false); setCreateError(''); }}
         footer={null}
         width={480}
         styles={{ body: { paddingTop: 16 } }}
       >
+        <ModalInlineError message={createError} />
         <div className="space-y-6">
           {(() => {
             const selectedCourse = eligibleCourses.find(c => c.id === selectedCourseId);
@@ -515,7 +530,7 @@ export default function StudentMockExams() {
             ) : (
               <Select
                 value={selectedCourseId}
-                onChange={setSelectedCourseId}
+                onChange={(value) => { setSelectedCourseId(value); if (createError) setCreateError(''); }}
                 placeholder="Choose a course"
                 style={{ width: '100%' }}
                 size="large"

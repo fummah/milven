@@ -10,6 +10,7 @@ import {
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/dateFormat';
 import { formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
+import { ModalInlineError } from '../../components/ui/modal-inline-error.jsx';
 
 const STATUS_COLORS = {
 	DRAFT: 'default',
@@ -214,9 +215,11 @@ export function AdminMcpImports() {
 	const [selectedBatch, setSelectedBatch] = useState(null);
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [tokenModalOpen, setTokenModalOpen] = useState(false);
+	const [tokenError, setTokenError] = useState('');
 	const [createdToken, setCreatedToken] = useState(null);
 	const [editingItem, setEditingItem] = useState(null);
 	const [editJson, setEditJson] = useState('');
+	const [editError, setEditError] = useState('');
 	const [editSaving, setEditSaving] = useState(false);
 	const [repairing, setRepairing] = useState(false);
 	const sourceFileRef = useRef(null);
@@ -478,13 +481,17 @@ export function AdminMcpImports() {
 
 	const createToken = async values => {
 		try {
+			setTokenError('');
 			const { data } = await api.post('/api/mcp/tokens', values);
 			setCreatedToken(data);
 			setTokenModalOpen(false);
+			setTokenError('');
 			form.resetFields();
 			loadTokens();
 		} catch (error) {
-			message.error(error?.response?.data?.error || 'Could not create token');
+			const messageText = error?.response?.data?.error || 'Could not create token';
+			setTokenError(messageText);
+			message.error(messageText);
 		}
 	};
 
@@ -499,6 +506,7 @@ export function AdminMcpImports() {
 	};
 
 	const openEdit = item => {
+		setEditError('');
 		setEditingItem(item);
 		setEditJson(JSON.stringify(item.payload, null, 2));
 	};
@@ -508,17 +516,23 @@ export function AdminMcpImports() {
 		try {
 			parsed = JSON.parse(editJson);
 		} catch {
-			message.error('Draft JSON is invalid');
+			const messageText = 'Draft JSON is invalid. Fix the syntax and try again.';
+			setEditError(messageText);
+			message.error(messageText);
 			return;
 		}
+		setEditError('');
 		setEditSaving(true);
 		try {
 			await api.put(`/api/mcp/imports/${selectedBatch.id}/items/${editingItem.id}`, { question: parsed });
 			message.success('Draft updated and revalidated');
 			setEditingItem(null);
+			setEditError('');
 			await reloadSelected(selectedBatch.id);
 		} catch (error) {
-			message.error(error?.response?.data?.error || 'Could not update draft');
+			const messageText = error?.response?.data?.error || 'Could not update draft';
+			setEditError(messageText);
+			message.error(messageText);
 		} finally {
 			setEditSaving(false);
 		}
@@ -555,7 +569,7 @@ export function AdminMcpImports() {
 				</div>
 				<Space>
 					<Button icon={<ReloadOutlined />} onClick={() => { loadImports(); loadTokens(); }}>Refresh</Button>
-					<Button type="primary" icon={<SafetyCertificateOutlined />} onClick={() => setTokenModalOpen(true)}>Create MCP Token</Button>
+					<Button type="primary" icon={<SafetyCertificateOutlined />} onClick={() => { setTokenError(''); setTokenModalOpen(true); }}>Create MCP Token</Button>
 				</Space>
 			</div>
 
@@ -640,19 +654,21 @@ export function AdminMcpImports() {
 
 			<Modal
 				open={Boolean(editingItem)}
-				onCancel={() => setEditingItem(null)}
+				onCancel={() => { setEditingItem(null); setEditError(''); }}
 				title={`Edit staged item ${editingItem?.externalQuestionId || ''}`}
 				width={900}
 				onOk={saveEdit}
 				okText="Save and revalidate"
 				confirmLoading={editSaving}
 			>
+				<ModalInlineError message={editError} />
 				<Alert type="warning" showIcon style={{ marginBottom: 12 }} message="Changes are saved to the staged review record only. Validation, approval and duplicate state will be recalculated." />
-				<Input.TextArea value={editJson} onChange={event => setEditJson(event.target.value)} autoSize={{ minRows: 20, maxRows: 32 }} style={{ fontFamily: 'Consolas, monospace', fontSize: 12 }} />
+				<Input.TextArea value={editJson} onChange={event => { setEditJson(event.target.value); if (editError) setEditError(''); }} autoSize={{ minRows: 20, maxRows: 32 }} style={{ fontFamily: 'Consolas, monospace', fontSize: 12 }} />
 			</Modal>
 
-			<Modal open={tokenModalOpen} onCancel={() => setTokenModalOpen(false)} footer={null} title="Create MCP access token">
-				<Form form={form} layout="vertical" onFinish={createToken} initialValues={{ scopes, expiresInDays: 30 }}>
+			<Modal open={tokenModalOpen} onCancel={() => { setTokenModalOpen(false); setTokenError(''); }} footer={null} title="Create MCP access token">
+				<Form form={form} layout="vertical" onFinish={createToken} onValuesChange={() => { if (tokenError) setTokenError(''); }} initialValues={{ scopes, expiresInDays: 30 }}>
+					<ModalInlineError message={tokenError} />
 					<Form.Item name="name" label="Token name" rules={[{ required: true, min: 2 }]}><Input placeholder="Claude question generation" /></Form.Item>
 					<Form.Item name="scopes" label="Scopes" rules={[{ required: true }]}><Checkbox.Group options={scopes} /></Form.Item>
 					<Form.Item name="expiresInDays" label="Expires in days"><InputNumber min={1} max={365} style={{ width: '100%' }} /></Form.Item>

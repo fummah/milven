@@ -10,6 +10,7 @@ import { ModuleNotesDrawer } from '../../components/ModuleNotesDrawer.jsx';
 import AIQuestionEditModal from '../../components/AIQuestionEditModal.jsx';
 import { DataTable } from '../../components/ui/data-table';
 import { MilvenIconButton } from '../../components/ui/MilvenUI.jsx';
+import { ModalInlineError } from '../../components/ui/modal-inline-error.jsx';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -51,6 +52,7 @@ export function AdminQuestions() {
 	const [loading, setLoading] = useState(false);
 	const [bulkOpen, setBulkOpen] = useState(false);
 	const [bulkResult, setBulkResult] = useState(null);
+	const [bulkError, setBulkError] = useState('');
 	const [bulkUploading, setBulkUploading] = useState(false);
 	const [drawerOpen, setDrawerOpen] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
@@ -60,6 +62,7 @@ export function AdminQuestions() {
 	const [listTab, setListTab] = useState('all'); // 'all' | 'ai'
 	const [aiGenerateModalOpen, setAiGenerateModalOpen] = useState(false);
 	const [aiGenerateLoading, setAiGenerateLoading] = useState(false);
+	const [aiGenerateError, setAiGenerateError] = useState('');
 	const [aiGenerateCourseId, setAiGenerateCourseId] = useState('');
 	const [aiGenerateVolumeId, setAiGenerateVolumeId] = useState('');
 	const [aiGenerateModuleId, setAiGenerateModuleId] = useState('');
@@ -669,13 +672,16 @@ export function AdminQuestions() {
 	const doBulkUpload = async (content, isExcel = false) => {
 		try {
 			setBulkUploading(true);
+			setBulkError('');
 			const payload = isExcel ? { xlsx: content } : { csv: content };
 			const { data } = await api.post('/api/cms/questions/bulk-upload', payload);
 			setBulkResult(data);
 			toast.success(`Created ${data?.created ?? 0} questions`);
 			loadQuestions();
 		} catch (e) {
-			toast.error(e?.response?.data?.error || 'Upload failed');
+			const message = e?.response?.data?.error || 'Upload failed';
+			setBulkError(message);
+			toast.error(message);
 		} finally {
 			setBulkUploading(false);
 		}
@@ -720,6 +726,7 @@ export function AdminQuestions() {
 	const doAiGenerate = async (values) => {
 		try {
 			setAiGenerateLoading(true);
+			setAiGenerateError('');
 			const apiKey = values.openaiApiKey?.trim();
 			if (apiKey) {
 				const prov = values.provider || aiActiveProvider || 'openai';
@@ -742,7 +749,9 @@ export function AdminQuestions() {
 				resolvedTopicIds = filtered.map(t => t.id);
 			}
 			if (resolvedTopicIds.length === 0) {
-				toast.warning('No topics found for the selected filters. Please select at least one topic.');
+				const message = 'No topics found for the selected filters. Please select at least one topic.';
+				setAiGenerateError(message);
+				toast.warning(message);
 				setAiGenerateLoading(false);
 				return;
 			}
@@ -862,6 +871,7 @@ export function AdminQuestions() {
 			console.log(data);
 			toast.success(`Generated ${data?.created ?? 0} question(s)`);
 			setAiGenerateModalOpen(false);
+			setAiGenerateError('');
 			setListTab('ai');
 			setPage(1);
 			loadQuestions();
@@ -870,6 +880,7 @@ export function AdminQuestions() {
 				|| e?.message
 				|| (typeof e === 'string' ? e : 'AI generation failed');
 			console.error('[AI Generate Error]', e);
+			setAiGenerateError(errMsg);
 			toast.error(errMsg, 8);
 		} finally {
 			setAiGenerateLoading(false);
@@ -1231,7 +1242,7 @@ export function AdminQuestions() {
 					</Button>
 					<Button
 						icon={<UploadOutlined />}
-						onClick={() => { setBulkOpen(true); setBulkResult(null); bulkForm.resetFields(); }}
+						onClick={() => { setBulkError(''); setBulkOpen(true); setBulkResult(null); bulkForm.resetFields(); }}
 						style={{ borderRadius: 10 }}
 					>
 						Bulk Upload
@@ -1239,6 +1250,7 @@ export function AdminQuestions() {
 					<Button
 						icon={<RobotOutlined />}
 						onClick={() => {
+							setAiGenerateError('');
 							setAiGenerateModalOpen(true);
 							setAiGenerateCourseId('');
 							setAiGenerateVolumeId('');
@@ -1494,13 +1506,18 @@ export function AdminQuestions() {
 			<Modal
 				title="Bulk Upload Questions (Excel/CSV)"
 				open={bulkOpen}
-				onCancel={() => !bulkUploading && setBulkOpen(false)}
+				onCancel={() => { if (!bulkUploading) { setBulkOpen(false); setBulkError(''); } }}
 				closable={!bulkUploading}
 				maskClosable={false}
 				onOk={() => {
 					const csv = bulkForm.getFieldValue('csv');
 					const xlsx = bulkForm.getFieldValue('xlsx');
-					if (!csv && !xlsx) return toast.error('Upload an Excel file or paste CSV content');
+					if (!csv && !xlsx) {
+						const message = 'Upload an Excel file or paste CSV content.';
+						setBulkError(message);
+						toast.error(message);
+						return;
+					}
 					if (xlsx) {
 						doBulkUpload(xlsx, true);
 					} else {
@@ -1512,8 +1529,9 @@ export function AdminQuestions() {
 				cancelButtonProps={{ disabled: bulkUploading, style: { borderRadius: 8 } }}
 				className="modern-modal"
 			>
+				<ModalInlineError message={bulkError} />
 				<Spin spinning={bulkUploading} tip="Uploading questions...">
-					<Form form={bulkForm} layout="vertical">
+					<Form form={bulkForm} layout="vertical" onValuesChange={() => { if (bulkError) setBulkError(''); }}>
 						<Form.Item label="Upload Excel File (Recommended)" name="xlsx">
 							<Upload
 								beforeUpload={(file) => {
@@ -1567,7 +1585,7 @@ export function AdminQuestions() {
 			<Modal
 				title={<span><RobotOutlined style={{ marginRight: 8 }} />Generate questions with AI</span>}
 				open={aiGenerateModalOpen}
-				onCancel={() => !aiGenerateLoading && setAiGenerateModalOpen(false)}
+				onCancel={() => { if (!aiGenerateLoading) { setAiGenerateModalOpen(false); setAiGenerateError(''); } }}
 				closable={!aiGenerateLoading}
 				maskClosable={false}
 				footer={null}
@@ -1578,8 +1596,10 @@ export function AdminQuestions() {
 					form={aiForm}
 					layout="vertical"
 					onFinish={doAiGenerate}
+					onValuesChange={() => { if (aiGenerateError) setAiGenerateError(''); }}
 					initialValues={{ questionType: 'MCQ', difficulties: ['MEDIUM'], count: 3, constructedMode: 'bundle' }}
 				>
+					<ModalInlineError message={aiGenerateError} />
 					<Row gutter={16}>
 						{/* Row 1: Course | Volume */}
 						<Col span={12}>

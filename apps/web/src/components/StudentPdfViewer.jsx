@@ -94,7 +94,7 @@ const StudentPdfViewer = ({
 
   if (loading) {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center milven-layer-viewer">
         <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
           <div className="flex items-center justify-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -107,7 +107,7 @@ const StudentPdfViewer = ({
 
   if (error) {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center milven-layer-viewer">
         <div className="bg-white rounded-lg p-6 max-w-sm w-full mx-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-semibold text-gray-900">Curriculum Not Available</h3>
@@ -131,7 +131,7 @@ const StudentPdfViewer = ({
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-75 flex z-50">
+    <div className="fixed inset-0 bg-black bg-opacity-75 flex milven-layer-viewer">
       {/* Main PDF Viewer */}
       <div className="flex-1 flex flex-col">
         {/* Header */}

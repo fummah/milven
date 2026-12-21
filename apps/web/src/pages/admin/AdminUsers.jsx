@@ -6,6 +6,7 @@ import { api } from '../../lib/api';
 import { formatDate, formatDateTime } from '../../lib/dateFormat';
 import { countriesOptions } from '../../constants/countries';
 import { MilvenCard, MilvenEmptyState, MilvenIconButton, MilvenPageHeader, MilvenSearchInput, MilvenSpinner, MilvenUserCard } from '../../components/ui/MilvenUI.jsx';
+import { ModalInlineError } from '../../components/ui/modal-inline-error.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
@@ -23,6 +24,7 @@ export function AdminUsers() {
   const [viewingFull, setViewingFull] = useState(null);
   const [viewingLoading, setViewingLoading] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [userModalError, setUserModalError] = useState('');
   const [form] = Form.useForm();
   const [roleOptions, setRoleOptions] = useState([
     { value: 'ADMIN', label: 'Admin' },
@@ -127,6 +129,7 @@ export function AdminUsers() {
             label="Edit user"
             icon={<Pencil size={17} strokeWidth={1.75} aria-hidden="true" />}
             onClick={() => {
+              setUserModalError('');
               setEditing(record);
               form.setFieldsValue({
                 role: record.role,
@@ -163,7 +166,7 @@ export function AdminUsers() {
             type="primary"
             size="large"
             icon={<UserAddOutlined />}
-            onClick={() => { setEditing(null); form.resetFields(); setOpen(true); }}
+            onClick={() => { setUserModalError(''); setEditing(null); form.resetFields(); setOpen(true); }}
           >
             Add User
           </Button>
@@ -375,13 +378,14 @@ export function AdminUsers() {
           </div>
         }
         open={open}
-        onCancel={() => setOpen(false)}
+        onCancel={() => { setOpen(false); setUserModalError(''); }}
         onOk={() => form.submit()}
         okText={editing ? 'Save Changes' : 'Create User'}
         className="modern-modal"
       >
-        <Form form={form} layout="vertical" onFinish={async (values) => {
+        <Form form={form} layout="vertical" onValuesChange={() => { if (userModalError) setUserModalError(''); }} onFinish={async (values) => {
           try {
+            setUserModalError('');
             if (editing) {
               await api.put(`/api/users/${editing.id}`, {
                 firstName: values.firstName,
@@ -410,13 +414,17 @@ export function AdminUsers() {
               message.success('User created');
             }
             setOpen(false);
+            setUserModalError('');
             setEditing(null);
             form.resetFields();
             fetchUsers();
-          } catch {
-            message.error('Save failed');
+          } catch (error) {
+            const errorMessage = error?.response?.data?.error || 'Save failed';
+            setUserModalError(errorMessage);
+            message.error(errorMessage);
           }
         }}>
+          <ModalInlineError message={userModalError} />
           {!editing && (
             <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email' }]}>
               <Input placeholder="user@example.com" />

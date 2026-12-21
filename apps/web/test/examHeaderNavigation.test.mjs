@@ -89,9 +89,9 @@ test('toolbar scroll-to-question clears both global header and sticky toolbar', 
 });
 
 test('sticky exam header accounts for the rendered global header height and stacks above question content', () => {
-	assert.match(examSpacing, /\.exam-toolbar\s*\{[^}]*position:\s*-webkit-sticky;[^}]*position:\s*sticky;[^}]*top:\s*var\(--milven-global-header-height,\s*64px\);[^}]*z-index:\s*900;/s);
+	assert.match(examSpacing, /\.exam-toolbar\s*\{[^}]*position:\s*-webkit-sticky;[^}]*position:\s*sticky;[^}]*top:\s*var\(--milven-global-header-height,\s*64px\);[^}]*z-index:\s*var\(--z-sticky\);/s);
 	assert.match(examSpacing, /\.exam-workspace\s*\{[^}]*overflow:\s*visible;/s);
-	assert.match(examSpacing, /\.exam-calculator-panel\s*\{[^}]*position:\s*absolute;[^}]*top:\s*100%;[^}]*right:\s*12px;[^}]*z-index:\s*950;/s);
+	assert.match(examSpacing, /\.exam-calculator-panel\s*\{[^}]*position:\s*absolute;[^}]*top:\s*100%;[^}]*right:\s*12px;[^}]*z-index:\s*var\(--z-sticky-panel\);/s);
 	assert.doesNotMatch(examSpacing, /\.exam-toolbar-actions\s*\{[^}]*position:\s*relative/s);
 	assert.match(examSpacing, /\.exam-question-block,[\s\S]*scroll-margin-top:\s*calc\(var\(--milven-global-header-height,\s*64px\) \+ var\(--exam-toolbar-clearance,\s*112px\)\)/s);
 	assert.match(examTake, /className="exam-workspace min-h-screen/);

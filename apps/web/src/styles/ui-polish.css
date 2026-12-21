@@ -16,7 +16,8 @@
 .ant-picker,
 .ant-popover,
 .ant-tooltip,
-.ant-message {
+.ant-message,
+.ant-notification {
 	font-family: var(--font-sans);
 }
 
@@ -252,6 +253,28 @@
 .milven-nav-link {
 	border-radius: 9px;
 	transition: color var(--transition-control), background-color var(--transition-control);
+}
+
+/* ---------- Compact inline errors inside modal forms ---------- */
+
+.milven-modal-inline-error {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-bottom: 14px;
+	padding: 10px 12px;
+	border: 1px solid #fecaca;
+	border-radius: 10px;
+	background: #fef2f2;
+	color: #b91c1c;
+	font-size: 12.5px;
+	font-weight: 500;
+	line-height: 1.45;
+}
+
+.milven-modal-inline-error > svg {
+	flex: none;
+	margin-top: 1px;
 }
 
 /* ---------- Toast notifications (Sonner + legacy Ant messages) ---------- */

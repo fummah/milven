@@ -163,5 +163,5 @@ test('scientific calculator is responsive, compact and replaces only the inline 
 	assert.doesNotMatch(examTake, /performOp/);
 	assert.match(examTake, /aria-label="Calculator"/);
 	assert.match(examTake, /onClick=\{\(\) => setShowCalc\(!showCalc\)\}/);
-	assert.match(examSpacing, /\.exam-calculator-panel\s*\{[^}]*position:\s*absolute;[^}]*top:\s*100%;[^}]*right:\s*12px;[^}]*z-index:\s*950;/s);
+	assert.match(examSpacing, /\.exam-calculator-panel\s*\{[^}]*position:\s*absolute;[^}]*top:\s*100%;[^}]*right:\s*12px;[^}]*z-index:\s*var\(--z-sticky-panel\);/s);
 });

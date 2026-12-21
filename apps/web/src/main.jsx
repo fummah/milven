@@ -12,6 +12,7 @@ import './styles/admin-sidebar.css';
 import './styles/sidebar-menu.css';
 import './styles/ui-modern.css';
 import './styles/ui-polish.css';
+import './styles/layers.css';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext.jsx';
 import NavProgress from './components/NavProgress.jsx';
 import { Toaster } from './components/ui/toaster.jsx';

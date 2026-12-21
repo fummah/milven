@@ -63,7 +63,7 @@ export default function StudentResourceSidebar({
 	return (
 		<>
 			{isMobile && open && (
-				<div className="learning-sidebar-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(2,8,23,0.44)', zIndex: 1040 }} onClick={onClose} />
+				<div className="learning-sidebar-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(2,8,23,0.44)', zIndex: 'var(--z-modal-backdrop)' }} onClick={onClose} />
 			)}
 
 			<aside
@@ -74,7 +74,7 @@ export default function StudentResourceSidebar({
 					left: open ? 0 : '-110%',
 					top: 0,
 					bottom: 0,
-					zIndex: 1050,
+					zIndex: 'var(--z-modal)',
 					width: 'min(340px, 88vw)',
 					maxHeight: '100vh',
 					borderRadius: 0,

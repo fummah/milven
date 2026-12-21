@@ -30,6 +30,24 @@ const fontFamily = '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-s
 export const headingFontFamily = '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
 const focusRing = '0 0 0 3px rgba(16, 37, 64, 0.10)';
 
+// Mirrors the --z-* custom properties in src/index.css. Keep both in sync.
+export const zIndexLayers = {
+	content: 0,
+	sticky: 100,
+	stickyPanel: 110,
+	sidebar: 200,
+	navPopover: 300,
+	viewer: 900,
+	modalBackdrop: 1000,
+	modal: 1100,
+	dropdown: 1200,
+	popover: 1300,
+	tooltip: 1300,
+	confirm: 1400,
+	toast: 2000,
+	progress: 2100
+};
+
 export function buildAntdTheme(brandColor = tokens.navy) {
 	const primary = brandColor || tokens.navy;
 	return {
@@ -97,6 +115,9 @@ export function buildAntdTheme(brandColor = tokens.navy) {
 			motionDurationFast: '0.15s',
 			motionDurationMid: '0.18s',
 			motionDurationSlow: '0.2s',
+			zIndexBase: zIndexLayers.content,
+			zIndexPopupBase: zIndexLayers.modalBackdrop,
+
 			wireframe: false
 		},
 		components: {
@@ -211,6 +232,8 @@ export function buildAntdTheme(brandColor = tokens.navy) {
 				footerBg: tokens.surface,
 				borderRadiusLG: 16
 			},
+			Message: { zIndexPopup: zIndexLayers.toast },
+			Notification: { zIndexPopup: zIndexLayers.toast },
 			Drawer: { footerPaddingBlock: 12, footerPaddingInline: 20 },
 			Tabs: {
 				itemColor: tokens.muted,

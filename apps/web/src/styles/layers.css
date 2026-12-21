@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Milven layering system
+   --------------------------------------------------------------------------
+   Single source of truth for cross-library stacking. Every value below reads
+   the --z-* tokens declared in src/index.css (mirrored in zIndexLayers in
+   src/lib/theme.js). Loaded last so Ant Design, Radix/shadcn portals, Sonner
+   and future dialog primitives share one hierarchy:
+
+     page content             0
+     sticky headers         100
+     sidebar navigation     200
+     nav popovers           300
+     full-screen viewers    900
+     modal backdrop        1000
+     modal / drawer        1100
+     dropdowns / pickers   1200
+     popovers / tooltips   1300
+     confirmation dialogs  1400
+     toasts / notifications 2000
+     route progress         2100
+
+   App chrome lives inside #root (isolation: isolate; z-index: var(--z-content)),
+   so every overlay and notification must be portalled to document.body and use
+   these tokens. That keeps app-level z-index values from leaking into body.
+   ========================================================================== */
+
+/* ---------- Ant Design modal backdrops and panels ---------- */
+
+.ant-modal-root .ant-modal-mask {
+	z-index: var(--z-modal-backdrop) !important;
+}
+
+.ant-modal-root .ant-modal-wrap {
+	z-index: var(--z-modal) !important;
+}
+
+/* Static Modal.confirm / Modal.error / Modal.warning etc. sit above page modals. */
+.ant-modal-root:has(.ant-modal-confirm) .ant-modal-mask,
+.ant-modal-root:has(.ant-modal-confirm) .ant-modal-wrap {
+	z-index: var(--z-confirm) !important;
+}
+
+/* ---------- Ant Design drawers (mobile navigation and side panels) ---------- */
+
+.ant-drawer {
+	z-index: var(--z-modal) !important;
+}
+
+.ant-drawer .ant-drawer-mask {
+	z-index: var(--z-modal-backdrop) !important;
+}
+
+.ant-drawer .ant-drawer-content-wrapper {
+	z-index: var(--z-modal) !important;
+}
+
+/* ---------- Ant Design dropdowns, selects and date pickers ---------- */
+
+.ant-select-dropdown,
+.ant-dropdown,
+.ant-picker-dropdown,
+.ant-cascader-dropdown,
+.ant-mentions-dropdown,
+.ant-autocomplete-dropdown,
+.ant-tree-select-dropdown {
+	z-index: var(--z-dropdown) !important;
+}
+
+/* Header navigation menus are page chrome, not modal popups. */
+.ant-dropdown.milven-header-dropdown,
+.ant-dropdown.milven-account-dropdown {
+	z-index: var(--z-nav-popover) !important;
+}
+
+/* ---------- Ant Design popovers, tooltips and popconfirms ---------- */
+
+.ant-popover {
+	z-index: var(--z-popover) !important;
+}
+
+.ant-popover.ant-popconfirm {
+	z-index: var(--z-confirm) !important;
+}
+
+.ant-tooltip {
+	z-index: var(--z-tooltip) !important;
+}
+
+/* ---------- Radix / shadcn portal primitives ---------- */
+
+.milven-layer-dropdown {
+	z-index: var(--z-dropdown) !important;
+}
+
+.milven-layer-popover {
+	z-index: var(--z-popover) !important;
+}
+
+.milven-layer-confirm {
+	z-index: var(--z-confirm) !important;
+}
+
+.milven-layer-viewer {
+	z-index: var(--z-viewer) !important;
+}
+
+/* ---------- Global notifications: always above modals and backdrops ---------- */
+
+.ant-message,
+.ant-notification {
+	z-index: var(--z-toast) !important;
+	font-family: var(--font-sans);
+}
+
+[data-sonner-toaster] {
+	z-index: var(--z-toast) !important;
+	font-family: var(--font-sans) !important;
+}

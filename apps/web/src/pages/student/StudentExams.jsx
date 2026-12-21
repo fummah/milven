@@ -16,6 +16,7 @@ import { MilvenChart } from '../../components/ui/milven-chart';
 import { DatePicker as MilvenDatePicker } from '../../components/ui/date-picker';
 import { SearchableSelect } from '../../components/ui/searchable-select';
 import { Form as RhfForm, FormField, FormItem, FormLabel, FormControl, FormMessage } from '../../components/ui/form';
+import { ModalInlineError } from '../../components/ui/modal-inline-error';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -111,12 +112,14 @@ export function StudentExams() {
   const [practicePage, setPracticePage] = useState(1);
   const [practiceOpen, setPracticeOpen] = useState(false);
   const [practiceSubmitting, setPracticeSubmitting] = useState(false);
+  const [practiceError, setPracticeError] = useState('');
   const practiceForm = useForm({
     resolver: zodResolver(PRACTICE_FORM_SCHEMA),
     defaultValues: { name: '', courseId: undefined, difficulty: undefined, questionCount: 20, timeLimitMinutes: 60 }
   });
   const [customExamOpen, setCustomExamOpen] = useState(false);
   const [customExamSubmitting, setCustomExamSubmitting] = useState(false);
+  const [customExamError, setCustomExamError] = useState('');
   const [customExamForm] = Form.useForm();
   const [topics, setTopics] = useState([]);
   const [volumes, setVolumes] = useState([]);
@@ -126,6 +129,13 @@ export function StudentExams() {
   const [practiceSearch, setPracticeSearch] = useState('');
   const [practiceFromDate, setPracticeFromDate] = useState(undefined);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const subscription = practiceForm.watch((_, { name }) => {
+      if (name) setPracticeError('');
+    });
+    return () => subscription.unsubscribe();
+  }, [practiceForm]);
 
   const questionTypeOptions = useMemo(
     () => getQuestionTypeOptions(selectedCourseLevel),
@@ -396,6 +406,7 @@ export function StudentExams() {
   const onGeneratePractice = async (values) => {
     try {
       setPracticeSubmitting(true);
+      setPracticeError('');
       const payload = {
         courseId: values.courseId || undefined,
         difficulty: values.difficulty || undefined,
@@ -406,26 +417,34 @@ export function StudentExams() {
       const { data } = await api.post('/api/exams/practice', payload);
       const examId = data?.examId;
       if (!examId) {
-        toast.error('Practice exam could not be created');
+        const message = 'Practice exam could not be created. Adjust your selections and try again.';
+        setPracticeError(message);
+        toast.error(message);
         return;
       }
       const attemptRes = await api.post(`/api/exams/${examId}/attempts`, {});
       const attemptId = attemptRes?.data?.attempt?.id;
       if (attemptId) {
         setPracticeOpen(false);
+        setPracticeError('');
         practiceForm.reset();
         navigate(`/student/exams/take/${attemptId}`);
         return;
       }
-      toast.error('Practice exam created but could not start');
+      const message = 'Practice exam was created but could not be started. Please try again.';
+      setPracticeError(message);
+      toast.error(message);
     } catch (e) {
-      toast.error(e?.response?.data?.error || 'Could not generate practice exam');
+      const message = e?.response?.data?.error || e?.message || 'Could not generate practice exam';
+      setPracticeError(message);
+      toast.error(message);
     } finally {
       setPracticeSubmitting(false);
     }
   };
 
   const openCreateExamDialog = async () => {
+    setCustomExamError('');
     setCustomExamOpen(true);
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     const studentName = currentUser?.name || currentUser?.firstName || 'Student';
@@ -547,6 +566,7 @@ export function StudentExams() {
                 className="h-10 rounded-xl border-[#cbd5e1] bg-white text-[#102540] hover:bg-[#f8fafc]"
                 onClick={() => {
                   practiceForm.reset();
+                  setPracticeError('');
                   setPracticeOpen(true);
                 }}
               >
@@ -895,13 +915,14 @@ export function StudentExams() {
           </div>
         }
         open={practiceOpen}
-        onCancel={() => { setPracticeOpen(false); practiceForm.reset(); }}
+        onCancel={() => { setPracticeOpen(false); setPracticeError(''); practiceForm.reset(); }}
         onOk={() => practiceForm.handleSubmit(onGeneratePractice)()}
         okText="Start Exam"
         confirmLoading={practiceSubmitting}
         destroyOnClose
         className="modern-modal"
       >
+        <ModalInlineError message={practiceError} />
         <RhfForm {...practiceForm}>
           <form onSubmit={practiceForm.handleSubmit(onGeneratePractice)} className="space-y-4">
             <FormField
@@ -1018,6 +1039,7 @@ export function StudentExams() {
         open={customExamOpen}
         onCancel={() => {
           setCustomExamOpen(false);
+          setCustomExamError('');
           customExamForm.resetFields();
           setVolumes([]);
           setTopics([]);
@@ -1037,13 +1059,17 @@ export function StudentExams() {
         <Form
           layout="vertical"
           form={customExamForm}
+          onValuesChange={() => { if (customExamError) setCustomExamError(''); }}
           onFinish={async (values) => {
             try {
               // Double-check if there's an open custom exam before submitting
               if (hasOpenCustomExam) {
-                toast.warning('You already have an open or pending custom exam. Please complete or delete it before creating a new one.');
+                const message = 'You already have an open or pending custom exam. Please complete or delete it before creating a new one.';
+                setCustomExamError(message);
+                toast.warning(message);
                 return;
               }
+              setCustomExamError('');
               setCustomExamSubmitting(true);
               const selectedVolumeIds = Array.isArray(values.volumeIds) ? values.volumeIds : [];
               const derivedTopicIds = selectedVolumeIds.length > 0
@@ -1076,11 +1102,14 @@ export function StudentExams() {
               if (!examId) throw new Error('Exam not created');
               toast.success('Custom exam created successfully');
               setCustomExamOpen(false);
+              setCustomExamError('');
               customExamForm.resetFields();
               setTopics([]);
               await loadExams();
             } catch (e) {
-              toast.error(e?.response?.data?.error || e?.message || 'Failed to create exam');
+              const message = e?.response?.data?.error || e?.message || 'Failed to create exam';
+              setCustomExamError(message);
+              toast.error(message);
             } finally {
               setCustomExamSubmitting(false);
             }
@@ -1092,6 +1121,7 @@ export function StudentExams() {
             questionType: 'MCQ'
           }}
         >
+          <ModalInlineError message={customExamError} />
           <Form.Item name="courseId" label="Course" rules={[{ required: true }]}>
             <Select
               placeholder="Select course"

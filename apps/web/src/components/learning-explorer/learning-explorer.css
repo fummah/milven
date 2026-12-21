@@ -1278,7 +1278,7 @@
 }
 
 .learning-sidebar-course-content {
-	z-index: 1200 !important;
+	z-index: var(--z-dropdown) !important;
 	border-color: #dbe3ee;
 	border-radius: 10px;
 	box-shadow: 0 12px 30px rgba(16, 36, 62, 0.16);

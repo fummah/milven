@@ -271,7 +271,7 @@
 
 .admin-submenu-popup.ant-menu-submenu-popup,
 .admin-submenu-popup {
-	z-index: 1060 !important;
+	z-index: var(--z-nav-popover) !important;
 }
 
 .admin-submenu-popup .ant-menu {

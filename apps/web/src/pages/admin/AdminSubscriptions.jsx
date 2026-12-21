@@ -4,6 +4,7 @@ import { PlusOutlined, ReloadOutlined, StopOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/dateFormat';
+import { ModalInlineError } from '../../components/ui/modal-inline-error.jsx';
 
 export function AdminSubscriptions() {
   const screens = Grid.useBreakpoint();
@@ -20,6 +21,7 @@ export function AdminSubscriptions() {
   const [filterStatus, setFilterStatus] = useState(null);
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState('');
   const [form] = Form.useForm();
 
   const loadSubs = async () => {
@@ -94,6 +96,7 @@ export function AdminSubscriptions() {
 
   const onCreate = async (vals) => {
     setCreating(true);
+    setCreateError('');
     try {
       await api.post('/api/billing/subscriptions', {
         userId: vals.userId,
@@ -102,6 +105,7 @@ export function AdminSubscriptions() {
       });
       message.success(mode === 'manual' ? 'Manual course access granted' : 'Subscription created');
       setOpen(false);
+      setCreateError('');
       form.resetFields();
       // Focus list and refresh immediately for the selected user
       setFilterUserId(vals.userId);
@@ -110,7 +114,9 @@ export function AdminSubscriptions() {
         setSubs(data.subscriptions || []);
       } catch {}
     } catch (e) {
-      message.error(e?.response?.data?.error || 'Failed to create subscription');
+      const errorMessage = e?.response?.data?.error || 'Failed to create subscription';
+      setCreateError(errorMessage);
+      message.error(errorMessage);
     } finally {
       setCreating(false);
     }
@@ -194,7 +200,7 @@ export function AdminSubscriptions() {
               { label: 'Canceled', value: 'canceled' }
             ]}
           />
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => { setOpen(true); if (!products.length && !productsLoading) loadProducts(); }}>Create Subscription</Button>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => { setCreateError(''); setOpen(true); if (!products.length && !productsLoading) loadProducts(); }}>Create Subscription</Button>
         </Space>
       </div>
       <Card>
@@ -214,11 +220,12 @@ export function AdminSubscriptions() {
       <Modal
         title="Create Subscription"
         open={open}
-        onCancel={() => setOpen(false)}
+        onCancel={() => { setOpen(false); setCreateError(''); }}
         onOk={() => form.submit()}
         confirmLoading={creating}
       >
-        <Form form={form} layout="vertical" onFinish={onCreate}>
+        <Form form={form} layout="vertical" onValuesChange={() => { if (createError) setCreateError(''); }} onFinish={onCreate}>
+          <ModalInlineError message={createError} />
           <Form.Item label="Access type">
             <Radio.Group value={mode} onChange={event => { setMode(event.target.value); form.setFieldsValue({ productId: undefined }); }}>
               <Radio.Button value="stripe">Paid recurring subscription</Radio.Button>
