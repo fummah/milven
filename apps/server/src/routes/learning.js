@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
 
 export function learningRouter(prisma) {
   const router = Router();
 
   // Heartbeat for material progress
-  router.post('/progress/materials/:materialId/heartbeat', requireAuth(), async (req, res) => {
+  router.post('/progress/materials/:materialId/heartbeat', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const { materialId } = req.params;
     const schema = z.object({
       kind: z.enum(['LINK','PDF','VIDEO','IMAGE','HTML']),
@@ -55,7 +56,7 @@ export function learningRouter(prisma) {
     return res.json({ progress: mp, totalEstimatedSeconds: totalEstimated, remainingSeconds: remainingSec });
   });
 
-  router.post('/progress/materials/:materialId/complete', requireAuth(), async (req, res) => {
+  router.post('/progress/materials/:materialId/complete', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const { materialId } = req.params;
     const userId = req.user.id;
     const mp = await prisma.materialProgress.upsert({
@@ -67,7 +68,7 @@ export function learningRouter(prisma) {
   });
 
   // Simple aggregations (demo)
-  router.get('/topics/:topicId/progress', requireAuth(), async (req, res) => {
+  router.get('/topics/:topicId/progress', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const { topicId } = req.params;
     const userId = req.user.id;
     const mats = await prisma.learningMaterial.findMany({ where: { topicId } });
@@ -155,7 +156,7 @@ export function learningRouter(prisma) {
   });
 
   // Browse courses not yet enrolled (with optional search) - must be before :courseId
-  router.get('/courses/browse', requireAuth(), async (req, res) => {
+  router.get('/courses/browse', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const userId = req.user.id;
     const q = (req.query.q ?? '').toString().trim();
     const enrolls = await prisma.enrollment.findMany({
@@ -190,7 +191,7 @@ export function learningRouter(prisma) {
     return res.json({ courses: items });
   });
 
-  router.get('/courses/:courseId/progress', requireAuth(), async (req, res) => {
+  router.get('/courses/:courseId/progress', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const { courseId } = req.params;
     const userId = req.user.id;
     const course = await prisma.course.findUnique({ where: { id: courseId } });
@@ -234,7 +235,7 @@ export function learningRouter(prisma) {
   });
 
   // Student-friendly: course detail with topics and modules (read-only)
-  router.get('/courses/:courseId/detail', requireAuth(), async (req, res) => {
+  router.get('/courses/:courseId/detail', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const { courseId } = req.params;
     try {
       const course = await prisma.course.findUnique({
@@ -300,7 +301,7 @@ export function learningRouter(prisma) {
   });
 
   // Student-friendly: get topics for a course (for exam creation)
-  router.get('/courses/:courseId/topics', requireAuth(), async (req, res) => {
+  router.get('/courses/:courseId/topics', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const { courseId } = req.params;
     try {
       // Verify enrollment
@@ -322,7 +323,7 @@ export function learningRouter(prisma) {
   });
 
   // Student-friendly: list learning materials for a topic (read-only)
-  router.get('/topics/:topicId/materials', requireAuth(), async (req, res) => {
+  router.get('/topics/:topicId/materials', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const { topicId } = req.params;
     try {
       const mats = await prisma.learningMaterial.findMany({
@@ -338,7 +339,7 @@ export function learningRouter(prisma) {
   });
 
   // Enroll in a course (free = direct enroll; paid = returns productId for checkout)
-  router.post('/courses/:courseId/enroll', requireAuth(), async (req, res) => {
+  router.post('/courses/:courseId/enroll', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const { courseId } = req.params;
     const userId = req.user.id;
     const course = await prisma.course.findUnique({
@@ -366,7 +367,7 @@ export function learningRouter(prisma) {
   });
 
   // My courses (enrollments) with progress snapshot and latest course exam result
-  router.get('/me/courses', requireAuth(), async (req, res) => {
+  router.get('/me/courses', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const userId = req.user.id;
     const enrolls = await prisma.enrollment.findMany({
       where: { userId },

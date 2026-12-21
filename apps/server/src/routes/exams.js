@@ -1,13 +1,191 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requireActiveSubscription } from '../middleware/requireActiveSubscription.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
 import { LATEX_SYSTEM_RULES } from '../lib/openai.js';
 import { getAIApiKey, getActiveProvider, getActiveModel, getDefaultModel, chatCompletion } from '../lib/aiProvider.js';
+import {
+	classifyExamPolicyCategory,
+	getExamPolicyByCategory,
+	getExamSecurityConfig
+} from '../lib/examSecurityPolicy.js';
+import {
+	determineIntegrityAction,
+	isTechnicalEvent,
+	sanitizeSecureAttemptForStudent,
+	summarizeIntegrity
+} from '../lib/examIntegrity.js';
 
 export function examsRouter(prisma) {
 	const router = Router();
+
+	const integrityLimiter = rateLimit({
+		windowMs: 60 * 1000,
+		max: Number(process.env.EXAM_INTEGRITY_RATE_LIMIT_MAX ?? 180),
+		standardHeaders: true,
+		legacyHeaders: false,
+		keyGenerator: req => (req.user?.id ? `exam-integrity:${req.user.id}` : `exam-integrity-ip:${req.ip}`)
+	});
+
+	function attemptDeadlineDate(attempt) {
+		if (!attempt) return null;
+		if (attempt.deadlineAt) return new Date(attempt.deadlineAt);
+		const limit = Number(attempt.exam?.timeLimitMinutes);
+		if (!limit || !attempt.startedAt) return null;
+		return new Date(new Date(attempt.startedAt).getTime() + limit * 60 * 1000);
+	}
+
+	async function finalizeExpiredAttempt(attempt) {
+		if (!attempt || attempt.status !== 'IN_PROGRESS') return attempt;
+		const deadline = attemptDeadlineDate(attempt);
+		if (!deadline || Date.now() < deadline.getTime()) return attempt;
+		await applyL3MarkingExclusions(attempt.id);
+		const scorePercent = await computeAttemptScorePercent(attempt.id);
+		return prisma.examAttempt.update({
+			where: { id: attempt.id },
+			data: { status: 'SUBMITTED', submittedAt: new Date(), scorePercent }
+		});
+	}
+
+	async function expireMockBreakIfNeeded(mockExam) {
+		if (!mockExam || mockExam.status !== 'BREAK' || !mockExam.breakEndsAt) return mockExam;
+		const breakEnds = new Date(mockExam.breakEndsAt).getTime();
+		if (Date.now() < breakEnds) return mockExam;
+		// When early continuation is disabled the candidate is expected to start
+		// Session 2 exactly as the scheduled break ends; allow a short grace window
+		// for that start request before treating the break as missed.
+		const { policy } = await getExamPolicyByCategory(prisma, 'mock');
+		if (policy.allowEarlySession2 === false && Date.now() < breakEnds + 2 * 60 * 1000) return mockExam;
+		const s1 = mockExam.session1Score ?? 0;
+		return prisma.mockExam.update({
+			where: { id: mockExam.id },
+			data: {
+				status: 'COMPLETED',
+				session2Score: 0,
+				totalScore: Math.round(((s1 + 0) / 2) * 10) / 10,
+				completedAt: new Date()
+			}
+		});
+	}
+
+	async function buildIntegrityPayload(attempt, exam, parentMock, { includeEvents = false } = {}) {
+		const category = classifyExamPolicyCategory({ attempt, exam, parentMock });
+		const config = await getExamSecurityConfig(prisma);
+		const policy = config[category];
+		const events = await prisma.examIntegrityEvent.findMany({
+			where: { attemptId: attempt.id },
+			orderBy: [{ occurredAt: 'asc' }, { createdAt: 'asc' }]
+		}).catch(() => []);
+		const summary = summarizeIntegrity(attempt, events, policy);
+		return {
+			category,
+			policy,
+			integrity: {
+				...summary,
+				events: includeEvents ? summary.events : undefined
+			},
+			events
+		};
+	}
+
+	async function recordIntegrityEvents({ attempt, exam, parentMock, events, policy, session }) {
+		const existing = await prisma.examIntegrityEvent.findMany({
+			where: { attemptId: attempt.id, clientEventId: { in: events.map(event => event.clientEventId).filter(Boolean) } },
+			select: { clientEventId: true }
+		}).catch(() => []);
+		const seenIds = new Set(existing.map(row => row.clientEventId));
+		let attemptState = attempt;
+		const created = [];
+		let lastAction = null;
+		const effectivePolicy = policy || (await getExamPolicyByCategory(prisma, classifyExamPolicyCategory({ attempt, exam, parentMock }))).policy;
+		const maxWarnings = Math.max(1, Number(effectivePolicy?.maxWarnings) || 3);
+
+		for (const rawEvent of events) {
+			if (rawEvent.clientEventId && seenIds.has(rawEvent.clientEventId)) continue;
+			if (rawEvent.clientEventId) seenIds.add(rawEvent.clientEventId);
+			const previousAttemptState = attemptState;
+			const technical = isTechnicalEvent(rawEvent.eventType, rawEvent.classification);
+			let warningNumber = null;
+			let actionTaken = 'LOGGED';
+			let reviewStatus = 'NOT_REQUIRED';
+
+			if (!technical) {
+				warningNumber = (Number(attemptState.integrityWarningCount) || 0) + 1;
+				actionTaken = determineIntegrityAction({ warningNumber, policy: effectivePolicy });
+				reviewStatus = ['FLAG_FOR_REVIEW', 'AUTO_SUBMIT', 'TERMINATION'].includes(actionTaken) ? 'PENDING_REVIEW' : 'NOT_REQUIRED';
+				attemptState = {
+					...attemptState,
+					integrityWarningCount: warningNumber,
+					integrityStatus: ['AUTO_SUBMIT', 'TERMINATION'].includes(actionTaken)
+						? (actionTaken === 'TERMINATION' ? 'TERMINATED' : 'FLAGGED')
+						: (['FLAG_FOR_REVIEW'].includes(actionTaken) || attemptState.integrityStatus === 'FLAGGED'
+							? 'FLAGGED'
+							: (attemptState.integrityStatus === 'REVIEWED' ? 'REVIEWED' : 'WARNING_ISSUED')),
+					integrityFlagged: Boolean(attemptState.integrityFlagged || ['FLAG_FOR_REVIEW', 'AUTO_SUBMIT', 'TERMINATION'].includes(actionTaken))
+				};
+			}
+
+			const eventData = {
+				attemptId: attempt.id,
+				userId: attempt.userId,
+				session: rawEvent.session ?? session ?? null,
+				eventType: rawEvent.eventType,
+				classification: rawEvent.classification,
+				occurredAt: rawEvent.occurredAt ? new Date(rawEvent.occurredAt) : new Date(),
+				durationSec: rawEvent.durationSec ?? null,
+				warningNumber,
+				actionTaken,
+				reviewStatus,
+				clientEventId: rawEvent.clientEventId || null,
+				metadata: rawEvent.metadata ?? null
+			};
+			try {
+				const saved = await prisma.examIntegrityEvent.create({ data: eventData });
+				created.push(saved);
+			} catch (error) {
+				if (error?.code === 'P2002') {
+					attemptState = previousAttemptState;
+					continue;
+				}
+				throw error;
+			}
+			if (!technical) lastAction = actionTaken;
+		}
+
+		if (created.some(event => event.warningNumber != null)) {
+			attemptState = await prisma.examAttempt.update({
+				where: { id: attempt.id },
+				data: {
+					integrityWarningCount: attemptState.integrityWarningCount,
+					integrityStatus: attemptState.integrityStatus,
+					integrityFlagged: attemptState.integrityFlagged
+				}
+			});
+		}
+
+		if (lastAction === 'AUTO_SUBMIT' && attemptState.status === 'IN_PROGRESS') {
+			await applyL3MarkingExclusions(attemptState.id);
+			const scorePercent = await computeAttemptScorePercent(attemptState.id);
+			attemptState = await prisma.examAttempt.update({
+				where: { id: attemptState.id },
+				data: { status: 'SUBMITTED', submittedAt: new Date(), scorePercent, integrityStatus: 'FLAGGED', integrityFlagged: true }
+			});
+		} else if (lastAction === 'TERMINATION' && attemptState.status === 'IN_PROGRESS') {
+			attemptState = await prisma.examAttempt.update({
+				where: { id: attemptState.id },
+				data: { status: 'SUBMITTED', submittedAt: new Date(), integrityStatus: 'TERMINATED', integrityFlagged: true }
+			});
+		}
+
+		const summary = summarizeIntegrity(attemptState, await prisma.examIntegrityEvent.findMany({
+			where: { attemptId: attempt.id },
+			orderBy: [{ occurredAt: 'asc' }, { createdAt: 'asc' }]
+		}).catch(() => []), effectivePolicy);
+		return { created, attempt: attemptState, action: lastAction, summary };
+	}
 
 	// Compute score from marks: totalPossible = sum(question.marks), earned = MCQ/Vignette (marks if correct) + Constructed (marksAwarded ?? 0)
 	async function computeAttemptScorePercent(attemptId) {
@@ -562,6 +740,10 @@ export function examsRouter(prisma) {
         submittedAt: a.submittedAt,
         status: a.status,
         scorePercent: a.scorePercent,
+        secureMode: a.secureMode,
+        integrityStatus: a.integrityStatus,
+        integrityWarningCount: a.integrityWarningCount,
+        integrityFlagged: a.integrityFlagged,
         areasToImprove
       };
     });
@@ -764,11 +946,24 @@ export function examsRouter(prisma) {
 		}
 		if (exam.startAt && now < exam.startAt) return res.status(403).json({ error: 'Exam has not started yet' });
 		if (exam.endAt && now > exam.endAt) return res.status(403).json({ error: 'Exam has ended' });
+		const existingActive = await prisma.examAttempt.findFirst({
+			where: { examId: exam.id, userId: req.user.id, status: 'IN_PROGRESS' },
+			orderBy: { startedAt: 'desc' },
+			include: { exam: { select: { timeLimitMinutes: true } } }
+		});
+		if (existingActive) {
+			const activeAttempt = await finalizeExpiredAttempt(existingActive);
+			if (activeAttempt.status === 'IN_PROGRESS') {
+				return res.json({ attempt: activeAttempt, resumed: true });
+			}
+		}
 		const attempt = await prisma.examAttempt.create({
 			data: {
 				examId: exam.id,
 				userId: req.user.id,
 				status: 'IN_PROGRESS',
+				startedAt: now,
+				deadlineAt: new Date(now.getTime() + exam.timeLimitMinutes * 60 * 1000),
 				timeRemainingSec: exam.timeLimitMinutes * 60
 			}
 		});
@@ -807,6 +1002,13 @@ export function examsRouter(prisma) {
 			include: { exam: true }
 		});
 		if (!attempt || attempt.userId !== req.user.id) return res.status(404).json({ error: 'Attempt not found' });
+		if (attempt.status !== 'IN_PROGRESS') {
+			return res.status(409).json({ error: 'This examination attempt is no longer active.', code: 'ATTEMPT_NOT_ACTIVE' });
+		}
+		const activeAttempt = await finalizeExpiredAttempt(attempt);
+		if (activeAttempt.status !== 'IN_PROGRESS') {
+			return res.status(409).json({ error: 'Examination time has expired. Answers can no longer be saved.', code: 'ATTEMPT_EXPIRED' });
+		}
 		let isCorrect = null;
 		if (parse.data.selectedOptionId) {
 			const opt = await prisma.mcqOption.findUnique({ where: { id: parse.data.selectedOptionId } });
@@ -833,6 +1035,10 @@ export function examsRouter(prisma) {
 				timeSpentSec: parse.data.timeSpentSec ?? 0
 			}
 		});
+		if (attempt.secureMode) {
+			const { isCorrect: _hiddenCorrect, ...safeAnswer } = answer;
+			return res.json({ answer: safeAnswer });
+		}
 		return res.json({ answer });
 	});
 
@@ -1068,7 +1274,7 @@ export function examsRouter(prisma) {
 	});
 
 	// List my attempts
-	router.get('/attempts/me', requireAuth(), async (req, res) => {
+	router.get('/attempts/me', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const attempts = await prisma.examAttempt.findMany({
 			where: { userId: req.user.id },
 			orderBy: { startedAt: 'desc' },
@@ -1080,7 +1286,7 @@ export function examsRouter(prisma) {
 	// Attempt details (include course name for exam platform header)
 	router.get('/attempts/:attemptId', requireAuth(), async (req, res) => {
 		const { attemptId } = req.params;
-		const attempt = await prisma.examAttempt.findUnique({
+		let attempt = await prisma.examAttempt.findUnique({
 			where: { id: attemptId },
 			include: {
 				exam: true,
@@ -1095,9 +1301,15 @@ export function examsRouter(prisma) {
 				}
 			}
 		});
-		const isOwner = attempt.userId === req.user.id;
+		const isOwner = attempt?.userId === req.user.id;
 		const isAdmin = req.user.role === 'ADMIN';
 		if (!attempt || (!isOwner && !isAdmin)) return res.status(404).json({ error: 'Attempt not found' });
+		if (attempt.status === 'IN_PROGRESS') {
+			const finalized = await finalizeExpiredAttempt(attempt);
+			if (finalized.status !== attempt.status) {
+				attempt = { ...attempt, status: finalized.status, submittedAt: finalized.submittedAt, scorePercent: finalized.scorePercent };
+			}
+		}
 		let courseName = null;
 		if (attempt.exam?.courseId) {
 			const course = await prisma.course.findUnique({
@@ -1139,11 +1351,37 @@ export function examsRouter(prisma) {
 			}
 		}
 		const currentSession = parentMock ? (mockAsS1 ? 1 : 2) : null;
-		return res.json({ attempt: { ...attempt, user: userWithName, answers: sortedAnswers, courseName, mockExamId: parentMock?.id || null, currentSession, siblingAttempt } });
+		const integrityPayload = await buildIntegrityPayload(attempt, attempt.exam, parentMock, { includeEvents: isAdmin }).catch(() => null);
+		let responseAttempt = {
+			...attempt,
+			user: userWithName,
+			answers: sortedAnswers,
+			courseName,
+			mockExamId: parentMock?.id || null,
+			currentSession,
+			siblingAttempt,
+			mockExamStatus: parentMock?.status || null,
+			breakEndsAt: parentMock?.breakEndsAt || null,
+			deadlineAt: attemptDeadlineDate(attempt),
+			serverTime: new Date().toISOString(),
+			integrity: integrityPayload?.integrity || null,
+			integrityPolicy: integrityPayload?.policy || null,
+			integrityCategory: integrityPayload?.category || null
+		};
+		const stripForSecure = !isAdmin
+			&& attempt.status === 'IN_PROGRESS'
+			&& (attempt.secureMode || Boolean(parentMock) || req.query.secure === '1');
+		if (stripForSecure) {
+			responseAttempt = sanitizeSecureAttemptForStudent(responseAttempt);
+			if (responseAttempt.integrity) {
+				responseAttempt.integrity = { ...responseAttempt.integrity, events: undefined };
+			}
+		}
+		return res.json({ attempt: responseAttempt });
 	});
 
 	// Attempt analytics (hierarchical Volume → Module → Topic breakdown)
-	router.get('/attempts/:attemptId/analytics', requireAuth(), async (req, res) => {
+	router.get('/attempts/:attemptId/analytics', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const { attemptId } = req.params;
 		const attempt = await prisma.examAttempt.findUnique({
 			where: { id: attemptId },
@@ -1261,7 +1499,7 @@ export function examsRouter(prisma) {
 	});
 
 	// AI-generated hints for failed questions in an attempt (student or admin)
-	router.post('/attempts/:attemptId/hints', requireAuth(), async (req, res) => {
+	router.post('/attempts/:attemptId/hints', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const { attemptId } = req.params;
 		const attempt = await prisma.examAttempt.findUnique({
 			where: { id: attemptId },
@@ -1277,6 +1515,9 @@ export function examsRouter(prisma) {
 		const isOwner = attempt?.userId === req.user.id;
 		const isAdmin = req.user.role === 'ADMIN';
 		if (!attempt || (!isOwner && !isAdmin)) return res.status(404).json({ error: 'Attempt not found' });
+		if (!isAdmin && attempt.secureMode && attempt.status !== 'SUBMITTED') {
+			return res.status(423).json({ error: 'Hints and explanations are unavailable while the examination attempt is active.', code: 'EXAM_LOCKDOWN' });
+		}
 
 		const aiProvider = await getActiveProvider(prisma);
 		const aiModel = await getActiveModel(prisma) || getDefaultModel(aiProvider);
@@ -1325,8 +1566,297 @@ export function examsRouter(prisma) {
 		return res.json({ hints });
 	});
 
+	const integrityStartSchema = z.object({
+		clientSessionId: z.string().min(8).max(160),
+		tabId: z.string().min(4).max(160).optional(),
+		mode: z.enum(['practice', 'exam', 'mock']).optional(),
+		session: z.number().int().min(1).max(2).optional()
+	});
+
+	const integrityEventSchema = z.object({
+		clientEventId: z.string().min(4).max(180),
+		eventType: z.enum([
+			'TAB_SWITCH',
+			'FULLSCREEN_EXIT',
+			'WINDOW_BLUR',
+			'PAGE_LEAVE',
+			'DUPLICATE_ATTEMPT',
+			'COPY_BLOCKED',
+			'PASTE_BLOCKED',
+			'PRINT_BLOCKED',
+			'NAVIGATION_ATTEMPT',
+			'CONTEXT_MENU_BLOCKED',
+			'CONNECTIVITY_OFFLINE',
+			'CONNECTIVITY_RESTORED',
+			'FULLSCREEN_UNSUPPORTED',
+			'TECHNICAL_INTERRUPTION'
+		]),
+		classification: z.enum(['CONFIRMED_VISIBILITY', 'POSSIBLE_FOCUS', 'TECHNICAL']).default('CONFIRMED_VISIBILITY'),
+		occurredAt: z.coerce.date().optional(),
+		durationSec: z.number().int().min(0).max(86400).optional(),
+		session: z.number().int().min(1).max(2).optional(),
+		metadata: z.record(z.any()).optional()
+	});
+
+	const integrityEventsSchema = z.object({
+		events: z.array(integrityEventSchema).min(1).max(25)
+	});
+
+	async function loadAttemptMockContext(attempt) {
+		const mockAsS1 = await prisma.mockExam.findFirst({ where: { session1ExamId: attempt.examId } }).catch(() => null);
+		const mockAsS2 = mockAsS1 ? null : await prisma.mockExam.findFirst({ where: { session2ExamId: attempt.examId } }).catch(() => null);
+		const parentMock = mockAsS1 || mockAsS2;
+		return { mockAsS1, mockAsS2, parentMock, currentSession: parentMock ? (mockAsS1 ? 1 : 2) : null };
+	}
+
+	function integrityStateResponse(attempt, payload, parentMock, currentSession, extra = {}) {
+		return {
+			policy: payload.policy,
+			category: payload.category,
+			integrity: payload.integrity,
+			attempt: {
+				id: attempt.id,
+				status: attempt.status,
+				secureMode: attempt.secureMode,
+				submittedAt: attempt.submittedAt,
+				scorePercent: attempt.scorePercent,
+				deadlineAt: attemptDeadlineDate(attempt),
+				mockExamId: parentMock?.id || null,
+				mockExamStatus: parentMock?.status || null,
+				fallbackSession: currentSession,
+				breakEndsAt: parentMock?.breakEndsAt || null,
+				...extra
+			},
+			serverTime: new Date().toISOString()
+		};
+	}
+
+	router.post('/attempts/:attemptId/integrity/start', requireAuth(), integrityLimiter, async (req, res) => {
+		const parsed = integrityStartSchema.safeParse(req.body);
+		if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+		const { clientSessionId, mode, session } = parsed.data;
+		let attempt = await prisma.examAttempt.findUnique({
+			where: { id: req.params.attemptId },
+			include: { exam: true }
+		});
+		if (!attempt || attempt.userId !== req.user.id) return res.status(404).json({ error: 'Attempt not found' });
+		const { parentMock, currentSession } = await loadAttemptMockContext(attempt);
+		let payload = await buildIntegrityPayload(attempt, attempt.exam, parentMock, { includeEvents: false });
+		const { policy } = payload;
+
+		if (attempt.status === 'IN_PROGRESS') {
+			const finalized = await finalizeExpiredAttempt(attempt);
+			if (finalized.status !== 'IN_PROGRESS') {
+				return res.status(409).json({
+					error: 'Examination time has expired. Your answers have been submitted.',
+					code: 'ATTEMPT_EXPIRED',
+					...integrityStateResponse({ ...attempt, status: finalized.status, submittedAt: finalized.submittedAt, scorePercent: finalized.scorePercent }, payload, parentMock, currentSession)
+				});
+			}
+		}
+		const mockBreakActive = Boolean(parentMock && parentMock.status === 'BREAK' && parentMock.breakEndsAt && new Date(parentMock.breakEndsAt).getTime() > Date.now());
+		if (attempt.status !== 'IN_PROGRESS' && !(mockBreakActive && policy.monitorSessionBreaks)) {
+			return res.status(409).json({
+				error: 'This examination attempt is not active.',
+				code: 'ATTEMPT_NOT_ACTIVE',
+				...integrityStateResponse(attempt, payload, parentMock, currentSession)
+			});
+		}
+
+		const secureRequested = mode !== 'practice' && Boolean(policy.secureExamMode);
+		if (secureRequested && policy.restrictSimultaneousAttempts) {
+			const seenFresh = attempt.activeSessionSeenAt && (Date.now() - new Date(attempt.activeSessionSeenAt).getTime() < 30000);
+			if (attempt.activeSessionId && attempt.activeSessionId !== clientSessionId && seenFresh) {
+				const duplicate = await recordIntegrityEvents({
+					attempt,
+					exam: attempt.exam,
+					parentMock,
+					policy,
+					session: session || currentSession,
+					events: [{
+						clientEventId: `${clientSessionId}:duplicate:${Date.now()}`,
+						eventType: 'DUPLICATE_ATTEMPT',
+						classification: 'CONFIRMED_VISIBILITY',
+						occurredAt: new Date(),
+						metadata: { mode: mode || null }
+					}]
+				}).catch(() => null);
+				return res.status(409).json({
+					error: 'This examination is already open in another tab or window.',
+					code: 'DUPLICATE_ATTEMPT',
+					integrity: duplicate?.summary || payload.integrity,
+					policy
+				});
+			}
+			const otherSecure = await prisma.examAttempt.findFirst({
+				where: { userId: req.user.id, status: 'IN_PROGRESS', secureMode: true, id: { not: attempt.id } },
+				select: { id: true, examId: true }
+			}).catch(() => null);
+			if (otherSecure) {
+				return res.status(409).json({
+					error: 'Another secure examination is already in progress.',
+					code: 'SIMULTANEOUS_ATTEMPT',
+					policy
+				});
+			}
+		}
+
+		const monitoringSecureSession = secureRequested && (attempt.status === 'IN_PROGRESS' || mockBreakActive);
+		if (monitoringSecureSession && (attempt.secureMode !== secureRequested || attempt.activeSessionId !== clientSessionId || !attempt.activeSessionSeenAt)) {
+			attempt = await prisma.examAttempt.update({
+				where: { id: attempt.id },
+				data: {
+					secureMode: secureRequested,
+					activeSessionId: clientSessionId,
+					activeSessionSeenAt: new Date()
+				}
+			});
+		} else if (monitoringSecureSession) {
+			attempt = await prisma.examAttempt.update({
+				where: { id: attempt.id },
+				data: { activeSessionSeenAt: new Date() }
+			});
+		}
+		payload = await buildIntegrityPayload(attempt, attempt.exam, parentMock, { includeEvents: false });
+		return res.json({
+			ok: true,
+			secureMode: secureRequested,
+			...integrityStateResponse(attempt, payload, parentMock, currentSession, { timeLimitMinutes: attempt.exam?.timeLimitMinutes || null })
+		});
+	});
+
+	router.post('/attempts/:attemptId/integrity/heartbeat', requireAuth(), integrityLimiter, async (req, res) => {
+		const parsed = z.object({ clientSessionId: z.string().min(8).max(160) }).safeParse(req.body);
+		if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+		let attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
+		if (!attempt || attempt.userId !== req.user.id) return res.status(404).json({ error: 'Attempt not found' });
+		const { parentMock, currentSession } = await loadAttemptMockContext(attempt);
+		const payload = await buildIntegrityPayload(attempt, attempt.exam, parentMock, { includeEvents: false });
+		if (attempt.secureMode && attempt.activeSessionId && attempt.activeSessionId !== parsed.data.clientSessionId) {
+			const seenFresh = attempt.activeSessionSeenAt && (Date.now() - new Date(attempt.activeSessionSeenAt).getTime() < 30000);
+			if (seenFresh) {
+				return res.status(409).json({
+					error: 'This examination is active in another tab or window.',
+					code: 'DUPLICATE_ATTEMPT',
+					...integrityStateResponse(attempt, payload, parentMock, currentSession)
+				});
+			}
+		}
+		if (attempt.status === 'IN_PROGRESS' && attempt.secureMode) {
+			const finalized = await finalizeExpiredAttempt(attempt);
+			if (finalized.status !== 'IN_PROGRESS') {
+				attempt = { ...attempt, status: finalized.status, submittedAt: finalized.submittedAt, scorePercent: finalized.scorePercent };
+			} else {
+				attempt = await prisma.examAttempt.update({
+					where: { id: attempt.id },
+					data: { activeSessionSeenAt: new Date() }
+				});
+			}
+		} else if (attempt.secureMode && parentMock?.status === 'BREAK' && payload.policy?.monitorSessionBreaks) {
+			attempt = await prisma.examAttempt.update({
+				where: { id: attempt.id },
+				data: { activeSessionSeenAt: new Date() }
+			});
+		}
+		const refreshed = await buildIntegrityPayload(attempt, attempt.exam, parentMock, { includeEvents: false });
+		return res.json({
+			ok: true,
+			...integrityStateResponse(attempt, refreshed, parentMock, currentSession)
+		});
+	});
+
+	router.post('/attempts/:attemptId/integrity/events', requireAuth(), integrityLimiter, async (req, res) => {
+		const parsed = integrityEventsSchema.safeParse(req.body);
+		if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+		const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
+		if (!attempt || attempt.userId !== req.user.id) return res.status(404).json({ error: 'Attempt not found' });
+		const { parentMock, currentSession } = await loadAttemptMockContext(attempt);
+		const payload = await buildIntegrityPayload(attempt, attempt.exam, parentMock, { includeEvents: false });
+		const result = await recordIntegrityEvents({
+			attempt,
+			exam: attempt.exam,
+			parentMock,
+			events: parsed.data.events,
+			policy: payload.policy,
+			session: currentSession
+		});
+		return res.json({
+			ok: true,
+			action: result.action,
+			created: result.created,
+			summary: result.summary,
+			policy: payload.policy,
+			attempt: {
+				id: result.attempt.id,
+				status: result.attempt.status,
+				submittedAt: result.attempt.submittedAt,
+				scorePercent: result.attempt.scorePercent,
+				deadlineAt: attemptDeadlineDate(result.attempt),
+				integrityStatus: result.attempt.integrityStatus,
+				integrityFlagged: result.attempt.integrityFlagged
+			},
+			serverTime: new Date().toISOString()
+		});
+	});
+
+	router.get('/attempts/:attemptId/integrity', requireAuth(), integrityLimiter, async (req, res) => {
+		let attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
+		if (!attempt || (attempt.userId !== req.user.id && req.user.role !== 'ADMIN')) return res.status(404).json({ error: 'Attempt not found' });
+		const { parentMock, currentSession } = await loadAttemptMockContext(attempt);
+		if (attempt.status === 'IN_PROGRESS') {
+			const finalized = await finalizeExpiredAttempt(attempt);
+			if (finalized.status !== 'IN_PROGRESS') {
+				attempt = { ...attempt, status: finalized.status, submittedAt: finalized.submittedAt, scorePercent: finalized.scorePercent };
+			}
+		}
+		const payload = await buildIntegrityPayload(attempt, attempt.exam, parentMock, { includeEvents: req.user.role === 'ADMIN' });
+		return res.json({
+			ok: true,
+			...integrityStateResponse(attempt, payload, parentMock, currentSession, { timeLimitMinutes: attempt.exam?.timeLimitMinutes || null })
+		});
+	});
+
+	router.patch('/attempts/:attemptId/integrity/review', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+		const schema = z.object({
+			reviewStatus: z.enum(['REVIEWED', 'FLAGGED']),
+			notes: z.string().max(4000).optional()
+		});
+		const parsed = schema.safeParse(req.body);
+		if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
+		const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
+		if (!attempt) return res.status(404).json({ error: 'Attempt not found' });
+		const { parentMock } = await loadAttemptMockContext(attempt);
+		const updated = await prisma.examAttempt.update({
+			where: { id: attempt.id },
+			data: {
+				integrityStatus: parsed.data.reviewStatus === 'REVIEWED' ? 'REVIEWED' : 'FLAGGED',
+				integrityFlagged: parsed.data.reviewStatus === 'FLAGGED' ? true : attempt.integrityFlagged,
+				integrityReviewedAt: new Date(),
+				integrityReviewedById: req.user.id,
+				...(parsed.data.notes !== undefined ? { integrityReviewNotes: parsed.data.notes } : {})
+			}
+		});
+		await prisma.examIntegrityEvent.updateMany({
+			where: { attemptId: attempt.id, reviewStatus: 'PENDING_REVIEW' },
+			data: { reviewStatus: parsed.data.reviewStatus === 'REVIEWED' ? 'REVIEWED' : 'PENDING_REVIEW' }
+		}).catch(() => {});
+		const payload = await buildIntegrityPayload(updated, attempt.exam, parentMock, { includeEvents: true });
+		return res.json({
+			ok: true,
+			integrity: payload.integrity,
+			attempt: {
+				id: updated.id,
+				status: updated.status,
+				integrityStatus: updated.integrityStatus,
+				integrityFlagged: updated.integrityFlagged,
+				scorePercent: updated.scorePercent,
+				integrityReviewNotes: updated.integrityReviewNotes || ''
+			}
+		});
+	});
+
 	// Rich AI help for a single question, including vignette/case-study context and syllabus metadata
-	router.post('/questions/:questionId/ai-help', requireAuth(), async (req, res) => {
+	router.post('/questions/:questionId/ai-help', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const { questionId } = req.params;
 		const schema = z.object({
 			selectedOptionId: z.string().optional().nullable(),
@@ -1412,7 +1942,7 @@ export function examsRouter(prisma) {
 	// ==========================================
 
 	// Get all mistakes for current user
-	router.get('/mistakes/me', requireAuth(), async (req, res) => {
+	router.get('/mistakes/me', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const mistakes = await prisma.mistakeEntry.findMany({
 				where: { userId: req.user.id },
@@ -1448,7 +1978,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Add to mistake bank (called automatically when wrong answer submitted)
-	router.post('/mistakes', requireAuth(), async (req, res) => {
+	router.post('/mistakes', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const schema = z.object({
 			questionId: z.string(),
 			attemptId: z.string().optional(),
@@ -1490,7 +2020,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Mark mistake as retested
-	router.put('/mistakes/:questionId/retest', requireAuth(), async (req, res) => {
+	router.put('/mistakes/:questionId/retest', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const { questionId } = req.params;
 		const schema = z.object({ correct: z.boolean() });
 		const parse = schema.safeParse(req.body);
@@ -1514,7 +2044,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Remove from mistake bank
-	router.delete('/mistakes/:questionId', requireAuth(), async (req, res) => {
+	router.delete('/mistakes/:questionId', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const { questionId } = req.params;
 		try {
 			await prisma.mistakeEntry.delete({
@@ -1529,7 +2059,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Generate a retest exam from mistakes
-	router.post('/mistakes/retest', requireAuth(), async (req, res) => {
+	router.post('/mistakes/retest', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const schema = z.object({
 			questionCount: z.number().int().positive().optional(),
 			timeLimitMinutes: z.number().int().positive().optional()
@@ -1610,7 +2140,7 @@ export function examsRouter(prisma) {
 	// ==========================================
 
 	// Get revision list
-	router.get('/revision/me', requireAuth(), async (req, res) => {
+	router.get('/revision/me', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const entries = await prisma.revisionEntry.findMany({
 				where: { userId: req.user.id },
@@ -1642,7 +2172,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Add to revision list
-	router.post('/revision', requireAuth(), async (req, res) => {
+	router.post('/revision', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const schema = z.object({
 			questionId: z.string(),
 			note: z.string().optional(),
@@ -1677,7 +2207,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Update revision entry
-	router.put('/revision/:questionId', requireAuth(), async (req, res) => {
+	router.put('/revision/:questionId', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const { questionId } = req.params;
 		const schema = z.object({
 			note: z.string().optional(),
@@ -1704,7 +2234,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Remove from revision list
-	router.delete('/revision/:questionId', requireAuth(), async (req, res) => {
+	router.delete('/revision/:questionId', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const { questionId } = req.params;
 		try {
 			await prisma.revisionEntry.delete({
@@ -1723,7 +2253,7 @@ export function examsRouter(prisma) {
 	// ==========================================
 
 	// Get weak topics
-	router.get('/weak-topics/me', requireAuth(), async (req, res) => {
+	router.get('/weak-topics/me', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const weakTopics = await prisma.weakTopic.findMany({
 				where: { userId: req.user.id },
@@ -1751,7 +2281,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Add to weak topics
-	router.post('/weak-topics', requireAuth(), async (req, res) => {
+	router.post('/weak-topics', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const schema = z.object({
 			topicId: z.string(),
 			wrongCount: z.number().int().optional(),
@@ -1790,7 +2320,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Remove from weak topics
-	router.delete('/weak-topics/:topicId', requireAuth(), async (req, res) => {
+	router.delete('/weak-topics/:topicId', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const { topicId } = req.params;
 		try {
 			await prisma.weakTopic.delete({
@@ -3169,7 +3699,8 @@ export function examsRouter(prisma) {
 				}
 			});
 			if (!mockExam || mockExam.userId !== req.user.id) return res.status(404).json({ error: 'Mock exam not found' });
-			return res.json({ mockExam });
+			const currentMock = await expireMockBreakIfNeeded(mockExam);
+			return res.json({ mockExam: currentMock });
 		} catch (err) {
 			console.error('Fetch mock exam detail error:', err);
 			return res.status(500).json({ error: 'Failed to fetch mock exam' });
@@ -3198,24 +3729,61 @@ export function examsRouter(prisma) {
 			}
 
 			const { session } = parse.data;
-			const examId = session === 1 ? mockExam.session1ExamId : mockExam.session2ExamId;
+			let activeMock = await expireMockBreakIfNeeded(mockExam);
+			if (session === 2 && activeMock.status === 'COMPLETED' && mockExam.status === 'BREAK') {
+				return res.status(409).json({
+					error: 'The scheduled break has ended. Session 2 is scored as 0% and the examination is complete.',
+					code: 'BREAK_EXPIRED'
+				});
+			}
+			const examId = session === 1 ? activeMock.session1ExamId : activeMock.session2ExamId;
 			if (!examId) return res.status(400).json({ error: `Session ${session} not available` });
 
 			// Validate session order
-			if (session === 1 && mockExam.status !== 'PENDING' && mockExam.status !== 'SESSION1') {
+			if (session === 1 && activeMock.status !== 'PENDING' && activeMock.status !== 'SESSION1') {
 				return res.status(400).json({ error: 'Session 1 already completed' });
 			}
-			if (session === 2 && mockExam.status !== 'BREAK' && mockExam.status !== 'SESSION2') {
+			if (session === 2 && activeMock.status !== 'BREAK' && activeMock.status !== 'SESSION2') {
 				return res.status(400).json({ error: 'Complete Session 1 and break first' });
 			}
 
-			// Create attempt for this session
+			const existingActive = await prisma.examAttempt.findFirst({
+				where: { examId, userId: req.user.id, status: 'IN_PROGRESS' },
+				orderBy: { startedAt: 'desc' },
+				include: { exam: { select: { timeLimitMinutes: true } } }
+			});
+			if (existingActive) {
+				const resumedAttempt = await finalizeExpiredAttempt(existingActive);
+				if (resumedAttempt.status === 'IN_PROGRESS') {
+					return res.json({ attempt: resumedAttempt, examId, resumed: true });
+				}
+			}
+
+			const { policy: mockPolicy } = await getExamPolicyByCategory(prisma, 'mock');
+			if (mockPolicy.restrictSimultaneousAttempts) {
+				const otherSecure = await prisma.examAttempt.findFirst({
+					where: { userId: req.user.id, status: 'IN_PROGRESS', secureMode: true, examId: { not: examId } },
+					select: { id: true, examId: true }
+				}).catch(() => null);
+				if (otherSecure) {
+					return res.status(409).json({
+						error: 'Another secure examination is already in progress.',
+						code: 'SIMULTANEOUS_ATTEMPT'
+					});
+				}
+			}
+
+			const sessionMinutes = session === 1 ? activeMock.session1Minutes : activeMock.session2Minutes;
+			const startedAt = new Date();
 			const attempt = await prisma.examAttempt.create({
 				data: {
 					examId,
 					userId: req.user.id,
 					status: 'IN_PROGRESS',
-					timeRemainingSec: (session === 1 ? mockExam.session1Minutes : mockExam.session2Minutes) * 60
+					startedAt,
+					deadlineAt: new Date(startedAt.getTime() + sessionMinutes * 60 * 1000),
+					secureMode: Boolean(mockPolicy.secureExamMode),
+					timeRemainingSec: sessionMinutes * 60
 				}
 			});
 
@@ -3234,14 +3802,14 @@ export function examsRouter(prisma) {
 			// Update mock exam status
 			const newStatus = session === 1 ? 'SESSION1' : 'SESSION2';
 			await prisma.mockExam.update({
-				where: { id: mockExam.id },
+				where: { id: activeMock.id },
 				data: {
 					status: newStatus,
-					...(session === 1 && !mockExam.startedAt ? { startedAt: new Date() } : {})
+					...(session === 1 && !activeMock.startedAt ? { startedAt: new Date() } : {})
 				}
 			});
 
-			return res.json({ attempt, examId });
+			return res.json({ attempt, examId, policy: mockPolicy });
 		} catch (err) {
 			console.error('Start mock session error:', err);
 			return res.status(500).json({ error: 'Failed to start session' });
@@ -3267,7 +3835,12 @@ export function examsRouter(prisma) {
 			if (session === 1) {
 				updateData.status = mockExam.session2ExamId ? 'BREAK' : 'COMPLETED';
 				updateData.session1Score = score ?? null;
-				if (!mockExam.session2ExamId) {
+				if (mockExam.session2ExamId) {
+					const breakStartedAt = new Date();
+					const breakMinutes = Number.isFinite(Number(mockExam.breakMinutes)) ? Number(mockExam.breakMinutes) : 30;
+					updateData.breakStartedAt = breakStartedAt;
+					updateData.breakEndsAt = new Date(breakStartedAt.getTime() + breakMinutes * 60 * 1000);
+				} else {
 					updateData.completedAt = new Date();
 					updateData.totalScore = score ?? null;
 				}
@@ -3286,7 +3859,7 @@ export function examsRouter(prisma) {
 				data: updateData
 			});
 
-			return res.json({ mockExam: updated });
+			return res.json({ mockExam: updated, serverTime: new Date().toISOString() });
 		} catch (err) {
 			console.error('Complete mock session error:', err);
 			return res.status(500).json({ error: 'Failed to complete session' });

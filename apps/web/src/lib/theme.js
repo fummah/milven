@@ -45,7 +45,8 @@ export const zIndexLayers = {
 	tooltip: 1300,
 	confirm: 1400,
 	toast: 2000,
-	progress: 2100
+	progress: 2100,
+	examWarning: 2200
 };
 
 export function buildAntdTheme(brandColor = tokens.navy) {

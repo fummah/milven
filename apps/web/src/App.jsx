@@ -82,6 +82,7 @@ import SummarySheetPdfViewer from './pages/student/SummarySheetPdfViewer.jsx';
 import FormulaBookPdfViewer from './pages/student/FormulaBookPdfViewer.jsx';
 import ModuleNotePdfViewer from './pages/student/ModuleNotePdfViewer.jsx';
 import { useSettings } from './contexts/SettingsContext.jsx';
+import { useExamSecurity } from './contexts/ExamSecurityContext.jsx';
 import { api } from './lib/api.js';
 
 // Route-level code splitting for the heaviest, most interactive screens.
@@ -339,6 +340,7 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 }
 
 export default function App() {
+	const { secureExamActive } = useExamSecurity();
 	const [user, setUser] = useState(null);
 	const [authLoading, setAuthLoading] = useState(false);
 	const [cfaCourses, setCfaCourses] = useState([]);
@@ -663,7 +665,7 @@ export default function App() {
 
 	return (
 		<Layout style={{ minHeight: '100vh' }} className="bg-transparent">
-			{isPublicPage && (
+			{isPublicPage && !secureExamActive && (
 				<div
 					style={{
 						position: 'fixed',
@@ -719,7 +721,7 @@ export default function App() {
 					</div>
 				</div>
 			)}
-			{!isFullScreenViewer && <PublicHeader
+			{!isFullScreenViewer && !secureExamActive && <PublicHeader
 				logoUrl={logoUrl}
 				brandName={brandName}
 				exploreMenu={exploreMenu}
@@ -875,7 +877,7 @@ export default function App() {
 				</Routes>
 				</Suspense>
 			</Content>
-			{!isFullScreenViewer && (location.pathname.startsWith('/admin') || location.pathname.startsWith('/student') ? (
+			{!isFullScreenViewer && !secureExamActive && (location.pathname.startsWith('/admin') || location.pathname.startsWith('/student') ? (
 				<Footer className="bg-[#102540] text-white" style={{ padding: '12px 24px' }}>
 					<div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
 						<Typography.Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 }}>

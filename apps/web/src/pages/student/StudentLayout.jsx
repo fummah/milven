@@ -27,6 +27,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import MilvenStudentSidebar, { SidebarGoldCurves } from '../../components/student/MilvenStudentSidebar.jsx';
 import MilvenSidebarIdentityCard from '../../components/student/MilvenSidebarIdentityCard.jsx';
 import MilvenNavigationItem from '../../components/student/MilvenNavigationItem.jsx';
+import { useExamSecurity } from '../../contexts/ExamSecurityContext.jsx';
 
 const { Content } = Layout;
 
@@ -177,6 +178,7 @@ const buildMenuItems = onParentTitleClick => [
 ];
 
 export default function StudentLayout() {
+	const { secureExamActive } = useExamSecurity();
 	const location = useLocation();
 	const navigate = useNavigate();
 	const isCompactLearningRoute = isCompactLearningPath(location.pathname);
@@ -286,13 +288,13 @@ export default function StudentLayout() {
 		}
 	}, [location.pathname]);
 
-	const siderWidth = (isMobile ? 0 : (collapsed ? 68 : 260));
+	const siderWidth = secureExamActive ? 0 : (isMobile ? 0 : (collapsed ? 68 : 260));
 	const HEADER_OFFSET = 64;
 	const SIDER_TOP_GAP = 0;
 
 	return (
 		<Layout style={{ minHeight: '100vh' }}>
-			{!isMobile && (
+			{!isMobile && !secureExamActive && (
 				<MilvenStudentSidebar
 					collapsed={collapsed}
 					width={260}
@@ -331,8 +333,8 @@ export default function StudentLayout() {
 				</MilvenStudentSidebar>
 			)}
 			<Layout style={{ marginLeft: siderWidth, minHeight: '100vh', minWidth: 0, transition: 'margin-left 0.2s ease' }}>
-				<Content className={`student-portal-content${location.pathname === '/student/courses' ? ' student-portal-content-courses' : ''}${isCompactReviewRoute ? ' student-portal-content-review' : ''}${isExamTakeRoute ? ' student-portal-content-exam' : ''}`} style={{ padding: isMobile ? 12 : 18, minWidth: 0 }}>
-					{isMobile && !isExamTakeRoute && (
+				<Content className={`student-portal-content${location.pathname === '/student/courses' ? ' student-portal-content-courses' : ''}${isCompactReviewRoute ? ' student-portal-content-review' : ''}${isExamTakeRoute ? ' student-portal-content-exam' : ''}${secureExamActive ? ' student-portal-content-secure-exam' : ''}`} style={{ padding: secureExamActive ? 0 : (isMobile ? 12 : 18), minWidth: 0 }}>
+					{isMobile && !isExamTakeRoute && !secureExamActive && (
 						<div className="student-mobile-menu-bar" style={{ marginBottom: 10 }}>
 							<Button
 								onClick={() => setMobileOpen(true)}

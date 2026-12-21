@@ -401,14 +401,15 @@ test('shared briefing component implements the compact header, consolidated card
 
 test('exam take uses the shared briefing without changing the existing start gate', () => {
 	assert.match(examTake, /import \{ ExamInstructions \} from '\.\.\/components\/exam\/ExamInstructions\.jsx';/);
-	assert.match(examTake, /if \(showInstructions && isMockExam\) \{\s*return \(\s*<ExamInstructions[\s\S]*?attempt=\{attempt\}[\s\S]*?mock=\{mockExamData\}[\s\S]*?currentSession=\{mockSession \|\| attempt\?\.currentSession \|\| 1\}/s);
+	assert.match(examTake, /if \(showInstructions && examModeRoute && attempt\.status === 'IN_PROGRESS'\) \{\s*return \(\s*<SecureExamLayout[\s\S]*?<ExamInstructions[\s\S]*?attempt=\{attempt\}[\s\S]*?mock=\{mockExamData\}[\s\S]*?currentSession=\{mockSession \|\| attempt\?\.currentSession \|\| 1\}/s);
 	assert.match(component, /hierarchy = null/);
 	assert.match(component, /hierarchy\s*\}\);/);
 	assert.match(examTake, /api\.get\('\/api\/learning\/volumes\/public', \{ params: \{ courseId \} \}\)/);
 	assert.match(examTake, /api\.get\('\/api\/learning\/modules\/public', \{ params: \{ courseId \} \}\)/);
 	assert.match(examTake, /api\.get\('\/api\/learning\/topics\/public', \{ params: \{ courseId \} \}\)/);
 	assert.match(examTake, /hierarchy=\{instructionsHierarchy\}/);
-	assert.match(examTake, /onBegin=\{\(\) => \{\s*setShowInstructions\(false\);\s*window\.scrollTo\(\{ top: 0, behavior: 'smooth' \}\);/s);
+	assert.match(examTake, /onBegin=\{handleBeginExam\}/);
+	assert.match(examTake, /const handleBeginExam = async \(\) => \{[\s\S]*?integrity\.startSecureSession/);
 	assert.doesNotMatch(examTake, /max-w-3xl mx-auto px-4 py-8 sm:py-12/);
 	assert.doesNotMatch(examTake, /gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-lg/);
 });

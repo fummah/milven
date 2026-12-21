@@ -3,11 +3,12 @@ import { z } from 'zod';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { requireActiveSubscription } from '../middleware/requireActiveSubscription.js';
+import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
 
 export function contentRouter(prisma) {
 	const router = Router();
 
-	router.get('/videos', requireAuth(), requireActiveSubscription(prisma), async (_req, res) => {
+	router.get('/videos', requireAuth(), blockDuringActiveSecureExam(prisma), requireActiveSubscription(prisma), async (_req, res) => {
 		const videos = await prisma.video.findMany({ orderBy: { createdAt: 'desc' } });
 		return res.json({ videos });
 	});
@@ -26,7 +27,7 @@ export function contentRouter(prisma) {
 		return res.status(201).json({ video });
 	});
 
-	router.get('/videos/:id/progress', requireAuth(), requireActiveSubscription(prisma), async (req, res) => {
+	router.get('/videos/:id/progress', requireAuth(), blockDuringActiveSecureExam(prisma), requireActiveSubscription(prisma), async (req, res) => {
 		const { id } = req.params;
 		const progress = await prisma.videoProgress.findFirst({
 			where: { userId: req.user.id, videoId: id }
@@ -34,7 +35,7 @@ export function contentRouter(prisma) {
 		return res.json({ progress });
 	});
 
-	router.post('/videos/:id/progress', requireAuth(), requireActiveSubscription(prisma), async (req, res) => {
+	router.post('/videos/:id/progress', requireAuth(), blockDuringActiveSecureExam(prisma), requireActiveSubscription(prisma), async (req, res) => {
 		const { id } = req.params;
 		const schema = z.object({ positionSec: z.number().int().nonnegative(), completed: z.boolean().optional() });
 		const parse = schema.safeParse(req.body);

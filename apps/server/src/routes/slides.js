@@ -5,6 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
+import { hasActiveSecureExamAttempt } from '../lib/examIntegrity.js';
 import { requireRole } from '../middleware/requireRole.js';
 import {
   presentationDir,
@@ -257,6 +259,10 @@ export function slidesRouter(prisma) {
     if (!payload || payload.pid !== req.params.presentationId) {
       return res.status(401).json({ error: 'Invalid or expired asset link' });
     }
+if (!payload.adm) {
+	const examLockdown = await hasActiveSecureExamAttempt(prisma, payload.uid);
+	if (examLockdown) return res.status(423).json({ error: 'This resource is unavailable during an active secure examination.', code: 'EXAM_LOCKDOWN' });
+}
     const presentation = await prisma.presentation.findUnique({
       where: { id: req.params.presentationId },
       select: { id: true, courseId: true, status: true, deletedAt: true, pdfKey: true }
@@ -307,7 +313,7 @@ export function slidesRouter(prisma) {
   /* ─────────────────────────────────────────────────────────────
      Admin library
   ───────────────────────────────────────────────────────────── */
-  router.get('/admin/presentations', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.get('/admin/presentations', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     try {
       const q = String(req.query.q || '').trim();
       const courseId = String(req.query.courseId || '').trim();
@@ -392,7 +398,7 @@ export function slidesRouter(prisma) {
     }
   });
 
-  router.get('/admin/module-counts', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.get('/admin/module-counts', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const courseId = String(req.query.courseId || '').trim();
     const volumeId = String(req.query.volumeId || '').trim();
     if (!courseId) return res.json({ counts: {} });
@@ -410,13 +416,13 @@ export function slidesRouter(prisma) {
     return res.json({ counts });
   });
 
-  router.get('/admin/presentations/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.get('/admin/presentations/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const presentation = await getPresentation(prisma, req.params.id);
     if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Not found' });
     return res.json({ presentation: shape(presentation, req.user, { includeSlides: true }) });
   });
 
-  router.get('/admin/presentations/:id/slides', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.get('/admin/presentations/:id/slides', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const presentation = await prisma.presentation.findUnique({
       where: { id: req.params.id },
       select: { id: true, status: true, deletedAt: true, renderVersion: true }
@@ -432,7 +438,7 @@ export function slidesRouter(prisma) {
     });
   });
 
-  router.post('/admin/presentations', requireAuth(), requireRole('ADMIN'), pptxUpload.single('file'), async (req, res) => {
+  router.post('/admin/presentations', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), pptxUpload.single('file'), async (req, res) => {
     const file = req.file;
     try {
       if (!file) return res.status(400).json({ error: 'A .pptx file is required' });
@@ -526,7 +532,7 @@ export function slidesRouter(prisma) {
     }
   });
 
-  router.put('/admin/presentations/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.put('/admin/presentations/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     try {
       const existing = await prisma.presentation.findUnique({
         where: { id: req.params.id },
@@ -597,7 +603,7 @@ export function slidesRouter(prisma) {
     }
   });
 
-  router.post('/admin/presentations/:id/replace', requireAuth(), requireRole('ADMIN'), pptxUpload.single('file'), async (req, res) => {
+  router.post('/admin/presentations/:id/replace', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), pptxUpload.single('file'), async (req, res) => {
     const file = req.file;
     try {
       if (!file) return res.status(400).json({ error: 'A replacement .pptx file is required' });
@@ -641,7 +647,7 @@ export function slidesRouter(prisma) {
     }
   });
 
-  router.patch('/admin/presentations/:id/publish', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.patch('/admin/presentations/:id/publish', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const published = Boolean(req.body.published);
     const existing = await prisma.presentation.findUnique({
       where: { id: req.params.id },
@@ -659,7 +665,7 @@ export function slidesRouter(prisma) {
     return res.json({ presentation: shape(updated, req.user) });
   });
 
-  router.delete('/admin/presentations/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.delete('/admin/presentations/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const existing = await prisma.presentation.findUnique({ where: { id: req.params.id }, select: { id: true, deletedAt: true } });
     if (!existing || existing.deletedAt) return res.status(404).json({ error: 'Not found' });
     await prisma.$transaction([
@@ -681,7 +687,7 @@ export function slidesRouter(prisma) {
     return res.json({ ok: true, message: 'Presentation deleted and removed from student views.' });
   });
 
-  router.get('/admin/presentations/:id/download', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.get('/admin/presentations/:id/download', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const presentation = await prisma.presentation.findUnique({
       where: { id: req.params.id },
       select: { id: true, originalFilename: true, fileStorageKey: true, deletedAt: true }
@@ -696,7 +702,7 @@ export function slidesRouter(prisma) {
     }
   });
 
-  router.get('/admin/stats', requireAuth(), requireRole('ADMIN'), async (_req, res) => {
+  router.get('/admin/stats', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (_req, res) => {
     const [total, published, draft, processing, failed, slides] = await Promise.all([
       prisma.presentation.count({ where: { deletedAt: null } }),
       prisma.presentation.count({ where: { deletedAt: null, status: 'PUBLISHED' } }),
@@ -719,7 +725,7 @@ export function slidesRouter(prisma) {
   /* ─────────────────────────────────────────────────────────────
      Bulk ZIP import
   ───────────────────────────────────────────────────────────── */
-  router.post('/admin/zip/analyze', requireAuth(), requireRole('ADMIN'), zipUpload.single('file'), async (req, res) => {
+  router.post('/admin/zip/analyze', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), zipUpload.single('file'), async (req, res) => {
     const file = req.file;
     try {
       if (!file) return res.status(400).json({ error: 'A .zip archive is required' });
@@ -768,7 +774,7 @@ export function slidesRouter(prisma) {
     }
   });
 
-  router.post('/admin/zip/:batchId/import', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.post('/admin/zip/:batchId/import', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     try {
       const batch = await prisma.presentationBatch.findUnique({ where: { id: req.params.batchId } });
       if (!batch) return res.status(404).json({ error: 'Import batch not found' });
@@ -831,7 +837,7 @@ export function slidesRouter(prisma) {
     }
   });
 
-  router.get('/admin/batches/:batchId', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.get('/admin/batches/:batchId', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const batch = await prisma.presentationBatch.findUnique({
       where: { id: req.params.batchId },
       include: {
@@ -850,14 +856,14 @@ export function slidesRouter(prisma) {
     return res.json({ batch: batchResultsShape(batch) });
   });
 
-  router.post('/admin/batches/:batchId/retry', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.post('/admin/batches/:batchId/retry', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const batch = await prisma.presentationBatch.findUnique({ where: { id: req.params.batchId }, select: { id: true } });
     if (!batch) return res.status(404).json({ error: 'Not found' });
     const result = await retryFailedBatch(prisma, batch.id, enqueuePresentation);
     return res.json(result);
   });
 
-  router.post('/admin/presentations/:id/regenerate', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.post('/admin/presentations/:id/regenerate', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const existing = await prisma.presentation.findUnique({
       where: { id: req.params.id },
       select: { id: true, deletedAt: true, processingStatus: true }
@@ -882,7 +888,7 @@ export function slidesRouter(prisma) {
     });
   });
 
-  router.post('/admin/presentations/:id/retry', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.post('/admin/presentations/:id/retry', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const existing = await prisma.presentation.findUnique({
       where: { id: req.params.id },
       select: { id: true, deletedAt: true }
@@ -899,7 +905,7 @@ export function slidesRouter(prisma) {
   /* ─────────────────────────────────────────────────────────────
      Student library
   ───────────────────────────────────────────────────────────── */
-  router.get('/library/hierarchy', requireAuth(), async (req, res) => {
+  router.get('/library/hierarchy', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const courseId = String(req.query.courseId || '').trim();
     if (!courseId) return res.status(400).json({ error: 'courseId is required' });
     if (!(await ensureCourseAccess(prisma, req.user, courseId))) {
@@ -955,7 +961,7 @@ export function slidesRouter(prisma) {
     return res.json({ courseId, volumes });
   });
 
-  router.get('/library/stats', requireAuth(), async (req, res) => {
+  router.get('/library/stats', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const courseId = String(req.query.courseId || '').trim();
     if (!courseId) return res.status(400).json({ error: 'courseId is required' });
     if (!(await ensureCourseAccess(prisma, req.user, courseId))) {
@@ -988,7 +994,7 @@ export function slidesRouter(prisma) {
     });
   });
 
-  router.get('/library/presentations', requireAuth(), async (req, res) => {
+  router.get('/library/presentations', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const courseId = String(req.query.courseId || '').trim();
     if (!courseId) return res.status(400).json({ error: 'courseId is required' });
     if (!(await ensureCourseAccess(prisma, req.user, courseId))) {
@@ -1040,7 +1046,7 @@ export function slidesRouter(prisma) {
     });
   });
 
-  router.get('/presentations/:id', requireAuth(), async (req, res) => {
+  router.get('/presentations/:id', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const presentation = await getPresentation(prisma, req.params.id);
     if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Presentation not found' });
     if (!(await ensureCourseAccess(prisma, req.user, presentation.courseId))) {
@@ -1059,7 +1065,7 @@ export function slidesRouter(prisma) {
     return res.status(409).json({ error: 'Presentation is still being processed.' });
   });
 
-  router.get('/presentations/:id/slides', requireAuth(), async (req, res) => {
+  router.get('/presentations/:id/slides', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const presentation = await prisma.presentation.findUnique({
       where: { id: req.params.id },
       select: { id: true, courseId: true, status: true, deletedAt: true, processingStatus: true, renderVersion: true }
@@ -1081,7 +1087,7 @@ export function slidesRouter(prisma) {
     });
   });
 
-  router.get('/presentations/:id/search', requireAuth(), async (req, res) => {
+  router.get('/presentations/:id/search', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const presentation = await prisma.presentation.findUnique({
       where: { id: req.params.id },
       select: { id: true, courseId: true, status: true, deletedAt: true }
@@ -1098,7 +1104,7 @@ export function slidesRouter(prisma) {
     return res.json({ q, results });
   });
 
-  router.get('/search', requireAuth(), async (req, res) => {
+  router.get('/search', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const q = String(req.query.q || '').trim();
     if (q.length < 2) return res.json({ q, results: [], total: 0 });
     const courseId = String(req.query.courseId || '').trim();
@@ -1129,7 +1135,7 @@ export function slidesRouter(prisma) {
     return res.json({ q, page, limit, ...data });
   });
 
-  router.get('/library/courses', requireAuth(), async (req, res) => {
+  router.get('/library/courses', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const ids = await allowedCourseIds(prisma, req.user);
     const courses = await prisma.course.findMany({
       where: {

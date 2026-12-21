@@ -16,6 +16,7 @@ import './styles/layers.css';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext.jsx';
 import NavProgress from './components/NavProgress.jsx';
 import { Toaster } from './components/ui/toaster.jsx';
+import { ExamSecurityProvider } from './contexts/ExamSecurityContext.jsx';
 import { buildAntdTheme } from './lib/theme.js';
 
 function ThemedApp() {
@@ -28,9 +29,11 @@ function ThemedApp() {
     <ConfigProvider theme={theme}>
       <AntApp>
         <BrowserRouter>
-          <NavProgress />
-          <App />
-          <Toaster />
+          <ExamSecurityProvider>
+            <NavProgress />
+            <App />
+            <Toaster />
+          </ExamSecurityProvider>
         </BrowserRouter>
       </AntApp>
     </ConfigProvider>

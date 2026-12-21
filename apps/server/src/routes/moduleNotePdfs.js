@@ -5,6 +5,8 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
+import { hasActiveSecureExamAttempt } from '../lib/examIntegrity.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { extractPdfPages, looksLikePdfBuffer } from '../lib/summarySheets/pdf.js';
 import { searchModuleNotePdfs, searchWithinModuleNote, serializeBook } from '../lib/moduleNotePdfs/search.js';
@@ -103,6 +105,10 @@ export function moduleNotePdfsRouter(prisma) {
   router.get('/assets/:id/pdf', async (req, res) => {
     const payload = verifyModuleNotePdfToken(String(req.query.token || ''));
     if (!payload || payload.sid !== req.params.id) return res.status(401).json({ error: 'Invalid or expired PDF link' });
+if (!payload.adm) {
+	const examLockdown = await hasActiveSecureExamAttempt(prisma, payload.uid);
+	if (examLockdown) return res.status(423).json({ error: 'This resource is unavailable during an active secure examination.', code: 'EXAM_LOCKDOWN' });
+}
     const book = await prisma.moduleNotePdf.findUnique({
       where: { id: req.params.id },
       select: { id: true, courseId: true, publicationStatus: true, storageKey: true, originalFilename: true }
@@ -126,6 +132,10 @@ export function moduleNotePdfsRouter(prisma) {
   router.get('/assets/:id/thumbnail', async (req, res) => {
     const payload = verifyModuleNotePdfToken(String(req.query.token || ''));
     if (!payload || payload.sid !== req.params.id) return res.status(401).json({ error: 'Invalid or expired thumbnail link' });
+if (!payload.adm) {
+	const examLockdown = await hasActiveSecureExamAttempt(prisma, payload.uid);
+	if (examLockdown) return res.status(423).json({ error: 'This resource is unavailable during an active secure examination.', code: 'EXAM_LOCKDOWN' });
+}
     const book = await prisma.moduleNotePdf.findUnique({
       where: { id: req.params.id },
       select: { id: true, courseId: true, publicationStatus: true, storageKey: true, pdfVersion: true }
@@ -148,7 +158,7 @@ export function moduleNotePdfsRouter(prisma) {
     }
   });
 
-  router.get('/search', requireAuth(), async (req, res) => {
+  router.get('/search', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const q = String(req.query.q || '').trim();
     if (q.length < 2) return res.json({ q, results: [], total: 0 });
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 24));
@@ -169,7 +179,7 @@ export function moduleNotePdfsRouter(prisma) {
     return res.json({ q, page, limit, ...data });
   });
 
-  router.get('/', requireAuth(), async (req, res) => {
+  router.get('/', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const allowed = req.user.role === 'ADMIN'
       ? null
       : (await prisma.enrollment.findMany({ where: { userId: req.user.id }, select: { courseId: true } })).map(row => row.courseId);
@@ -195,7 +205,7 @@ export function moduleNotePdfsRouter(prisma) {
     return res.json({ books: books.map(stripBook), total, page, limit });
   });
 
-  router.get('/admin', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.get('/admin', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const q = String(req.query.q || '').trim();
     const where = {
       ...(req.query.courseId ? { courseId: req.query.courseId } : {}),
@@ -214,7 +224,7 @@ export function moduleNotePdfsRouter(prisma) {
     return res.json({ books: books.map(stripBook), total, page, limit });
   });
 
-  router.post('/upload', requireAuth(), requireRole('ADMIN'), upload.single('file'), async (req, res) => {
+  router.post('/upload', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), upload.single('file'), async (req, res) => {
     const file = req.file;
     try {
       if (!file) return res.status(400).json({ error: 'A PDF file is required.' });
@@ -265,7 +275,7 @@ export function moduleNotePdfsRouter(prisma) {
     } finally { cleanupTemp(file); }
   });
 
-  router.get('/:id/pdf-access', requireAuth(), async (req, res) => {
+  router.get('/:id/pdf-access', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id }, include: BOOK_INCLUDE });
     if (!book) return res.status(404).json({ error: 'Module Notes not found' });
     if (!(await canAccess(prisma, req.user, book))) return res.status(403).json({ error: 'You do not have access to this Module Notes.' });
@@ -279,14 +289,14 @@ export function moduleNotePdfsRouter(prisma) {
     });
   });
 
-  router.get('/:id/search', requireAuth(), async (req, res) => {
+  router.get('/:id/search', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id }, select: { id: true, courseId: true, publicationStatus: true } });
     if (!book) return res.status(404).json({ error: 'Module Notes not found' });
     if (!(await canAccess(prisma, req.user, book))) return res.status(403).json({ error: 'You do not have access to this Module Notes.' });
     return res.json({ q: req.query.q || '', results: await searchWithinModuleNote(prisma, book.id, req.query.q) });
   });
 
-  router.get('/:id/page-maps', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.get('/:id/page-maps', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const maps = await prisma.moduleNotePdfPageMap.findMany({
       where: { moduleNotePdfId: req.params.id },
       include: { module: true, topic: true, concept: true },
@@ -295,7 +305,7 @@ export function moduleNotePdfsRouter(prisma) {
     return res.json({ mappings: maps });
   });
 
-  router.put('/:id/page-maps', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.put('/:id/page-maps', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id }, select: { id: true, volumeId: true, pageCount: true } });
     if (!book) return res.status(404).json({ error: 'Module Notes not found' });
     const mappings = Array.isArray(req.body.mappings) ? req.body.mappings : [];
@@ -327,7 +337,7 @@ export function moduleNotePdfsRouter(prisma) {
     return res.json({ ok: true, count: normalized.length });
   });
 
-  router.post('/:id/replace', requireAuth(), requireRole('ADMIN'), upload.single('file'), async (req, res) => {
+  router.post('/:id/replace', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), upload.single('file'), async (req, res) => {
     const file = req.file;
     try {
       const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id } });
@@ -362,7 +372,7 @@ export function moduleNotePdfsRouter(prisma) {
     } finally { cleanupTemp(file); }
   });
 
-  router.put('/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.put('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id } });
     if (!book) return res.status(404).json({ error: 'Module Notes not found' });
     const courseId = String(req.body.courseId || book.courseId);
@@ -388,7 +398,7 @@ export function moduleNotePdfsRouter(prisma) {
     return res.json({ book: stripBook(updated) });
   });
 
-  router.post('/:id/reindex', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.post('/:id/reindex', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id } });
     if (!book) return res.status(404).json({ error: 'Module Notes not found' });
     await prisma.moduleNotePdf.update({ where: { id: book.id }, data: { processingStatus: 'INDEXING', searchIndexStatus: 'INDEXING', processingError: null, processingAttempts: 0 } });
@@ -396,7 +406,7 @@ export function moduleNotePdfsRouter(prisma) {
     return res.json({ ok: true });
   });
 
-  router.get('/:id/download', requireAuth(), async (req, res) => {
+  router.get('/:id/download', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id }, select: { id: true, courseId: true, publicationStatus: true, storageKey: true, originalFilename: true } });
     if (!book || !book.storageKey) return res.status(404).json({ error: 'PDF not found' });
     if (!(await canAccess(prisma, req.user, book))) return res.status(403).json({ error: 'You do not have access to this PDF.' });
@@ -404,14 +414,14 @@ export function moduleNotePdfsRouter(prisma) {
     catch { return res.status(400).json({ error: 'Invalid PDF storage path' }); }
   });
 
-  router.get('/:id', requireAuth(), async (req, res) => {
+  router.get('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id }, include: BOOK_INCLUDE });
     if (!book) return res.status(404).json({ error: 'Module Notes not found' });
     if (!(await canAccess(prisma, req.user, book))) return res.status(403).json({ error: 'You do not have access to this Module Notes.' });
     return res.json({ book: stripBook(book) });
   });
 
-  router.delete('/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+  router.delete('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id }, select: { id: true } });
     if (!book) return res.status(404).json({ error: 'Module Notes not found' });
     await prisma.moduleNotePdf.delete({ where: { id: book.id } });

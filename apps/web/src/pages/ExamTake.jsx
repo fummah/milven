@@ -12,6 +12,12 @@ import { hasMilvenNotesAcademicContext } from '../lib/milvenNotes';
 import { CompactAnswerGroup } from '../components/exam/CompactAnswerGroup.jsx';
 import { ExamInstructions } from '../components/exam/ExamInstructions.jsx';
 import ScientificCalculator from '../components/exam/ScientificCalculator.jsx';
+import SecureExamLayout from '../components/exam/SecureExamLayout.jsx';
+import { ExamIntegrityWarningModal } from '../components/exam/ExamIntegrityWarningModal.jsx';
+import { ExamBreakScreen } from '../components/exam/ExamBreakScreen.jsx';
+import { useExamIntegrity } from '../hooks/useExamIntegrity.js';
+import { DEFAULT_EXAM_SECURITY_CONFIG, getSecurityPolicyForCategory } from '../lib/examSecurity.js';
+import { ShieldCheck, ShieldAlert, WifiOff, LogOut, Maximize2 } from 'lucide-react';
 
 // Strip leading question numbers like "Question 2:", "Q2.", "Question 12 -", "Q.2:", etc.
 function stripQuestionNumber(text) {
@@ -475,16 +481,131 @@ export function ExamTake() {
 	const [instructionsHierarchy, setInstructionsHierarchy] = useState(null);
 	const [mockExamData, setMockExamData] = useState(null);
 
-	// Session 2 prompt state (shown after S1 submission for multi-session mocks)
+	// Session 2 prompt / secure break state (shown after S1 submission for multi-session mocks)
 	const [showSession2Prompt, setShowSession2Prompt] = useState(false);
 	const [breakExpiresAt, setBreakExpiresAt] = useState(null);
 	const [breakNow, setBreakNow] = useState(() => Date.now());
+	const [breakProceeding, setBreakProceeding] = useState(false);
+
+	// Secure examination integrity state
+	const [integrityActive, setIntegrityActive] = useState(false);
+	const [integritySecure, setIntegritySecure] = useState(false);
+	const [beginLoading, setBeginLoading] = useState(false);
+	const [beginError, setBeginError] = useState('');
+	const [warningReturning, setWarningReturning] = useState(false);
+	const [pendingEndSecure, setPendingEndSecure] = useState(false);
+	const serverClockOffsetRef = useRef(0);
+	const attemptRef = useRef(attempt);
+	attemptRef.current = attempt;
+	const syncServerClock = serverTime => {
+		if (!serverTime) return;
+		const parsed = new Date(serverTime).getTime();
+		if (Number.isFinite(parsed)) serverClockOffsetRef.current = parsed - Date.now();
+	};
+	const integrityPolicyFallback = getSecurityPolicyForCategory(
+		DEFAULT_EXAM_SECURITY_CONFIG,
+		isMockExam ? 'mock' : (attempt?.integrityCategory || 'formal')
+	);
+	const integrity = useExamIntegrity({
+		attemptId,
+		active: integrityActive,
+		secure: integritySecure,
+		policy: attempt?.integrityPolicy || integrityPolicyFallback,
+		session: mockSession || attempt?.currentSession || null,
+		mode: isMockExam ? 'exam' : (mode === 'exam' || mode === 'mock' ? 'exam' : 'practice'),
+		allowUnload: resultModalOpen && !showSession2Prompt,
+		onStateChange: next => {
+			if (next?.serverTime) syncServerClock(next.serverTime);
+			if (next?.deadlineAt) {
+				setAttempt(prev => (prev && prev.deadlineAt !== next.deadlineAt ? { ...prev, deadlineAt: next.deadlineAt } : prev));
+			}
+		},
+		onAttemptSync: attemptData => {
+			if (!attemptData?.id) return;
+			if (attemptData.deadlineAt) {
+				setAttempt(prev => (prev && prev.deadlineAt !== attemptData.deadlineAt ? { ...prev, deadlineAt: attemptData.deadlineAt } : prev));
+			}
+			if (attemptData.status && attemptData.status !== 'IN_PROGRESS') {
+				setAttempt(prev => (prev ? { ...prev, status: attemptData.status, submittedAt: attemptData.submittedAt || prev.submittedAt, scorePercent: attemptData.scorePercent ?? prev.scorePercent } : prev));
+			}
+			if (attemptData.mockExamStatus) {
+				setAttempt(prev => (prev ? { ...prev, mockExamStatus: attemptData.mockExamStatus, breakEndsAt: attemptData.breakEndsAt || prev.breakEndsAt } : prev));
+			}
+		},
+		onAction: (action, data) => {
+			const submitted = data?.attempt || null;
+			if (submitted) {
+				setAttempt(prev => prev ? {
+					...prev,
+					status: submitted.status || prev.status,
+					submittedAt: submitted.submittedAt || prev.submittedAt,
+					scorePercent: submitted.scorePercent ?? prev.scorePercent,
+					integrityStatus: submitted.integrityStatus || prev.integrityStatus
+				} : prev);
+			}
+			if (action === 'AUTO_SUBMIT' || action === 'TERMINATION') {
+				const current = attemptRef.current || {};
+				const nextResult = {
+					...(current),
+					...(submitted || {}),
+					status: 'SUBMITTED',
+					integrityStatus: action === 'TERMINATION' ? 'TERMINATED' : (submitted?.integrityStatus || 'FLAGGED')
+				};
+				setAttempt(prev => prev ? {
+					...prev,
+					status: 'SUBMITTED',
+					submittedAt: nextResult.submittedAt || prev.submittedAt,
+					scorePercent: nextResult.scorePercent ?? prev.scorePercent,
+					integrityStatus: nextResult.integrityStatus
+				} : prev);
+				handleViolationAction(action, nextResult);
+			} else if (action === 'EXPIRED' || action === 'INACTIVE') {
+				setShowInstructions(false);
+				api.get(`/api/exams/attempts/${attemptId}`)
+					.then(async ({ data }) => {
+						if (data?.attempt) {
+							setAttempt(data.attempt);
+							if (data.attempt.status === 'SUBMITTED') {
+								if (isMockExam && mockExamId && data.attempt.currentSession === 1) {
+									await completeMockOrShowResult(data.attempt);
+								} else {
+									setResultAttempt(data.attempt);
+									setResultModalOpen(true);
+									setPendingEndSecure(true);
+								}
+							}
+						}
+					})
+					.catch(() => {
+						setPendingEndSecure(true);
+					});
+			}
+		}
+	});
+	const activePolicy = integrity.policy || attempt?.integrityPolicy || integrityPolicyFallback;
+	const examModeRoute = isMockExam || mode === 'exam' || mode === 'mock';
+	const securePolicyEnabled = Boolean(activePolicy?.secureExamMode);
+	const activeExamInProgress = attempt?.status === 'IN_PROGRESS' || showSession2Prompt;
+	const secureLayoutActive = securePolicyEnabled && examModeRoute && activeExamInProgress && (showInstructions || integrityActive || showSession2Prompt);
+
+	useEffect(() => {
+		if (!pendingEndSecure) return;
+		setPendingEndSecure(false);
+		integrity.endSecureSession();
+		setIntegrityActive(false);
+		setIntegritySecure(false);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [pendingEndSecure]);
 
 	// Keep the sticky exam header offset aligned with the actual rendered global header height.
 	useEffect(() => {
 		const header = document.querySelector('.ant-layout-header.milven-global-header');
 		if (!header) return undefined;
 		const updateHeaderOffset = () => {
+			if (document.body.classList.contains('secure-exam-active')) {
+				document.documentElement.style.setProperty('--milven-global-header-height', '0px');
+				return;
+			}
 			const height = header.getBoundingClientRect().height;
 			if (height > 0) {
 				document.documentElement.style.setProperty('--milven-global-header-height', `${Math.round(height)}px`);
@@ -507,42 +628,63 @@ export function ExamTake() {
 		return () => clearInterval(t);
 	}, [showSession2Prompt, breakExpiresAt]);
 
-	// Auto-complete mock if break expires
 	const breakExpiredRef = useRef(false);
+	const breakCompletionStartedRef = useRef(false);
+	const finishExpiredBreak = async () => {
+		if (breakCompletionStartedRef.current) return;
+		breakCompletionStartedRef.current = true;
+		try {
+			await api.post(`/api/exams/mock/${mockExamId}/complete-session`, { session: 2, score: 0 });
+		} catch { /* silent */ }
+		setShowSession2Prompt(false);
+		message.warning('Break time expired. Session 2 scored as 0%.');
+		try { await integrity.endSecureSession(); } catch { /* ignore */ }
+		setIntegrityActive(false);
+		setIntegritySecure(false);
+		navigate(window.location.pathname.startsWith('/student/') ? '/student/mock-exams' : -1);
+	};
+
+	// Auto-complete mock if the server-authoritative break deadline expires
 	useEffect(() => {
 		if (!showSession2Prompt || !breakExpiresAt || breakExpiredRef.current) return;
-		const remaining = breakExpiresAt - breakNow;
+		const remaining = breakExpiresAt - (breakNow + serverClockOffsetRef.current);
 		if (remaining > 0) return;
 		breakExpiredRef.current = true;
-		(async () => {
-			try {
-				await api.post(`/api/exams/mock/${mockExamId}/complete-session`, { session: 2, score: 0 });
-			} catch { /* silent */ }
-			setShowSession2Prompt(false);
-			message.warning('Break time expired. Session 2 scored as 0%.');
-			navigate(window.location.pathname.startsWith('/student/') ? '/student/mock-exams' : -1);
-		})();
-	}, [showSession2Prompt, breakExpiresAt, breakNow, mockExamId, navigate]);
+		if (activePolicy?.allowEarlySession2 === false) {
+			// When early continuation is disabled, the candidate remains on the break screen
+			// and proceeds to Session 2 as soon as the scheduled break ends.
+			handleProceedToSession2();
+			return;
+		}
+		finishExpiredBreak();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [showSession2Prompt, breakExpiresAt, breakNow, mockExamId, activePolicy?.allowEarlySession2]);
 
 	useEffect(() => {
 		let mounted = true;
 		(async () => {
 			try {
-				const res = await api.get(`/api/exams/attempts/${attemptId}`);
-				if (mounted) {
-					setAttempt(res.data.attempt);
-					// For mock exams, always default to exam mode (no choice)
-					// For practice exams, show mode selection if not already set
-					if (!mode && res.data.attempt.status === 'IN_PROGRESS') {
-						if (isMockExam) {
-							setMode('exam');
-						} else {
-							setShowModeSelection(true);
-						}
-					}
-					// Show instructions for mock exams
-					if (isMockExam && res.data.attempt.status === 'IN_PROGRESS') {
+				const requestedMode = searchParams.get('mode');
+				const res = await api.get(`/api/exams/attempts/${attemptId}${isMockExam || requestedMode === 'mock' || requestedMode === 'exam' ? '?secure=1' : ''}`);
+				if (!mounted) return;
+				const loadedAttempt = res.data.attempt;
+				setAttempt(loadedAttempt);
+				syncServerClock(loadedAttempt?.serverTime);
+				const breakActive = loadedAttempt?.mockExamStatus === 'BREAK' && Boolean(loadedAttempt?.breakEndsAt);
+				if (breakActive) {
+					setMode('exam');
+					setBreakExpiresAt(new Date(loadedAttempt.breakEndsAt).getTime());
+					breakExpiredRef.current = false;
+					breakCompletionStartedRef.current = false;
+					setShowSession2Prompt(true);
+					return;
+				}
+				if (loadedAttempt?.status === 'IN_PROGRESS') {
+					if (isMockExam || requestedMode === 'exam' || requestedMode === 'mock' || loadedAttempt.secureMode) {
+						setMode('exam');
 						setShowInstructions(true);
+					} else if (!mode) {
+						setShowModeSelection(true);
 					}
 				}
 			} catch {
@@ -553,6 +695,24 @@ export function ExamTake() {
 			mounted = false;
 		};
 	}, [attemptId]);
+
+	// If a candidate refreshes while on an approved break, resume secure break monitoring when the policy enables it.
+	useEffect(() => {
+		if (!showSession2Prompt || integrityActive || !securePolicyEnabled || activePolicy?.monitorSessionBreaks === false) return undefined;
+		let cancelled = false;
+		(async () => {
+			try {
+				const result = await integrity.startSecureSession({ mode: 'exam', session: 1 });
+				if (cancelled || result?.blocked) return;
+				if (result?.secure !== false) {
+					setIntegritySecure(true);
+					setIntegrityActive(true);
+				}
+			} catch { /* break screen still renders; candidate can retry session 2 */ }
+		})();
+		return () => { cancelled = true; };
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [showSession2Prompt, integrityActive, securePolicyEnabled, activePolicy?.monitorSessionBreaks]);
 
 	// Fetch mock exam details and weight breakdown for instructions
 	useEffect(() => {
@@ -584,6 +744,17 @@ export function ExamTake() {
 	const handleModeSelect = (selectedMode) => {
 		setMode(selectedMode);
 		setShowModeSelection(false);
+		if (selectedMode === 'exam') {
+			setShowInstructions(true);
+			api.get(`/api/exams/attempts/${attemptId}?secure=1`)
+				.then(({ data }) => {
+					if (data?.attempt) {
+						setAttempt(data.attempt);
+						syncServerClock(data.attempt.serverTime);
+					}
+				})
+				.catch(() => {});
+		}
 		message.success(`${selectedMode === 'practice' ? 'Practice' : 'Exam'} mode activated`);
 	};
 
@@ -632,21 +803,105 @@ export function ExamTake() {
 	};
 
 	useEffect(() => {
-		if (!attempt || attempt.status !== 'IN_PROGRESS' || !attempt.exam?.timeLimitMinutes) return;
+		if (!attempt || attempt.status !== 'IN_PROGRESS' || (!attempt.deadlineAt && !attempt.exam?.timeLimitMinutes)) return undefined;
 		const t = setInterval(() => setNow(Date.now()), 1000);
 		return () => clearInterval(t);
-	}, [attempt?.id, attempt?.status, attempt?.exam?.timeLimitMinutes]);
+	}, [attempt?.id, attempt?.status, attempt?.deadlineAt, attempt?.exam?.timeLimitMinutes]);
 
 	const remainingSec = useMemo(() => {
-		if (!attempt || attempt.status !== 'IN_PROGRESS' || !attempt.exam?.timeLimitMinutes) return null;
-		const startedAt = attempt.startedAt ? new Date(attempt.startedAt).getTime() : 0;
-		const totalMs = attempt.exam.timeLimitMinutes * 60 * 1000;
-		const elapsed = now - startedAt;
-		return Math.max(0, Math.floor((totalMs - elapsed) / 1000));
-	}, [attempt, now]);
+		if (!attempt || attempt.status !== 'IN_PROGRESS') return null;
+		let deadlineMs = attempt.deadlineAt ? new Date(attempt.deadlineAt).getTime() : null;
+		if (!deadlineMs && attempt.exam?.timeLimitMinutes && attempt.startedAt) {
+			deadlineMs = new Date(attempt.startedAt).getTime() + attempt.exam.timeLimitMinutes * 60 * 1000;
+		}
+		if (!deadlineMs || !Number.isFinite(deadlineMs)) return null;
+		return Math.max(0, Math.floor((deadlineMs - (now + serverClockOffsetRef.current)) / 1000));
+	}, [attempt?.id, attempt?.status, attempt?.deadlineAt, attempt?.startedAt, attempt?.exam?.timeLimitMinutes, now]);
 
 	const totalTimeSec = attempt?.exam?.timeLimitMinutes ? attempt.exam.timeLimitMinutes * 60 : null;
 	const timeProgress = totalTimeSec && remainingSec != null ? Math.round((remainingSec / totalTimeSec) * 100) : 100;
+
+	async function completeMockOrShowResult(submittedAttempt) {
+		const mId = searchParams.get('mockExamId');
+		const mSession = searchParams.get('session');
+		let breakStarted = false;
+		if (mId && mSession) {
+			try {
+				const score = submittedAttempt?.scorePercent ?? null;
+				const completeRes = await api.post(`/api/exams/mock/${mId}/complete-session`, {
+					session: parseInt(mSession, 10),
+					score
+				});
+				if (completeRes.data?.serverTime) syncServerClock(completeRes.data.serverTime);
+				const updatedMock = completeRes.data?.mockExam;
+				if (parseInt(mSession, 10) === 1 && updatedMock?.status === 'BREAK' && updatedMock?.session2ExamId) {
+					const breakDeadlineMs = updatedMock.breakEndsAt
+						? new Date(updatedMock.breakEndsAt).getTime()
+						: Date.now() + (updatedMock.breakMinutes || 30) * 60 * 1000;
+					breakExpiredRef.current = false;
+					breakCompletionStartedRef.current = false;
+					setBreakExpiresAt(breakDeadlineMs);
+					setShowSession2Prompt(true);
+					setMode('exam');
+					setAttempt(prev => prev ? {
+						...prev,
+						status: 'SUBMITTED',
+						submittedAt: submittedAttempt?.submittedAt || new Date().toISOString(),
+						mockExamStatus: 'BREAK',
+						breakEndsAt: updatedMock.breakEndsAt || null,
+						currentSession: 1,
+						mockExamId: mId
+					} : prev);
+					breakStarted = true;
+				}
+			} catch { /* silent: mock status can be reconciled on next load */ }
+		}
+		if (breakStarted) {
+			setResultModalOpen(false);
+			setResultAttempt(null);
+			if (activePolicy?.monitorSessionBreaks === false) {
+				try { await integrity.endSecureSession(); } catch { /* ignore */ }
+				setIntegrityActive(false);
+				setIntegritySecure(false);
+			}
+			return;
+		}
+		setShowInstructions(false);
+		setResultAttempt(submittedAttempt);
+		setResultModalOpen(true);
+		try { await integrity.endSecureSession(); } catch { /* ignore */ }
+		setIntegrityActive(false);
+		setIntegritySecure(false);
+	}
+
+	async function handleViolationAction(action, nextResult) {
+		const current = attemptRef.current || {};
+		// Integrity action occurred while the candidate was on the scheduled break.
+		if (current.mockExamStatus === 'BREAK' && isMockExam && mockExamId) {
+			breakCompletionStartedRef.current = true;
+			try {
+				await api.post(`/api/exams/mock/${mockExamId}/complete-session`, { session: 2, score: 0 });
+			} catch { /* server reconciles an expired break */ }
+			setShowSession2Prompt(false);
+			try { await integrity.endSecureSession(); } catch { /* ignore */ }
+			setIntegrityActive(false);
+			setIntegritySecure(false);
+			message.warning('The examination has been closed following repeated integrity violations. Session 2 is scored as 0%.');
+			navigate(window.location.pathname.startsWith('/student/') ? '/student/mock-exams' : -1);
+			return;
+		}
+		if (action === 'TERMINATION' && isMockExam && mockExamId) {
+			try { await api.post(`/api/exams/mock/${mockExamId}/cancel`); } catch { /* ignore */ }
+			setShowInstructions(false);
+			setResultAttempt(nextResult);
+			setResultModalOpen(true);
+			try { await integrity.endSecureSession(); } catch { /* ignore */ }
+			setIntegrityActive(false);
+			setIntegritySecure(false);
+			return;
+		}
+		await completeMockOrShowResult(nextResult);
+	}
 
 	const submitRef = useRef(false);
 
@@ -656,44 +911,29 @@ export function ExamTake() {
 		(async () => {
 			try {
 				const draftsSaved = await saveAllConstructedDrafts();
-				if (!draftsSaved) {
-					message.error('Time is up, but some answers could not be saved. Retry them before submitting.');
-					submitRef.current = false;
-					return;
-				}
 				if (answerSavePromisesRef.current.size > 0) {
 					await Promise.allSettled([...answerSavePromisesRef.current.values()]);
 				}
-				if (Object.values(answerSaveStatesRef.current).some(state => state === 'error')) {
-					message.error('Time is up, but some answers failed to save. Retry them before submitting.');
+				const hasSaveErrors = !draftsSaved || Object.values(answerSaveStatesRef.current).some(state => state === 'error');
+				if (hasSaveErrors) {
+					// The server finalises expired attempts authoritatively; reconcile before retrying saves.
+					try {
+						const res = await api.get(`/api/exams/attempts/${attemptId}`);
+						const latest = res.data?.attempt;
+						if (latest && latest.status !== 'IN_PROGRESS') {
+							setAttempt(latest);
+							await completeMockOrShowResult(latest);
+							return;
+						}
+					} catch { /* fall through to retry message */ }
+					message.error('Time is up, but some answers could not be saved. Retry their save before submitting.');
 					submitRef.current = false;
 					return;
 				}
 				await api.post(`/api/exams/attempts/${attemptId}/submit`);
 				const res = await api.get(`/api/exams/attempts/${attemptId}`);
 				setAttempt(res.data.attempt);
-
-				// Handle mock exam session completion
-				const mId = searchParams.get('mockExamId');
-				const mSession = searchParams.get('session');
-				if (mId && mSession) {
-					try {
-						const score = res.data.attempt?.scorePercent ?? null;
-						const completeRes = await api.post(`/api/exams/mock/${mId}/complete-session`, {
-							session: parseInt(mSession, 10), score
-						});
-						const updatedMock = completeRes.data?.mockExam;
-						if (parseInt(mSession, 10) === 1 && updatedMock?.status === 'BREAK' && updatedMock?.session2ExamId) {
-							const breakMins = updatedMock.breakMinutes || 30;
-							setBreakExpiresAt(Date.now() + breakMins * 60 * 1000);
-							setShowSession2Prompt(true);
-							return;
-						}
-					} catch { /* silent */ }
-				}
-
-				setResultAttempt(res.data.attempt);
-				setResultModalOpen(true);
+				await completeMockOrShowResult(res.data.attempt);
 			} catch {
 				submitRef.current = false;
 			}
@@ -863,34 +1103,188 @@ export function ExamTake() {
 	const passed = scorePct >= 70;
 	const answeredCount = useMemo(() => answers.filter(a => isAnswerConfirmed(a)).length, [answers, isAnswerConfirmed]);
 
+	const handleBeginExam = async () => {
+		if (beginLoading) return;
+		setBeginError('');
+		if (!securePolicyEnabled) {
+			setShowInstructions(false);
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+			return;
+		}
+		setBeginLoading(true);
+		try {
+			if (activePolicy?.requireFullscreen) {
+				const fullscreenOk = await integrity.requestFullscreen();
+				if (!fullscreenOk && integrity.fullscreenSupported) {
+					setBeginError('Full-screen mode is required for this examination. Allow full-screen access in your browser and try again.');
+					setBeginLoading(false);
+					return;
+				}
+			}
+			const result = await integrity.startSecureSession({
+				mode: 'exam',
+				session: mockSession || attempt?.currentSession || 1
+			});
+			if (result?.blocked) {
+				if (result?.code === 'ATTEMPT_EXPIRED' || result?.code === 'ATTEMPT_NOT_ACTIVE') {
+					setShowInstructions(false);
+					try {
+						const res = await api.get(`/api/exams/attempts/${attemptId}`);
+						if (res.data?.attempt) {
+							setAttempt(res.data.attempt);
+							if (res.data.attempt.status === 'SUBMITTED') {
+								await completeMockOrShowResult(res.data.attempt);
+							}
+						}
+					} catch { /* attempt state will be reconciled on the next load */ }
+				} else if (result?.error && result.code !== 'DUPLICATE_ATTEMPT') {
+					setBeginError(result.error);
+				}
+				setBeginLoading(false);
+				return;
+			}
+			if (result?.secure === false) {
+				setIntegrityActive(false);
+				setIntegritySecure(false);
+				setShowInstructions(false);
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+				return;
+			}
+			if (result?.attempt) {
+				setAttempt(prev => prev ? {
+					...prev,
+					deadlineAt: result.attempt.deadlineAt || prev.deadlineAt,
+					secureMode: true,
+					integrity: result.integrity || prev.integrity,
+					integrityPolicy: result.policy || prev.integrityPolicy
+				} : prev);
+			}
+			try {
+				const fresh = await api.get(`/api/exams/attempts/${attemptId}?secure=1`);
+				if (fresh.data?.attempt) {
+					setAttempt(fresh.data.attempt);
+					syncServerClock(fresh.data.attempt.serverTime);
+				}
+			} catch { /* keep previously loaded attempt if refresh fails */ }
+			setIntegritySecure(true);
+			setIntegrityActive(true);
+			setShowInstructions(false);
+			window.scrollTo({ top: 0, behavior: 'smooth' });
+		} catch (e) {
+			setBeginError(e?.response?.data?.error || 'Unable to start the secure examination. Please try again.');
+		} finally {
+			setBeginLoading(false);
+		}
+	};
+
+	const handleProceedToSession2 = async () => {
+		if (breakProceeding) return;
+		setBreakProceeding(true);
+		try {
+			const { data } = await api.post(`/api/exams/mock/${mockExamId}/start-session`, { session: 2 });
+			setShowSession2Prompt(false);
+			navigate(`/student/exam/${data.attempt.id}?mode=mock&mockExamId=${mockExamId}&session=2`);
+		} catch (err) {
+			const errMsg = err.response?.data?.error || 'Failed to start Session 2';
+			message.error(errMsg);
+			if (err.response?.data?.code === 'BREAK_EXPIRED') {
+				setShowSession2Prompt(false);
+				try { await integrity.endSecureSession(); } catch { /* ignore */ }
+				setIntegrityActive(false);
+				setIntegritySecure(false);
+				navigate(window.location.pathname.startsWith('/student/') ? '/student/mock-exams' : -1);
+			}
+		} finally {
+			setBreakProceeding(false);
+		}
+	};
+
+	const handleWarningReturn = async () => {
+		if (warningReturning) return;
+		setWarningReturning(true);
+		try {
+			await integrity.acknowledgeWarning();
+		} finally {
+			setWarningReturning(false);
+		}
+	};
+
+	const handleEmergencyExit = async () => {
+		if (integrity.isFullscreen) {
+			await integrity.exitFullscreen();
+		}
+	};
+
+	const integrityWarningModal = (
+		<ExamIntegrityWarningModal
+			warning={integrity.warning}
+			onReturn={handleWarningReturn}
+			returning={warningReturning}
+			fullscreenError={integrity.fullscreenError}
+		/>
+	);
+
 	if (!attempt) {
 		return (
-			<div className="min-h-screen flex items-center justify-center">
-				<motion.div
-					animate={{ rotate: 360 }}
-					transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-					className="w-12 h-12 rounded-full border-4 border-[#102540] border-t-transparent"
-				/>
-			</div>
+			<SecureExamLayout active={isMockExam || examModeRoute}>
+				<div className="min-h-screen flex items-center justify-center">
+					<motion.div
+						animate={{ rotate: 360 }}
+						transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+						className="w-12 h-12 rounded-full border-4 border-[#102540] border-t-transparent"
+					/>
+				</div>
+			</SecureExamLayout>
 		);
 	}
 
-	// Mock exam instructions screen
-	if (showInstructions && isMockExam) {
+	// Dedicated secure scheduled break between mock exam sessions
+	if (showSession2Prompt) {
 		return (
-			<ExamInstructions
-				attempt={attempt}
-				mock={mockExamData}
-				level={mockExamData?.course?.level || examLevel || 'LEVEL1'}
-				currentSession={mockSession || attempt?.currentSession || 1}
-				courseName={courseName}
-				breakdown={instructionsData?.breakdown || []}
-				hierarchy={instructionsHierarchy}
-				onBegin={() => {
-					setShowInstructions(false);
-					window.scrollTo({ top: 0, behavior: 'smooth' });
-				}}
-			/>
+			<SecureExamLayout active={securePolicyEnabled}>
+				<ExamBreakScreen
+					mock={{
+						...(mockExamData || {}),
+						breakdown: instructionsData?.breakdown || [],
+						hierarchy: instructionsHierarchy
+					}}
+					level={mockExamData?.course?.level || examLevel || attempt?.exam?.level || 'LEVEL1'}
+					courseName={courseName}
+					breakEndsAt={breakExpiresAt}
+					serverOffsetMs={serverClockOffsetRef.current}
+					allowEarlySession2={activePolicy?.allowEarlySession2 !== false}
+					monitoring={Boolean(securePolicyEnabled && activePolicy?.monitorSessionBreaks !== false)}
+					isFullscreen={integrity.isFullscreen}
+					requireFullscreen={Boolean(activePolicy?.requireFullscreen)}
+					onRestoreFullscreen={() => integrity.requestFullscreen()}
+					onProceed={handleProceedToSession2}
+					proceeding={breakProceeding}
+				/>
+				{integrityWarningModal}
+			</SecureExamLayout>
+		);
+	}
+
+	// Examination briefing / secure exam instructions screen
+	if (showInstructions && examModeRoute && attempt.status === 'IN_PROGRESS') {
+		return (
+			<SecureExamLayout active={securePolicyEnabled}>
+				<ExamInstructions
+					attempt={attempt}
+					mock={mockExamData}
+					level={mockExamData?.course?.level || examLevel || 'LEVEL1'}
+					currentSession={mockSession || attempt?.currentSession || 1}
+					courseName={courseName}
+					breakdown={instructionsData?.breakdown || []}
+					hierarchy={instructionsHierarchy}
+					policy={activePolicy}
+					fullscreenSupported={integrity.fullscreenSupported}
+					beginLoading={beginLoading}
+					beginError={beginError}
+					onBegin={handleBeginExam}
+				/>
+				{integrityWarningModal}
+			</SecureExamLayout>
 		);
 	}
 
@@ -1075,34 +1469,7 @@ export function ExamTake() {
 			await api.post(`/api/exams/attempts/${attemptId}/submit`);
 			const res = await api.get(`/api/exams/attempts/${attemptId}`);
 			setAttempt(res.data.attempt);
-
-			// If this is a mock exam session, complete the session
-			const mId = searchParams.get('mockExamId');
-			const mSession = searchParams.get('session');
-			if (mId && mSession) {
-				try {
-					const score = res.data.attempt?.scorePercent ?? null;
-					const completeRes = await api.post(`/api/exams/mock/${mId}/complete-session`, {
-						session: parseInt(mSession, 10),
-						score
-					});
-
-					// If session 1 just completed and there IS a session 2, show the S2 prompt
-					const updatedMock = completeRes.data?.mockExam;
-					if (parseInt(mSession, 10) === 1 && updatedMock?.status === 'BREAK' && updatedMock?.session2ExamId) {
-						const breakMins = updatedMock.breakMinutes || 30;
-						setBreakExpiresAt(Date.now() + breakMins * 60 * 1000);
-						setShowSession2Prompt(true);
-						return; // Don't show the normal result modal
-					}
-				} catch {
-					// Silent fail - mock status will be stale but not blocking
-				}
-			}
-
-			// Show result modal for non-mock or after final session
-			setResultAttempt(res.data.attempt);
-			setResultModalOpen(true);
+			await completeMockOrShowResult(res.data.attempt);
 		} catch {
 			submitRef.current = false;
 		}
@@ -1132,6 +1499,7 @@ export function ExamTake() {
 	};
 
 	return (
+		<SecureExamLayout active={secureLayoutActive}>
 		<div className="exam-workspace min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40">
 			{/* Sticky Header */}
 			{!isSubmitted && (
@@ -1242,6 +1610,30 @@ export function ExamTake() {
 									<span>{answeredNavCount}/{displayTotalItems}</span>
 								</div>
 
+								{secureLayoutActive && (
+									<span
+										className={`exam-integrity-status-pill${integrity.flagged || (integrity.warningCount > 0 && integrity.warningCount >= integrity.maxWarnings) ? ' is-flagged' : ''}`}
+										title={`Examination integrity warnings: ${integrity.warningCount} of ${integrity.maxWarnings}`}
+										aria-label={`Integrity warnings ${integrity.warningCount} of ${integrity.maxWarnings}`}
+									>
+										<ShieldCheck size={14} strokeWidth={1.9} aria-hidden="true" />
+										<span>{integrity.warningCount}/{integrity.maxWarnings}</span>
+									</span>
+								)}
+
+								{secureLayoutActive && (
+									<button
+										type="button"
+										className="exam-emergency-exit-btn"
+										onClick={handleEmergencyExit}
+										aria-label="Emergency exit full-screen mode"
+										title="Emergency exit full-screen mode"
+									>
+										<LogOut size={14} strokeWidth={1.9} aria-hidden="true" />
+										<span className="hidden sm:inline">Emergency Exit</span>
+									</button>
+								)}
+
 								<Tooltip title="Calculator">
 									<motion.button
 										type="button"
@@ -1322,8 +1714,15 @@ export function ExamTake() {
 				</div>
 			)}
 
+			{integrity.technicalNotice && (
+				<div className="exam-integrity-technical-banner" role="status" aria-live="polite">
+					<WifiOff size={16} aria-hidden="true" />
+					<span>{integrity.technicalNotice}</span>
+				</div>
+			)}
+
 			{/* Main Content */}
-			<div className="max-w-6xl mx-auto px-2.5 pb-4 pt-2 sm:px-3 sm:pt-2.5">
+			<div className={`${secureLayoutActive ? 'max-w-none' : 'max-w-6xl'} mx-auto px-2.5 pb-4 pt-2 sm:px-3 sm:pt-2.5`}>
 				{isSubmitted ? (
 					hasConstructedPending ? (
 						<motion.div
@@ -1695,90 +2094,6 @@ export function ExamTake() {
 				)}
 			</div>
 
-			{/* Session 2 Break Prompt */}
-			<Modal
-				title={null}
-				open={showSession2Prompt}
-				closable={false}
-				footer={null}
-				width={480}
-				centered
-				destroyOnClose
-				styles={{ body: { padding: 0 } }}
-			>
-				{(() => {
-					const breakRemainingSec = breakExpiresAt ? Math.max(0, Math.floor((breakExpiresAt - breakNow) / 1000)) : 0;
-					const breakMins = Math.floor(breakRemainingSec / 60);
-					const breakSecs = breakRemainingSec % 60;
-					const breakExpired = breakRemainingSec <= 0 && breakExpiresAt;
-
-					return (
-						<>
-							<div className="p-8 text-center" style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 50%, #a78bfa 100%)' }}>
-								<motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', duration: 0.5 }}>
-									<PauseCircleOutlined className="text-6xl text-white/90 mb-4" />
-								</motion.div>
-								<Typography.Title level={3} className="!text-white !mb-2">
-									Session 1 Complete!
-								</Typography.Title>
-								<Typography.Paragraph className="!text-white/90 !mb-4 text-base">
-									Take a break before starting Session 2
-								</Typography.Paragraph>
-								<div className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/20 backdrop-blur">
-									<ClockCircleOutlined className="text-white text-xl" />
-									<span className="text-white text-2xl font-mono font-bold">
-										{String(breakMins).padStart(2, '0')}:{String(breakSecs).padStart(2, '0')}
-									</span>
-									<span className="text-white/70 text-sm ml-1">remaining</span>
-								</div>
-							</div>
-							<div className="p-6 bg-white space-y-3">
-								<Alert
-									type="warning"
-									showIcon
-									message="Session 2 must be started within the break time"
-									description="If you don't start Session 2 before the timer expires, it will be scored as 0% and your exam will be completed."
-									className="rounded-xl"
-								/>
-								<Button
-									type="primary"
-									block
-									size="large"
-									onClick={async () => {
-										try {
-											const { data } = await api.post(`/api/exams/mock/${mockExamId}/start-session`, { session: 2 });
-											setShowSession2Prompt(false);
-											navigate(`/student/exam/${data.attempt.id}?mode=mock&mockExamId=${mockExamId}&session=2`);
-										} catch (err) {
-											message.error(err.response?.data?.error || 'Failed to start Session 2');
-										}
-									}}
-									disabled={breakExpired}
-									className="rounded-xl h-12 font-semibold"
-									style={{ background: 'linear-gradient(135deg, #7c3aed, #6d28d9)' }}
-								>
-									Start Session 2
-								</Button>
-								<Button
-									block
-									size="large"
-									onClick={async () => {
-										try {
-											await api.post(`/api/exams/mock/${mockExamId}/complete-session`, { session: 2, score: 0 });
-										} catch { /* silent */ }
-										setShowSession2Prompt(false);
-										navigate(window.location.pathname.startsWith('/student/') ? '/student/mock-exams' : -1);
-									}}
-									className="rounded-xl"
-								>
-									Skip Session 2 (Score as 0%)
-								</Button>
-							</div>
-						</>
-					);
-				})()}
-			</Modal>
-
 			{/* Result Modal */}
 			<Modal
 				title={null}
@@ -1866,33 +2181,42 @@ export function ExamTake() {
 					}
 					const scorePct = Math.round(resultAttempt?.scorePercent ?? 0);
 					const passed = scorePct >= 70;
+					const terminated = resultAttempt?.integrityStatus === 'TERMINATED';
 					return (
 						<>
 							<div
 								className="p-8 text-center"
 								style={{
-									background: passed
-										? 'linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%)'
-										: 'linear-gradient(135deg, #dc2626 0%, #ef4444 50%, #f87171 100%)'
+									background: terminated || !passed
+										? 'linear-gradient(135deg, #dc2626 0%, #ef4444 50%, #f87171 100%)'
+										: 'linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%)'
 								}}
 							>
 								<motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', duration: 0.6 }}>
 									<TrophyOutlined className="text-6xl text-white/90 mb-4" />
 								</motion.div>
 								<Typography.Title level={3} className="!text-white !mb-2">
-									Exam Complete!
+									{terminated ? 'Examination Terminated' : 'Exam Complete!'}
 								</Typography.Title>
-								<Typography.Text className="text-white/80">Your final score</Typography.Text>
-								<motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.2, type: 'spring' }}>
-									<Typography.Title level={1} className="!text-white !text-6xl !my-4 font-bold">
-										{scorePct}%
-									</Typography.Title>
-								</motion.div>
-								{passed ? (
-									<Tag className="bg-white/20 text-white border-0 text-base px-4 py-1 rounded-full">🎉 Congratulations! You Passed!</Tag>
-								) : scorePct > 0 ? (
-									<Tag className="bg-white/20 text-white border-0 text-base px-4 py-1 rounded-full">📚 Keep Practicing!</Tag>
-								) : null}
+								{terminated ? (
+									<Typography.Paragraph className="!text-white/90 !mb-0 text-sm">
+										This examination was terminated under the configured examination integrity policy and has been flagged for administrator review.
+									</Typography.Paragraph>
+								) : (
+									<>
+										<Typography.Text className="text-white/80">Your final score</Typography.Text>
+										<motion.div initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.2, type: 'spring' }}>
+											<Typography.Title level={1} className="!text-white !text-6xl !my-4 font-bold">
+												{scorePct}%
+											</Typography.Title>
+										</motion.div>
+										{passed ? (
+											<Tag className="bg-white/20 text-white border-0 text-base px-4 py-1 rounded-full">🎉 Congratulations! You Passed!</Tag>
+										) : scorePct > 0 ? (
+											<Tag className="bg-white/20 text-white border-0 text-base px-4 py-1 rounded-full">📚 Keep Practicing!</Tag>
+										) : null}
+									</>
+								)}
 							</div>
 							<div className="p-6 bg-white">
 								<Space direction="vertical" size={12} className="w-full">
@@ -2083,5 +2407,7 @@ export function ExamTake() {
 				examName={courseName}
 			/>
 		</div>
+		{integrityWarningModal}
+		</SecureExamLayout>
 	);
 }

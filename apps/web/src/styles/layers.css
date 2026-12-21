@@ -116,3 +116,10 @@
 	z-index: var(--z-toast) !important;
 	font-family: var(--font-sans) !important;
 }
+
+/* Secure examination integrity warnings sit above modals, confirmation dialogs
+   and notifications so candidates cannot miss a warning while time continues. */
+.exam-integrity-warning-modal .ant-modal-mask,
+.exam-integrity-warning-modal .ant-modal-wrap {
+	z-index: var(--z-exam-warning) !important;
+}

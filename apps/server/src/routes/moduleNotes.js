@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { LATEX_SYSTEM_RULES, LATEX_PROMPT_SECTION } from '../lib/openai.js';
 import { getAIApiKey, getActiveProvider, getActiveModel, getDefaultModel, chatCompletion, AI_PROVIDERS } from '../lib/aiProvider.js';
@@ -255,7 +256,7 @@ export function moduleNotesRouter(prisma, deps = {}) {
 	});
 
 	// ─── LIST ─────────────────────────────────────────────────
-	router.get('/', requireAuth(), async (req, res) => {
+	router.get('/', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const { courseId, volumeId, moduleId, topicId, level, status, year, search, page, limit } = req.query;
 			const isAdmin = req.user.role === 'ADMIN';
@@ -303,7 +304,7 @@ export function moduleNotesRouter(prisma, deps = {}) {
 
 	// ─── GET ONE ──────────────────────────────────────────────
 	// Unified Learning Notes + PDF Module Notes listing.
-	router.get('/unified', requireAuth(), async (req, res) => {
+	router.get('/unified', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const { courseId, volumeId, moduleId, topicId, conceptId, level, status, year, search, source, sort, page, limit } = req.query;
 			const isAdmin = req.user.role === 'ADMIN';
@@ -440,7 +441,7 @@ export function moduleNotesRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.get('/navigation', requireAuth(), async (req, res) => {
+	router.get('/navigation', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const navigation = await loadResourceNavigation(prisma, req.user, {
 				kind: 'NOTES',
@@ -454,7 +455,7 @@ export function moduleNotesRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.get('/:id', requireAuth(), async (req, res) => {
+	router.get('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const note = await prisma.moduleNote.findUnique({
 				where: { id: req.params.id },
@@ -473,7 +474,7 @@ export function moduleNotesRouter(prisma, deps = {}) {
 	});
 
 	// ─── CREATE (Admin only) ─────────────────────────────────
-	router.post('/', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const data = { ...noteSchema.parse(req.body), sourceType: 'MANUAL' };
 			const note = await prisma.moduleNote.create({ data, include: defaultInclude });
@@ -486,7 +487,7 @@ export function moduleNotesRouter(prisma, deps = {}) {
 	});
 
 	// ─── UPDATE (Admin only) ─────────────────────────────────
-	router.put('/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.put('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const data = noteSchema.partial().parse(req.body);
 			const note = await prisma.moduleNote.update({ where: { id: req.params.id }, data, include: defaultInclude });
@@ -500,7 +501,7 @@ export function moduleNotesRouter(prisma, deps = {}) {
 	});
 
 	// ─── DELETE (Admin only) ─────────────────────────────────
-	router.delete('/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.delete('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			await prisma.moduleNote.delete({ where: { id: req.params.id } });
 			return res.json({ success: true });
@@ -512,7 +513,7 @@ export function moduleNotesRouter(prisma, deps = {}) {
 	});
 
 	// ─── AI GENERATE PREVIEW (Admin only, topic-level, SSE) ──
-	router.post('/generate-ai/preview', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/generate-ai/preview', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		const schema = z.object({
 			courseId: z.string(),
 			volumeId: z.string().optional().nullable(),
@@ -768,7 +769,7 @@ export function moduleNotesRouter(prisma, deps = {}) {
 	});
 
 	// ─── AI GENERATE ACCEPT (Admin only) ─────────────────────
-	router.post('/generate-ai/accept', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/generate-ai/accept', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const { generated, meta, selectedIndices } = req.body;
 			if (!generated?.items || !Array.isArray(generated.items)) return res.status(400).json({ error: 'Missing generated items' });

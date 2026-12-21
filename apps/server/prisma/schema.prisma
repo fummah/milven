@@ -27,6 +27,7 @@ model User {
   // Relations
   createdExams           Exam[]                  @relation("ExamCreatedBy")
   examAttempts           ExamAttempt[]
+  examIntegrityEvents    ExamIntegrityEvent[]
   videoProgresses        VideoProgress[]
   subscriptions          Subscription[]
   payments               PaymentRecord[]
@@ -444,18 +445,55 @@ enum AttemptStatus {
 }
 
 model ExamAttempt {
-  id                String        @id @default(cuid())
-  examId            String
-  exam              Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
-  userId            String
-  user              User          @relation(fields: [userId], references: [id])
-  startedAt         DateTime      @default(now())
-  submittedAt       DateTime?
-  status            AttemptStatus @default(IN_PROGRESS)
-  timeRemainingSec  Int?
-  scorePercent      Float?
-  markingPreference String? // 'SELF' | 'ADMIN' — how constructed responses should be marked
-  answers           ExamAnswer[]
+  id                    String               @id @default(cuid())
+  examId                String
+  exam                  Exam                 @relation(fields: [examId], references: [id], onDelete: Cascade)
+  userId                String
+  user                  User                 @relation(fields: [userId], references: [id])
+  startedAt             DateTime             @default(now())
+  submittedAt           DateTime?
+  deadlineAt            DateTime?
+  status                AttemptStatus        @default(IN_PROGRESS)
+  timeRemainingSec      Int?
+  scorePercent          Float?
+  markingPreference     String? // 'SELF' | 'ADMIN' — how constructed responses should be marked
+  secureMode            Boolean              @default(false)
+  integrityWarningCount Int                  @default(0)
+  integrityStatus       String               @default("CLEAN") // CLEAN | WARNING_ISSUED | FLAGGED | REVIEWED | TERMINATED
+  integrityFlagged      Boolean              @default(false)
+  integrityReviewedAt   DateTime?
+  integrityReviewedById String?
+  integrityReviewNotes  String?
+  activeSessionId       String?
+  activeSessionSeenAt   DateTime?
+  answers               ExamAnswer[]
+  integrityEvents       ExamIntegrityEvent[]
+
+  @@index([userId, status, secureMode])
+  @@index([deadlineAt])
+}
+
+model ExamIntegrityEvent {
+  id             String      @id @default(cuid())
+  attemptId      String
+  attempt        ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session        Int?
+  eventType      String
+  classification String      @default("CONFIRMED_VISIBILITY") // CONFIRMED_VISIBILITY | POSSIBLE_FOCUS | TECHNICAL
+  occurredAt     DateTime    @default(now())
+  durationSec    Int?
+  warningNumber  Int?
+  actionTaken    String?
+  reviewStatus   String      @default("NOT_REQUIRED")
+  clientEventId  String?
+  metadata       Json?
+  createdAt      DateTime    @default(now())
+
+  @@unique([attemptId, clientEventId])
+  @@index([attemptId, occurredAt])
+  @@index([userId, createdAt])
 }
 
 model ExamAnswer {
@@ -848,6 +886,8 @@ model MockExam {
   currentSession  Int       @default(1) // 1 = session 1, 2 = break, 3 = session 2
   status          String    @default("PENDING") // PENDING, SESSION1, BREAK, SESSION2, COMPLETED
   startedAt       DateTime?
+  breakStartedAt  DateTime?
+  breakEndsAt     DateTime?
   completedAt     DateTime?
   totalScore      Float?
   session1Score   Float?

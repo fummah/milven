@@ -15,7 +15,7 @@ test('student exam take pages remove duplicate page padding and sit below the gl
 	assert.match(app, /isExamTakePage \? \{ padding: 0, maxWidth: '100%', width: '100%', overflow: 'visible' \}/);
 	assert.match(layout, /const isExamTakeRoute = \/\^\\\/student\\\/\(\?:exam\|exams\\\/take\)\\\/\//);
 	assert.match(layout, /student-portal-content-exam/);
-	assert.match(layout, /\{isMobile && !isExamTakeRoute && \(/);
+	assert.match(layout, /\{isMobile && !isExamTakeRoute && !secureExamActive && \(/);
 	assert.match(indexCss, /\.student-portal-content\.student-portal-content-exam\s*\{[^}]*padding:\s*8px 10px 12px/s);
 	assert.match(indexCss, /@media \(min-width: 992px\)\s*\{\s*\.student-portal-content\.student-portal-content-exam\s*\{[^}]*padding:\s*8px 16px 16px/s);
 });

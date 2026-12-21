@@ -76,7 +76,7 @@ test('student dashboard, courses and navigation reduce spacing without scaling o
 	assert.match(dashboard, /<Space direction="vertical" size=\{14\}/);
 	assert.match(dashboard, /<Row gutter=\{\[12, 12\]\}>/);
 	assert.match(courses, /className="student-courses-page"/);
-	assert.match(layout, /padding: isMobile \? 12 : 18/);
+	assert.match(layout, /padding: secureExamActive \? 0 : \(isMobile \? 12 : 18\)/);
 	assert.match(indexCss, /\.student-portal-content\s*\{[^}]*padding:\s*12px !important;/s);
 	assert.match(indexCss, /\.student-portal-content\.student-portal-content-courses\s*\{[^}]*padding:\s*14px 16px 24px !important;/s);
 	assert.match(indexCss, /@media \(min-width: 992px\)\s*\{\s*\.student-portal-content\.student-portal-content-courses\s*\{[^}]*padding:\s*14px 24px 28px !important;/s);

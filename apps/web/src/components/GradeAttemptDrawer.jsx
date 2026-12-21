@@ -1,9 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import { Drawer, Card, Typography, Space, Button, Tag, InputNumber, message, Modal } from 'antd';
+import { Drawer, Card, Typography, Space, Button, Tag, InputNumber, Input, message, Modal, Alert, Divider } from 'antd';
 import { BulbOutlined } from '@ant-design/icons';
+import { ShieldCheck, ShieldAlert, Clock3 } from 'lucide-react';
 import { api } from '../lib/api';
 import { formatDateTime } from '../lib/dateFormat';
 import { formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
+import { INTEGRITY_ACTION_LABELS, INTEGRITY_CLASSIFICATION_LABELS, INTEGRITY_EVENT_LABELS } from '../lib/examSecurity.js';
+
+const INTEGRITY_STATUS_COLORS = {
+	CLEAN: 'green',
+	WARNING_ISSUED: 'gold',
+	FLAGGED: 'orange',
+	REVIEWED: 'blue',
+	TERMINATED: 'red'
+};
+
+function formatAwayDuration(totalSeconds) {
+	const safe = Math.max(0, Math.round(Number(totalSeconds) || 0));
+	if (!safe) return '0s';
+	const minutes = Math.floor(safe / 60);
+	const seconds = safe % 60;
+	return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+}
 
 function getCandidateLabel(user) {
   if (!user) return '—';
@@ -20,6 +38,8 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
   const [markModalAnswerId, setMarkModalAnswerId] = useState(null);
   const [markModalValue, setMarkModalValue] = useState(null);
   const [markModalMax, setMarkModalMax] = useState(1);
+  const [reviewNotes, setReviewNotes] = useState('');
+  const [reviewSaving, setReviewSaving] = useState(false);
 
   useEffect(() => {
     if (!open || !attemptId) {
@@ -32,6 +52,7 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
       .then(({ data }) => {
         if (!mounted) return;
         setAttempt(data.attempt);
+        setReviewNotes(data.attempt?.integrity?.reviewNotes || '');
       })
       .catch(() => {
         if (mounted) message.error('Failed to load attempt');
@@ -57,10 +78,37 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
     }
   };
 
+  const saveIntegrityReview = async reviewStatus => {
+    if (!attempt?.id) return;
+    setReviewSaving(true);
+    try {
+      const { data } = await api.patch(`/api/exams/attempts/${attempt.id}/integrity/review`, {
+        reviewStatus,
+        notes: reviewNotes
+      });
+      const integrity = data?.integrity || attempt.integrity;
+      setAttempt(prev => prev ? {
+        ...prev,
+        integrity: { ...(prev.integrity || {}), ...(integrity || {}) },
+        integrityStatus: data?.attempt?.integrityStatus || integrity?.status || prev.integrityStatus,
+        integrityFlagged: data?.attempt?.integrityFlagged ?? prev.integrityFlagged,
+        integrityReviewNotes: data?.attempt?.integrityReviewNotes ?? reviewNotes
+      } : prev);
+      if (integrity?.reviewNotes !== undefined) setReviewNotes(integrity.reviewNotes || reviewNotes);
+      message.success(reviewStatus === 'REVIEWED' ? 'Integrity review saved' : 'Attempt flagged for review');
+      onSaved?.();
+    } catch (error) {
+      message.error(error?.response?.data?.error || 'Failed to update integrity review');
+    } finally {
+      setReviewSaving(false);
+    }
+  };
+
   const handleClose = () => {
     setAttempt(null);
     setMarkModalOpen(false);
     setMarkModalAnswerId(null);
+    setReviewNotes('');
     onClose?.();
   };
 
@@ -82,6 +130,17 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
   const constructedAnswers = attempt ? (attempt.answers || []).filter((a) => a?.question?.type === 'CONSTRUCTED_RESPONSE') : [];
   const total = constructedAnswers.length;
   const remaining = constructedAnswers.filter((a) => a.marksAwarded == null).length;
+  const integrity = attempt?.integrity || null;
+  const integrityEvents = Array.isArray(integrity?.events) ? integrity.events : [];
+  const integrityStatus = integrity?.status || attempt?.integrityStatus || 'CLEAN';
+  const integrityStatusLabel = integrity?.statusLabel || {
+    CLEAN: 'No violations detected',
+    WARNING_ISSUED: 'Warning issued',
+    FLAGGED: 'Flagged for review',
+    REVIEWED: 'Reviewed',
+    TERMINATED: 'Terminated'
+  }[integrityStatus] || integrityStatus;
+  const integrityWarningCount = integrity?.warningCount ?? attempt?.integrityWarningCount ?? 0;
 
   return (
     <Drawer
@@ -119,6 +178,146 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
           {/* Scrollable body */}
           <div style={{ flex: 1, overflow: 'auto', padding: 16 }}>
             <Space direction="vertical" size={16} style={{ width: '100%' }}>
+              <Card
+                size="small"
+                title={
+                  <Space wrap>
+                    <ShieldCheck size={17} strokeWidth={1.9} aria-hidden="true" />
+                    <span>Exam Integrity</span>
+                    <Tag color={INTEGRITY_STATUS_COLORS[integrityStatus] || 'default'} style={{ marginInlineStart: 4 }}>
+                      {integrityStatusLabel}
+                    </Tag>
+                  </Space>
+                }
+              >
+                <Space direction="vertical" size={12} style={{ width: '100%' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+                    <div>
+                      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Examination</Typography.Text>
+                      <Typography.Text strong>{attempt?.exam?.name || '—'}</Typography.Text>
+                    </div>
+                    <div>
+                      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Student</Typography.Text>
+                      <Typography.Text strong>{getCandidateLabel(attempt.user)}</Typography.Text>
+                    </div>
+                    <div>
+                      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Final examination status</Typography.Text>
+                      <Tag color={attempt?.status === 'SUBMITTED' ? 'blue' : 'default'} style={{ marginTop: 2 }}>{attempt?.status || '—'}</Tag>
+                    </div>
+                    <div>
+                      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Warnings</Typography.Text>
+                      <Typography.Text strong>{integrityWarningCount}</Typography.Text>
+                    </div>
+                    <div>
+                      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Tab visibility changes</Typography.Text>
+                      <Typography.Text strong>{integrity?.tabVisibilityChanges ?? 0}</Typography.Text>
+                    </div>
+                    <div>
+                      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Full-screen exits</Typography.Text>
+                      <Typography.Text strong>{integrity?.fullscreenExits ?? 0}</Typography.Text>
+                    </div>
+                    <div>
+                      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Focus-loss events</Typography.Text>
+                      <Typography.Text strong>{integrity?.focusLossEvents ?? 0}</Typography.Text>
+                    </div>
+                    <div>
+                      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Total recorded time away</Typography.Text>
+                      <Typography.Text strong><Clock3 size={13} style={{ verticalAlign: -2, marginRight: 4 }} aria-hidden="true" />{formatAwayDuration(integrity?.totalTimeAwaySec)}</Typography.Text>
+                    </div>
+                    <div>
+                      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>Technical interruptions</Typography.Text>
+                      <Typography.Text strong>{integrity?.technicalInterruptions ?? 0}</Typography.Text>
+                    </div>
+                  </div>
+
+                  {integrity?.flagged && !integrity?.reviewedAt && (
+                    <Alert
+                      type="warning"
+                      showIcon
+                      message="Flagged for administrator review"
+                      description="Review the warning history below. Reviewing or adding notes does not automatically change academic marks."
+                    />
+                  )}
+
+                  <div>
+                    <Typography.Text strong style={{ display: 'block', marginBottom: 6 }}>Warning history</Typography.Text>
+                    {integrityEvents.length === 0 ? (
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>No integrity events recorded for this attempt.</Typography.Text>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {integrityEvents.map(event => (
+                          <div
+                            key={event.id || `${event.eventType}-${event.occurredAt}`}
+                            style={{
+                              display: 'flex',
+                              flexWrap: 'wrap',
+                              alignItems: 'flex-start',
+                              justifyContent: 'space-between',
+                              gap: 8,
+                              padding: '8px 10px',
+                              border: '1px solid #e4eaf2',
+                              borderRadius: 9,
+                              background: event.warningNumber ? '#fffbeb' : '#f8fafc'
+                            }}
+                          >
+                            <div style={{ minWidth: 220, flex: 1 }}>
+                              <Typography.Text strong style={{ fontSize: 12.5, display: 'block' }}>
+                                {INTEGRITY_EVENT_LABELS[event.eventType] || event.eventType}
+                                {event.warningNumber != null ? ` · Warning ${event.warningNumber}` : ''}
+                              </Typography.Text>
+                              <Typography.Text type="secondary" style={{ fontSize: 11.5, display: 'block' }}>
+                                {formatDateTime(event.occurredAt)} · {INTEGRITY_CLASSIFICATION_LABELS[event.classification] || event.classification}
+                                {event.durationSec ? ` · Away ${formatAwayDuration(event.durationSec)}` : ''}
+                              </Typography.Text>
+                              {event.metadata?.secondaryEvents?.length > 0 && (
+                                <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block' }}>
+                                  Related signals: {event.metadata.secondaryEvents.join(', ')}
+                                </Typography.Text>
+                              )}
+                            </div>
+                            <Space size={4} wrap>
+                              <Tag style={{ margin: 0 }}>{INTEGRITY_ACTION_LABELS[event.actionTaken] || event.actionTaken || 'Logged'}</Tag>
+                              {event.reviewStatus && event.reviewStatus !== 'NOT_REQUIRED' && (
+                                <Tag color={event.reviewStatus === 'REVIEWED' ? 'blue' : 'orange'} style={{ margin: 0 }}>
+                                  {event.reviewStatus === 'REVIEWED' ? 'Reviewed' : 'Pending review'}
+                                </Tag>
+                              )}
+                            </Space>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <Divider style={{ margin: '4px 0' }} />
+
+                  <div>
+                    <Typography.Text strong style={{ display: 'block', marginBottom: 6 }}>Administrator review notes</Typography.Text>
+                    <Input.TextArea
+                      rows={3}
+                      value={reviewNotes}
+                      onChange={event => setReviewNotes(event.target.value)}
+                      placeholder="Record the outcome of your integrity review. Notes do not change academic marks."
+                      maxLength={4000}
+                      showCount
+                    />
+                    <Space wrap style={{ marginTop: 8 }}>
+                      <Button type="primary" loading={reviewSaving} onClick={() => saveIntegrityReview('REVIEWED')}>
+                        Mark as reviewed
+                      </Button>
+                      <Button danger loading={reviewSaving} onClick={() => saveIntegrityReview('FLAGGED')}>
+                        Flag for review
+                      </Button>
+                    </Space>
+                    {(attempt?.integrity?.reviewedAt || integrity?.reviewedAt) && (
+                      <Typography.Text type="secondary" style={{ display: 'block', marginTop: 6, fontSize: 11.5 }}>
+                        Last reviewed {formatDateTime(attempt.integrity?.reviewedAt || integrity?.reviewedAt)}
+                      </Typography.Text>
+                    )}
+                  </div>
+                </Space>
+              </Card>
+
           {(() => {
             const allAnswers = attempt.answers || [];
             const grouped = new Map();

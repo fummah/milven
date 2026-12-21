@@ -1,7 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { Card, Tabs, Form, Input, InputNumber, Switch, Button, Upload, Space, Typography, message, List, Modal, Tag, Spin, Select } from 'antd';
-import { UploadOutlined, SaveOutlined, BgColorsOutlined, DollarOutlined, SafetyCertificateOutlined, ReadOutlined, ScheduleOutlined, SettingOutlined, QuestionCircleOutlined, PlusOutlined, DeleteOutlined, RobotOutlined, ApiOutlined } from '@ant-design/icons';
+import { UploadOutlined, SaveOutlined, BgColorsOutlined, DollarOutlined, SafetyCertificateOutlined, ReadOutlined, ScheduleOutlined, SettingOutlined, QuestionCircleOutlined, PlusOutlined, DeleteOutlined, RobotOutlined, ApiOutlined, LockOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
+import {
+	EXAM_SECURITY_ACTION_OPTIONS,
+	SECURITY_POLICY_CATEGORY_LABELS,
+	mergeExamSecurityConfig
+} from '../../lib/examSecurity.js';
+
+const SECURITY_TOGGLE_FIELDS = [
+	['secureExamMode', 'Secure Exam Mode', 'Use the dedicated secure layout, monitoring and restrictions when an examination is started in Exam Mode.'],
+	['requireFullscreen', 'Require full-screen', 'Request browser full-screen mode and record exit events until full-screen is restored.'],
+	['detectTabSwitch', 'Detect tab switching', 'Record browser tab visibility changes, window minimising and page navigation attempts.'],
+	['detectFocusLoss', 'Detect window focus loss', 'Record possible focus-loss events for human review rather than automatic proof of misconduct.'],
+	['restrictCopy', 'Restrict question copying', 'Block copying examination question content and normal printing while a secure examination is active.'],
+	['restrictPaste', 'Restrict external answer pasting', 'Block pasting externally prepared content into constructed-response answers.'],
+	['restrictLearningMaterials', 'Restrict learning materials', 'Block learning resources, notes, summary sheets, formula books and slides during an active secure examination or break.'],
+	['restrictSimultaneousAttempts', 'Restrict simultaneous attempts', 'Prevent the same examination attempt from being active in multiple tabs or browser windows.'],
+	['monitorSessionBreaks', 'Monitor session breaks', 'Continue integrity monitoring during the scheduled break between mock examination sessions.'],
+	['autoSubmitOnViolations', 'Automatic submission on violations', 'Automatically submit the attempt when the maximum warning count is reached.'],
+	['flagRepeatedViolations', 'Flag repeated violations', 'Flag the attempt for administrator review when repeated integrity events are recorded.'],
+	['allowEarlySession2', 'Allow early Session 2 continuation', 'Allow candidates to proceed from the scheduled break to Session 2 before the break countdown ends.']
+];
 
 export function AdminSettings() {
   const [loading, setLoading] = useState(false);
@@ -26,6 +46,18 @@ export function AdminSettings() {
   const [modelsProvider, setModelsProvider] = useState('');
   const [aiConfig, setAiConfig] = useState(null);
   const [aiConfigLoading, setAiConfigLoading] = useState(false);
+  const [securityConfig, setSecurityConfig] = useState(() => mergeExamSecurityConfig(null));
+  const [securityCategory, setSecurityCategory] = useState('formal');
+
+  const updateSecurityPolicy = (key, value) => {
+    setSecurityConfig(prev => ({
+      ...prev,
+      [securityCategory]: {
+        ...prev[securityCategory],
+        [key]: value
+      }
+    }));
+  };
 
   const fetchAiConfig = async () => {
     setAiConfigLoading(true);
@@ -89,6 +121,7 @@ export function AdminSettings() {
       });
       const faq = data.settings?.['faq.items'];
       setFaqList(Array.isArray(faq) ? faq : []);
+      setSecurityConfig(mergeExamSecurityConfig(data.settings?.['exam.security']));
     } catch {
       // ignore
     } finally {
@@ -272,6 +305,93 @@ export function AdminSettings() {
             </Form.Item>
             <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={saving}>Save Exams</Button>
           </Form>
+        </Card>
+      )
+    },
+    {
+      key: 'exam-security',
+      label: <Space size={6}>{badge(<LockOutlined />, '#102540', '#eef2f7')}<span>Exam Security</span></Space>,
+      children: (
+        <Card loading={loading}>
+          <Typography.Paragraph type="secondary">
+            Configure secure examination policies for practice exams, mock exams and formal examinations created by Milven administrators.
+            Client-side warnings are integrity indicators and are reviewed by administrators; they are not treated as tamper-proof proof of behaviour.
+          </Typography.Paragraph>
+          <Space wrap style={{ marginBottom: 16 }}>
+            <Typography.Text strong>Policy for</Typography.Text>
+            <Select
+              value={securityCategory}
+              onChange={setSecurityCategory}
+              style={{ width: 330 }}
+              options={Object.entries(SECURITY_POLICY_CATEGORY_LABELS).map(([value, label]) => ({ value, label }))}
+            />
+          </Space>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 12, marginBottom: 18 }}>
+            {SECURITY_TOGGLE_FIELDS.map(([key, label, description]) => (
+              <div
+                key={key}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  justifyContent: 'space-between',
+                  gap: 14,
+                  padding: '11px 13px',
+                  border: '1px solid #e4eaf2',
+                  borderRadius: 10,
+                  background: '#fff'
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <Typography.Text strong style={{ display: 'block', fontSize: 13 }}>{label}</Typography.Text>
+                  <Typography.Text type="secondary" style={{ display: 'block', fontSize: 11.5, lineHeight: 1.45 }}>{description}</Typography.Text>
+                </div>
+                <Switch
+                  checked={Boolean(securityConfig[securityCategory]?.[key])}
+                  onChange={checked => updateSecurityPolicy(key, checked)}
+                />
+              </div>
+            ))}
+          </div>
+          <Space wrap size={20} style={{ marginBottom: 18 }}>
+            <Space direction="vertical" size={4}>
+              <Typography.Text strong style={{ fontSize: 13 }}>Maximum warnings</Typography.Text>
+              <Typography.Text type="secondary" style={{ fontSize: 11.5 }}>Warnings permitted before final action is applied (1–10).</Typography.Text>
+              <InputNumber
+                min={1}
+                max={10}
+                value={securityConfig[securityCategory]?.maxWarnings ?? 3}
+                onChange={value => updateSecurityPolicy('maxWarnings', Number(value) || 1)}
+                style={{ width: 130 }}
+              />
+            </Space>
+            <Space direction="vertical" size={4}>
+              <Typography.Text strong style={{ fontSize: 13 }}>Action when maximum warnings reached</Typography.Text>
+              <Typography.Text type="secondary" style={{ fontSize: 11.5 }}>Automatic submission toggle takes precedence when enabled.</Typography.Text>
+              <Select
+                value={securityConfig[securityCategory]?.actionOnMaxWarnings || 'FLAG_REVIEW'}
+                onChange={value => updateSecurityPolicy('actionOnMaxWarnings', value)}
+                style={{ width: 300 }}
+                options={EXAM_SECURITY_ACTION_OPTIONS}
+              />
+            </Space>
+          </Space>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 12, marginBottom: 18 }}>
+            {[
+              ['webcamMonitoring', 'Webcam monitoring', 'Future phase — not implemented. No webcam or microphone recording is enabled.'],
+              ['screenRecording', 'Screen recording', 'Future phase — not implemented. No screen recording is enabled.']
+            ].map(([key, label, description]) => (
+              <div key={key} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, padding: '11px 13px', border: '1px dashed #dbe3ee', borderRadius: 10, background: '#f8fafc', opacity: 0.8 }}>
+                <div>
+                  <Typography.Text strong style={{ display: 'block', fontSize: 13 }}>{label}</Typography.Text>
+                  <Typography.Text type="secondary" style={{ display: 'block', fontSize: 11.5, lineHeight: 1.45 }}>{description}</Typography.Text>
+                </div>
+                <Switch checked={false} disabled />
+              </div>
+            ))}
+          </div>
+          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => onSave({ 'exam.security': securityConfig })}>
+            Save Exam Security Policies
+          </Button>
         </Card>
       )
     },

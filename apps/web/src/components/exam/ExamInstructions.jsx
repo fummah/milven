@@ -1,5 +1,5 @@
-import React from 'react';
-import { Button } from 'antd';
+import React, { useState } from 'react';
+import { Button, Checkbox } from 'antd';
 import { motion } from 'framer-motion';
 import {
 	AlertTriangle,
@@ -11,9 +11,12 @@ import {
 	FileText,
 	Info,
 	ListChecks,
+	LockKeyhole,
 	Play,
-	Send
+	Send,
+	ShieldCheck
 } from 'lucide-react';
+import { EXAM_SECURITY_RULES } from '../../lib/examSecurity.js';
 import {
 	buildConfiguredSummary,
 	buildSessionQuestionDistribution,
@@ -76,8 +79,23 @@ export function ExamInstructions({
 	courseName,
 	breakdown = [],
 	hierarchy = null,
+	policy = null,
+	fullscreenSupported = true,
+	beginLoading = false,
+	beginError = '',
 	onBegin
 }) {
+	const [acknowledged, setAcknowledged] = useState(false);
+	const securePolicy = policy || {
+		secureExamMode: true,
+		requireFullscreen: true,
+		detectTabSwitch: true,
+		detectFocusLoss: true,
+		restrictCopy: true,
+		restrictPaste: true,
+		monitorSessionBreaks: true
+	};
+	const requireFullscreen = Boolean(securePolicy.requireFullscreen);
 	const currentSessionNum = Number(currentSession) || 1;
 	const sessions = buildSessionSummaries({ mock, level, currentSession: currentSessionNum, attempt });
 	const hasSecondSession = sessions.length > 1;
@@ -327,16 +345,94 @@ export function ExamInstructions({
 						</div>
 					</section>
 
+					<section className="exam-briefing-card exam-briefing-security-card" aria-labelledby="exam-security-heading">
+						<div className="exam-briefing-card-head">
+							<span className="exam-briefing-card-icon" aria-hidden="true">
+								<ShieldCheck size={18} />
+							</span>
+							<div className="exam-briefing-card-heading-copy">
+								<h2 id="exam-security-heading">Secure Exam Mode &amp; Integrity Monitoring</h2>
+								<p className="exam-briefing-configured-summary">
+									Please read the examination rules and monitoring disclosure carefully before starting.
+								</p>
+							</div>
+							<span className={`exam-briefing-break-chip exam-briefing-security-chip${requireFullscreen ? '' : ' is-soft'}`}>
+								{requireFullscreen ? <LockKeyhole size={14} aria-hidden="true" /> : <ShieldCheck size={14} aria-hidden="true" />}
+								{requireFullscreen ? 'Full-screen required' : 'Secure monitoring enabled'}
+							</span>
+						</div>
+						<div className="exam-briefing-security-grid">
+							<div>
+								<h3 className="exam-briefing-security-subtitle">Examination rules</h3>
+								<ul className="exam-briefing-bullets">
+									{EXAM_SECURITY_RULES.map((rule, index) => (
+										<li key={index}>{rule}</li>
+									))}
+								</ul>
+							</div>
+							<div className="exam-briefing-security-disclosure">
+								<h3 className="exam-briefing-security-subtitle">What is monitored and recorded</h3>
+								<p>
+									During an active secure examination the platform records the examination attempt ID, student ID, session,
+									event type, event timestamp, time away from the examination, warning number, action taken and review status.
+									Examples include tab visibility changes, window focus loss, full-screen exits, navigation or refresh attempts,
+									duplicate examination tabs, restricted clipboard or print attempts, and connectivity interruptions.
+								</p>
+								<p>
+									The platform does <strong>not</strong> collect the contents of other browser tabs, browsing history, webcam or
+									microphone recordings, screen recordings or unrelated personal data. Browser-based monitoring is an integrity aid
+									and cannot guarantee that cheating is completely prevented.
+								</p>
+								<p className="exam-briefing-security-support">
+									For technical support or accessibility arrangements, contact examination support before starting. Do not attempt
+									to bypass browser or operating-system security controls.
+								</p>
+							</div>
+						</div>
+						{requireFullscreen && !fullscreenSupported && (
+							<div className="exam-briefing-warning" role="alert">
+								<AlertTriangle size={16} aria-hidden="true" />
+								<span>
+									Full-screen mode is not available in this browser. The examination will continue in restricted secure mode and a
+									technical interruption will be recorded for administrator review.
+								</span>
+							</div>
+						)}
+						{beginError && (
+							<div className="exam-briefing-warning exam-briefing-security-error" role="alert">
+								<AlertTriangle size={16} aria-hidden="true" />
+								<span>{beginError}</span>
+							</div>
+						)}
+						<div className="exam-briefing-security-ack">
+							<Checkbox
+								checked={acknowledged}
+								onChange={event => setAcknowledged(event.target.checked)}
+							>
+								<span>
+									I have read and understood the examination rules, accepted the integrity monitoring described above, and agree
+									to begin this secure examination.
+								</span>
+							</Checkbox>
+						</div>
+					</section>
+
 					<footer className="exam-briefing-footer">
 						<div className="exam-briefing-footer-copy">
 							<span className="exam-briefing-footer-icon" aria-hidden="true">
 								<Clock3 size={16} />
 							</span>
 							<span>
-								<strong>Timer is already running.</strong> Click Begin Exam when you are ready to start answering.
+								<strong>Timer is already running.</strong> Confirm the acknowledgement above, then click Begin Exam when you are ready to start answering.
 							</span>
 						</div>
-						<Button type="primary" onClick={onBegin} className="exam-briefing-start-btn">
+						<Button
+							type="primary"
+							onClick={onBegin}
+							disabled={!acknowledged}
+							loading={beginLoading}
+							className="exam-briefing-start-btn"
+						>
 							<Play size={15} fill="currentColor" aria-hidden="true" />
 							<span>Begin Exam</span>
 							<ArrowRight size={15} aria-hidden="true" />

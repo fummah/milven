@@ -6,6 +6,8 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
+import { hasActiveSecureExamAttempt } from '../lib/examIntegrity.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { LATEX_SYSTEM_RULES, validateFormulaItems } from '../lib/openai.js';
 import { getAIApiKey, getActiveProvider, getActiveModel, getDefaultModel, chatCompletion, AI_PROVIDERS } from '../lib/aiProvider.js';
@@ -442,7 +444,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	});
 
 	// ─── LIST ─────────────────────────────────────────────────
-	router.get('/', requireAuth(), async (req, res) => {
+	router.get('/', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const { courseId, volumeId, moduleId, topicId, level, status, year, search, source, page, limit } = req.query;
 			const isAdmin = req.user.role === 'ADMIN';
@@ -499,6 +501,10 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		if (!payload || payload.sid !== req.params.id) {
 			return res.status(401).json({ error: 'Invalid or expired PDF link' });
 		}
+		if (!payload.adm) {
+			const examLockdown = await hasActiveSecureExamAttempt(prisma, payload.uid);
+			if (examLockdown) return res.status(423).json({ error: 'This resource is unavailable during an active secure examination.', code: 'EXAM_LOCKDOWN' });
+		}
 		const sheet = await prisma.summarySheet.findUnique({
 			where: { id: req.params.id },
 			select: { id: true, courseId: true, status: true, pdfStorageKey: true, originalFilename: true }
@@ -527,6 +533,10 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	router.get('/assets/:id/thumbnail', async (req, res) => {
 		const payload = verifySummaryPdfToken(String(req.query.token || ''));
 		if (!payload || payload.sid !== req.params.id) return res.status(401).json({ error: 'Invalid or expired thumbnail link' });
+		if (!payload.adm) {
+			const examLockdown = await hasActiveSecureExamAttempt(prisma, payload.uid);
+			if (examLockdown) return res.status(423).json({ error: 'This resource is unavailable during an active secure examination.', code: 'EXAM_LOCKDOWN' });
+		}
 		const sheet = await prisma.summarySheet.findUnique({
 			where: { id: req.params.id },
 			select: { id: true, courseId: true, status: true, pdfStorageKey: true, pdfVersion: true }
@@ -549,7 +559,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	});
 
 	// Global uploaded-PDF search
-	router.get('/search', requireAuth(), async (req, res) => {
+	router.get('/search', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const q = String(req.query.q || '').trim();
 			if (q.length < 2) return res.json({ q, results: [], total: 0 });
@@ -577,7 +587,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	});
 
 	// Unified student/admin Summary Sheet + PDF listing.
-	router.get('/unified', requireAuth(), async (req, res) => {
+	router.get('/unified', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const { courseId, volumeId, moduleId, topicId, conceptId, level, status, year, search, source, sort, page, limit } = req.query;
 			const isAdmin = req.user.role === 'ADMIN';
@@ -695,7 +705,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.get('/navigation', requireAuth(), async (req, res) => {
+	router.get('/navigation', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const navigation = await loadResourceNavigation(prisma, req.user, {
 				kind: 'SUMMARIES',
@@ -709,7 +719,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.get('/:id/pdf-access', requireAuth(), async (req, res) => {
+	router.get('/:id/pdf-access', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const sheet = await prisma.summarySheet.findUnique({
 			where: { id: req.params.id },
 			include: defaultInclude
@@ -736,7 +746,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		});
 	});
 
-	router.get('/:id/search', requireAuth(), async (req, res) => {
+	router.get('/:id/search', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const sheet = await prisma.summarySheet.findUnique({
 			where: { id: req.params.id },
 			select: { id: true, courseId: true, status: true, sourceType: true }
@@ -750,7 +760,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		return res.json({ q, results });
 	});
 
-	router.get('/:id/download', requireAuth(), async (req, res) => {
+	router.get('/:id/download', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		const sheet = await prisma.summarySheet.findUnique({
 			where: { id: req.params.id },
 			select: { id: true, courseId: true, status: true, pdfStorageKey: true, originalFilename: true, sourceType: true }
@@ -770,7 +780,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.post('/upload-pdf', requireAuth(), requireRole('ADMIN'), summaryPdfUpload.single('file'), async (req, res) => {
+	router.post('/upload-pdf', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), summaryPdfUpload.single('file'), async (req, res) => {
 		const file = req.file;
 		try {
 			if (!file) return res.status(400).json({ error: 'A PDF file is required.' });
@@ -858,7 +868,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.post('/:id/replace-pdf', requireAuth(), requireRole('ADMIN'), summaryPdfUpload.single('file'), async (req, res) => {
+	router.post('/:id/replace-pdf', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), summaryPdfUpload.single('file'), async (req, res) => {
 		const file = req.file;
 		try {
 			const existing = await prisma.summarySheet.findUnique({ where: { id: req.params.id } });
@@ -903,7 +913,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.post('/:id/reindex', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/:id/reindex', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		const existing = await prisma.summarySheet.findUnique({ where: { id: req.params.id } });
 		if (!existing) return res.status(404).json({ error: 'Summary sheet not found' });
 		if (existing.sourceType !== 'UPLOADED_PDF') return res.status(400).json({ error: 'Only uploaded PDF summary sheets can be re-indexed.' });
@@ -915,7 +925,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		return res.json({ ok: true, message: 'PDF indexing queued.' });
 	});
 
-	router.put('/:id/pdf-metadata', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.put('/:id/pdf-metadata', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const existing = await prisma.summarySheet.findUnique({ where: { id: req.params.id } });
 			if (!existing) return res.status(404).json({ error: 'Summary sheet not found' });
@@ -964,7 +974,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.get('/:id', requireAuth(), async (req, res) => {
+	router.get('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const sheet = await prisma.summarySheet.findUnique({
 				where: { id: req.params.id },
@@ -980,7 +990,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	});
 
 	// ─── CREATE (Admin only) ─────────────────────────────────
-	router.post('/', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const data = sheetSchema.parse(req.body);
 			const sheet = await prisma.summarySheet.create({
@@ -998,7 +1008,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	});
 
 	// ─── UPDATE (Admin only) ─────────────────────────────────
-	router.put('/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.put('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const data = sheetSchema.partial().parse(req.body);
 			const existing = await prisma.summarySheet.findUnique({ where: { id: req.params.id }, select: { sourceType: true, processingStatus: true, pdfPageCount: true } });
@@ -1025,7 +1035,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	});
 
 	// ─── DELETE (Admin only) ─────────────────────────────────
-	router.delete('/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.delete('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const existing = await prisma.summarySheet.findUnique({ where: { id: req.params.id }, select: { sourceType: true } });
 			await prisma.summarySheet.delete({ where: { id: req.params.id } });
@@ -1041,7 +1051,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	});
 
 	// ─── AI GENERATE PREVIEW (Admin only) ────────────────────
-	router.post('/generate-ai/preview', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/generate-ai/preview', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		const schema = z.object({
 			courseId: z.string(),
 			volumeId: z.string().optional().nullable(),
@@ -1281,7 +1291,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	});
 
 	// ─── AI GENERATE ACCEPT (Admin only) ─────────────────────
-	router.post('/generate-ai/accept', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/generate-ai/accept', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const { generated, meta, selectedIndices } = req.body;
 			if (!generated?.items || !Array.isArray(generated.items)) {

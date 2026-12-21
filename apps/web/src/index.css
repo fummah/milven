@@ -109,6 +109,7 @@
 	--z-confirm: 1400;
 	--z-toast: 2000;
 	--z-progress: 2100;
+	--z-exam-warning: 2200;
 
 	/* Soft semantic status palette: tinted surface + readable dark foreground */
 	--status-success-bg: #ecfdf3;

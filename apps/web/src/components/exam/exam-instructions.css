@@ -882,3 +882,87 @@
 		font-size: 13px;
 	}
 }
+
+/* ---------- Secure examination acknowledgement ---------- */
+
+.exam-briefing-security-card {
+	border-color: #dbe3ee;
+	background:
+		linear-gradient(180deg, rgba(248, 250, 252, 0.96), #ffffff);
+}
+
+.exam-briefing-security-chip.is-soft {
+	background: #eef2f7;
+	color: #102540;
+}
+
+.exam-briefing-security-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: 18px;
+}
+
+.exam-briefing-security-subtitle {
+	margin: 0 0 8px;
+	color: #102540;
+	font-family: var(--font-heading);
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.exam-briefing-security-disclosure {
+	padding: 12px 14px;
+	border: 1px solid #e4eaf2;
+	border-radius: 10px;
+	background: #f8fafc;
+}
+
+.exam-briefing-security-disclosure p {
+	margin: 0;
+	color: #475569;
+	font-size: 12px;
+	line-height: 1.55;
+}
+
+.exam-briefing-security-disclosure p + p {
+	margin-top: 7px;
+}
+
+.exam-briefing-security-disclosure .exam-briefing-security-support {
+	color: #1e3a8a;
+}
+
+.exam-briefing-security-ack {
+	margin-top: 12px;
+	padding: 10px 12px;
+	border: 1px solid #dbe3ee;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.exam-briefing-security-ack .ant-checkbox-wrapper {
+	display: flex;
+	align-items: flex-start;
+	gap: 9px;
+	color: #102540;
+	font-size: 12.5px;
+	font-weight: 500;
+	line-height: 1.5;
+}
+
+.exam-briefing-security-ack .ant-checkbox {
+	margin-top: 2px;
+}
+
+.exam-briefing-security-error {
+	margin-top: 10px;
+	background: #fef2f2;
+	border-color: #fecaca;
+	color: #991b1b;
+}
+
+@media (max-width: 860px) {
+	.exam-briefing-security-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

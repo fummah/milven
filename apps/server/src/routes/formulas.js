@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { optionalAuth } from '../middleware/optionalAuth.js';
 import { LATEX_SYSTEM_RULES, LATEX_PROMPT_SECTION, validateFormulaItems, autoRepairLatex } from '../lib/openai.js';
@@ -127,7 +128,7 @@ export function formulasRouter(prisma, deps = {}) {
 	};
 
 	// ─── LIST (public - no auth required for student/public formula book) ──
-	router.get('/', async (req, res) => {
+	router.get('/', optionalAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const { courseId, volumeId, moduleId, topicId, level, highYield, year, search, page, limit } = req.query;
 			const where = {};
@@ -173,7 +174,7 @@ export function formulasRouter(prisma, deps = {}) {
 	// Returns formulas grouped by volume → module → topic
 	// NOTE: Must be before /:id to prevent 'book' matching as an id
 	// Unified Formula Cards + PDF Formula Books listing.
-	router.get('/unified', optionalAuth(), async (req, res) => {
+	router.get('/unified', optionalAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const { courseId, volumeId, moduleId, topicId, conceptId, level, year, highYield, search, source, status, sort, page, limit } = req.query;
 			const isAdmin = req.user?.role === 'ADMIN';
@@ -310,7 +311,7 @@ export function formulasRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.get('/navigation', requireAuth(), async (req, res) => {
+	router.get('/navigation', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const navigation = await loadResourceNavigation(prisma, req.user, {
 				kind: 'FORMULAS',
@@ -324,7 +325,7 @@ export function formulasRouter(prisma, deps = {}) {
 		}
 	});
 
-	router.get('/book/grouped', async (req, res) => {
+	router.get('/book/grouped', optionalAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const { courseId, level, year } = req.query;
 			const where = {};
@@ -371,7 +372,7 @@ export function formulasRouter(prisma, deps = {}) {
 	});
 
 	// ─── STATS ─────────────────────────────────────────────────
-	router.get('/book/stats', async (req, res) => {
+	router.get('/book/stats', optionalAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const { courseId, level } = req.query;
 			const where = {};
@@ -401,7 +402,7 @@ export function formulasRouter(prisma, deps = {}) {
 
 	// ─── BULK CREATE (Admin only) ──────────────────────────────
 	// NOTE: Must be before /:id routes
-	router.post('/bulk', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/bulk', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const { formulas: items } = req.body;
 			if (!Array.isArray(items) || items.length === 0) {
@@ -421,7 +422,7 @@ export function formulasRouter(prisma, deps = {}) {
 
 	// ─── REORDER (Admin only) ──────────────────────────────────
 	// NOTE: Must be before /:id routes
-	router.put('/reorder/batch', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.put('/reorder/batch', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const { items } = req.body; // [{ id, order }]
 			if (!Array.isArray(items)) return res.status(400).json({ error: 'items array required' });
@@ -440,7 +441,7 @@ export function formulasRouter(prisma, deps = {}) {
 	// ─── AI GENERATE PREVIEW (Admin only) ────────────────────
 	// Returns generated formulas WITHOUT saving — for admin review
 	// Uses SSE (Server-Sent Events) to prevent 504 gateway timeouts
-	router.post('/generate-ai/preview', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/generate-ai/preview', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		const schema = z.object({
 			courseId: z.string(),
 			volumeId: z.string().optional().nullable(),
@@ -805,7 +806,7 @@ Generate ${isComprehensive ? `at least ${count}` : `exactly ${count}`} formula c
 
 	// ─── AI GENERATE ACCEPT (Admin only) ────────────────────────
 	// Saves selected formulas from a preview
-	router.post('/generate-ai/accept', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/generate-ai/accept', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const { generated, meta, selectedIndices } = req.body;
 			if (!generated?.items || !Array.isArray(generated.items)) {
@@ -895,7 +896,7 @@ Generate ${isComprehensive ? `at least ${count}` : `exactly ${count}`} formula c
 
 	// ─── AI GENERATE (Admin only) — legacy direct-save ─────────
 	// NOTE: Must be before /:id routes
-	router.post('/generate-ai', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/generate-ai', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		const schema = z.object({
 			courseId: z.string(),
 			volumeId: z.string().optional().nullable(),
@@ -1135,7 +1136,7 @@ Generate exactly ${count} formula cards. Return ONLY valid JSON.`;
 	});
 
 	// ─── CREATE (Admin only) ───────────────────────────────────
-	router.post('/', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.post('/', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const data = { ...formulaSchema.parse(req.body), sourceType: 'MANUAL' };
 			const formula = await prisma.formula.create({
@@ -1153,7 +1154,7 @@ Generate exactly ${count} formula cards. Return ONLY valid JSON.`;
 	});
 
 	// ─── GET ONE ───────────────────────────────────────────────
-	router.get('/:id', async (req, res) => {
+	router.get('/:id', optionalAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
 		try {
 			const formula = await prisma.formula.findUnique({
 				where: { id: req.params.id },
@@ -1168,7 +1169,7 @@ Generate exactly ${count} formula cards. Return ONLY valid JSON.`;
 	});
 
 	// ─── UPDATE (Admin only) ───────────────────────────────────
-	router.put('/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.put('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const data = formulaSchema.partial().parse(req.body);
 			const formula = await prisma.formula.update({
@@ -1190,7 +1191,7 @@ Generate exactly ${count} formula cards. Return ONLY valid JSON.`;
 	});
 
 	// ─── DELETE (Admin only) ───────────────────────────────────
-	router.delete('/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.delete('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			await prisma.formula.delete({ where: { id: req.params.id } });
 			return res.json({ success: true });
