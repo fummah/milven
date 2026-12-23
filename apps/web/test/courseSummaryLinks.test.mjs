@@ -53,7 +53,8 @@ test('enrolled featured course cards link Modules and Volumes to the selected co
 	assert.doesNotMatch(featured, /CFA Level|LEVEL1|LEVEL2|LEVEL3/);
 	assert.doesNotMatch(featured, /value=\{?[0-9]+\}?/);
 	assert.match(featured, /<article className="milven-featured-course-card">/);
-	assert.match(featured, /<Link\s+to=\{`\/student\/learn\/\$\{course\.id\}`\}/s);
+	assert.match(featured, /<Link\s+to=\{`\/student\/learning\?courseId=\$\{encodeURIComponent\(course\.id\)\}`\}/s);
+	assert.doesNotMatch(featured, /\/student\/learn\//);
 	assert.match(featured, /<\/Link>\s*<div className="milven-featured-course-info">/);
 	assert.match(catalogue, /<MilvenAcademicMetric\s+compact/s);
 	assert.doesNotMatch(catalogue, /summary-sheets/);

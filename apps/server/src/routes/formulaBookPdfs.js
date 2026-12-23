@@ -12,10 +12,13 @@ import { extractPdfPages, looksLikePdfBuffer } from '../lib/summarySheets/pdf.js
 import { searchFormulaBookPdfs, searchWithinFormulaBook, serializeBook } from '../lib/formulaBooks/search.js';
 import { enqueueFormulaBookPdf } from '../lib/formulaBooks/worker.js';
 import { generatePdfThumbnail } from '../lib/pdfThumbnails.js';
+import { renderPdfPage } from '../lib/pdfPageRenderer.js';
+import { buildDocumentWatermark, setProtectedPreviewHeaders } from '../lib/documentWatermark.js';
 import { canAccessCourse, hasActiveCourseAccess } from '../lib/entitlements.js';
 import {
   formulaBookDir,
   formulaBookKey,
+  safeSegment,
   safeFilename,
   moveFile,
   hashFile,
@@ -102,26 +105,21 @@ function cleanupTemp(file) {
 export function formulaBookPdfsRouter(prisma) {
   const router = Router();
 
-  router.get('/assets/:id/pdf', async (req, res) => {
+  router.get('/assets/:id/pdf', requireAuth(), requireRole('ADMIN'), async (req, res) => {
     const payload = verifyFormulaBookPdfToken(String(req.query.token || ''));
     if (!payload || payload.sid !== req.params.id) return res.status(401).json({ error: 'Invalid or expired PDF link' });
-if (!payload.adm) {
-	const examLockdown = await hasActiveSecureExamAttempt(prisma, payload.uid);
-	if (examLockdown) return res.status(423).json({ error: 'This resource is unavailable during an active secure examination.', code: 'EXAM_LOCKDOWN' });
-}
+    if (!payload.adm) return res.status(403).json({ error: 'Original documents are available to administrators only.' });
     const book = await prisma.formulaBookPdf.findUnique({
       where: { id: req.params.id },
       select: { id: true, courseId: true, publicationStatus: true, storageKey: true, originalFilename: true }
     });
     if (!book || !book.storageKey) return res.status(404).json({ error: 'PDF not found' });
-    if (book.publicationStatus !== 'PUBLISHED' && !payload.adm) return res.status(403).json({ error: 'PDF is not published' });
-    if (!payload.adm && !(await hasActiveCourseAccess(prisma, payload.uid, book.courseId))) return res.status(403).json({ error: 'You do not have access to this PDF.' });
     try {
       const absolute = resolveFormulaBookKey(book.storageKey);
-      if (!fs.existsSync(absolute)) return res.status(404).json({ error: 'PDF file is missing' });
+      if (!fs.existsSync(absolute)) return res.status(404).json({ error: 'PDF file is missing.' });
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `inline; filename="${safeFilename(book.originalFilename || 'formula-book.pdf')}"`);
-      res.setHeader('Cache-Control', req.query.v ? 'private, max-age=31536000, immutable' : 'private, max-age=3600');
+      res.setHeader('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
       res.setHeader('X-Content-Type-Options', 'nosniff');
       return res.sendFile(absolute);
     } catch {
@@ -129,28 +127,23 @@ if (!payload.adm) {
     }
   });
 
-  router.get('/assets/:id/thumbnail', async (req, res) => {
+  router.get('/assets/:id/thumbnail', requireAuth(), requireRole('ADMIN'), async (req, res) => {
     const payload = verifyFormulaBookPdfToken(String(req.query.token || ''));
     if (!payload || payload.sid !== req.params.id) return res.status(401).json({ error: 'Invalid or expired thumbnail link' });
-if (!payload.adm) {
-	const examLockdown = await hasActiveSecureExamAttempt(prisma, payload.uid);
-	if (examLockdown) return res.status(423).json({ error: 'This resource is unavailable during an active secure examination.', code: 'EXAM_LOCKDOWN' });
-}
+    if (!payload.adm) return res.status(403).json({ error: 'Original documents are available to administrators only.' });
     const book = await prisma.formulaBookPdf.findUnique({
       where: { id: req.params.id },
       select: { id: true, courseId: true, publicationStatus: true, storageKey: true, pdfVersion: true }
     });
     if (!book || !book.storageKey) return res.status(404).json({ error: 'PDF not found' });
-    if (book.publicationStatus !== 'PUBLISHED' && !payload.adm) return res.status(403).json({ error: 'PDF is not published' });
-    if (!payload.adm && !(await hasActiveCourseAccess(prisma, payload.uid, book.courseId))) return res.status(403).json({ error: 'You do not have access to this PDF.' });
     try {
       const pdfPath = resolveFormulaBookKey(book.storageKey);
-      if (!fs.existsSync(pdfPath)) return res.status(404).json({ error: 'PDF file is missing' });
+      if (!fs.existsSync(pdfPath)) return res.status(404).json({ error: 'PDF file is missing.' });
       const thumbnailKey = formulaBookThumbnailKey(book.id, book.pdfVersion || 'v1');
       const thumbnailPath = resolveFormulaBookThumbnailKey(thumbnailKey);
       await generatePdfThumbnail(pdfPath, thumbnailPath);
       res.setHeader('Content-Type', 'image/png');
-      res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+      res.setHeader('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
       return res.sendFile(thumbnailPath);
     } catch (err) {
       console.error('[formula-books.thumbnail]', { id: req.params.id, message: err?.message });
@@ -280,13 +273,46 @@ if (!payload.adm) {
     if (!book) return res.status(404).json({ error: 'Formula Book not found' });
     if (!(await canAccess(prisma, req.user, book))) return res.status(403).json({ error: 'You do not have access to this Formula Book.' });
     if (!book.storageKey) return res.status(404).json({ error: 'PDF not found' });
+    const isAdmin = req.user.role === 'ADMIN';
     return res.json({
       book: stripBook(book),
-      pdfUrl: signedFormulaBookPdfUrl({ id: book.id, userId: req.user.id, admin: req.user.role === 'ADMIN', version: book.pdfVersion }),
+      ...(isAdmin
+        ? { pdfUrl: signedFormulaBookPdfUrl({ id: book.id, userId: req.user.id, admin: true, version: book.pdfVersion }), canDownload: true }
+        : { pdfUrl: null, canDownload: false }),
+      viewerMode: 'protected-pages',
+      pageBaseUrl: `/api/formula-books/${encodeURIComponent(book.id)}/pages`,
+      watermark: isAdmin ? null : await buildDocumentWatermark(prisma, req.user),
       pageCount: book.pageCount,
       processingStatus: book.processingStatus,
       searchIndexStatus: book.searchIndexStatus
     });
+  });
+
+  router.get('/:id/pages/:page', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
+    const book = await prisma.formulaBookPdf.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, courseId: true, publicationStatus: true, storageKey: true, pdfVersion: true, pageCount: true }
+    });
+    if (!book) return res.status(404).json({ error: 'Formula Book not found' });
+    if (!(await canAccess(prisma, req.user, book))) return res.status(403).json({ error: 'You do not have access to this Formula Book.' });
+    if (!book.storageKey) return res.status(404).json({ error: 'PDF not found' });
+    const page = Number(req.params.page);
+    if (!Number.isInteger(page) || page < 1 || (book.pageCount && page > book.pageCount)) {
+      return res.status(400).json({ error: 'Invalid page number.' });
+    }
+    const width = Math.max(160, Math.min(3200, Math.round(Number(req.query.width) || 1800)));
+    try {
+      const absolute = resolveFormulaBookKey(book.storageKey);
+      const cachePath = resolveFormulaBookKey(formulaBookKey('books', safeSegment(book.id), 'versions', safeSegment(book.pdfVersion || 'v1'), 'pages', `page-${page}-${width}.png`));
+      const rendered = await renderPdfPage(absolute, cachePath, { page, width });
+      setProtectedPreviewHeaders(res, 'image/png');
+      return res.sendFile(rendered);
+    } catch (err) {
+      if (err?.code === 'RENDERER_MISSING') return res.status(503).json({ error: 'Protected preview rendering is unavailable.' });
+      if (err?.code === 'PDF_MISSING') return res.status(404).json({ error: 'PDF file is missing.' });
+      console.error('[formula-books.page]', { id: req.params.id, page, message: err?.message });
+      return res.status(500).json({ error: 'Could not render this page.' });
+    }
   });
 
   router.get('/:id/search', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
@@ -406,10 +432,9 @@ if (!payload.adm) {
     return res.json({ ok: true });
   });
 
-  router.get('/:id/download', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
+  router.get('/:id/download', requireAuth(), requireRole('ADMIN'), async (req, res) => {
     const book = await prisma.formulaBookPdf.findUnique({ where: { id: req.params.id }, select: { id: true, courseId: true, publicationStatus: true, storageKey: true, originalFilename: true } });
     if (!book || !book.storageKey) return res.status(404).json({ error: 'PDF not found' });
-    if (!(await canAccess(prisma, req.user, book))) return res.status(403).json({ error: 'You do not have access to this PDF.' });
     try { return res.download(resolveFormulaBookKey(book.storageKey), book.originalFilename || 'formula-book.pdf'); }
     catch { return res.status(400).json({ error: 'Invalid PDF storage path' }); }
   });

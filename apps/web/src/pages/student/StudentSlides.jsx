@@ -8,7 +8,8 @@ import {
 } from '@ant-design/icons';
 import { Button as ShadcnButton } from '@/components/ui/button';
 import { api } from '../../lib/api';
-import { assetUrl, highlightParts, levelLabel, presentationViewerPath } from '../../lib/slideUrls';
+import { highlightParts, levelLabel, presentationViewerPath } from '../../lib/slideUrls';
+import { ProtectedImage } from '../../components/viewers/ProtectedImage.jsx';
 import StudentResourceSidebar from '../../components/resources/StudentResourceSidebar';
 import {
 	LearningExplorerHero, LearningExplorerLayout, LearningResourceEmptyState,
@@ -630,11 +631,11 @@ function SearchPanel({ q, loading, error, results, total, page, pageSize, course
 						<div className="learning-search-result-card">
 							<div className="learning-search-thumb">
 								{result.thumbnailUrl && (
-									<img
-										src={assetUrl(result.thumbnailUrl)}
+									<ProtectedImage
+										src={result.thumbnailUrl}
 										alt=""
 										loading="lazy"
-										onError={event => { event.currentTarget.style.display = 'none'; }}
+										style={{ width: '100%', height: '100%', objectFit: 'contain' }}
 									/>
 								)}
 							</div>

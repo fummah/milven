@@ -75,8 +75,8 @@ test('grid is the initial default on all four resource pages', () => {
 test('resource-specific actions move into the hero controls', () => {
 	assert.match(pages.summaries, /Open Slides/);
 	assert.match(pages.summaries, /learning-hero-action/);
-	assert.match(pages.formula, /window\.print\(\)/);
-	assert.match(pages.formula, /PrinterOutlined/);
+	assert.doesNotMatch(pages.formula, /window\.print\(\)/);
+	assert.doesNotMatch(pages.formula, /PrinterOutlined/);
 	assert.match(pages.formula, /learning-hero-action/);
 	for (const source of Object.values(pages)) {
 		assert.match(source, /actions=\{heroActions\}/);

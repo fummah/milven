@@ -70,7 +70,7 @@ export function removeSummaryStorage(id) {
   } catch {}
 }
 
-export function summaryPdfToken({ id, userId = null, admin = false, ttlSeconds = 7200 }) {
+export function summaryPdfToken({ id, userId = null, admin = false, ttlSeconds = 900 }) {
   return jwt.sign(
     { aud: 'milven-summary-pdf', sid: id, uid: userId || null, adm: Boolean(admin) },
     process.env.JWT_SECRET ?? 'dev_secret',

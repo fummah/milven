@@ -66,7 +66,7 @@ export default function ModuleNoteResourceCard({
             <Tooltip title="Edit details"><Button size="small" type="text" icon={<EditOutlined />} onClick={() => onEditPdf?.(resource)} /></Tooltip>
             <Tooltip title="Replace PDF"><Button size="small" type="text" icon={<UploadOutlined />} onClick={() => onReplacePdf?.(resource)} /></Tooltip>
             <Tooltip title={status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}><Button size="small" type="text" icon={status === 'PUBLISHED' ? <StarFilled style={{ color: '#22c55e' }} /> : <StarOutlined />} onClick={() => onTogglePdfStatus?.(resource)} /></Tooltip>
-            <Tooltip title="Download"><Button size="small" type="text" icon={<DownloadOutlined />} onClick={() => onDownloadPdf?.(resource)} /></Tooltip>
+            {onDownloadPdf && <Tooltip title="Download"><Button size="small" type="text" icon={<DownloadOutlined />} onClick={() => onDownloadPdf?.(resource)} /></Tooltip>}
             <Tooltip title="Delete"><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => onDelete?.(resource)} /></Tooltip>
           </div>
         )}

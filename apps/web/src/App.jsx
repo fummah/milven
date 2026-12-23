@@ -90,6 +90,13 @@ const AdminQuestions = React.lazy(() => import('./pages/admin/AdminQuestions.jsx
 const StudentDashboard = React.lazy(() => import('./pages/student/StudentDashboard.jsx').then(module => ({ default: module.StudentDashboard })));
 const StudentExams = React.lazy(() => import('./pages/student/StudentExams.jsx').then(module => ({ default: module.StudentExams })));
 
+function StudentLearnRedirect() {
+	const location = useLocation();
+	const match = location.pathname.match(/^\/student\/learn\/([^/]+)/);
+	const courseId = match ? decodeURIComponent(match[1]) : '';
+	return <Navigate to={`/student/learning${courseId ? `?courseId=${encodeURIComponent(courseId)}` : ''}`} replace />;
+}
+
 function RouteFallback() {
 	return (
 		<div className="flex min-h-[55vh] items-center justify-center" role="status" aria-label="Loading page">
@@ -862,7 +869,7 @@ export default function App() {
 						<Route path="billing" element={<StudentBilling />} />
 						<Route path="invoices" element={<StudentInvoices />} />
 						<Route path="account" element={<Account />} />
-						<Route path="learn/:id" element={<AdminCoursePreview />} />
+						<Route path="learn/:id" element={<StudentLearnRedirect />} />
 					</Route>
 					<Route path="/learning/slides/:presentationId" element={<RequireAuth><SlideViewerPage /></RequireAuth>} />
 					<Route path="/learning/summary-sheets/:id" element={<RequireAuth><SummarySheetPdfViewer /></RequireAuth>} />

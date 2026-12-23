@@ -91,7 +91,7 @@ export function removePresentationStorage(presentationId) {
   } catch {}
 }
 
-export function assetToken({ presentationId, kind, slideNumber = null, userId = null, admin = false, ttlSeconds = 7200 }) {
+export function assetToken({ presentationId, kind, slideNumber = null, userId = null, admin = false, ttlSeconds = 900 }) {
   return jwt.sign(
     {
       aud: 'milven-slide-asset',

@@ -7,8 +7,11 @@ import {
   ZoomInOutlined, ZoomOutOutlined
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
-import { assetUrl, highlightParts, levelLabel } from '../../lib/slideUrls';
+import { highlightParts, levelLabel } from '../../lib/slideUrls';
 import { ContentStageError, ContentStageLoader } from '../../components/viewers/ContentStageFeedback';
+import { DocumentWatermark } from '../../components/viewers/DocumentWatermark.jsx';
+import { useProtectedImageUrl } from '../../components/viewers/ProtectedImage.jsx';
+import '../../components/viewers/document-viewer.css';
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -44,13 +47,14 @@ function LazyThumbnail({ src, active }) {
     return () => observer.disconnect();
   }, [visible]);
 
+  const { url } = useProtectedImageUrl(src, { enabled: visible && Boolean(src) });
   return (
     <div ref={ref} style={{ width: '100%', height: '100%' }}>
-      {visible && src ? (
+      {url ? (
         <img
-          src={src}
+          src={url}
           alt=""
-          loading="lazy"
+          draggable={false}
           decoding="async"
           style={{ width: '100%', height: '100%', objectFit: 'contain' }}
         />
@@ -72,9 +76,6 @@ export default function SlideViewerPage() {
   const [error, setError] = useState('');
   const [currentSlide, setCurrentSlide] = useState(1);
   const [zoom, setZoom] = useState(1);
-  const [imageLoading, setImageLoading] = useState(true);
-  const [imageError, setImageError] = useState('');
-  const [displayedSlideNumber, setDisplayedSlideNumber] = useState(null);
   const [imageReloadKey, setImageReloadKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -89,8 +90,6 @@ export default function SlideViewerPage() {
   const mainRef = useRef(null);
   const thumbRefs = useRef(new Map());
   const touchStart = useRef(null);
-  const slideCacheRef = useRef(new Map());
-  const imageRequestRef = useRef(0);
 
   const user = useMemo(() => {
     try { return JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch { return null; }
@@ -127,32 +126,6 @@ export default function SlideViewerPage() {
     const next = clamp(requested, 1, slides.length);
     setCurrentSlide(prev => (prev === next ? prev : next));
   }, [searchParams, slides.length]);
-
-  const preloadSlide = useCallback(slide => {
-    const url = slide?.previewUrl;
-    if (!url) return Promise.resolve(null);
-    const existing = slideCacheRef.current.get(url);
-    if (existing?.status === 'ready') return Promise.resolve(existing.image);
-    if (existing?.promise) return existing.promise;
-
-    const image = new Image();
-    const entry = { status: 'loading', image, promise: null };
-    entry.promise = new Promise((resolve, reject) => {
-      image.onload = () => { entry.status = 'ready'; resolve(image); };
-      image.onerror = () => {
-        entry.status = 'error';
-        slideCacheRef.current.delete(url);
-        reject(new Error('Slide image failed to load.'));
-      };
-      image.src = assetUrl(url);
-    });
-    slideCacheRef.current.set(url, entry);
-    if (slideCacheRef.current.size > 10) {
-      const oldest = slideCacheRef.current.keys().next().value;
-      if (oldest && oldest !== url) slideCacheRef.current.delete(oldest);
-    }
-    return entry.promise;
-  }, []);
 
   const goToSlide = useCallback((number) => {
     if (!slides.length) return;
@@ -195,44 +168,7 @@ export default function SlideViewerPage() {
     if (active && typeof active.scrollIntoView === 'function' && !isMobile) {
       active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-
-    const slide = slides[currentSlide - 1];
-    if (!slide?.previewUrl) {
-      imageRequestRef.current += 1;
-      setDisplayedSlideNumber(currentSlide);
-      setImageLoading(false);
-      setImageError('');
-      return undefined;
-    }
-
-    const requestId = imageRequestRef.current + 1;
-    imageRequestRef.current = requestId;
-    setImageError('');
-    const cached = slideCacheRef.current.get(slide.previewUrl);
-    if (cached?.status === 'ready') {
-      setDisplayedSlideNumber(currentSlide);
-      setImageLoading(false);
-    } else {
-      setImageLoading(true);
-      preloadSlide(slide)
-        .then(() => {
-          if (requestId !== imageRequestRef.current) return;
-          setDisplayedSlideNumber(currentSlide);
-          setImageLoading(false);
-        })
-        .catch(() => {
-          if (requestId !== imageRequestRef.current) return;
-          setImageLoading(false);
-          setImageError('Could not load this slide.');
-        });
-    }
-
-    [currentSlide - 2, currentSlide, currentSlide + 1].forEach(index => {
-      const neighbor = slides[index];
-      if (neighbor?.previewUrl && neighbor.previewUrl !== slide.previewUrl) preloadSlide(neighbor);
-    });
-    return undefined;
-  }, [currentSlide, slides, isMobile, imageReloadKey, preloadSlide]);
+  }, [currentSlide, isMobile]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -288,28 +224,7 @@ export default function SlideViewerPage() {
   };
 
   const retryCurrentSlide = () => {
-    const slide = slides[currentSlide - 1];
-    if (slide?.previewUrl) slideCacheRef.current.delete(slide.previewUrl);
-    setImageError('');
     setImageReloadKey(key => key + 1);
-  };
-
-  const downloadCurrentSlide = async () => {
-    const slide = slides[currentSlide - 1];
-    if (!slide?.previewUrl) return;
-    try {
-      const response = await fetch(assetUrl(slide.previewUrl));
-      if (!response.ok) return;
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `${presentation?.title || 'slide'}-${currentSlide}.jpg`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-    } catch {}
   };
 
   const downloadOriginal = async () => {
@@ -327,8 +242,15 @@ export default function SlideViewerPage() {
   };
 
   const activeSlide = slides[currentSlide - 1];
-  const displayedSlide = slides[displayedSlideNumber - 1] || null;
   const thumbnails = searchTerm.length >= 2 ? searchResults : slides;
+  const protectedPreviewUrl = presentationId && activeSlide
+    ? `/api/slides/presentations/${encodeURIComponent(presentationId)}/slides/${activeSlide.slideNumber}/preview`
+    : null;
+  const { url: slideImageUrl, loading: imageLoading, error: imageLoadError } = useProtectedImageUrl(protectedPreviewUrl, {
+    enabled: Boolean(protectedPreviewUrl),
+    reloadKey: imageReloadKey
+  });
+  const imageError = imageLoadError ? 'Could not load this slide.' : '';
 
   const navigatorPanel = (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#111827' }}>
@@ -394,7 +316,7 @@ export default function SlideViewerPage() {
             <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', background: '#020617', borderRadius: 4, overflow: 'hidden' }}>
               {slide.thumbnailUrl && (
                 <LazyThumbnail
-                  src={assetUrl(slide.thumbnailUrl)}
+                  src={`/api/slides/presentations/${encodeURIComponent(presentationId)}/slides/${slide.slideNumber}/thumbnail`}
                   active={currentSlide === slide.slideNumber}
                 />
               )}
@@ -436,6 +358,7 @@ export default function SlideViewerPage() {
     <div
       ref={viewerRef}
       style={{ position: 'fixed', inset: 0, zIndex: 'var(--z-viewer)', background: '#0b1220', display: 'flex', flexDirection: 'column' }}
+      onContextMenu={event => { if (!isAdmin) event.preventDefault(); }}
     >
       <div style={{ minHeight: 56, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: '#111827', borderBottom: '1px solid #1f2937', flexWrap: 'wrap' }}>
         <Tooltip title="Back to slides library">
@@ -463,9 +386,6 @@ export default function SlideViewerPage() {
             <Button type="text" icon={<DownloadOutlined />} onClick={downloadOriginal} style={{ color: '#e2e8f0' }} aria-label="Download original PowerPoint" />
           </Tooltip>
         )}
-        <Tooltip title="Download current slide">
-          <Button type="text" icon={<DownloadOutlined />} onClick={downloadCurrentSlide} style={{ color: '#e2e8f0' }} aria-label="Download current slide" />
-        </Tooltip>
       </div>
 
       <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
@@ -496,31 +416,34 @@ export default function SlideViewerPage() {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {!activeSlide?.previewUrl ? (
+          {!activeSlide ? (
             <Empty description={<span style={{ color: '#94a3b8' }}>This slide has no rendered preview.</span>} />
           ) : (
             <>
-              {displayedSlide?.previewUrl && (
-                <img
-                  key={displayedSlide.previewUrl}
-                  src={assetUrl(displayedSlide.previewUrl)}
-                  alt={`${presentation?.title} - slide ${displayedSlide.slideNumber}`}
-                  decoding="async"
-                  fetchpriority="high"
-                  style={{
-                    maxWidth: zoom <= 1 ? '100%' : 'none',
-                    maxHeight: zoom <= 1 ? '100%' : 'none',
-                    width: zoom > 1 ? `${Math.round(100 * zoom)}%` : undefined,
-                    height: 'auto',
-                    display: 'block',
-                    imageRendering: 'auto',
-                    objectFit: 'contain',
-                    boxShadow: '0 12px 40px rgba(0,0,0,0.45)',
-                    background: '#020617',
-                    borderRadius: 4,
-                    transition: 'width 0.15s ease'
-                  }}
-                />
+              {slideImageUrl && (
+                <div className="protected-slide-stage" style={{ maxWidth: zoom <= 1 ? '100%' : 'none' }}>
+                  <img
+                    key={slideImageUrl}
+                    src={slideImageUrl}
+                    alt={`${presentation?.title} - slide ${activeSlide.slideNumber}`}
+                    draggable={false}
+                    decoding="async"
+                    style={{
+                      maxWidth: zoom <= 1 ? '100%' : 'none',
+                      maxHeight: zoom <= 1 ? '100%' : 'none',
+                      width: zoom > 1 ? `${Math.round(100 * zoom)}%` : undefined,
+                      height: 'auto',
+                      display: 'block',
+                      imageRendering: 'auto',
+                      objectFit: 'contain',
+                      boxShadow: '0 12px 40px rgba(0,0,0,0.45)',
+                      background: '#020617',
+                      borderRadius: 4,
+                      transition: 'width 0.15s ease'
+                    }}
+                  />
+                  <DocumentWatermark watermark={presentation?.watermark} compact />
+                </div>
               )}
               {imageLoading && <ContentStageLoader label={`Loading slide ${currentSlide} of ${slides.length}...`} />}
               {imageError && <ContentStageError message={imageError} onRetry={retryCurrentSlide} onBack={() => navigate(backPath)} backLabel="Back to Slides" />}

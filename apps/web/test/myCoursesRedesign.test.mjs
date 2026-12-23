@@ -146,7 +146,8 @@ test('My Courses hero, section copy, search, empty state and reusable card compo
 	assert.match(page, /Explore Courses/);
 	assert.match(featured, /MilvenCourseCover/);
 	assert.match(featured, /MilvenAcademicMetric/);
-	assert.match(featured, /to=\{`\/student\/learn\/\$\{course\.id\}`\}/);
+	assert.match(featured, /to=\{`\/student\/learning\?courseId=\$\{encodeURIComponent\(course\.id\)\}`\}/);
+	assert.doesNotMatch(featured, /\/student\/learn\//);
 	assert.match(featured, /Modules/);
 	assert.match(featured, /Volumes/);
 	assert.match(featured, /course\.description/);

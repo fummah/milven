@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import { redactSensitiveUrl } from './lib/redact.js';
 import rateLimit from 'express-rate-limit';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
@@ -163,7 +164,9 @@ app.use(
 );
 
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
-app.use(morgan('dev'));
+// Redact access tokens and other sensitive query values from application logs.
+morgan.token('safe-url', req => redactSensitiveUrl(req.originalUrl || req.url || ''));
+app.use(morgan(':method :safe-url :status :res[content-length] - :response-time ms'));
 
 /* ===========================
    RATE LIMITING
@@ -282,6 +285,12 @@ const UPLOAD_DIR =
 try {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 } catch {}
+
+// Original curriculum PDFs are private administrator documents and must never be
+// served from the public uploads directory.
+app.use('/uploads/curriculum-pdfs', (_req, res) => {
+  return res.status(404).json({ error: 'Not found' });
+});
 
 app.use('/uploads', express.static(UPLOAD_DIR));
 

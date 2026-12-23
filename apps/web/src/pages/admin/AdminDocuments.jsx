@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Card, Form, Select, Button, Upload, Table, Tag, Typography, message, Popconfirm, Space, Empty } from 'antd';
-import { UploadOutlined, DeleteOutlined, FileTextOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import { UploadOutlined, DeleteOutlined, FileTextOutlined, CheckCircleOutlined, EyeOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/dateFormat';
 
@@ -100,6 +100,17 @@ export default function AdminDocuments() {
 		}
 	};
 
+	const handleView = async (record) => {
+		try {
+			const response = await api.get(`/api/cms/curriculum-documents/${record.id}/file`, { responseType: 'blob' });
+			const url = URL.createObjectURL(response.data);
+			window.open(url, '_blank', 'noopener');
+			setTimeout(() => URL.revokeObjectURL(url), 60000);
+		} catch {
+			message.error('Unable to open this document');
+		}
+	};
+
 	const handleDelete = async (id) => {
 		setLoading(true);
 		try {
@@ -168,9 +179,12 @@ export default function AdminDocuments() {
 			title: 'Actions',
 			width: 100,
 			render: (_, record) => (
-				<Popconfirm title="Delete this document?" onConfirm={() => handleDelete(record.id)} okText="Delete" okButtonProps={{ danger: true }}>
-					<Button type="text" danger icon={<DeleteOutlined />} size="small">Delete</Button>
-				</Popconfirm>
+				<Space size={2}>
+					<Button type="text" icon={<EyeOutlined />} size="small" onClick={() => handleView(record)}>View</Button>
+					<Popconfirm title="Delete this document?" onConfirm={() => handleDelete(record.id)} okText="Delete" okButtonProps={{ danger: true }}>
+						<Button type="text" danger icon={<DeleteOutlined />} size="small">Delete</Button>
+					</Popconfirm>
+				</Space>
 			)
 		}
 	];

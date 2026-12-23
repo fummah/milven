@@ -13,6 +13,7 @@ import { requireRole } from '../middleware/requireRole.js';
 import { LATEX_SYSTEM_RULES, LATEX_PROMPT_SECTION, autoRepairLatex } from '../lib/openai.js';
 import { getAIApiKey, getActiveProvider, getActiveModel, getDefaultModel, chatCompletion } from '../lib/aiProvider.js';
 import { sanitizeDbData } from '../lib/dbText.js';
+import { resolveCurriculumDocumentPath, removeCurriculumDocumentFile, saveCurriculumDocumentBuffer, safeCurriculumFilename } from '../lib/curriculumDocuments.js';
 import { persistLegacyGeneratedItem } from '../lib/questions/questionPersistence.js';
 import { auditQuestionFormulas } from '../lib/questions/formulaAudit.js';
 import { normalizeOptionRationale, normalizeOptionText } from '../lib/questions/optionText.js';
@@ -838,27 +839,16 @@ export function cmsRouter(prisma, deps = {}) {
         return res.status(400).json({ error: 'PDF appears to contain very little extractable text. Please upload a text-based PDF (not scanned images).' });
       }
 
-      // Save the actual PDF file to disk for preview/serving
-      const fsPromises = await import('fs/promises');
-      const pathModule = await import('path');
-      // Keep original filename but sanitize for filesystem safety
-      const diskFilename = file.originalname
-        .replace(/[^a-zA-Z0-9._\-\s]/g, '')
-        .replace(/\s+/g, '_')
-        .replace(/_{2,}/g, '_') || 'document.pdf';
-      const uploadDir = pathModule.default.join(process.cwd(), 'uploads', 'curriculum-pdfs');
-      await fsPromises.default.mkdir(uploadDir, { recursive: true });
-      await fsPromises.default.writeFile(pathModule.default.join(uploadDir, diskFilename), file.buffer);
+      // Store original curriculum PDFs in private server storage (never public /uploads).
+      const diskFilename = safeCurriculumFilename(file.originalname, 'document.pdf');
+      saveCurriculumDocumentBuffer(diskFilename, file.buffer);
 
-      // Delete old file if it exists
       const existingDoc = await prisma.curriculumDocument.findUnique({
         where: { courseId_volumeId: { courseId, volumeId } },
         select: { filename: true }
       });
-      if (existingDoc && existingDoc.filename && existingDoc.filename !== file.originalname) {
-        try {
-          await fsPromises.default.unlink(pathModule.default.join(uploadDir, existingDoc.filename));
-        } catch (e) { /* old file may not exist on disk */ }
+      if (existingDoc?.filename && existingDoc.filename !== diskFilename) {
+        removeCurriculumDocumentFile(existingDoc.filename);
       }
 
       // Upsert: replace existing document for this course+volume
@@ -895,9 +885,28 @@ export function cmsRouter(prisma, deps = {}) {
   });
 
   // Delete a curriculum document
+  // Serve original curriculum documents to authorised administrators only.
+  router.get('/curriculum-documents/:id/file', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+    try {
+      const doc = await prisma.curriculumDocument.findUnique({ where: { id: req.params.id }, select: { id: true, filename: true } });
+      if (!doc) return res.status(404).json({ error: 'Document not found' });
+      const filePath = resolveCurriculumDocumentPath(doc.filename);
+      if (!filePath) return res.status(404).json({ error: 'PDF file not found' });
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="${safeCurriculumFilename(doc.filename)}"`);
+      res.setHeader('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.sendFile(filePath);
+    } catch (err) {
+      return res.status(500).json({ error: err.message || 'Failed to serve document' });
+    }
+  });
+
   router.delete('/curriculum-documents/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
     try {
+      const existing = await prisma.curriculumDocument.findUnique({ where: { id: req.params.id }, select: { filename: true } });
       await prisma.curriculumDocument.delete({ where: { id: req.params.id } });
+      if (existing?.filename) removeCurriculumDocumentFile(existing.filename);
       return res.json({ success: true });
     } catch (err) {
       if (err.code === 'P2025') return res.status(404).json({ error: 'Document not found' });

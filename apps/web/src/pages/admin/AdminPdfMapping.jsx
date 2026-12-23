@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, Upload, FileText, MapPin, Trash2, Save, Eye, AlertCircle } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDate } from '../../lib/dateFormat';
@@ -21,6 +21,24 @@ const AdminPdfMapping = () => {
   const [isMapping, setIsMapping] = useState(false);
   const [mappingTarget, setMappingTarget] = useState(null);
   const [pdfUrl, setPdfUrl] = useState(null);
+  const pdfBlobUrlRef = useRef(null);
+
+  const loadProtectedPdf = async (filename) => {
+    if (!filename) { setPdfUrl(null); return; }
+    try {
+      const response = await api.get(`/api/pdf-mapping/file/${encodeURIComponent(filename)}`, { responseType: 'blob' });
+      const nextUrl = URL.createObjectURL(response.data);
+      if (pdfBlobUrlRef.current) URL.revokeObjectURL(pdfBlobUrlRef.current);
+      pdfBlobUrlRef.current = nextUrl;
+      setPdfUrl(nextUrl);
+    } catch {
+      setPdfUrl(null);
+    }
+  };
+
+  useEffect(() => () => {
+    if (pdfBlobUrlRef.current) URL.revokeObjectURL(pdfBlobUrlRef.current);
+  }, []);
 
   useEffect(() => {
     fetchCourses();
@@ -90,7 +108,7 @@ const AdminPdfMapping = () => {
         setMappings(response.data.mappings);
       }
       if (response.data.fileExists) {
-        setPdfUrl(`${api.defaults.baseURL}/uploads/curriculum-pdfs/${response.data.filename}`);
+        await loadProtectedPdf(response.data.filename);
       } else {
         setPdfUrl(null);
       }
@@ -331,7 +349,7 @@ const AdminPdfMapping = () => {
                     <div className="flex items-center space-x-2">
                       {document.fileExists ? (
                         <button
-                          onClick={() => setPdfUrl(`${api.defaults.baseURL}/uploads/curriculum-pdfs/${document.filename}`)}
+                          onClick={() => loadProtectedPdf(document.filename)}
                           className="px-3 py-1 bg-green-600 text-white rounded-md hover:bg-green-700 flex items-center"
                         >
                           <Eye size={16} className="mr-1" />

@@ -20,6 +20,7 @@ import {
   StickyNote, Presentation, Sparkles, CalendarCheck2, ArrowUpRight, ArrowRight, Layers3, PlayCircle, FileText, Trophy
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { LearningResourcesCard } from '../../components/student/LearningResourcesCard.jsx';
 import './student-dashboard.css';
 
 /* ── helpers ─────────────────────────────────────────── */
@@ -195,14 +196,10 @@ export function StudentDashboard() {
     })[0];
   }, [continueLearningCourses]);
 
-  const kpis = useMemo(() => {
-    const totalCourses = (courses || []).length;
-    const avgProgress = totalCourses
-      ? Math.round(courses.reduce((a, b) => a + (b.progressPercent || 0), 0) / totalCourses)
-      : 0;
-    const activeSubs = (subs || []).filter(s => s.status === 'active').length;
-    return { totalCourses, avgProgress, activeSubs };
-  }, [courses, subs]);
+  const resourceCourseId = useMemo(() => {
+    const matchingLevel = (courses || []).find(course => course.level === userLevel && (course.courseId || course.id));
+    return matchingLevel?.courseId || matchingLevel?.id || resumeCourse?.courseId || courses?.[0]?.courseId || courses?.[0]?.id || null;
+  }, [courses, userLevel, resumeCourse]);
 
   // Targeted practice counts are derived from the student's actual accuracy and level.
   const practicePlan = useMemo(() => {
@@ -402,16 +399,7 @@ export function StudentDashboard() {
                 footer="View readiness report"
                 onClick={() => navigate('/student/comparison')}
               />
-              <StatCard
-                label="Curriculum Progress"
-                value={`${kpis.avgProgress}%`}
-                hint={`${kpis.totalCourses} enrolled course${kpis.totalCourses === 1 ? '' : 's'}`}
-                icon={<BookOpen className="h-5 w-5" />}
-                tone="blue"
-                progress={kpis.avgProgress}
-                footer="View curriculum"
-                onClick={() => navigate('/student/courses')}
-              />
+              <LearningResourcesCard courseId={resourceCourseId} />
               <StatCard
                 label="Question Accuracy"
                 value={`${analytics?.avgScore || 0}%`}
@@ -444,11 +432,7 @@ export function StudentDashboard() {
                 {resumeCourse ? (
                   <>
                     <p className="student-dashboard-resume-course">{resumeCourse.name}</p>
-                    <div className="student-dashboard-progress-row">
-                      <span>Curriculum progress</span>
-                      <strong>{resumeCourse.progressPercent || 0}%</strong>
-                    </div>
-                    <MilvenProgress value={resumeCourse.progressPercent || 0} barClassName="from-[#102540] to-[#1e3a5f]" />
+                    <p className="student-dashboard-card-copy">Open your Milven slides, notes, summaries and formula book for this course.</p>
                     <div className="student-dashboard-card-footer">
                       <Button
                         type="primary"
@@ -456,7 +440,7 @@ export function StudentDashboard() {
                         className="student-dashboard-primary-action"
                         icon={<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />}
                         iconPosition="end"
-                        onClick={() => navigate(`/student/learn/${resumeCourse.courseId}?back=${encodeURIComponent('/student')}`)}
+                        onClick={() => navigate(`/student/learning?courseId=${encodeURIComponent(resumeCourse.courseId || resumeCourse.id || '')}`)}
                       >
                         Continue Learning
                       </Button>
@@ -464,7 +448,7 @@ export function StudentDashboard() {
                   </>
                 ) : (
                   <>
-                    <p className="student-dashboard-card-copy">No courses in progress yet. Browse the curriculum to begin learning.</p>
+                    <p className="student-dashboard-card-copy">No courses in progress yet. Browse courses to unlock your learning resources.</p>
                     <div className="student-dashboard-card-footer">
                       <Button
                         type="primary"
@@ -742,7 +726,7 @@ export function StudentDashboard() {
                           { icon: CircleHelp, label: 'Question Bank', path: '/student/exams', tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
                           { icon: FlaskConical, label: 'Mock Exams', path: '/student/mock-exams', tone: 'border-[#ede9fe] bg-[#f5f3ff] text-[#7c3aed]' },
                           { icon: FunctionSquare, label: 'Formula Book', path: '/student/formula-book', tone: 'border-[#dbe3ee] bg-[#f4f7fb] text-[#102540]' },
-                          { icon: BookOpen, label: 'Curriculum', path: '/student/courses', tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
+                          { icon: BookOpen, label: 'My Courses', path: '/student/courses', tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
                           { icon: FileText, label: 'Summary Sheets', path: '/student/summary-sheets', tone: 'border-[#cffafe] bg-[#ecfeff] text-[#0891b2]' },
                           { icon: StickyNote, label: 'Notes', path: '/student/module-notes', tone: 'border-[#dcfce7] bg-[#f0fdf4] text-[#16a34a]' },
                           { icon: Presentation, label: 'Milven Slides', path: '/student/slides', tone: 'border-[#fef3c7] bg-[#fffbeb] text-[#d97706]' }

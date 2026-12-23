@@ -70,7 +70,7 @@ export function removeModuleNotePdfStorage(id) {
   } catch {}
 }
 
-export function moduleNotePdfToken({ id, userId = null, admin = false, ttlSeconds = 7200 }) {
+export function moduleNotePdfToken({ id, userId = null, admin = false, ttlSeconds = 900 }) {
   return jwt.sign(
     { aud: 'milven-module-note-pdf', sid: id, uid: userId || null, adm: Boolean(admin) },
     process.env.JWT_SECRET ?? 'dev_secret',

@@ -1,7 +1,7 @@
 ﻿import React, { useEffect, useState } from 'react';
 import { FilePdfOutlined } from '@ant-design/icons';
 import { Tag } from 'antd';
-import { assetUrl } from '../../lib/slideUrls';
+import { useProtectedImageUrl } from '../viewers/ProtectedImage.jsx';
 
 export function ResourceSourceTag({ type, source }) {
   const isPdf = type === 'PDF';
@@ -17,17 +17,14 @@ export function ResourceTypeTag({ type, short = false }) {
 }
 
 export function PdfThumbnail({ url, title = 'PDF', height = 180 }) {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => { setFailed(false); }, [url]);
-  const src = url ? assetUrl(url) : null;
+  const { url: protectedUrl, error } = useProtectedImageUrl(url, { enabled: Boolean(url) });
   return (
     <div style={{ height, background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      {src && !failed ? (
+      {protectedUrl && !error ? (
         <img
-          src={src}
+          src={protectedUrl}
           alt={`${title} first page`}
-          loading="lazy"
-          onError={() => setFailed(true)}
+          draggable={false}
           style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#fff' }}
         />
       ) : (

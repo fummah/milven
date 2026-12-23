@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { Typography, Select, Input, Tag, Space, Spin, Empty, Button, Tooltip, Collapse, Anchor, Grid, Switch, Divider, Modal, Card, Row, Col, Table, Pagination } from 'antd';
-import { BookOutlined, SearchOutlined, StarFilled, PrinterOutlined, FilterOutlined, UnorderedListOutlined, AppstoreOutlined, DownloadOutlined, EyeOutlined, FilePdfOutlined } from '@ant-design/icons';
+import { BookOutlined, SearchOutlined, StarFilled, FilterOutlined, UnorderedListOutlined, AppstoreOutlined, EyeOutlined, FilePdfOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { formatFormulaHtml, formatVariablesHtml, formatProseWithMath } from '../lib/formatFormula';
@@ -139,7 +139,7 @@ export function FormulaBook() {
 						<Select placeholder="Source" value={filterSource} onChange={v => { setFilterSource(v); setPage(1); }} options={[{ value: null, label: 'All Sources' }, { value: 'AI', label: 'AI Generated' }, { value: 'MANUAL', label: 'Manual' }, { value: 'UPLOADED_PDF', label: 'Uploaded PDF' }]} style={{ width: 155 }} allowClear />
 						<Button type={highYieldOnly ? 'primary' : 'default'} icon={<StarFilled />} onClick={() => { setHighYieldOnly(!highYieldOnly); setPage(1); }} style={highYieldOnly ? { background: '#f59e0b', borderColor: '#f59e0b' } : {}}>High-Yield</Button>
 					</Space></Col>
-					<Col xs={24} lg={7} style={{ textAlign: 'right' }}><Space wrap><Button icon={<PrinterOutlined />} onClick={() => window.print()}>Print</Button><Button.Group><Button type={viewMode === 'cards' ? 'primary' : 'default'} icon={<AppstoreOutlined />} onClick={() => changeView('cards')} aria-label="Card view" /><Button type={viewMode === 'table' ? 'primary' : 'default'} icon={<UnorderedListOutlined />} onClick={() => changeView('table')} aria-label="Table view" /></Button.Group></Space></Col>
+					<Col xs={24} lg={7} style={{ textAlign: 'right' }}><Space wrap><Button.Group><Button type={viewMode === 'cards' ? 'primary' : 'default'} icon={<AppstoreOutlined />} onClick={() => changeView('cards')} aria-label="Card view" /><Button type={viewMode === 'table' ? 'primary' : 'default'} icon={<UnorderedListOutlined />} onClick={() => changeView('table')} aria-label="Table view" /></Button.Group></Space></Col>
 				</Row>
 			</Card>
 			{loading ? <div style={{ textAlign: 'center', padding: 60 }}><Spin size="large" /></div> : resources.length === 0 ? <Card style={{ borderRadius: 12, textAlign: 'center', padding: 30 }}><Empty description={courses.length === 0 ? "You don't currently have access to any learning courses." : 'No formula resources are available for your enrolled course yet.'}>{courses.length === 0 && <Button type="primary" onClick={() => navigate('/courses')}>Browse Courses</Button>}</Empty></Card> : viewMode === 'table' ? (

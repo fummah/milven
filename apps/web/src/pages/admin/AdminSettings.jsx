@@ -7,6 +7,7 @@ import {
 	SECURITY_POLICY_CATEGORY_LABELS,
 	mergeExamSecurityConfig
 } from '../../lib/examSecurity.js';
+import { mergeDocumentWatermarkConfig } from '../../lib/documentSecurity.js';
 
 const SECURITY_TOGGLE_FIELDS = [
 	['secureExamMode', 'Secure Exam Mode', 'Use the dedicated secure layout, monitoring and restrictions when an examination is started in Exam Mode.'],
@@ -48,6 +49,7 @@ export function AdminSettings() {
   const [aiConfigLoading, setAiConfigLoading] = useState(false);
   const [securityConfig, setSecurityConfig] = useState(() => mergeExamSecurityConfig(null));
   const [securityCategory, setSecurityCategory] = useState('formal');
+  const [watermarkConfig, setWatermarkConfig] = useState(() => mergeDocumentWatermarkConfig(null));
 
   const updateSecurityPolicy = (key, value) => {
     setSecurityConfig(prev => ({
@@ -122,6 +124,7 @@ export function AdminSettings() {
       const faq = data.settings?.['faq.items'];
       setFaqList(Array.isArray(faq) ? faq : []);
       setSecurityConfig(mergeExamSecurityConfig(data.settings?.['exam.security']));
+      setWatermarkConfig(mergeDocumentWatermarkConfig(data.settings?.['documents.watermark']));
     } catch {
       // ignore
     } finally {
@@ -391,6 +394,58 @@ export function AdminSettings() {
           </div>
           <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => onSave({ 'exam.security': securityConfig })}>
             Save Exam Security Policies
+          </Button>
+        </Card>
+      )
+    },
+    {
+      key: 'document-watermarks',
+      label: <Space size={6}>{badge(<LockOutlined />, '#0e7490', '#ecfeff')}<span>Document Watermarks</span></Space>,
+      children: (
+        <Card loading={loading}>
+          <Typography.Paragraph type="secondary">
+            Configure optional personalised watermarks shown across protected Milven PDF page previews and rendered slides.
+            Watermarks are subtle and semi-transparent and never change the underlying document quality.
+          </Typography.Paragraph>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 12, marginBottom: 18 }}>
+            {[
+              ['enabled', 'Enable personalised watermarks', 'Show a subtle repeating watermark on protected student document previews and rendered slides.'],
+              ['includeSchool', 'Include Milven Finance School', 'Display the Milven Finance School name in the watermark.'],
+              ['includeStudentName', 'Include student name', 'Display the authenticated student name in the watermark.'],
+              ['includeStudentId', 'Include masked student identifier', 'Display a masked student identifier (never the full identifier) in the watermark.'],
+              ['includePersonalUse', 'Include "Personal use only"', 'Remind students that the resource is licensed for personal study use only.']
+            ].map(([key, label, description]) => (
+              <div
+                key={key}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  justifyContent: 'space-between',
+                  gap: 14,
+                  padding: '11px 13px',
+                  border: '1px solid #e4eaf2',
+                  borderRadius: 10,
+                  background: '#fff'
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <Typography.Text strong style={{ display: 'block', fontSize: 13 }}>{label}</Typography.Text>
+                  <Typography.Text type="secondary" style={{ display: 'block', fontSize: 11.5, lineHeight: 1.45 }}>{description}</Typography.Text>
+                </div>
+                <Switch
+                  checked={Boolean(watermarkConfig[key])}
+                  disabled={key !== 'enabled' && !watermarkConfig.enabled}
+                  onChange={checked => setWatermarkConfig(prev => ({ ...prev, [key]: checked }))}
+                />
+              </div>
+            ))}
+          </div>
+          <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>
+            Protected previews are rendered page-by-page on the server and served only through authenticated, no-store endpoints.
+            Students never receive direct links to original PDF or PowerPoint files.
+          </Typography.Paragraph>
+          <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={() => onSave({ 'documents.watermark': watermarkConfig })}>
+            Save Document Watermark Settings
           </Button>
         </Card>
       )

@@ -6,7 +6,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
-import { hasActiveSecureExamAttempt } from '../lib/examIntegrity.js';
+import { buildDocumentWatermark, setProtectedPreviewHeaders } from '../lib/documentWatermark.js';
 import { requireRole } from '../middleware/requireRole.js';
 import {
   presentationDir,
@@ -253,31 +253,34 @@ export function slidesRouter(prisma) {
   /* ─────────────────────────────────────────────────────────────
      Signed slide assets (thumbnails / previews / PDFs)
   ───────────────────────────────────────────────────────────── */
-  router.get('/assets/:presentationId/:kind/:slideNumber?', async (req, res) => {
+  router.get('/assets/:presentationId/:kind/:slideNumber?', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
     const token = String(req.query.token || '');
     const payload = verifyAssetToken(token);
     if (!payload || payload.pid !== req.params.presentationId) {
       return res.status(401).json({ error: 'Invalid or expired asset link' });
     }
-if (!payload.adm) {
-	const examLockdown = await hasActiveSecureExamAttempt(prisma, payload.uid);
-	if (examLockdown) return res.status(423).json({ error: 'This resource is unavailable during an active secure examination.', code: 'EXAM_LOCKDOWN' });
-}
+    if (payload.adm) {
+      if (req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Administrator access is required.' });
+    } else if (req.user.role !== 'ADMIN' && req.user.id !== payload.uid) {
+      return res.status(403).json({ error: 'This asset link is not valid for the current user.' });
+    }
+    const kind = String(req.params.kind || '');
+    if (payload.kind && payload.kind !== kind) {
+      return res.status(401).json({ error: 'Asset link does not match the requested asset' });
+    }
+    if (kind === 'pdf' && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ error: 'Original presentation files are available to administrators only.' });
+    }
     const presentation = await prisma.presentation.findUnique({
       where: { id: req.params.presentationId },
       select: { id: true, courseId: true, status: true, deletedAt: true, pdfKey: true }
     });
     if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Presentation not found' });
-    if (presentation.status !== 'PUBLISHED' && !payload.adm) {
-      return res.status(403).json({ error: 'Presentation is not published' });
+    if (presentation.status !== 'PUBLISHED' && req.user.role !== 'ADMIN') {
+      return res.status(404).json({ error: 'Presentation not found' });
     }
-    if (!payload.adm && !(await hasActiveCourseAccess(prisma, payload.uid, presentation.courseId))) {
+    if (req.user.role !== 'ADMIN' && !(await hasActiveCourseAccess(prisma, req.user.id, presentation.courseId))) {
       return res.status(403).json({ error: 'You do not have access to this presentation.' });
-    }
-
-    const kind = String(req.params.kind || '');
-    if (payload.kind && payload.kind !== kind) {
-      return res.status(401).json({ error: 'Asset link does not match the requested asset' });
     }
     let key = null;
     if (kind === 'pdf') {
@@ -285,25 +288,58 @@ if (!payload.adm) {
     } else if (kind === 'thumbnail' || kind === 'preview') {
       const slideNumber = parseIntSafe(req.params.slideNumber, null);
       if (!slideNumber) return res.status(400).json({ error: 'Slide number is required' });
+      if (payload.n != null && Number(payload.n) !== slideNumber) {
+        return res.status(401).json({ error: 'Asset link does not match the requested slide' });
+      }
       const slide = await prisma.presentationSlide.findUnique({
         where: { presentationId_slideNumber: { presentationId: presentation.id, slideNumber } },
         select: { previewKey: true, thumbnailKey: true }
       });
       key = kind === 'thumbnail' ? slide?.thumbnailKey : slide?.previewKey;
+    } else {
+      return res.status(400).json({ error: 'Unsupported asset type' });
     }
     if (!key) return res.status(404).json({ error: 'Asset not found' });
 
     try {
       const absolute = resolveStorageKey(key);
       if (!fs.existsSync(absolute)) return res.status(404).json({ error: 'Asset file is missing' });
-      const versioned = Boolean(req.query.v);
-      res.setHeader(
-        'Cache-Control',
-        versioned
-          ? 'private, max-age=31536000, immutable'
-          : 'private, max-age=3600'
-      );
+      res.setHeader('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
       res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      return res.sendFile(absolute);
+    } catch {
+      return res.status(400).json({ error: 'Invalid asset path' });
+    }
+  });
+
+  router.get('/presentations/:id/slides/:slideNumber/:kind', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
+    const kind = String(req.params.kind || '');
+    if (kind !== 'preview' && kind !== 'thumbnail') return res.status(400).json({ error: 'Unsupported slide asset type' });
+    const slideNumber = parseIntSafe(req.params.slideNumber, null);
+    if (!slideNumber) return res.status(400).json({ error: 'A valid slide number is required' });
+    const presentation = await prisma.presentation.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, courseId: true, status: true, deletedAt: true, processingStatus: true }
+    });
+    if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Presentation not found' });
+    if (!(await ensureCourseAccess(prisma, req.user, presentation.courseId))) {
+      return res.status(403).json({ error: 'You do not have access to this presentation.' });
+    }
+    if (presentation.status !== 'PUBLISHED' && req.user.role !== 'ADMIN') {
+      return res.status(404).json({ error: 'Presentation not found' });
+    }
+    const slide = await prisma.presentationSlide.findUnique({
+      where: { presentationId_slideNumber: { presentationId: presentation.id, slideNumber } },
+      select: { previewKey: true, thumbnailKey: true }
+    });
+    const key = kind === 'thumbnail' ? slide?.thumbnailKey : slide?.previewKey;
+    if (!key) return res.status(404).json({ error: 'Slide asset not found' });
+    try {
+      const absolute = resolveStorageKey(key);
+      if (!fs.existsSync(absolute)) return res.status(404).json({ error: 'Slide asset file is missing' });
+      setProtectedPreviewHeaders(res, 'image/jpeg');
       return res.sendFile(absolute);
     } catch {
       return res.status(400).json({ error: 'Invalid asset path' });
@@ -1060,7 +1096,8 @@ if (!payload.adm) {
       || req.user.role === 'ADMIN'
       || (presentation.status === 'PUBLISHED' && presentation.slides.length > 0)
     ) {
-      return res.json({ presentation: shape(presentation, req.user, { includeSlides: true }) });
+      const watermark = await buildDocumentWatermark(prisma, req.user);
+      return res.json({ presentation: { ...shape(presentation, req.user, { includeSlides: true }), watermark } });
     }
     return res.status(409).json({ error: 'Presentation is still being processed.' });
   });

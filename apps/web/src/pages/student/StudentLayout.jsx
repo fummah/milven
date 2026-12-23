@@ -31,7 +31,7 @@ import { useExamSecurity } from '../../contexts/ExamSecurityContext.jsx';
 
 const { Content } = Layout;
 
-const isLearningPreviewPath = (pathname) => pathname.startsWith('/student/learn/') || pathname === '/student/learning';
+const isLearningPreviewPath = (pathname) => pathname === '/student/learning';
 const isResourceExplorerPath = (pathname) => /^\/student\/(slides|module-notes|formula-book|summary-sheets)(\/|$)/.test(pathname);
 const isExamResultPath = (pathname) => /^\/student\/(?:exams\/result|mock-exams\/[^/]+\/results)(\/|$)/.test(pathname);
 const isCompactReviewPath = (pathname) => /^\/student\/(?:mistakes|revision)$/.test(pathname);

@@ -43,25 +43,27 @@ export function excerpt(text, term, max = 280) {
 
 function serializeSheet(sheet, user) {
   if (!sheet) return null;
+  const admin = user?.role === 'ADMIN';
+  const hasUploadedPdf = sheet.sourceType === 'UPLOADED_PDF';
   return {
     ...sheet,
     topics: (sheet.topicLinks || []).map(link => link.topic).filter(Boolean),
     concepts: (sheet.conceptLinks || []).map(link => link.concept).filter(Boolean),
     topicLinks: undefined,
     conceptLinks: undefined,
-    pdfUrl: sheet.sourceType === 'UPLOADED_PDF'
+    pdfUrl: admin && hasUploadedPdf
       ? signedSummaryPdfUrl({
           id: sheet.id,
           userId: user?.id || null,
-          admin: user?.role === 'ADMIN',
+          admin: true,
           version: sheet.pdfVersion
         })
       : null,
-    thumbnailUrl: sheet.sourceType === 'UPLOADED_PDF'
+    thumbnailUrl: admin && hasUploadedPdf
       ? signedSummaryThumbnailUrl({
           id: sheet.id,
           userId: user?.id || null,
-          admin: user?.role === 'ADMIN',
+          admin: true,
           version: sheet.pdfVersion
         })
       : null

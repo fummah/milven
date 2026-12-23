@@ -25,29 +25,41 @@ test('student dashboard removes study-time and study-activity surfaces while ret
 	assert.match(dashboard, /api\.get\('\/api\/exams\/attempts\/me'\)/);
 });
 
-test('dashboard renders exactly four equal, data-driven top statistics cards', () => {
+test('dashboard renders three statistic cards plus the Learning Resources card in the four-card row', () => {
 	const cards = dashboard.match(/<StatCard\b/g) || [];
-	assert.equal(cards.length, 4, 'four top statistics cards only');
+	assert.equal(cards.length, 3, 'three numeric statistic cards plus Learning Resources');
+	assert.match(dashboard, /<LearningResourcesCard courseId=\{resourceCourseId\} \/>/);
+	const resourcesCard = read('src/components/student/LearningResourcesCard.jsx');
+	for (const label of ['Milven Slides', 'Milven Notes', 'Milven Summary', 'Formula Book', 'Learning Resources', 'Explore learning resources']) {
+		assert.ok(resourcesCard.includes(label), `${label} included in Learning Resources card`);
+	}
+	for (const route of ['/student/slides', '/student/module-notes', '/student/summary-sheets', '/student/formula-book', '/student/learning']) {
+		assert.ok(resourcesCard.includes(route), `${route} resource destination`);
+	}
+	assert.match(resourcesCard, /courseId \? `\?courseId=\$\{encodeURIComponent\(courseId\)\}` : ''/);
+	assert.match(resourcesCard, /min-h-\[184px\]/);
+	assert.match(dashboardCss, /\.student-dashboard-stats\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);[^}]*gap:\s*16px;/s);
+	assert.doesNotMatch(dashboard + resourcesCard, /Curriculum Progress|View curriculum|avgProgress|Curriculum progress/);
+	assert.doesNotMatch(resourcesCard, /%|progressbar|progressPercent/);
+});
 
-	for (const label of ['Exam Readiness', 'Curriculum Progress', 'Question Accuracy', 'Exams Completed']) {
+test('dashboard data-driven cards keep existing readiness, accuracy and exam completion metrics', () => {
+	for (const label of ['Exam Readiness', 'Question Accuracy', 'Exams Completed']) {
 		assert.ok(dashboard.includes(`label="${label}"`), `${label} card label`);
 	}
 	for (const expression of [
 		'value={`${analytics?.readinessScore || 0}%`}',
-		'value={`${kpis.avgProgress}%`}',
 		'value={`${analytics?.avgScore || 0}%`}',
 		'value={totalAttempts}',
 		'hint="Target readiness 85%"',
 		'questions attempted',
 		'footer="View readiness report"',
-		'footer="View curriculum"',
 		'footer="Review weak topics"',
 		'footer="View exam history"'
 	]) {
 		assert.ok(dashboard.includes(expression), `data-driven card markup: ${expression}`);
 	}
 	assert.match(dashboard, /className="student-dashboard-stats grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"/);
-	assert.match(dashboardCss, /\.student-dashboard-stats\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);[^}]*gap:\s*16px;/s);
 });
 
 test('top statistic card design uses 14px corners, 18px padding, 32px metrics and 40px icon containers', () => {
@@ -63,13 +75,12 @@ test('top statistic card design uses 14px corners, 18px padding, 32px metrics an
 	assert.match(statCard, /min-h-\[184px\]/);
 });
 
-test('resume learning uses actual course data without duplicate names, level badges or progress text', () => {
+test('resume learning uses actual course data without curriculum progress text or bars', () => {
 	assert.match(dashboard, /<h3 className="student-dashboard-card-title">Resume Learning<\/h3>/);
 	assert.match(dashboard, /<p className="student-dashboard-resume-course">\{resumeCourse\.name\}<\/p>/);
-	assert.match(dashboard, /Curriculum progress/);
-	assert.match(dashboard, /\{resumeCourse\.progressPercent \|\| 0\}%/);
-	assert.match(dashboard, /<MilvenProgress value=\{resumeCourse\.progressPercent \|\| 0\}/);
+	assert.doesNotMatch(dashboard, /Curriculum progress|progressPercent|View curriculum/);
 	assert.match(dashboard, />\s*Continue Learning\s*</);
+	assert.match(dashboard, /\/student\/learning\?courseId=/);
 	assert.doesNotMatch(dashboard, /resumeCourse\.level/);
 	assert.doesNotMatch(dashboard, /% Complete/);
 });

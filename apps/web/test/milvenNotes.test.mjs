@@ -21,6 +21,7 @@ const examTake = read('../src/pages/ExamTake.jsx');
 const revision = read('../src/pages/student/StudentRevision.jsx');
 const mistakes = read('../src/pages/student/StudentMistakes.jsx');
 const viewer = read('../src/pages/student/ModuleNotePdfViewer.jsx');
+const protectedPdfViewer = read('../src/components/viewers/ProtectedPdfViewer.jsx');
 const app = read('../src/App.jsx');
 
 const ACTUAL_QUESTION = {
@@ -302,8 +303,9 @@ test('all student View Milven Notes entry points use the shared resolver and pre
 	assert.match(mistakes, /<MilvenNotesButton[\s\S]*question=\{q\}/);
 	assert.match(examTake, /if \(!visible \|\| mode === 'exam' \|\| !answer\?\.selectedOptionId\) return null;/);
 	assert.match(examTake, /hasMilvenNotesAcademicContext\(question\) && \(/);
-	assert.match(viewer, /useState\(\(\) => searchParams\.get\('q'\) \|\| ''\)/);
-	assert.match(viewer, /useState\('width'\)/);
-	assert.match(viewer, /setFitMode\('width'\)/);
+	assert.match(viewer, /<ProtectedPdfViewer/);
+	assert.match(protectedPdfViewer, /useState\(\(\) => searchParams\.get\('q'\) \|\| ''\)/);
+	assert.match(protectedPdfViewer, /useState\('width'\)/);
+	assert.match(protectedPdfViewer, /setFitMode\('width'\)/);
 	assert.match(app, /path="\/learning\/module-notes-pdf\/:id" element=\{<RequireAuth><ModuleNotePdfViewer \/><\/RequireAuth>\}/);
 });

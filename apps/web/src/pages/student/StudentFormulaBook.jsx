@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Grid, Modal, Pagination, Table, Tag } from 'antd';
 import {
-	BookOutlined, FilePdfOutlined, FunctionOutlined, PrinterOutlined
+	BookOutlined, FilePdfOutlined, FunctionOutlined
 } from '@ant-design/icons';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button as ShadcnButton } from '@/components/ui/button';
@@ -106,7 +106,7 @@ export default function StudentFormulaBook() {
 				if (cancelled) return;
 				setVolumes([]);
 				setNavigationTotal(0);
-				setHierarchyError('Could not load your curriculum.');
+				setHierarchyError('Could not load your volumes.');
 			})
 			.finally(() => {
 				if (!cancelled) setHierarchyLoading(false);
@@ -327,10 +327,9 @@ export default function StudentFormulaBook() {
 			isMobile={isMobile}
 			onOpenFilters={() => setSidebarOpen(true)}
 			actions={(
-				<>
-					{hasActiveFilters && <Button className="learning-hero-action" size="small" onClick={clearAllFilters}>Clear</Button>}
-					<Button className="learning-hero-action" size="small" icon={<PrinterOutlined />} onClick={() => window.print()}>Print</Button>
-				</>
+				hasActiveFilters ? (
+					<Button className="learning-hero-action" size="small" onClick={clearAllFilters}>Clear</Button>
+				) : null
 			)}
 		/>
 	);

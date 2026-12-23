@@ -10,7 +10,8 @@ import {
   SearchOutlined, SyncOutlined, TableOutlined, UploadOutlined, WarningOutlined
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
-import { assetUrl, levelLabel, presentationViewerPath } from '../../lib/slideUrls';
+import { levelLabel, presentationViewerPath } from '../../lib/slideUrls';
+import { ProtectedImage } from '../../components/viewers/ProtectedImage.jsx';
 import AdminSlidesUploadDrawer from '../../components/slides/AdminSlidesUploadDrawer';
 import AdminSlidesZipWizard from '../../components/slides/AdminSlidesZipWizard';
 import { Presentation, CheckCircle2, FileEdit, LoaderCircle, AlertCircle, Layers3 } from 'lucide-react';
@@ -499,12 +500,11 @@ export function AdminSlides() {
       >
         <FilePptOutlined style={{ fontSize: compact ? 22 : 42, color: '#94a3b8', position: 'absolute' }} />
         {presentation.thumbnailUrl && (
-          <img
-            src={assetUrl(presentation.thumbnailUrl)}
+          <ProtectedImage
+            src={presentation.thumbnailUrl}
             alt=""
             loading="lazy"
             style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#0f172a', position: 'relative', transition: 'filter 160ms ease' }}
-            onError={(event) => { event.currentTarget.style.display = 'none'; }}
           />
         )}
         {interactive && (

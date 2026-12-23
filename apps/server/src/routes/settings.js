@@ -3,6 +3,7 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { AI_PROVIDERS, DEFAULT_PROVIDER, getAIApiKey, getDefaultModel, listModels, getActiveProvider, getActiveModel } from '../lib/aiProvider.js';
 import { EXAM_SECURITY_SETTING_KEY, mergeExamSecurityConfig } from '../lib/examSecurityPolicy.js';
+import { DOCUMENT_WATERMARK_SETTING_KEY, mergeDocumentWatermarkConfig } from '../lib/documentWatermark.js';
 
 export function settingsRouter(prisma) {
   const router = Router();
@@ -26,6 +27,7 @@ export function settingsRouter(prisma) {
     const map = {};
     for (const r of rows) map[r.key] = r.value ?? null;
     map[EXAM_SECURITY_SETTING_KEY] = mergeExamSecurityConfig(map[EXAM_SECURITY_SETTING_KEY]);
+    map[DOCUMENT_WATERMARK_SETTING_KEY] = mergeDocumentWatermarkConfig(map[DOCUMENT_WATERMARK_SETTING_KEY]);
     // computed, readonly info
     map.__meta = {
       stripeConfigured: !!process.env.STRIPE_SECRET_KEY,
@@ -60,10 +62,15 @@ export function settingsRouter(prisma) {
       'ai.openai.apiKey',
       'ai.anthropic.apiKey',
       EXAM_SECURITY_SETTING_KEY,
+      DOCUMENT_WATERMARK_SETTING_KEY,
     ];
     const entries = Object.entries(payload)
       .filter(([k]) => allowedKeys.includes(k))
-      .map(([key, value]) => [key, key === EXAM_SECURITY_SETTING_KEY ? mergeExamSecurityConfig(value) : value]);
+      .map(([key, value]) => {
+        if (key === EXAM_SECURITY_SETTING_KEY) return [key, mergeExamSecurityConfig(value)];
+        if (key === DOCUMENT_WATERMARK_SETTING_KEY) return [key, mergeDocumentWatermarkConfig(value)];
+        return [key, value];
+      });
     const ops = entries.map(([key, value]) =>
       prisma.systemSetting.upsert({
         where: { key },

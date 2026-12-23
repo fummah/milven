@@ -108,7 +108,7 @@ export function StudentModuleNotes() {
 				if (cancelled) return;
 				setVolumes([]);
 				setNavigationTotal(0);
-				setHierarchyError('Could not load your curriculum.');
+				setHierarchyError('Could not load your volumes.');
 			})
 			.finally(() => {
 				if (!cancelled) setHierarchyLoading(false);

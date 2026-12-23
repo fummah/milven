@@ -123,10 +123,12 @@ test('app chrome, sidebars, viewers and exam sticky bars use the shared hierarch
 	assert.equal((app.match(/overlayClassName="milven-header-dropdown"/g) || []).length, 3);
 	assert.match(adminLayout, /zIndex:\s*'var\(--z-sidebar\)'/);
 	assert.match(studentLayout, /zIndex:\s*'var\(--z-sidebar\)'/);
-	for (const file of ['SummarySheetPdfViewer.jsx', 'SlideViewerPage.jsx', 'FormulaBookPdfViewer.jsx', 'ModuleNotePdfViewer.jsx']) {
-		assert.match(read(`../src/pages/student/${file}`), /zIndex:\s*'var\(--z-viewer\)'/);
+	assert.match(read('../src/pages/student/SlideViewerPage.jsx'), /zIndex:\s*'var\(--z-viewer\)'/);
+	assert.match(read('../src/components/viewers/ProtectedPdfViewer.jsx'), /protected-document-viewer/);
+	assert.match(read('../src/components/viewers/document-viewer.css'), /z-index:\s*var\(--z-viewer\)/);
+	for (const file of ['SummarySheetPdfViewer.jsx', 'FormulaBookPdfViewer.jsx', 'ModuleNotePdfViewer.jsx']) {
+		assert.match(read(`../src/pages/student/${file}`), /ProtectedPdfViewer/);
 	}
-	assert.match(read('../src/components/StudentPdfViewer.jsx'), /milven-layer-viewer/);
 	const examSpacing = read('../src/components/exam/exam-spacing.css');
 	assert.match(examSpacing, /\.exam-toolbar\s*\{[^}]*z-index:\s*var\(--z-sticky\);/s);
 	assert.match(examSpacing, /\.exam-calculator-panel\s*\{[^}]*z-index:\s*var\(--z-sticky-panel\);/s);

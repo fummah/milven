@@ -1,27 +1,15 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { requireRole } from '../middleware/requireRole.js';
+import fsSync from 'fs';
+import { resolveCurriculumDocumentPath, removeCurriculumDocumentFile, saveCurriculumDocumentBuffer, safeCurriculumFilename } from '../lib/curriculumDocuments.js';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs/promises';
 import { v4 as uuidv4 } from 'uuid';
 
-const storage = multer.diskStorage({
-  destination: async (req, file, cb) => {
-    const uploadDir = path.join(process.cwd(), 'uploads', 'curriculum-pdfs');
-    await fs.mkdir(uploadDir, { recursive: true });
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    // Keep original filename but sanitize for filesystem safety
-    const sanitized = file.originalname
-      .replace(/[^a-zA-Z0-9._\-\s]/g, '') // Remove special chars except dots, hyphens, spaces
-      .replace(/\s+/g, '_') // Replace spaces with underscores
-      .replace(/_{2,}/g, '_'); // Collapse multiple underscores
-    const name = sanitized || `${uuidv4()}.pdf`;
-    cb(null, name);
-  }
-});
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
@@ -37,6 +25,9 @@ const upload = multer({
 
 export function pdfMappingRouter(prisma) {
   const router = Router();
+
+  // Curriculum documents and mappings are administrator-only internal tools.
+  router.use(requireAuth(), requireRole('ADMIN'));
 
   // Upload curriculum PDF for a volume
   router.post('/upload', requireAuth(), upload.single('pdf'), async (req, res) => {
@@ -68,37 +59,30 @@ export function pdfMappingRouter(prisma) {
         return res.status(400).json({ error: 'Volume is not linked to this course' });
       }
 
+      const diskFilename = safeCurriculumFilename(req.file.originalname, 'curriculum.pdf');
+      saveCurriculumDocumentBuffer(diskFilename, req.file.buffer);
+
       // Remove existing curriculum document for this volume if it exists
       const existingDoc = await prisma.curriculumDocument.findUnique({
         where: { courseId_volumeId: { courseId, volumeId } }
       });
 
       if (existingDoc) {
-        // Delete old file
-        const oldFilePath = path.join(process.cwd(), 'uploads', 'curriculum-pdfs', existingDoc.filename);
-        try {
-          await fs.unlink(oldFilePath);
-        } catch (err) {
-          console.warn('Failed to delete old PDF file:', err);
-        }
-
-        // Delete existing mappings
+        if (existingDoc.filename && existingDoc.filename !== diskFilename) removeCurriculumDocumentFile(existingDoc.filename);
         await prisma.pdfMapping.deleteMany({
           where: { curriculumDocumentId: existingDoc.id }
         });
-
-        // Delete existing document
         await prisma.curriculumDocument.delete({
           where: { id: existingDoc.id }
         });
       }
 
-      // Create new curriculum document
+      // Create new curriculum document record (file lives in private server storage).
       const curriculumDocument = await prisma.curriculumDocument.create({
         data: {
           courseId,
           volumeId,
-          filename: req.file.filename,
+          filename: diskFilename,
           fileSize: req.file.size,
           uploadedById: req.user.id
         }
@@ -108,7 +92,7 @@ export function pdfMappingRouter(prisma) {
         success: true,
         curriculumDocument: {
           id: curriculumDocument.id,
-          filename: req.file.filename,
+          filename: diskFilename,
           originalName: req.file.originalname,
           fileSize: req.file.size,
           uploadedAt: curriculumDocument.createdAt
@@ -145,15 +129,7 @@ export function pdfMappingRouter(prisma) {
         return res.status(404).json({ error: 'No curriculum document found for this volume' });
       }
 
-      // Check if the actual file exists on disk
-      const filePath = path.join(process.cwd(), 'uploads', 'curriculum-pdfs', document.filename);
-      let fileExists = false;
-      try {
-        await fs.access(filePath);
-        fileExists = true;
-      } catch {
-        fileExists = false;
-      }
+      const fileExists = Boolean(resolveCurriculumDocumentPath(document.filename));
 
       // Build display name from course/volume info (never use extractedText which is huge)
       const displayName = `${document.course?.name || 'Course'} - ${document.volume?.name || 'Volume'}.pdf`;
@@ -409,27 +385,17 @@ export function pdfMappingRouter(prisma) {
     }
   });
 
-  // Serve PDF files
+  // Serve curriculum PDF files to authenticated administrators only.
   router.get('/file/:filename', async (req, res) => {
     try {
-      const { filename } = req.params;
-      const filePath = path.join(process.cwd(), 'uploads', 'curriculum-pdfs', filename);
-      
-      // Check if file exists
-      try {
-        await fs.access(filePath);
-      } catch {
-        return res.status(404).json({ error: 'PDF file not found' });
-      }
-
-      // Set appropriate headers
+      const filename = safeCurriculumFilename(req.params.filename);
+      const filePath = resolveCurriculumDocumentPath(filename);
+      if (!filePath) return res.status(404).json({ error: 'PDF file not found' });
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
-      res.setHeader('Cache-Control', 'public, max-age=31536000'); // Cache for 1 year
-
-      // Stream the file
-      const fileStream = require('fs').createReadStream(filePath);
-      fileStream.pipe(res);
+      res.setHeader('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return fsSync.createReadStream(filePath).pipe(res);
     } catch (error) {
       console.error('[Serve PDF Error]', error);
       return res.status(500).json({ error: 'Failed to serve PDF' });

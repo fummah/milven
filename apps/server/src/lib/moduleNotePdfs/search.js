@@ -47,22 +47,26 @@ export function excerpt(text, term, max = 280) {
 
 function serializeBook(book, user) {
   if (!book) return null;
-  const maps = book.pageMaps || [];
+  const admin = user?.role === 'ADMIN';
   return {
     ...book,
     pageMaps: undefined,
-    pdfUrl: signedModuleNotePdfUrl({
-      id: book.id,
-      userId: user?.id || null,
-      admin: user?.role === 'ADMIN',
-      version: book.pdfVersion
-    }),
-    thumbnailUrl: signedModuleNotePdfThumbnailUrl({
-      id: book.id,
-      userId: user?.id || null,
-      admin: user?.role === 'ADMIN',
-      version: book.pdfVersion
-    })
+    pdfUrl: admin
+      ? signedModuleNotePdfUrl({
+          id: book.id,
+          userId: user?.id || null,
+          admin: true,
+          version: book.pdfVersion
+        })
+      : null,
+    thumbnailUrl: admin
+      ? signedModuleNotePdfThumbnailUrl({
+          id: book.id,
+          userId: user?.id || null,
+          admin: true,
+          version: book.pdfVersion
+        })
+      : null
   };
 }
 

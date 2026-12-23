@@ -157,7 +157,7 @@ export default function StudentResourceSidebar({
 							{volumes.length === 0 ? (
 								<div className="learning-sidebar-empty">
 									<FolderOutlined style={{ fontSize: 24, opacity: 0.35 }} />
-									<div style={{ marginTop: 7 }}>No curriculum items</div>
+									<div style={{ marginTop: 7 }}>No volumes found</div>
 								</div>
 							) : volumes.map(volume => {
 								const volumeActive = showModules

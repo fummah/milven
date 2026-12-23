@@ -70,7 +70,7 @@ export function removeFormulaBookStorage(id) {
   } catch {}
 }
 
-export function formulaBookPdfToken({ id, userId = null, admin = false, ttlSeconds = 7200 }) {
+export function formulaBookPdfToken({ id, userId = null, admin = false, ttlSeconds = 900 }) {
   return jwt.sign(
     { aud: 'milven-formula-book-pdf', sid: id, uid: userId || null, adm: Boolean(admin) },
     process.env.JWT_SECRET ?? 'dev_secret',

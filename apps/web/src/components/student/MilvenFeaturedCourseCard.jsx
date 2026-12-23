@@ -16,7 +16,7 @@ export default function MilvenFeaturedCourseCard({ course, metrics, metricsLoadi
 	return (
 		<article className="milven-featured-course-card">
 			<Link
-				to={`/student/learn/${course.id}`}
+				to={`/student/learning?courseId=${encodeURIComponent(course.id)}`}
 				className="milven-featured-course-cover"
 				aria-label={`Open ${course.name}`}
 			>
@@ -25,7 +25,7 @@ export default function MilvenFeaturedCourseCard({ course, metrics, metricsLoadi
 			<div className="milven-featured-course-info">
 				<div className="milven-featured-course-copy">
 					<h3 className="milven-featured-course-title">
-						<Link to={`/student/learn/${course.id}`} className="milven-featured-course-title-link">
+						<Link to={`/student/learning?courseId=${encodeURIComponent(course.id)}`} className="milven-featured-course-title-link">
 							{course.name}
 						</Link>
 					</h3>
