@@ -63,6 +63,7 @@ import { AdminSummarySheets } from './pages/admin/AdminSummarySheets.jsx';
 import { AdminModuleNotes } from './pages/admin/AdminModuleNotes.jsx';
 import AdminDocuments from './pages/admin/AdminDocuments.jsx';
 import AdminMockExams from './pages/admin/AdminMockExams.jsx';
+import AdminMockExamDetails from './pages/admin/AdminMockExamDetails.jsx';
 import AdminPdfMapping from './pages/admin/AdminPdfMapping.jsx';
 import { AdminSlides } from './pages/admin/AdminSlides.jsx';
 import StudentLearning from './pages/student/StudentLearning.jsx';
@@ -838,6 +839,7 @@ export default function App() {
 						<Route path="exams/builder" element={<AdminExamBuilder />} />
 						<Route path="exams" element={<AdminExams />} />
 						<Route path="mock-exams" element={<AdminMockExams />} />
+						<Route path="mock-exams/:scheduleId" element={<AdminMockExamDetails />} />
 						<Route path="reports" element={<AdminReports />} />
 						<Route path="enrollments" element={<Placeholder title="Enrolled Students" />} />
 						<Route path="progress" element={<Placeholder title="Progress Tracking" />} />

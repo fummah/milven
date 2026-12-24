@@ -21,16 +21,28 @@ import {
 import { CompactSessionTimeline } from '../../components/exam/CompactMockSummary.jsx';
 import { MockExamScoreGrid } from '../../components/exam/MockExamScoreGrid.jsx';
 import { ModalInlineError } from '../../components/ui/modal-inline-error.jsx';
+import ActiveExamConflictModal from '../../components/exam/ActiveExamConflictModal.jsx';
+import {
+  extractActiveConflict,
+  formatRemainingTime,
+  getMockStatusLabel,
+  isTerminalMockStatus
+} from '../../lib/examLifecycle.js';
 import { useNavigate } from 'react-router-dom';
 import './mock-exams.css';
 
 const STATUS_CONFIG = {
+  SCHEDULED: { color: '#102540', bg: '#eef2f7', label: 'Scheduled', icon: <CalendarOutlined /> },
   PENDING: { color: '#3b82f6', bg: '#eff6ff', label: 'Ready to Start', icon: <PlayCircleOutlined /> },
   SESSION1: { color: '#f59e0b', bg: '#fffbeb', label: 'Session 1 In Progress', icon: <ClockCircleOutlined /> },
   BREAK: { color: '#8b5cf6', bg: '#f5f3ff', label: 'Break Time', icon: <PauseCircleOutlined /> },
   SESSION2: { color: '#f59e0b', bg: '#fffbeb', label: 'Session 2 In Progress', icon: <ClockCircleOutlined /> },
   COMPLETED: { color: '#10b981', bg: '#ecfdf5', label: 'Completed', icon: <CheckCircleOutlined /> },
-  CANCELLED: { color: '#6b7280', bg: '#f9fafb', label: 'Cancelled', icon: <StopOutlined /> }
+  CANCELLED: { color: '#6b7280', bg: '#f9fafb', label: 'Cancelled', icon: <StopOutlined /> },
+  EXPIRED: { color: '#b45309', bg: '#fff7ed', label: 'Expired', icon: <StopOutlined /> },
+  CLOSED: { color: '#475569', bg: '#f1f5f9', label: 'Closed', icon: <StopOutlined /> },
+  TERMINATED: { color: '#b91c1c', bg: '#fef2f2', label: 'Terminated', icon: <StopOutlined /> },
+  FAILED: { color: '#b91c1c', bg: '#fef2f2', label: 'Failed', icon: <StopOutlined /> }
 };
 
 const FILTER_OPTIONS = [
@@ -38,15 +50,17 @@ const FILTER_OPTIONS = [
   { key: 'pending', label: 'Pending' },
   { key: 'in_progress', label: 'In Progress' },
   { key: 'completed', label: 'Completed' },
-  { key: 'cancelled', label: 'Cancelled' }
+  { key: 'cancelled', label: 'Cancelled' },
+  { key: 'expired', label: 'Expired' }
 ];
 
 function matchesStatusFilter(mock, filter) {
   if (filter === 'all') return true;
-  if (filter === 'pending') return mock.status === 'PENDING';
-  if (filter === 'in_progress') return ['SESSION1', 'BREAK', 'SESSION2'].includes(mock.status);
+  if (filter === 'pending') return ['SCHEDULED', 'PENDING'].includes(mock.status);
+  if (filter === 'in_progress') return ['SESSION1', 'BREAK', 'SESSION2', 'IN_PROGRESS'].includes(mock.status);
   if (filter === 'completed') return mock.status === 'COMPLETED';
   if (filter === 'cancelled') return mock.status === 'CANCELLED';
+  if (filter === 'expired') return ['EXPIRED', 'CLOSED', 'TERMINATED', 'FAILED'].includes(mock.status);
   return true;
 }
 
@@ -62,6 +76,7 @@ export default function StudentMockExams() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortOrder, setSortOrder] = useState('newest');
+  const [activeConflict, setActiveConflict] = useState(null);
 
   const formatEnrollmentStatus = (status) => {
     if (status === 'COMPLETED') return 'Completed';
@@ -103,7 +118,12 @@ export default function StudentMockExams() {
       setSelectedCourseId(null);
       loadData();
     } catch (err) {
-      if (err.response?.data?.mockExamId) {
+      const conflict = extractActiveConflict(err);
+      if (conflict) {
+        setCreateModalOpen(false);
+        setActiveConflict(conflict);
+        setCreateError('');
+      } else if (err.response?.data?.mockExamId) {
         const errorMsg = 'You already have an active mock exam for this course. Please complete or cancel it first.';
         setCreateError(errorMsg);
         message.info(errorMsg);
@@ -155,14 +175,20 @@ export default function StudentMockExams() {
       const { data } = await api.post(`/api/exams/mock/${mockExamId}/start-session`, { session });
       navigate(`/student/exam/${data.attempt.id}?mode=mock&mockExamId=${mockExamId}&session=${session}`);
     } catch (err) {
-      message.error(err.response?.data?.error || 'Failed to start session');
+      const conflict = extractActiveConflict(err);
+      if (conflict) {
+        setActiveConflict(conflict);
+      } else {
+        message.error(err.response?.data?.error || 'Failed to start session');
+        loadData();
+      }
     }
   };
 
   const cancelMock = async (mockExamId) => {
     Modal.confirm({
       title: 'Cancel Mock Exam?',
-      content: 'This will permanently cancel this mock exam. You can create a new one later.',
+      content: 'This will permanently cancel this mock exam and release any active examination lock. You can create a new one later.',
       okText: 'Cancel Exam',
       okButtonProps: { danger: true },
       onOk: async () => {
@@ -170,8 +196,8 @@ export default function StudentMockExams() {
           await api.post(`/api/exams/mock/${mockExamId}/cancel`);
           message.success('Mock exam cancelled');
           loadData();
-        } catch {
-          message.error('Failed to cancel');
+        } catch (err) {
+          message.error(err?.response?.data?.error || 'Failed to cancel');
         }
       }
     });
@@ -402,6 +428,14 @@ export default function StudentMockExams() {
 
                     {mock.status !== 'COMPLETED' && mock.status !== 'CANCELLED' && (
                       <div className="mock-exam-card-body">
+                        {isTerminalMockStatus(mock.status) ? (
+                          <div className="mock-exam-notice border border-slate-200 bg-slate-50 text-slate-600">
+                            <strong>{sc.label}</strong>
+                            {mock.statusReason ? ` · ${String(mock.statusReason).replaceAll('_', ' ').toLowerCase()}` : ''}
+                            {mock.availableUntil ? ` · ${formatDateTime(mock.availableUntil)}` : ''}
+                          </div>
+                        ) : (
+                        <>
                         <CompactSessionTimeline
                           steps={isSingleSession ? [
                             { title: 'Exam', description: `${s1Count} ${countLabel} · ${mock.session1Minutes} min` },
@@ -415,7 +449,7 @@ export default function StudentMockExams() {
                           current={currentStep}
                         />
 
-                        {mock.isScheduled && (mock.availableFrom || mock.availableUntil) && mock.status === 'PENDING' && (() => {
+                        {mock.isScheduled && (mock.availableFrom || mock.availableUntil) && (mock.status === 'PENDING' || mock.status === 'SCHEDULED') && (() => {
                           const now = new Date();
                           const from = mock.availableFrom ? new Date(mock.availableFrom) : null;
                           const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
@@ -427,8 +461,14 @@ export default function StudentMockExams() {
                           return null;
                         })()}
 
+                        {mock.remainingSec != null && ['BREAK', 'SESSION1', 'SESSION2'].includes(mock.status) && (
+                          <div className="mock-exam-notice border border-blue-200 bg-blue-50 text-blue-700">
+                            Remaining time: <strong>{formatRemainingTime(mock.remainingSec)}</strong>
+                          </div>
+                        )}
+
                         <div className="mock-exam-actions">
-                          {mock.status === 'PENDING' && (() => {
+                          {(mock.status === 'PENDING' || mock.status === 'SCHEDULED') && (() => {
                             const now = new Date();
                             const from = mock.availableFrom ? new Date(mock.availableFrom) : null;
                             const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
@@ -468,12 +508,14 @@ export default function StudentMockExams() {
                               </Button>
                             );
                           })()}
-                          {!['COMPLETED', 'CANCELLED'].includes(mock.status) && (
+                          {!['COMPLETED', 'CANCELLED'].includes(mock.status) && !isTerminalMockStatus(mock.status) && (
                             <Button danger size="small" onClick={() => cancelMock(mock.id)} className="ml-auto">
                               Cancel
                             </Button>
                           )}
                         </div>
+                        </>
+                        )}
                       </div>
                     )}
                   </Card>
@@ -554,6 +596,13 @@ export default function StudentMockExams() {
           </Button>
         </div>
       </Modal>
+
+      <ActiveExamConflictModal
+        open={Boolean(activeConflict)}
+        conflict={activeConflict}
+        onClose={() => setActiveConflict(null)}
+        onCancelled={() => { setActiveConflict(null); loadData(); }}
+      />
     </div>
   );
 }

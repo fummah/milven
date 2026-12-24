@@ -177,6 +177,7 @@ test('backend integrity endpoints, timing fields, migration and resource lockdow
 	const schema = read('../prisma/schema.prisma');
 	const migration = read('../prisma/migrations/20261221_exam_integrity/migration.sql');
 	const exams = read('../src/routes/exams.js');
+	const lifecycle = read('../src/lib/examLifecycle.js');
 	const settings = read('../src/routes/settings.js');
 	const learning = read('../src/routes/learning.js');
 	const formulas = read('../src/routes/formulas.js');
@@ -206,10 +207,11 @@ test('backend integrity endpoints, timing fields, migration and resource lockdow
 	assert.match(exams, /clientEventId: z\.string\(\)\.min\(4\)\.max\(180\)/);
 	assert.match(exams, /const duplicate = await recordIntegrityEvents\(/);
 	assert.match(exams, /finalizeExpiredAttempt/);
-	assert.match(exams, /deadlineAt: new Date\(now\.getTime\(\) \+ exam\.timeLimitMinutes \* 60 \* 1000\)/);
-	assert.match(exams, /deadlineAt: new Date\(startedAt\.getTime\(\) \+ sessionMinutes \* 60 \* 1000\)/);
-	assert.match(exams, /updateData\.breakStartedAt = breakStartedAt;/);
-	assert.match(exams, /updateData\.breakEndsAt = new Date\(breakStartedAt\.getTime\(\) \+ breakMinutes \* 60 \* 1000\)/);
+	assert.match(lifecycle, /new Date\(now\.getTime\(\) \+ Number\(exam\.timeLimitMinutes \|\| 0\) \* 60 \* 1000\)/);
+	assert.match(exams, /const result = await startMockSession\(prisma, \{/);
+	assert.match(lifecycle, /sessionMinutes \* 60 \* 1000/);
+	assert.match(lifecycle, /breakStartedAt = now/);
+	assert.match(lifecycle, /breakEndsAt: new Date\(breakStartedAt\.getTime\(\) \+ breakMinutes \* 60 \* 1000\)/);
 	assert.match(exams, /if \(!attempt \|\| attempt\.userId !== req\.user\.id\) return res\.status\(404\)[\s\S]*?if \(attempt\.status !== 'IN_PROGRESS'\)[\s\S]*?ATTEMPT_EXPIRED/);
 	assert.match(exams, /sanitizeSecureAttemptForStudent/);
 	assert.match(exams, /if \(attempt\.secureMode\) \{[\s\S]*?isCorrect: _hiddenCorrect/);

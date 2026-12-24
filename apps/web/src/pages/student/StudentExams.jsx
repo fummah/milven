@@ -22,6 +22,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { startOfDay } from 'date-fns';
+import ActiveExamConflictModal from '../../components/exam/ActiveExamConflictModal.jsx';
+import { extractActiveConflict, isTerminalAttemptStatus } from '../../lib/examLifecycle.js';
 import './premium-practice-questions.css';
 
 const PRACTICE_PAGE_SIZE = 6;
@@ -73,9 +75,9 @@ function formatPracticeDateTime(value) {
 function getPracticeExamMeta(exam, now = new Date()) {
   const startDate = exam.startAt ? new Date(exam.startAt) : null;
   const endDate = exam.endAt ? new Date(exam.endAt) : null;
-  const submitted = exam.latestAttempt?.status === 'SUBMITTED';
+  const submitted = isTerminalAttemptStatus(exam.latestAttempt?.status);
   const withinWindow = (!startDate || now >= startDate) && (!endDate || now <= endDate);
-  const inProgress = Boolean(exam.latestAttempt && exam.latestAttempt.status !== 'SUBMITTED' && withinWindow);
+  const inProgress = Boolean(exam.latestAttempt && exam.latestAttempt.status === 'IN_PROGRESS' && withinWindow);
   const canDelete = !exam.hasAttempts && (!startDate || now < startDate);
 
   let status = 'Open';
@@ -128,6 +130,7 @@ export function StudentExams() {
   const [practiceFilter, setPracticeFilter] = useState('all');
   const [practiceSearch, setPracticeSearch] = useState('');
   const [practiceFromDate, setPracticeFromDate] = useState(undefined);
+  const [activeConflict, setActiveConflict] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -304,9 +307,9 @@ export function StudentExams() {
   const hasOpenCustomExam = useMemo(() => {
     const now = new Date();
     return customExamItems.some(exam => {
-      // If the latest attempt is submitted, this exam is done
+      // If the latest attempt is terminal, this exam is done
       const latestAttempt = exam.attempts?.[exam.attempts.length - 1];
-      if (latestAttempt?.status === 'SUBMITTED') return false;
+      if (isTerminalAttemptStatus(latestAttempt?.status)) return false;
       const startDate = exam.startAt ? new Date(exam.startAt) : null;
       const endDate = exam.endAt ? new Date(exam.endAt) : null;
       // If end date has passed, exam is expired
@@ -328,7 +331,9 @@ export function StudentExams() {
       if (attemptId) navigate(`/student/exams/take/${attemptId}`);
       else toast.error('Could not start exam');
     } catch (e) {
-      toast.error(e?.response?.data?.error || 'Could not start exam');
+      const conflict = extractActiveConflict(e);
+      if (conflict) setActiveConflict(conflict);
+      else toast.error(e?.response?.data?.error || 'Could not start exam');
     } finally {
       setStartingExamId(null);
     }
@@ -344,7 +349,9 @@ export function StudentExams() {
       if (attemptId) navigate(`/student/exams/take/${attemptId}`);
       else toast.error('Could not start exam');
     } catch (e) {
-      toast.error(e?.response?.data?.error || 'Could not start exam now');
+      const conflict = extractActiveConflict(e);
+      if (conflict) setActiveConflict(conflict);
+      else toast.error(e?.response?.data?.error || 'Could not start exam now');
     } finally {
       setStartingExamId(null);
     }
@@ -435,9 +442,15 @@ export function StudentExams() {
       setPracticeError(message);
       toast.error(message);
     } catch (e) {
-      const message = e?.response?.data?.error || e?.message || 'Could not generate practice exam';
-      setPracticeError(message);
-      toast.error(message);
+      const conflict = extractActiveConflict(e);
+      if (conflict) {
+        setPracticeOpen(false);
+        setActiveConflict(conflict);
+      } else {
+        const message = e?.response?.data?.error || e?.message || 'Could not generate practice exam';
+        setPracticeError(message);
+        toast.error(message);
+      }
     } finally {
       setPracticeSubmitting(false);
     }
@@ -1107,9 +1120,15 @@ export function StudentExams() {
               setTopics([]);
               await loadExams();
             } catch (e) {
-              const message = e?.response?.data?.error || e?.message || 'Failed to create exam';
-              setCustomExamError(message);
-              toast.error(message);
+              const conflict = extractActiveConflict(e);
+              if (conflict) {
+                setCustomExamOpen(false);
+                setActiveConflict(conflict);
+              } else {
+                const message = e?.response?.data?.error || e?.message || 'Failed to create exam';
+                setCustomExamError(message);
+                toast.error(message);
+              }
             } finally {
               setCustomExamSubmitting(false);
             }
@@ -1242,6 +1261,13 @@ export function StudentExams() {
           </Form.Item>
         </Form>
       </Modal>
+
+      <ActiveExamConflictModal
+        open={Boolean(activeConflict)}
+        conflict={activeConflict}
+        onClose={() => setActiveConflict(null)}
+        onCancelled={() => { setActiveConflict(null); loadExams?.(); }}
+      />
     </div>
   );
 }

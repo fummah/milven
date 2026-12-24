@@ -18,6 +18,31 @@ import {
 	sanitizeSecureAttemptForStudent,
 	summarizeIntegrity
 } from '../lib/examIntegrity.js';
+import {
+	ATTEMPT_STATUS,
+	MOCK_STATUS,
+	SUBMISSION_REASON,
+	activeConflictResponse,
+	attemptDeadlineDate,
+	cancelMockAssignment,
+	closeOrCancelMasterSchedule,
+	completeMockSession,
+	findActiveExamConflict,
+	forceSubmitMockAssignment,
+	isTerminalAttemptStatus,
+	isTerminalMockStatus,
+	masterLifecycleStatus,
+	masterStatusLabel,
+	reconcileMockState,
+	serializeMockLifecycle,
+	startExamAttempt,
+	startMockSession,
+	sweepExamLifecycle,
+	sweepUserExamLifecycle,
+	submitAttempt,
+	finalizeExpiredAttempt as finalizeExpiredAttemptService,
+	withUserExamLock
+} from '../lib/examLifecycle.js';
 
 export function examsRouter(prisma) {
 	const router = Router();
@@ -30,45 +55,24 @@ export function examsRouter(prisma) {
 		keyGenerator: req => (req.user?.id ? `exam-integrity:${req.user.id}` : `exam-integrity-ip:${req.ip}`)
 	});
 
-	function attemptDeadlineDate(attempt) {
-		if (!attempt) return null;
-		if (attempt.deadlineAt) return new Date(attempt.deadlineAt);
-		const limit = Number(attempt.exam?.timeLimitMinutes);
-		if (!limit || !attempt.startedAt) return null;
-		return new Date(new Date(attempt.startedAt).getTime() + limit * 60 * 1000);
-	}
-
 	async function finalizeExpiredAttempt(attempt) {
-		if (!attempt || attempt.status !== 'IN_PROGRESS') return attempt;
-		const deadline = attemptDeadlineDate(attempt);
-		if (!deadline || Date.now() < deadline.getTime()) return attempt;
-		await applyL3MarkingExclusions(attempt.id);
-		const scorePercent = await computeAttemptScorePercent(attempt.id);
-		return prisma.examAttempt.update({
-			where: { id: attempt.id },
-			data: { status: 'SUBMITTED', submittedAt: new Date(), scorePercent }
-		});
+		return finalizeExpiredAttemptService(prisma, attempt);
 	}
 
 	async function expireMockBreakIfNeeded(mockExam) {
-		if (!mockExam || mockExam.status !== 'BREAK' || !mockExam.breakEndsAt) return mockExam;
-		const breakEnds = new Date(mockExam.breakEndsAt).getTime();
-		if (Date.now() < breakEnds) return mockExam;
-		// When early continuation is disabled the candidate is expected to start
-		// Session 2 exactly as the scheduled break ends; allow a short grace window
-		// for that start request before treating the break as missed.
-		const { policy } = await getExamPolicyByCategory(prisma, 'mock');
-		if (policy.allowEarlySession2 === false && Date.now() < breakEnds + 2 * 60 * 1000) return mockExam;
-		const s1 = mockExam.session1Score ?? 0;
-		return prisma.mockExam.update({
-			where: { id: mockExam.id },
-			data: {
-				status: 'COMPLETED',
-				session2Score: 0,
-				totalScore: Math.round(((s1 + 0) / 2) * 10) / 10,
-				completedAt: new Date()
-			}
-		});
+		if (!mockExam?.id) return mockExam;
+		if (mockExam.status !== 'BREAK' && !isTerminalMockStatus(mockExam.status)) {
+			const updated = await reconcileMockState(prisma, mockExam.id).catch(() => null);
+			return updated ? { ...mockExam, ...updated } : mockExam;
+		}
+		if (mockExam.status !== 'BREAK') return mockExam;
+		const updated = await reconcileMockState(prisma, mockExam.id).catch(() => null);
+		return updated ? { ...mockExam, ...updated } : mockExam;
+	}
+
+	async function safestUserSweep(userId) {
+		if (!userId) return null;
+		return sweepUserExamLifecycle(prisma, userId).catch(() => null);
 	}
 
 	async function buildIntegrityPayload(attempt, exam, parentMock, { includeEvents = false } = {}) {
@@ -171,12 +175,35 @@ export function examsRouter(prisma) {
 			const scorePercent = await computeAttemptScorePercent(attemptState.id);
 			attemptState = await prisma.examAttempt.update({
 				where: { id: attemptState.id },
-				data: { status: 'SUBMITTED', submittedAt: new Date(), scorePercent, integrityStatus: 'FLAGGED', integrityFlagged: true }
+				data: {
+					status: 'SUBMITTED',
+					submissionReason: 'AUTO_SUBMIT',
+					submittedAt: new Date(),
+					scorePercent,
+					integrityStatus: 'FLAGGED',
+					integrityFlagged: true,
+					secureMode: false,
+					activeSessionId: null,
+					activeSessionSeenAt: null
+				}
 			});
 		} else if (lastAction === 'TERMINATION' && attemptState.status === 'IN_PROGRESS') {
+			await applyL3MarkingExclusions(attemptState.id);
+			const scorePercent = await computeAttemptScorePercent(attemptState.id);
 			attemptState = await prisma.examAttempt.update({
 				where: { id: attemptState.id },
-				data: { status: 'SUBMITTED', submittedAt: new Date(), integrityStatus: 'TERMINATED', integrityFlagged: true }
+				data: {
+					status: 'TERMINATED',
+					submissionReason: 'TERMINATED',
+					submittedAt: new Date(),
+					terminatedAt: new Date(),
+					scorePercent,
+					integrityStatus: 'TERMINATED',
+					integrityFlagged: true,
+					secureMode: false,
+					activeSessionId: null,
+					activeSessionSeenAt: null
+				}
 			});
 		}
 
@@ -342,6 +369,11 @@ export function examsRouter(prisma) {
 		const parse = schema.safeParse(req.body);
 		if (!parse.success) return res.status(400).json({ error: parse.error.flatten() });
     const payload = parse.data;
+    if (isStudent) {
+      await safestUserSweep(req.user.id);
+      const conflict = await findActiveExamConflict(prisma, req.user.id);
+      if (conflict) return res.status(409).json(activeConflictResponse(conflict));
+    }
     // For students, validate that endAt is after startAt
     if (isStudent && payload.startAt && payload.endAt) {
       if (new Date(payload.endAt) <= new Date(payload.startAt)) {
@@ -587,6 +619,11 @@ export function examsRouter(prisma) {
 		if (!parse.success) return res.status(400).json({ error: parse.error.flatten() });
 		const payload = parse.data;
 
+		if (req.user.role !== 'ADMIN') {
+			await safestUserSweep(req.user.id);
+			const conflict = await findActiveExamConflict(prisma, req.user.id);
+			if (conflict) return res.status(409).json(activeConflictResponse(conflict));
+		}
 		if (payload.courseId) {
 			const ok = await requireEnrollmentForCourseExam(req.user.id, payload.courseId);
 			if (!ok && req.user.role !== 'ADMIN') return res.status(403).json({ error: 'Not enrolled in course' });
@@ -936,53 +973,15 @@ export function examsRouter(prisma) {
 			const ok = await requireEnrollmentForCourseExam(req.user.id, exam.courseId);
 			if (!ok) return res.status(403).json({ error: 'Not enrolled in course' });
 		}
-		const now = new Date();
-		// Auto-reschedule student-created practice exams so "Start now" works immediately
-		if (exam.startAt && now < exam.startAt && exam.createdById === req.user.id) {
-			const newEndAt = new Date(now.getTime() + (exam.timeLimitMinutes || 60) * 60 * 1000);
-			await prisma.exam.update({ where: { id: examId }, data: { startAt: now, endAt: newEndAt } });
-			exam.startAt = now;
-			exam.endAt = newEndAt;
-		}
-		if (exam.startAt && now < exam.startAt) return res.status(403).json({ error: 'Exam has not started yet' });
-		if (exam.endAt && now > exam.endAt) return res.status(403).json({ error: 'Exam has ended' });
-		const existingActive = await prisma.examAttempt.findFirst({
-			where: { examId: exam.id, userId: req.user.id, status: 'IN_PROGRESS' },
-			orderBy: { startedAt: 'desc' },
-			include: { exam: { select: { timeLimitMinutes: true } } }
+		const result = await startExamAttempt(prisma, {
+			examId,
+			userId: req.user.id,
+			allowStudentReschedule: true
 		});
-		if (existingActive) {
-			const activeAttempt = await finalizeExpiredAttempt(existingActive);
-			if (activeAttempt.status === 'IN_PROGRESS') {
-				return res.json({ attempt: activeAttempt, resumed: true });
-			}
-		}
-		const attempt = await prisma.examAttempt.create({
-			data: {
-				examId: exam.id,
-				userId: req.user.id,
-				status: 'IN_PROGRESS',
-				startedAt: now,
-				deadlineAt: new Date(now.getTime() + exam.timeLimitMinutes * 60 * 1000),
-				timeRemainingSec: exam.timeLimitMinutes * 60
-			}
-		});
-		const links = await prisma.examQuestion.findMany({
-			where: { examId },
-			orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-			select: { questionId: true }
-		});
-		for (const link of links) {
-			await prisma.examAnswer.create({
-				data: {
-					attemptId: attempt.id,
-					questionId: link.questionId,
-					flagged: false,
-					timeSpentSec: 0
-				}
-			});
-		}
-		return res.status(201).json({ attempt });
+		if (result.notFound) return res.status(404).json({ error: 'Exam not found' });
+		if (result.conflict) return res.status(409).json(activeConflictResponse(result.conflict));
+		if (result.error) return res.status(result.status || 400).json({ error: result.error, code: result.code });
+		return res.status(result.resumed ? 200 : 201).json({ attempt: result.attempt, resumed: Boolean(result.resumed) });
 	});
 
 	// Save/flag answer (autosave support)
@@ -1107,20 +1106,16 @@ export function examsRouter(prisma) {
 	// Submit attempt (compute score from marks; constructed use marksAwarded when set); if COURSE exam, mark enrollment as COMPLETED
 	router.post('/attempts/:attemptId/submit', requireAuth(), async (req, res) => {
 		const { attemptId } = req.params;
-		const attempt = await prisma.examAttempt.findUnique({
-			where: { id: attemptId },
-			include: { answers: { include: { question: { select: { marks: true, type: true } } } }, exam: { select: { type: true, courseId: true } } }
-		});
-		if (!attempt || attempt.userId !== req.user.id) return res.status(404).json({ error: 'Attempt not found' });
-		// Apply L3 marking exclusions before computing score
-		await applyL3MarkingExclusions(attemptId);
-		const scorePercent = await computeAttemptScorePercent(attemptId);
-		const updated = await prisma.examAttempt.update({
-			where: { id: attemptId },
-			data: { status: 'SUBMITTED', submittedAt: new Date(), scorePercent }
-		});
+		const existing = await prisma.examAttempt.findUnique({ where: { id: attemptId }, select: { id: true, userId: true, status: true } });
+		if (!existing || existing.userId !== req.user.id) return res.status(404).json({ error: 'Attempt not found' });
+		if (isTerminalAttemptStatus(existing.status)) {
+			const attempt = await prisma.examAttempt.findUnique({ where: { id: attemptId } });
+			return res.json({ attempt, alreadyFinalized: true });
+		}
+		const result = await submitAttempt(prisma, attemptId, req.user.id);
+		if (result.notFound) return res.status(404).json({ error: 'Attempt not found' });
 		// NOTE: Auto-completion removed. Only admins can mark a course as completed via PUT /users/:id/enrollments/:courseId
-		return res.json({ attempt: updated });
+		return res.json({ attempt: result.attempt, expired: Boolean(result.expired) });
 	});
 
 	// Set marking preference for an attempt (SELF or ADMIN)
@@ -1131,7 +1126,7 @@ export function examsRouter(prisma) {
 
 		const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId } });
 		if (!attempt || attempt.userId !== req.user.id) return res.status(404).json({ error: 'Attempt not found' });
-		if (attempt.status !== 'SUBMITTED') return res.status(400).json({ error: 'Attempt must be submitted first' });
+		if (attempt.status === 'IN_PROGRESS') return res.status(400).json({ error: 'Attempt must be submitted first' });
 
 		const updated = await prisma.examAttempt.update({
 			where: { id: req.params.attemptId },
@@ -1139,14 +1134,13 @@ export function examsRouter(prisma) {
 		});
 
 		// Also set marking preference for sibling mock exam session attempt
-		const mockAsS1 = await prisma.mockExam.findFirst({ where: { session1ExamId: attempt.examId } });
-		const mockAsS2 = mockAsS1 ? null : await prisma.mockExam.findFirst({ where: { session2ExamId: attempt.examId } });
-		const parentMock = mockAsS1 || mockAsS2;
+		const mockContext = await findMockContextForExam(prisma, attempt.examId, attempt.userId);
+		const parentMock = mockContext?.mock || null;
 		if (parentMock) {
-			const siblingExamId = mockAsS1 ? parentMock.session2ExamId : parentMock.session1ExamId;
+			const siblingExamId = mockContext.session === 1 ? parentMock.session2ExamId : parentMock.session1ExamId;
 			if (siblingExamId) {
 				const sibAttempt = await prisma.examAttempt.findFirst({
-					where: { examId: siblingExamId, userId: attempt.userId, status: 'SUBMITTED' },
+					where: { examId: siblingExamId, userId: attempt.userId, status: { in: ['SUBMITTED', 'EXPIRED'] } },
 					orderBy: { submittedAt: 'desc' }
 				});
 				if (sibAttempt) {
@@ -1275,6 +1269,7 @@ export function examsRouter(prisma) {
 
 	// List my attempts
 	router.get('/attempts/me', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
+		await safestUserSweep(req.user.id);
 		const attempts = await prisma.examAttempt.findMany({
 			where: { userId: req.user.id },
 			orderBy: { startedAt: 'desc' },
@@ -1306,8 +1301,8 @@ export function examsRouter(prisma) {
 		if (!attempt || (!isOwner && !isAdmin)) return res.status(404).json({ error: 'Attempt not found' });
 		if (attempt.status === 'IN_PROGRESS') {
 			const finalized = await finalizeExpiredAttempt(attempt);
-			if (finalized.status !== attempt.status) {
-				attempt = { ...attempt, status: finalized.status, submittedAt: finalized.submittedAt, scorePercent: finalized.scorePercent };
+			if (finalized && finalized.status !== attempt.status) {
+				attempt = { ...attempt, ...finalized, answers: attempt.answers, exam: attempt.exam, user: attempt.user };
 			}
 		}
 		let courseName = null;
@@ -1334,23 +1329,23 @@ export function examsRouter(prisma) {
 		} : null;
 		// For self-marking: find the sibling session attempt if this exam belongs to a mock exam
 		let siblingAttempt = null;
-		const mockAsS1 = await prisma.mockExam.findFirst({ where: { session1ExamId: attempt.examId } });
-		const mockAsS2 = mockAsS1 ? null : await prisma.mockExam.findFirst({ where: { session2ExamId: attempt.examId } });
-		const parentMock = mockAsS1 || mockAsS2;
+		const mockContext = await findMockContextForExam(prisma, attempt.examId, attempt.userId);
+		const parentMock = mockContext?.mock || null;
+		const currentSession = mockContext?.session || null;
+		const mockAsS1 = currentSession === 1 ? parentMock : null;
 		if (parentMock) {
-			const siblingExamId = mockAsS1 ? parentMock.session2ExamId : parentMock.session1ExamId;
+			const siblingExamId = currentSession === 1 ? parentMock.session2ExamId : parentMock.session1ExamId;
 			if (siblingExamId) {
 				const sibAttempt = await prisma.examAttempt.findFirst({
-					where: { examId: siblingExamId, userId: attempt.userId, status: 'SUBMITTED' },
+					where: { examId: siblingExamId, userId: attempt.userId, status: { in: ['SUBMITTED', 'EXPIRED', 'CLOSED', 'TERMINATED'] } },
 					orderBy: { submittedAt: 'desc' },
 					select: { id: true, examId: true, status: true, scorePercent: true }
 				});
 				if (sibAttempt) {
-					siblingAttempt = { ...sibAttempt, session: mockAsS1 ? 2 : 1 };
+					siblingAttempt = { ...sibAttempt, session: currentSession === 1 ? 2 : 1 };
 				}
 			}
 		}
-		const currentSession = parentMock ? (mockAsS1 ? 1 : 2) : null;
 		const integrityPayload = await buildIntegrityPayload(attempt, attempt.exam, parentMock, { includeEvents: isAdmin }).catch(() => null);
 		let responseAttempt = {
 			...attempt,
@@ -1515,7 +1510,7 @@ export function examsRouter(prisma) {
 		const isOwner = attempt?.userId === req.user.id;
 		const isAdmin = req.user.role === 'ADMIN';
 		if (!attempt || (!isOwner && !isAdmin)) return res.status(404).json({ error: 'Attempt not found' });
-		if (!isAdmin && attempt.secureMode && attempt.status !== 'SUBMITTED') {
+		if (!isAdmin && attempt.secureMode && isTerminalAttemptStatus(attempt.status) === false) {
 			return res.status(423).json({ error: 'Hints and explanations are unavailable while the examination attempt is active.', code: 'EXAM_LOCKDOWN' });
 		}
 
@@ -1603,10 +1598,14 @@ export function examsRouter(prisma) {
 	});
 
 	async function loadAttemptMockContext(attempt) {
-		const mockAsS1 = await prisma.mockExam.findFirst({ where: { session1ExamId: attempt.examId } }).catch(() => null);
-		const mockAsS2 = mockAsS1 ? null : await prisma.mockExam.findFirst({ where: { session2ExamId: attempt.examId } }).catch(() => null);
-		const parentMock = mockAsS1 || mockAsS2;
-		return { mockAsS1, mockAsS2, parentMock, currentSession: parentMock ? (mockAsS1 ? 1 : 2) : null };
+		const context = await findMockContextForExam(prisma, attempt.examId, attempt.userId);
+		const parentMock = context?.mock || null;
+		return {
+			mockAsS1: context?.session === 1 ? parentMock : null,
+			mockAsS2: context?.session === 2 ? parentMock : null,
+			parentMock,
+			currentSession: context?.session || null
+		};
 	}
 
 	function integrityStateResponse(attempt, payload, parentMock, currentSession, extra = {}) {
@@ -1688,16 +1687,11 @@ export function examsRouter(prisma) {
 					policy
 				});
 			}
-			const otherSecure = await prisma.examAttempt.findFirst({
-				where: { userId: req.user.id, status: 'IN_PROGRESS', secureMode: true, id: { not: attempt.id } },
-				select: { id: true, examId: true }
+			const activeConflict = await findActiveExamConflict(prisma, req.user.id, {
+				excludeExamId: attempt.examId
 			}).catch(() => null);
-			if (otherSecure) {
-				return res.status(409).json({
-					error: 'Another secure examination is already in progress.',
-					code: 'SIMULTANEOUS_ATTEMPT',
-					policy
-				});
+			if (activeConflict) {
+				return res.status(409).json(activeConflictResponse(activeConflict));
 			}
 		}
 
@@ -2903,11 +2897,11 @@ export function examsRouter(prisma) {
 				return res.status(403).json({ error: 'You are not enrolled in this course.', advice: 'Please enrol in the course first, then try creating a mock exam again.' });
 			}
 
-			// Check no in-progress mock exists
-			const existing = await prisma.mockExam.findFirst({
-				where: { userId: req.user.id, courseId, status: { notIn: ['COMPLETED', 'CANCELLED'] } }
-			});
-			if (existing) return res.status(400).json({ error: 'You already have an active mock exam for this course.', advice: 'Please complete or cancel your existing mock exam before creating a new one.', mockExamId: existing.id });
+			// Reconcile due lifecycle state immediately, then only block on a truly
+			// active examination. Pending/scheduled/future/terminal mocks never block.
+			await safestUserSweep(req.user.id);
+			const activeConflict = await findActiveExamConflict(prisma, req.user.id);
+			if (activeConflict) return res.status(409).json(activeConflictResponse(activeConflict));
 
 			const level = course.level || 'LEVEL1';
 			const defaults = MOCK_DEFAULTS[level] || MOCK_DEFAULTS.LEVEL1;
@@ -3257,55 +3251,61 @@ export function examsRouter(prisma) {
 			// For L3, store excluded question IDs (children of excluded item sets) on each session exam
 			const l3Excluded = req._l3ExcludedParentIds || {};
 
-			// Create session 1 exam
-			const exam1 = s1Ids.length > 0 ? await prisma.exam.create({
-				data: {
-					name: `${course.name} Mock - Session 1`,
-					level: course.level,
-					timeLimitMinutes: s1Minutes,
-					type: 'MOCK',
-					active: true,
-					createdById: req.user.id,
-					...(l3Excluded.s1ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s1ChildIds) } : {})
+			// Transactional re-check prevents two tabs from creating/starting around
+			// the same time; terminal/expired records never block the new attempt.
+			const creationResult = await withUserExamLock(prisma, req.user.id, async (tx) => {
+				const conflict = await findActiveExamConflict(tx, req.user.id);
+				if (conflict) return { conflict };
+				const exam1 = s1Ids.length > 0 ? await tx.exam.create({
+					data: {
+						name: `${course.name} Mock - Session 1`,
+						level: course.level,
+						timeLimitMinutes: s1Minutes,
+						type: 'MOCK',
+						active: true,
+						createdById: req.user.id,
+						...(l3Excluded.s1ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s1ChildIds) } : {})
+					}
+				}) : null;
+				if (exam1 && s1Ids.length > 0) {
+					await tx.examQuestion.createMany({
+						data: s1Ids.map((qid, idx) => ({ examId: exam1.id, questionId: qid, order: idx + 1 }))
+					});
 				}
-			}) : null;
-			if (exam1 && s1Ids.length > 0) {
-				await prisma.examQuestion.createMany({
-					data: s1Ids.map((qid, idx) => ({ examId: exam1.id, questionId: qid, order: idx + 1 }))
-				});
-			}
-
-			// Create session 2 exam
-			const exam2 = s2Ids.length > 0 ? await prisma.exam.create({
-				data: {
-					name: `${course.name} Mock - Session 2`,
-					level: course.level,
-					timeLimitMinutes: s2Minutes,
-					type: 'MOCK',
-					active: true,
-					createdById: req.user.id,
-					...(l3Excluded.s2ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s2ChildIds) } : {})
+				const exam2 = s2Ids.length > 0 ? await tx.exam.create({
+					data: {
+						name: `${course.name} Mock - Session 2`,
+						level: course.level,
+						timeLimitMinutes: s2Minutes,
+						type: 'MOCK',
+						active: true,
+						createdById: req.user.id,
+						...(l3Excluded.s2ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s2ChildIds) } : {})
+					}
+				}) : null;
+				if (exam2 && s2Ids.length > 0) {
+					await tx.examQuestion.createMany({
+						data: s2Ids.map((qid, idx) => ({ examId: exam2.id, questionId: qid, order: idx + 1 }))
+					});
 				}
-			}) : null;
-			if (exam2 && s2Ids.length > 0) {
-				await prisma.examQuestion.createMany({
-					data: s2Ids.map((qid, idx) => ({ examId: exam2.id, questionId: qid, order: idx + 1 }))
-				});
+				const mockExamData = {
+					user: { connect: { id: req.user.id } },
+					course: { connect: { id: courseId } },
+					breakMinutes: defaults.breakMinutes || 30,
+					session1Minutes: s1Minutes,
+					session2Minutes: s2Minutes || 0,
+					status: 'PENDING',
+					isScheduled: false
+				};
+				if (exam1) mockExamData.session1Exam = { connect: { id: exam1.id } };
+				if (exam2) mockExamData.session2Exam = { connect: { id: exam2.id } };
+				const mockExam = await tx.mockExam.create({ data: mockExamData });
+				return { mockExam };
+			});
+			if (creationResult.conflict) {
+				return res.status(409).json(activeConflictResponse(creationResult.conflict));
 			}
-
-			// Create MockExam parent record
-			const mockExamData = {
-				user: { connect: { id: req.user.id } },
-				course: { connect: { id: courseId } },
-				breakMinutes: defaults.breakMinutes || 30,
-				session1Minutes: s1Minutes,
-				session2Minutes: s2Minutes || 0,
-				status: 'PENDING'
-			};
-			if (exam1) mockExamData.session1Exam = { connect: { id: exam1.id } };
-			if (exam2) mockExamData.session2Exam = { connect: { id: exam2.id } };
-
-			const mockExam = await prisma.mockExam.create({ data: mockExamData });
+			const mockExam = creationResult.mockExam;
 
 			// Fetch the created mock exam with full details for the frontend
 			const fullMockExam = await prisma.mockExam.findUnique({
@@ -3352,6 +3352,14 @@ export function examsRouter(prisma) {
 
 		try {
 			const { courseId, studentIds, title, availableFrom, availableUntil } = parse.data;
+			const fromDate = availableFrom ? new Date(availableFrom) : null;
+			const untilDate = availableUntil ? new Date(availableUntil) : null;
+			if ((availableFrom && Number.isNaN(fromDate.getTime())) || (availableUntil && Number.isNaN(untilDate.getTime()))) {
+				return res.status(400).json({ error: 'Invalid availability date.' });
+			}
+			if (fromDate && untilDate && untilDate <= fromDate) {
+				return res.status(400).json({ error: 'Availability end must be after the start date.' });
+			}
 			const course = await prisma.course.findUnique({ where: { id: courseId } });
 			if (!course) return res.status(404).json({ error: 'Course not found' });
 
@@ -3552,84 +3560,412 @@ export function examsRouter(prisma) {
 				return res.status(400).json({ error: 'No questions found in the question bank for this course.' });
 			}
 
-			// Create shared exam shells (all students share the same exam questions)
+			// Create the master scheduled examination with template session exams,
+			// then give every student an independent cloned assignment. The clones
+			// preserve the unique session-exam relation and isolate student lifecycle.
 			const l3Excluded = req._l3ExcludedParentIds || {};
-			const exam1 = s1Ids.length > 0 ? await prisma.exam.create({ data: { name: `${title} - Session 1`, level: course.level, timeLimitMinutes: s1Minutes, type: 'MOCK', active: true, createdById: req.user.id, ...(l3Excluded.s1ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s1ChildIds) } : {}) } }) : null;
-			if (exam1) await prisma.examQuestion.createMany({ data: s1Ids.map((qid, idx) => ({ examId: exam1.id, questionId: qid, order: idx + 1 })) });
+			const now = new Date();
+			const initialStatus = fromDate && now < fromDate ? 'SCHEDULED' : 'PENDING';
+			const scheduled = await withUserExamLock(prisma, req.user.id, async (tx) => {
+				const exam1 = s1Ids.length > 0 ? await tx.exam.create({
+					data: {
+						name: `${title} (Master) - Session 1`,
+						level: course.level,
+						timeLimitMinutes: s1Minutes,
+						type: 'MOCK',
+						active: true,
+						createdById: req.user.id,
+						...(l3Excluded.s1ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s1ChildIds) } : {})
+					}
+				}) : null;
+				if (exam1) await tx.examQuestion.createMany({
+					data: s1Ids.map((qid, idx) => ({ examId: exam1.id, questionId: qid, order: idx + 1 }))
+				});
+				const exam2 = s2Ids.length > 0 ? await tx.exam.create({
+					data: {
+						name: `${title} (Master) - Session 2`,
+						level: course.level,
+						timeLimitMinutes: s2Minutes,
+						type: 'MOCK',
+						active: true,
+						createdById: req.user.id,
+						...(l3Excluded.s2ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s2ChildIds) } : {})
+					}
+				}) : null;
+				if (exam2) await tx.examQuestion.createMany({
+					data: s2Ids.map((qid, idx) => ({ examId: exam2.id, questionId: qid, order: idx + 1 }))
+				});
+				const schedule = await tx.mockExamSchedule.create({
+					data: {
+						title,
+						courseId,
+						scheduledById: req.user.id,
+						status: fromDate && now < fromDate ? 'SCHEDULED' : 'ACTIVE',
+						...(exam1 ? { session1ExamId: exam1.id } : {}),
+						...(exam2 ? { session2ExamId: exam2.id } : {}),
+						breakMinutes: defaults.breakMinutes || 30,
+						session1Minutes: s1Minutes || 135,
+						session2Minutes: s2Minutes || 0,
+						...((fromDate || untilDate) ? { availableFrom: fromDate, availableUntil: untilDate } : {})
+					}
+				});
+				const uniqueIds = [...new Set(studentIds)];
+				const validStudents = await tx.user.findMany({
+					where: { id: { in: uniqueIds } },
+					select: { id: true }
+				});
+				const validIds = new Set(validStudents.map(student => student.id));
+				const created = [];
+				for (const studentId of uniqueIds) {
+					if (!validIds.has(studentId)) continue;
+					const clone1 = exam1 ? await tx.exam.create({
+						data: {
+							name: `${title} - Session 1`,
+							level: course.level,
+							timeLimitMinutes: s1Minutes,
+							type: 'MOCK',
+							active: true,
+							createdById: req.user.id,
+							...(l3Excluded.s1ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s1ChildIds) } : {})
+						}
+					}) : null;
+					if (clone1) await tx.examQuestion.createMany({
+						data: s1Ids.map((qid, idx) => ({ examId: clone1.id, questionId: qid, order: idx + 1 }))
+					});
+					const clone2 = exam2 ? await tx.exam.create({
+						data: {
+							name: `${title} - Session 2`,
+							level: course.level,
+							timeLimitMinutes: s2Minutes,
+							type: 'MOCK',
+							active: true,
+							createdById: req.user.id,
+							...(l3Excluded.s2ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s2ChildIds) } : {})
+						}
+					}) : null;
+					if (clone2) await tx.examQuestion.createMany({
+						data: s2Ids.map((qid, idx) => ({ examId: clone2.id, questionId: qid, order: idx + 1 }))
+					});
+					const mock = await tx.mockExam.create({
+						data: {
+							user: { connect: { id: studentId } },
+							course: { connect: { id: courseId } },
+							breakMinutes: defaults.breakMinutes || 30,
+							session1Minutes: s1Minutes || 135,
+							session2Minutes: s2Minutes || 0,
+							status: initialStatus,
+							isScheduled: true,
+							scheduledBy: { connect: { id: req.user.id } },
+							scheduledExam: { connect: { id: schedule.id } },
+							title,
+							...(fromDate ? { availableFrom: fromDate } : {}),
+							...(untilDate ? { availableUntil: untilDate } : {}),
+							...(clone1 ? { session1Exam: { connect: { id: clone1.id } } } : {}),
+							...(clone2 ? { session2Exam: { connect: { id: clone2.id } } } : {})
+						}
+					});
+					created.push(mock);
+				}
+				return { schedule, created, skipped: uniqueIds.length - created.length };
+			});
 
-			const exam2 = s2Ids.length > 0 ? await prisma.exam.create({ data: { name: `${title} - Session 2`, level: course.level, timeLimitMinutes: s2Minutes, type: 'MOCK', active: true, createdById: req.user.id, ...(l3Excluded.s2ChildIds?.length > 0 ? { excludedQuestionIds: JSON.stringify(l3Excluded.s2ChildIds) } : {}) } }) : null;
-			if (exam2) await prisma.examQuestion.createMany({ data: s2Ids.map((qid, idx) => ({ examId: exam2.id, questionId: qid, order: idx + 1 })) });
-
-			// Create one MockExam per student
-			const created = [];
-			for (const studentId of studentIds) {
-				// Skip if student already has an active scheduled mock for this course
-				const existing = await prisma.mockExam.findFirst({ where: { userId: studentId, courseId, isScheduled: true, status: { notIn: ['COMPLETED', 'CANCELLED'] } } });
-				if (existing) continue;
-
-				const mockData = {
-					user: { connect: { id: studentId } },
-					course: { connect: { id: courseId } },
-					breakMinutes: defaults.breakMinutes || 30,
-					session1Minutes: s1Minutes,
-					session2Minutes: s2Minutes || 0,
-					status: 'PENDING',
-					isScheduled: true,
-					scheduledBy: { connect: { id: req.user.id } },
-					title,
-					...(availableFrom ? { availableFrom: new Date(availableFrom) } : {}),
-					...(availableUntil ? { availableUntil: new Date(availableUntil) } : {})
-				};
-				if (exam1) mockData.session1Exam = { connect: { id: exam1.id } };
-				if (exam2) mockData.session2Exam = { connect: { id: exam2.id } };
-
-				const mock = await prisma.mockExam.create({ data: mockData });
-				created.push(mock);
-			}
-
-			console.log(`[mock-schedule] Admin ${req.user.id} scheduled "${title}" for ${created.length}/${studentIds.length} students on course ${courseId}`);
-			return res.status(201).json({ created: created.length, skipped: studentIds.length - created.length, mockExams: created });
+			console.log(`[mock-schedule] Admin ${req.user.id} scheduled "${title}" for ${scheduled.created.length}/${studentIds.length} students on course ${courseId}`);
+			return res.status(201).json({
+				created: scheduled.created.length,
+				skipped: scheduled.skipped,
+				mockExams: scheduled.created,
+				schedule: scheduled.schedule,
+				scheduledExam: scheduled.schedule
+			});
 		} catch (err) {
 			console.error('Mock exam schedule error:', err);
 			return res.status(500).json({ error: 'Failed to schedule mock exams' });
 		}
 	});
 
-	// Admin: List all scheduled mock exams
+	function activeAttemptForMock(mock) {
+		const attempts = [
+			...(mock?.session1Exam?.attempts || []),
+			...(mock?.session2Exam?.attempts || [])
+		];
+		return attempts.find(attempt => attempt?.status === 'IN_PROGRESS')
+			|| attempts.sort((a, b) => new Date(b?.startedAt || 0) - new Date(a?.startedAt || 0))[0]
+			|| null;
+	}
+
+	function presentMock(mock, now = new Date()) {
+		return serializeMockLifecycle(mock, { now, activeAttempt: activeAttemptForMock(mock) });
+	}
+
+	async function sweepMockUsers(mockExams) {
+		const userIds = [...new Set((mockExams || []).map(mock => mock.userId).filter(Boolean))];
+		for (const userId of userIds) {
+			await sweepUserExamLifecycle(prisma, userId).catch(() => null);
+		}
+	}
+
+	async function buildScheduleSummary(schedule, now = new Date()) {
+		const assignments = schedule.assignments || [];
+		const allStatuses = assignments.map(assignment => String(assignment.status || '').toUpperCase());
+		const counts = {
+			students: assignments.length,
+			scheduled: allStatuses.filter(status => status === 'SCHEDULED').length,
+			pending: allStatuses.filter(status => status === 'PENDING').length,
+			inProgress: allStatuses.filter(status => ['SESSION1', 'BREAK', 'SESSION2'].includes(status)).length,
+			completed: allStatuses.filter(status => status === 'COMPLETED').length,
+			expired: allStatuses.filter(status => status === 'EXPIRED').length,
+			cancelled: allStatuses.filter(status => status === 'CANCELLED').length,
+			closed: allStatuses.filter(status => ['CLOSED', 'TERMINATED', 'FAILED'].includes(status)).length
+		};
+		const lifecycleStatus = masterLifecycleStatus(schedule, assignments, now);
+		return {
+			...schedule,
+			studentCount: assignments.length,
+			assignmentStatusCounts: counts,
+			lifecycleStatus,
+			status: lifecycleStatus,
+			statusLabel: masterStatusLabel(lifecycleStatus)
+		};
+	}
+
+	// Admin: List all scheduled mock exams (flat per-student assignments, legacy compatible)
 	router.get('/mock/scheduled', requireAuth(), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const { courseId } = req.query;
 			const where = { isScheduled: true };
 			if (courseId) where.courseId = courseId;
 
+			await sweepExamLifecycle(prisma).catch(() => null);
 			const mockExams = await prisma.mockExam.findMany({
 				where,
 				include: {
 					user: { select: { id: true, email: true, firstName: true, lastName: true } },
 					course: { select: { id: true, name: true, level: true } },
 					scheduledBy: { select: { id: true, email: true, firstName: true, lastName: true } },
-					session1Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true } } } },
-					session2Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true } } } }
+					session1Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true } }, attempts: { select: { id: true, status: true, startedAt: true, submittedAt: true, deadlineAt: true, scorePercent: true } } } },
+					session2Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true } }, attempts: { select: { id: true, status: true, startedAt: true, submittedAt: true, deadlineAt: true, scorePercent: true } } } }
 				},
 				orderBy: { createdAt: 'desc' }
 			});
-			return res.json({ mockExams });
+			const now = new Date();
+			return res.json({ mockExams: mockExams.map(mock => presentMock(mock, now)) });
 		} catch (err) {
 			console.error('Fetch scheduled mocks error:', err);
 			return res.status(500).json({ error: 'Failed to fetch scheduled mock exams' });
 		}
 	});
 
-	// Admin: Cancel a scheduled mock exam
+	// Admin: Master-scheduled examinations with accurate status summaries
+	router.get('/mock/scheduled/exams', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+		try {
+			const { courseId } = req.query;
+			await sweepExamLifecycle(prisma).catch(() => null);
+			const schedules = await prisma.mockExamSchedule.findMany({
+				where: courseId ? { courseId: String(courseId) } : {},
+				include: {
+					course: { select: { id: true, name: true, level: true } },
+					scheduledBy: { select: { id: true, email: true, firstName: true, lastName: true } },
+					session1Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true } } } },
+					session2Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true } } } },
+					assignments: {
+						select: {
+							id: true, userId: true, status: true, title: true, startedAt: true,
+							completedAt: true, totalScore: true, session1Score: true, session2Score: true
+						}
+					}
+				},
+				orderBy: { createdAt: 'desc' }
+			});
+			const now = new Date();
+			const presented = schedules.map(schedule => {
+				const status = masterLifecycleStatus(schedule, schedule.assignments, now);
+				return {
+					...schedule,
+					lifecycleStatus: status,
+					status,
+					statusLabel: masterStatusLabel(status),
+					questionCount: (schedule.session1Exam?.examQuestions?.length || 0) + (schedule.session2Exam?.examQuestions?.length || 0),
+					studentCount: schedule.assignments.length
+				};
+			});
+			const summary = {
+				total: presented.length,
+				scheduled: presented.filter(s => s.lifecycleStatus === 'SCHEDULED').length,
+				pending: presented.filter(s => s.lifecycleStatus === 'PENDING').length,
+				inProgress: presented.filter(s => s.lifecycleStatus === 'IN_PROGRESS').length,
+				completed: presented.filter(s => s.lifecycleStatus === 'COMPLETED').length,
+				closed: presented.filter(s => ['CLOSED', 'CANCELLED', 'EXPIRED'].includes(s.lifecycleStatus)).length
+			};
+			return res.json({ schedules: presented, summary });
+		} catch (err) {
+			console.error('Fetch scheduled exam masters error:', err);
+			return res.status(500).json({ error: 'Failed to fetch scheduled mock exams' });
+		}
+	});
+
+	// Admin: Scheduled examination detail with student assignments/attempts
+	router.get('/mock/scheduled/exams/:scheduleId', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+		try {
+			const assignmentUsers = await prisma.mockExam.findMany({
+				where: { scheduledExamId: req.params.scheduleId },
+				select: { userId: true }
+			}).catch(() => []);
+			for (const userId of [...new Set(assignmentUsers.map(row => row.userId))]) {
+				await sweepUserExamLifecycle(prisma, userId).catch(() => null);
+			}
+			const schedule = await prisma.mockExamSchedule.findUnique({
+				where: { id: req.params.scheduleId },
+				include: {
+					course: { select: { id: true, name: true, level: true } },
+					scheduledBy: { select: { id: true, email: true, firstName: true, lastName: true } },
+					session1Exam: {
+						select: {
+							id: true, name: true, timeLimitMinutes: true,
+							examQuestions: { orderBy: [{ order: 'asc' }, { createdAt: 'asc' }], select: { questionId: true, order: true, question: { select: { id: true, stem: true, type: true, difficulty: true, marks: true } } } }
+						}
+					},
+					session2Exam: {
+						select: {
+							id: true, name: true, timeLimitMinutes: true,
+							examQuestions: { orderBy: [{ order: 'asc' }, { createdAt: 'asc' }], select: { questionId: true, order: true, question: { select: { id: true, stem: true, type: true, difficulty: true, marks: true } } } }
+						}
+					},
+					assignments: {
+						include: {
+							user: { select: { id: true, email: true, firstName: true, lastName: true } },
+							session1Exam: {
+								select: {
+									id: true, name: true, timeLimitMinutes: true,
+									attempts: {
+										orderBy: { startedAt: 'desc' },
+										select: {
+											id: true, status: true, startedAt: true, submittedAt: true, deadlineAt: true,
+											scorePercent: true, submissionReason: true, secureMode: true,
+											integrityStatus: true, integrityWarningCount: true, integrityFlagged: true,
+											integrityReviewedAt: true, _count: { select: { integrityEvents: true } }
+										}
+									}
+								}
+							},
+							session2Exam: {
+								select: {
+									id: true, name: true, timeLimitMinutes: true,
+									attempts: {
+										orderBy: { startedAt: 'desc' },
+										select: {
+											id: true, status: true, startedAt: true, submittedAt: true, deadlineAt: true,
+											scorePercent: true, submissionReason: true, secureMode: true,
+											integrityStatus: true, integrityWarningCount: true, integrityFlagged: true,
+											integrityReviewedAt: true, _count: { select: { integrityEvents: true } }
+										}
+									}
+								}
+							}
+						},
+						orderBy: { createdAt: 'asc' }
+					}
+				}
+			});
+			if (!schedule) return res.status(404).json({ error: 'Scheduled mock exam not found' });
+			const now = new Date();
+			const assignments = (schedule.assignments || []).map(assignment => {
+				const attempts = [
+					...(assignment.session1Exam?.attempts || []).map(attempt => ({ ...attempt, session: 1 })),
+					...(assignment.session2Exam?.attempts || []).map(attempt => ({ ...attempt, session: 2 }))
+				].sort((a, b) => new Date(b.startedAt || 0) - new Date(a.startedAt || 0));
+				const activeAttempt = attempts.find(attempt => attempt.status === 'IN_PROGRESS') || null;
+				const presented = serializeMockLifecycle(assignment, { now, activeAttempt });
+				return {
+					...presented,
+					attempts,
+					session1Attempt: attempts.find(attempt => attempt.session === 1) || null,
+					session2Attempt: attempts.find(attempt => attempt.session === 2) || null
+				};
+			});
+			const presentedSchedule = await buildScheduleSummary({ ...schedule, assignments }, now);
+			return res.json({
+				schedule: {
+					...presentedSchedule,
+					assignments
+				}
+			});
+		} catch (err) {
+			console.error('Fetch scheduled exam detail error:', err);
+			return res.status(500).json({ error: 'Failed to fetch scheduled mock exam details' });
+		}
+	});
+
+	// Admin: Master close/cancel of a scheduled examination
+	router.post('/mock/scheduled/exams/:scheduleId/close', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+		try {
+			const result = await closeOrCancelMasterSchedule(prisma, req.params.scheduleId, {
+				action: 'CLOSE',
+				actorId: req.user.id
+			});
+			if (result.notFound) return res.status(404).json({ error: 'Scheduled mock exam not found' });
+			return res.json(result);
+		} catch (err) {
+			console.error('Close scheduled exam error:', err);
+			return res.status(500).json({ error: 'Failed to close scheduled mock exam' });
+		}
+	});
+
+	router.post('/mock/scheduled/exams/:scheduleId/cancel', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+		try {
+			const result = await closeOrCancelMasterSchedule(prisma, req.params.scheduleId, {
+				action: 'CANCEL',
+				actorId: req.user.id
+			});
+			if (result.notFound) return res.status(404).json({ error: 'Scheduled mock exam not found' });
+			return res.json(result);
+		} catch (err) {
+			console.error('Cancel scheduled exam error:', err);
+			return res.status(500).json({ error: 'Failed to cancel scheduled mock exam' });
+		}
+	});
+
+	// Admin: Individual student assignment actions
+	router.post('/mock/scheduled/assignments/:id/close', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+		try {
+			const result = await cancelMockAssignment(prisma, req.params.id, { action: 'CLOSE', actorId: req.user.id });
+			if (result.notFound) return res.status(404).json({ error: 'Mock exam assignment not found' });
+			return res.json({ success: true, ...result });
+		} catch (err) {
+			console.error('Close student assignment error:', err);
+			return res.status(500).json({ error: 'Failed to close student mock assignment' });
+		}
+	});
+
+	router.post('/mock/scheduled/assignments/:id/cancel', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+		try {
+			const result = await cancelMockAssignment(prisma, req.params.id, { action: 'CANCEL', actorId: req.user.id });
+			if (result.notFound) return res.status(404).json({ error: 'Mock exam assignment not found' });
+			return res.json({ success: true, ...result });
+		} catch (err) {
+			console.error('Cancel student assignment error:', err);
+			return res.status(500).json({ error: 'Failed to cancel student mock assignment' });
+		}
+	});
+
+	router.post('/mock/scheduled/assignments/:id/force-submit', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+		try {
+			const result = await forceSubmitMockAssignment(prisma, req.params.id, { actorId: req.user.id });
+			if (result.notFound) return res.status(404).json({ error: 'Mock exam assignment not found' });
+			return res.json({ success: true, ...result });
+		} catch (err) {
+			console.error('Force submit student assignment error:', err);
+			return res.status(500).json({ error: 'Failed to force-submit student mock assignment' });
+		}
+	});
+
+	// Admin: Cancel a scheduled mock exam assignment (legacy route)
 	router.delete('/mock/scheduled/:id', requireAuth(), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const mock = await prisma.mockExam.findUnique({ where: { id: req.params.id } });
 			if (!mock) return res.status(404).json({ error: 'Mock exam not found' });
 			if (!mock.isScheduled) return res.status(400).json({ error: 'This is not a scheduled mock exam' });
-			if (mock.status !== 'PENDING') return res.status(400).json({ error: 'Cannot cancel a mock exam that has already been started' });
-
-			await prisma.mockExam.update({ where: { id: req.params.id }, data: { status: 'CANCELLED' } });
-			return res.json({ success: true });
+			const result = await cancelMockAssignment(prisma, req.params.id, { action: 'CANCEL', actorId: req.user.id });
+			return res.json({ success: true, ...result });
 		} catch (err) {
 			console.error('Cancel scheduled mock error:', err);
 			return res.status(500).json({ error: 'Failed to cancel scheduled mock exam' });
@@ -3639,16 +3975,18 @@ export function examsRouter(prisma) {
 	// Student: Get my mock exams (student-created only)
 	router.get('/mock/me', requireAuth(), async (req, res) => {
 		try {
+			await safestUserSweep(req.user.id);
 			const mockExams = await prisma.mockExam.findMany({
 				where: { userId: req.user.id, isScheduled: false },
 				include: {
 					course: { select: { id: true, name: true, level: true, examConditions: true } },
-					session1Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true }, orderBy: { startedAt: 'desc' }, take: 1 } } },
-					session2Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true }, orderBy: { startedAt: 'desc' }, take: 1 } } }
+					session1Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true, startedAt: true, deadlineAt: true, submissionReason: true }, orderBy: { startedAt: 'desc' }, take: 1 } } },
+					session2Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true, startedAt: true, deadlineAt: true, submissionReason: true }, orderBy: { startedAt: 'desc' }, take: 1 } } }
 				},
 				orderBy: { createdAt: 'desc' }
 			});
-			return res.json({ mockExams });
+			const now = new Date();
+			return res.json({ mockExams: mockExams.map(mock => presentMock(mock, now)) });
 		} catch (err) {
 			console.error('Fetch my mock exams error:', err);
 			return res.status(500).json({ error: 'Failed to fetch mock exams' });
@@ -3658,17 +3996,19 @@ export function examsRouter(prisma) {
 	// Student: Get admin-scheduled (Milven) mock exams
 	router.get('/mock/me/scheduled', requireAuth(), async (req, res) => {
 		try {
+			await safestUserSweep(req.user.id);
 			const mockExams = await prisma.mockExam.findMany({
 				where: { userId: req.user.id, isScheduled: true },
 				include: {
 					course: { select: { id: true, name: true, level: true, examConditions: true } },
 					scheduledBy: { select: { id: true, email: true, firstName: true, lastName: true } },
-					session1Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true }, orderBy: { startedAt: 'desc' }, take: 1 } } },
-					session2Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true }, orderBy: { startedAt: 'desc' }, take: 1 } } }
+					session1Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true, startedAt: true, deadlineAt: true, submissionReason: true }, orderBy: { startedAt: 'desc' }, take: 1 } } },
+					session2Exam: { select: { id: true, name: true, timeLimitMinutes: true, examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } }, attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true, startedAt: true, deadlineAt: true, submissionReason: true }, orderBy: { startedAt: 'desc' }, take: 1 } } }
 				},
 				orderBy: { createdAt: 'desc' }
 			});
-			return res.json({ mockExams });
+			const now = new Date();
+			return res.json({ mockExams: mockExams.map(mock => presentMock(mock, now)) });
 		} catch (err) {
 			console.error('Fetch scheduled mock exams error:', err?.message, err);
 			return res.status(500).json({ error: 'Failed to fetch scheduled mock exams', detail: err?.message });
@@ -3678,6 +4018,7 @@ export function examsRouter(prisma) {
 	// Student: Get single mock exam detail
 	router.get('/mock/:mockExamId', requireAuth(), async (req, res) => {
 		try {
+			await safestUserSweep(req.user.id);
 			const mockExam = await prisma.mockExam.findUnique({
 				where: { id: req.params.mockExamId },
 				include: {
@@ -3686,130 +4027,76 @@ export function examsRouter(prisma) {
 						select: {
 							id: true, name: true, timeLimitMinutes: true,
 							examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } },
-							attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true }, orderBy: { startedAt: 'desc' }, take: 1 }
+							attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true, startedAt: true, deadlineAt: true, submissionReason: true }, orderBy: { startedAt: 'desc' }, take: 1 }
 						}
 					},
 					session2Exam: {
 						select: {
 							id: true, name: true, timeLimitMinutes: true,
 							examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } },
-							attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true }, orderBy: { startedAt: 'desc' }, take: 1 }
+							attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true, startedAt: true, deadlineAt: true, submissionReason: true }, orderBy: { startedAt: 'desc' }, take: 1 }
 						}
 					}
 				}
 			});
 			if (!mockExam || mockExam.userId !== req.user.id) return res.status(404).json({ error: 'Mock exam not found' });
 			const currentMock = await expireMockBreakIfNeeded(mockExam);
-			return res.json({ mockExam: currentMock });
+			const refreshed = await prisma.mockExam.findUnique({
+				where: { id: req.params.mockExamId },
+				include: {
+					course: { select: { id: true, name: true, level: true, examConditions: true } },
+					session1Exam: {
+						select: {
+							id: true, name: true, timeLimitMinutes: true,
+							examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } },
+							attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true, startedAt: true, deadlineAt: true, submissionReason: true }, orderBy: { startedAt: 'desc' }, take: 1 }
+						}
+					},
+					session2Exam: {
+						select: {
+							id: true, name: true, timeLimitMinutes: true,
+							examQuestions: { select: { questionId: true, question: { select: { parentId: true, type: true } } } },
+							attempts: { where: { userId: req.user.id }, select: { id: true, status: true, scorePercent: true, submittedAt: true, startedAt: true, deadlineAt: true, submissionReason: true }, orderBy: { startedAt: 'desc' }, take: 1 }
+						}
+					}
+				}
+			}).catch(() => null);
+			return res.json({ mockExam: presentMock(refreshed || currentMock, new Date()) });
 		} catch (err) {
 			console.error('Fetch mock exam detail error:', err);
 			return res.status(500).json({ error: 'Failed to fetch mock exam' });
 		}
 	});
 
-	// Student: Start a mock exam session (advances status)
+	// Student: Start (or resume) a mock exam session through the central lock
 	router.post('/mock/:mockExamId/start-session', requireAuth(), async (req, res) => {
 		const sessionSchema = z.object({ session: z.number().int().min(1).max(2) });
 		const parse = sessionSchema.safeParse(req.body);
 		if (!parse.success) return res.status(400).json({ error: parse.error.flatten() });
 
 		try {
-			const mockExam = await prisma.mockExam.findUnique({ where: { id: req.params.mockExamId } });
-			if (!mockExam || mockExam.userId !== req.user.id) return res.status(404).json({ error: 'Mock exam not found' });
-
-			// Check availability window for scheduled mocks
-			if (mockExam.isScheduled) {
-				const now = new Date();
-				if (mockExam.availableFrom && now < new Date(mockExam.availableFrom)) {
-					return res.status(403).json({ error: 'This mock exam is not available yet.', availableFrom: mockExam.availableFrom });
-				}
-				if (mockExam.availableUntil && now > new Date(mockExam.availableUntil)) {
-					return res.status(403).json({ error: 'This mock exam has expired.', availableUntil: mockExam.availableUntil });
-				}
-			}
-
-			const { session } = parse.data;
-			let activeMock = await expireMockBreakIfNeeded(mockExam);
-			if (session === 2 && activeMock.status === 'COMPLETED' && mockExam.status === 'BREAK') {
-				return res.status(409).json({
-					error: 'The scheduled break has ended. Session 2 is scored as 0% and the examination is complete.',
-					code: 'BREAK_EXPIRED'
+			const result = await startMockSession(prisma, {
+				mockId: req.params.mockExamId,
+				userId: req.user.id,
+				session: parse.data.session
+			});
+			if (result.notFound) return res.status(404).json({ error: 'Mock exam not found' });
+			if (result.conflict) return res.status(409).json(activeConflictResponse(result.conflict));
+			if (result.error) {
+				return res.status(result.status || 400).json({
+					error: result.error,
+					code: result.code,
+					...(result.availableFrom ? { availableFrom: result.availableFrom } : {}),
+					...(result.availableUntil ? { availableUntil: result.availableUntil } : {}),
+					...(result.mock ? { mockExam: serializeMockLifecycle(result.mock) } : {})
 				});
 			}
-			const examId = session === 1 ? activeMock.session1ExamId : activeMock.session2ExamId;
-			if (!examId) return res.status(400).json({ error: `Session ${session} not available` });
-
-			// Validate session order
-			if (session === 1 && activeMock.status !== 'PENDING' && activeMock.status !== 'SESSION1') {
-				return res.status(400).json({ error: 'Session 1 already completed' });
-			}
-			if (session === 2 && activeMock.status !== 'BREAK' && activeMock.status !== 'SESSION2') {
-				return res.status(400).json({ error: 'Complete Session 1 and break first' });
-			}
-
-			const existingActive = await prisma.examAttempt.findFirst({
-				where: { examId, userId: req.user.id, status: 'IN_PROGRESS' },
-				orderBy: { startedAt: 'desc' },
-				include: { exam: { select: { timeLimitMinutes: true } } }
+			return res.json({
+				attempt: result.attempt,
+				examId: result.examId,
+				policy: result.policy,
+				resumed: Boolean(result.resumed)
 			});
-			if (existingActive) {
-				const resumedAttempt = await finalizeExpiredAttempt(existingActive);
-				if (resumedAttempt.status === 'IN_PROGRESS') {
-					return res.json({ attempt: resumedAttempt, examId, resumed: true });
-				}
-			}
-
-			const { policy: mockPolicy } = await getExamPolicyByCategory(prisma, 'mock');
-			if (mockPolicy.restrictSimultaneousAttempts) {
-				const otherSecure = await prisma.examAttempt.findFirst({
-					where: { userId: req.user.id, status: 'IN_PROGRESS', secureMode: true, examId: { not: examId } },
-					select: { id: true, examId: true }
-				}).catch(() => null);
-				if (otherSecure) {
-					return res.status(409).json({
-						error: 'Another secure examination is already in progress.',
-						code: 'SIMULTANEOUS_ATTEMPT'
-					});
-				}
-			}
-
-			const sessionMinutes = session === 1 ? activeMock.session1Minutes : activeMock.session2Minutes;
-			const startedAt = new Date();
-			const attempt = await prisma.examAttempt.create({
-				data: {
-					examId,
-					userId: req.user.id,
-					status: 'IN_PROGRESS',
-					startedAt,
-					deadlineAt: new Date(startedAt.getTime() + sessionMinutes * 60 * 1000),
-					secureMode: Boolean(mockPolicy.secureExamMode),
-					timeRemainingSec: sessionMinutes * 60
-				}
-			});
-
-			// Create answer placeholders
-			const links = await prisma.examQuestion.findMany({
-				where: { examId },
-				orderBy: [{ order: 'asc' }, { createdAt: 'asc' }],
-				select: { questionId: true }
-			});
-			for (const link of links) {
-				await prisma.examAnswer.create({
-					data: { attemptId: attempt.id, questionId: link.questionId, flagged: false, timeSpentSec: 0 }
-				});
-			}
-
-			// Update mock exam status
-			const newStatus = session === 1 ? 'SESSION1' : 'SESSION2';
-			await prisma.mockExam.update({
-				where: { id: activeMock.id },
-				data: {
-					status: newStatus,
-					...(session === 1 && !activeMock.startedAt ? { startedAt: new Date() } : {})
-				}
-			});
-
-			return res.json({ attempt, examId, policy: mockPolicy });
 		} catch (err) {
 			console.error('Start mock session error:', err);
 			return res.status(500).json({ error: 'Failed to start session' });
@@ -3826,59 +4113,35 @@ export function examsRouter(prisma) {
 		if (!parse.success) return res.status(400).json({ error: parse.error.flatten() });
 
 		try {
-			const mockExam = await prisma.mockExam.findUnique({ where: { id: req.params.mockExamId } });
-			if (!mockExam || mockExam.userId !== req.user.id) return res.status(404).json({ error: 'Mock exam not found' });
-
-			const { session, score } = parse.data;
-			let updateData = {};
-
-			if (session === 1) {
-				updateData.status = mockExam.session2ExamId ? 'BREAK' : 'COMPLETED';
-				updateData.session1Score = score ?? null;
-				if (mockExam.session2ExamId) {
-					const breakStartedAt = new Date();
-					const breakMinutes = Number.isFinite(Number(mockExam.breakMinutes)) ? Number(mockExam.breakMinutes) : 30;
-					updateData.breakStartedAt = breakStartedAt;
-					updateData.breakEndsAt = new Date(breakStartedAt.getTime() + breakMinutes * 60 * 1000);
-				} else {
-					updateData.completedAt = new Date();
-					updateData.totalScore = score ?? null;
-				}
-			} else {
-				updateData.status = 'COMPLETED';
-				updateData.session2Score = score ?? null;
-				updateData.completedAt = new Date();
-				// Compute total score as average of both sessions
-				const s1 = mockExam.session1Score ?? 0;
-				const s2 = score ?? 0;
-				updateData.totalScore = Math.round(((s1 + s2) / 2) * 10) / 10;
-			}
-
-			const updated = await prisma.mockExam.update({
-				where: { id: mockExam.id },
-				data: updateData
+			const result = await completeMockSession(prisma, req.params.mockExamId, req.user.id, parse.data.session, {
+				score: parse.data.score
 			});
-
-			return res.json({ mockExam: updated, serverTime: new Date().toISOString() });
+			if (result.notFound) return res.status(404).json({ error: 'Mock exam not found' });
+			if (result.error) return res.status(409).json({ error: result.error, code: result.code, mockExam: result.mock });
+			return res.json({ mockExam: serializeMockLifecycle(result.mock), serverTime: new Date().toISOString() });
 		} catch (err) {
 			console.error('Complete mock session error:', err);
 			return res.status(500).json({ error: 'Failed to complete session' });
 		}
 	});
 
-	// Student: Cancel a mock exam
+	// Student: Cancel a mock exam (releases active attempt locks)
 	router.post('/mock/:mockExamId/cancel', requireAuth(), async (req, res) => {
 		try {
 			const mockExam = await prisma.mockExam.findUnique({ where: { id: req.params.mockExamId } });
 			if (!mockExam || mockExam.userId !== req.user.id) return res.status(404).json({ error: 'Mock exam not found' });
 			if (mockExam.status === 'COMPLETED') return res.status(400).json({ error: 'Cannot cancel completed mock exam' });
-
-			await prisma.mockExam.update({
-				where: { id: mockExam.id },
-				data: { status: 'CANCELLED', completedAt: new Date() }
+			if (isTerminalMockStatus(mockExam.status)) {
+				return res.json({ ok: true, mockExam: serializeMockLifecycle(mockExam), alreadyTerminal: true });
+			}
+			const result = await cancelMockAssignment(prisma, mockExam.id, {
+				action: 'CANCEL',
+				reason: SUBMISSION_REASON.STUDENT_CANCELLED
 			});
-			return res.json({ ok: true });
+			if (result.notFound) return res.status(404).json({ error: 'Mock exam not found' });
+			return res.json({ ok: true, mockExam: serializeMockLifecycle(result.mock) });
 		} catch (err) {
+			console.error('Cancel mock exam error:', err);
 			return res.status(500).json({ error: 'Failed to cancel mock exam' });
 		}
 	});

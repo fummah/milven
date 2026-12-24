@@ -97,8 +97,12 @@ export async function resolveExamPolicyForAttempt(prisma, attempt) {
 			select: { id: true, type: true, createdById: true, timeLimitMinutes: true, name: true, level: true }
 		}).catch(() => null);
 	}
-	const mockAsS1 = await prisma.mockExam.findFirst({ where: { session1ExamId: attempt.examId } }).catch(() => null);
-	const parentMock = mockAsS1 || await prisma.mockExam.findFirst({ where: { session2ExamId: attempt.examId } }).catch(() => null);
+	const mockAsS1 = await prisma.mockExam.findFirst({
+		where: { session1ExamId: attempt.examId, ...(attempt.userId ? { userId: attempt.userId } : {}) }
+	}).catch(() => null);
+	const parentMock = mockAsS1 || await prisma.mockExam.findFirst({
+		where: { session2ExamId: attempt.examId, ...(attempt.userId ? { userId: attempt.userId } : {}) }
+	}).catch(() => null);
 	const category = classifyExamPolicyCategory({ attempt, exam, parentMock });
 	const config = await getExamSecurityConfig(prisma);
 	return { category, policy: config[category], config, exam, parentMock };

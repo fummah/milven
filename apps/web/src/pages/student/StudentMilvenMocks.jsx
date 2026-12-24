@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Card, Typography, Tag, Button, Empty, message } from 'antd';
+import { Card, Typography, Tag, Button, Empty, message, Modal } from 'antd';
 import { SolutionOutlined, PlayCircleOutlined, ClockCircleOutlined, CheckCircleOutlined, PauseCircleOutlined, StopOutlined } from '@ant-design/icons';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -14,15 +14,26 @@ import { Card as UiCard } from '../../components/ui/card';
 import { Skeleton } from '../../components/ui/skeleton';
 import { CompactSessionTimeline } from '../../components/exam/CompactMockSummary.jsx';
 import { MockExamScoreGrid } from '../../components/exam/MockExamScoreGrid.jsx';
+import ActiveExamConflictModal from '../../components/exam/ActiveExamConflictModal.jsx';
+import {
+  extractActiveConflict,
+  formatRemainingTime,
+  isTerminalMockStatus
+} from '../../lib/examLifecycle.js';
 import './mock-exams.css';
 
 const STATUS_CONFIG = {
+  SCHEDULED: { label: 'Scheduled', color: '#102540', bg: '#eef2f7', icon: <ClockCircleOutlined /> },
   PENDING: { label: 'Not Started', color: '#6366f1', bg: '#eef2ff', icon: <ClockCircleOutlined /> },
   SESSION1: { label: 'Session 1 In Progress', color: '#2563eb', bg: '#eff6ff', icon: <PlayCircleOutlined /> },
   BREAK: { label: 'On Break', color: '#f59e0b', bg: '#fffbeb', icon: <PauseCircleOutlined /> },
   SESSION2: { label: 'Session 2 In Progress', color: '#8b5cf6', bg: '#f5f3ff', icon: <PlayCircleOutlined /> },
   COMPLETED: { label: 'Completed', color: '#16a34a', bg: '#f0fdf4', icon: <CheckCircleOutlined /> },
   CANCELLED: { label: 'Cancelled', color: '#dc2626', bg: '#fef2f2', icon: <StopOutlined /> },
+  EXPIRED: { label: 'Expired', color: '#b45309', bg: '#fff7ed', icon: <StopOutlined /> },
+  CLOSED: { label: 'Closed', color: '#475569', bg: '#f1f5f9', icon: <StopOutlined /> },
+  TERMINATED: { label: 'Terminated', color: '#b91c1c', bg: '#fef2f2', icon: <StopOutlined /> },
+  FAILED: { label: 'Failed', color: '#b91c1c', bg: '#fef2f2', icon: <StopOutlined /> }
 };
 
 function requestScheduledMocks() {
@@ -44,6 +55,7 @@ export default function StudentMilvenMocks() {
   const [loading, setLoading] = useState(true);
   const [mockExams, setMockExams] = useState([]);
   const [loadError, setLoadError] = useState(null);
+  const [activeConflict, setActiveConflict] = useState(null);
   const mountedRef = useRef(true);
   const initialLoadStartedRef = useRef(false);
 
@@ -79,12 +91,36 @@ export default function StudentMilvenMocks() {
       const { data } = await api.post(`/api/exams/mock/${mockExamId}/start-session`, { session });
       navigate(`/student/exam/${data.attempt.id}?mode=mock&mockExamId=${mockExamId}&session=${session}`);
     } catch (err) {
-      message.error(err.response?.data?.error || 'Failed to start session');
+      const conflict = extractActiveConflict(err);
+      if (conflict) {
+        setActiveConflict(conflict);
+      } else {
+        message.error(err.response?.data?.error || 'Failed to start session');
+        loadData(true);
+      }
     }
   };
 
+  const cancelMock = (mockExamId) => {
+    Modal.confirm({
+      title: 'Cancel assigned mock exam?',
+      content: 'This will cancel only your assigned mock exam and release any active examination lock.',
+      okText: 'Cancel Exam',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await api.post(`/api/exams/mock/${mockExamId}/cancel`);
+          message.success('Mock exam cancelled');
+          loadData(true);
+        } catch (err) {
+          message.error(err?.response?.data?.error || 'Failed to cancel mock exam');
+        }
+      }
+    });
+  };
+
   const getSessionStep = (status) => {
-    if (status === 'PENDING') return 0;
+    if (status === 'SCHEDULED' || status === 'PENDING') return 0;
     if (status === 'SESSION1') return 0;
     if (status === 'BREAK') return 1;
     if (status === 'SESSION2') return 2;
@@ -252,8 +288,18 @@ export default function StudentMilvenMocks() {
                       </div>
                     )}
 
+                    {(mock.status !== 'COMPLETED' && isTerminalMockStatus(mock.status)) && (
+                      <div className="mock-exam-card-body">
+                        <div className="mock-exam-notice border border-slate-200 bg-slate-50 text-slate-600">
+                          <strong>{sc.label}</strong>
+                          {mock.statusReason ? ` · ${String(mock.statusReason).replaceAll('_', ' ').toLowerCase()}` : ''}
+                          {mock.availableUntil ? ` · ${formatDateTime(mock.availableUntil)}` : ''}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Active body */}
-                    {mock.status !== 'COMPLETED' && mock.status !== 'CANCELLED' && (
+                    {mock.status !== 'COMPLETED' && mock.status !== 'CANCELLED' && !isTerminalMockStatus(mock.status) && (
                       <div className="mock-exam-card-body">
                         <CompactSessionTimeline
                           steps={[
@@ -265,7 +311,7 @@ export default function StudentMilvenMocks() {
                           current={currentStep}
                         />
 
-                        {(mock.availableFrom || mock.availableUntil) && mock.status === 'PENDING' && (() => {
+                        {(mock.availableFrom || mock.availableUntil) && (mock.status === 'PENDING' || mock.status === 'SCHEDULED') && (() => {
                           const now = new Date();
                           const from = mock.availableFrom ? new Date(mock.availableFrom) : null;
                           const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
@@ -277,8 +323,14 @@ export default function StudentMilvenMocks() {
                           return null;
                         })()}
 
+                        {mock.remainingSec != null && ['BREAK', 'SESSION1', 'SESSION2'].includes(mock.status) && (
+                          <div className="mock-exam-notice border border-blue-200 bg-blue-50 text-blue-700">
+                            Remaining time: <strong>{formatRemainingTime(mock.remainingSec)}</strong>
+                          </div>
+                        )}
+
                         <div className="mock-exam-actions">
-                          {mock.status === 'PENDING' && (() => {
+                          {(mock.status === 'PENDING' || mock.status === 'SCHEDULED') && (() => {
                             const now = new Date();
                             const from = mock.availableFrom ? new Date(mock.availableFrom) : null;
                             const until = mock.availableUntil ? new Date(mock.availableUntil) : null;
@@ -303,6 +355,26 @@ export default function StudentMilvenMocks() {
                               Start Session 2
                             </Button>
                           )}
+                          {(mock.status === 'SESSION1' || mock.status === 'SESSION2') && (() => {
+                            const session = mock.status === 'SESSION1' ? 1 : 2;
+                            const activeExam = session === 1 ? mock.session1Exam : mock.session2Exam;
+                            const attemptId = activeExam?.attempts?.[0]?.id;
+                            if (!attemptId) return null;
+                            return (
+                              <Button
+                                type="primary"
+                                icon={<PlayCircleOutlined />}
+                                onClick={() => navigate(`/student/exam/${attemptId}?mode=mock&mockExamId=${mock.id}&session=${session}`)}
+                              >
+                                Continue Exam
+                              </Button>
+                            );
+                          })()}
+                          {!isTerminalMockStatus(mock.status) && (
+                            <Button danger size="small" onClick={() => cancelMock(mock.id)} className="ml-auto">
+                              Cancel
+                            </Button>
+                          )}
                         </div>
                       </div>
                     )}
@@ -313,6 +385,13 @@ export default function StudentMilvenMocks() {
           </div>
         </AnimatePresence>
       )}
+
+      <ActiveExamConflictModal
+        open={Boolean(activeConflict)}
+        conflict={activeConflict}
+        onClose={() => setActiveConflict(null)}
+        onCancelled={() => { setActiveConflict(null); loadData(true); }}
+      />
     </div>
   );
 }

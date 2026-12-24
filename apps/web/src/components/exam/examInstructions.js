@@ -368,15 +368,21 @@ export function getExamConditionBullets(examConditions, level, generalFormat) {
 	return bullets;
 }
 
+import { isTerminalAttemptStatus, getMockStatusLabel } from '../../lib/examLifecycle.js';
+
 function getSessionStatus({ sessionNumber, currentSession, mock, attempt, sessionAttempt }) {
 	const mockStatus = mock?.status;
 	if (mockStatus === 'CANCELLED') return 'Cancelled';
 	if (mockStatus === 'COMPLETED') return 'Completed';
-	if (sessionAttempt?.status === 'SUBMITTED') return 'Completed';
+	if (['EXPIRED', 'CLOSED', 'TERMINATED', 'FAILED'].includes(mockStatus)) return getMockStatusLabel(mockStatus);
+	if (isTerminalAttemptStatus(sessionAttempt?.status)) {
+		return sessionAttempt.status === 'EXPIRED' ? 'Expired' : (sessionAttempt.status === 'TERMINATED' ? 'Terminated' : 'Completed');
+	}
 	if (sessionNumber === currentSession) {
-		return attempt?.status === 'SUBMITTED' ? 'Completed' : 'In progress';
+		return isTerminalAttemptStatus(attempt?.status) ? 'Completed' : 'In progress';
 	}
 	if (sessionNumber === 1 && (mockStatus === 'BREAK' || mockStatus === 'SESSION2')) return 'Completed';
+	if (mockStatus === 'SCHEDULED') return 'Scheduled';
 	if (mockStatus === 'PENDING') return 'Not started';
 	return 'Upcoming';
 }

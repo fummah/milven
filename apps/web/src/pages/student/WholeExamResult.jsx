@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons';
 import { ArrowLeft, ArrowRight, ChartColumnIncreasing } from 'lucide-react';
 import { api } from '../../lib/api';
+import { isTerminalAttemptStatus as isTerminalExamAttemptStatus } from '../../lib/examLifecycle.js';
 import {
 	calculateMarksScorePercent,
 	combineExamMetrics,
@@ -118,7 +119,7 @@ export function WholeExamResult() {
 							api.get(`/api/exams/attempts/${attemptId}/analytics`).catch(() => null)
 						]);
 						const attempt = attemptRes.data?.attempt;
-						if (!attempt || attempt.status !== 'SUBMITTED') {
+						if (!attempt || (attempt.status !== 'SUBMITTED' && !isTerminalExamAttemptStatus(attempt.status))) {
 							loadedSessions[session] = { attemptId, attempt: null, analytics: [], error: null };
 							return;
 						}

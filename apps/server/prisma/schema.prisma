@@ -39,6 +39,7 @@ model User {
   courseProgresses       CourseProgress[]
   mockExams              MockExam[]
   scheduledMocks         MockExam[]              @relation("MockScheduledBy")
+  scheduledExamMasters   MockExamSchedule[]      @relation("MockScheduleCreatedBy")
   pathwayVolumeId        String?
   presentations          Presentation[]          @relation("PresentationCreatedBy")
   presentationBatches    PresentationBatch[]     @relation("BatchCreatedBy")
@@ -422,6 +423,8 @@ model Exam {
   examQuestions       ExamQuestion[]
   mockSession1        MockExam?      @relation("MockSession1")
   mockSession2        MockExam?      @relation("MockSession2")
+  scheduledMockSession1 MockExamSchedule? @relation("ScheduledMockSession1")
+  scheduledMockSession2 MockExamSchedule? @relation("ScheduledMockSession2")
 
   @@index([createdById, active])
   @@index([courseId, active])
@@ -439,11 +442,8 @@ model ExamQuestion {
   @@index([examId, order])
 }
 
-enum AttemptStatus {
-  IN_PROGRESS
-  SUBMITTED
-}
-
+// Canonical attempt lifecycle statuses:
+// IN_PROGRESS | SUBMITTED | EXPIRED | CLOSED | TERMINATED | CANCELLED | FAILED
 model ExamAttempt {
   id                    String               @id @default(cuid())
   examId                String
@@ -453,10 +453,13 @@ model ExamAttempt {
   startedAt             DateTime             @default(now())
   submittedAt           DateTime?
   deadlineAt            DateTime?
-  status                AttemptStatus        @default(IN_PROGRESS)
+  status                String               @default("IN_PROGRESS")
+  submissionReason      String? // STUDENT_SUBMITTED | TIME_EXPIRED | ADMIN_FORCE_SUBMIT | ADMIN_CLOSED | ADMIN_CANCELLED | MOCK_CANCELLED | MASTER_CLOSED | TERMINATED | FAILED
+  terminatedAt          DateTime?
+  closedAt              DateTime?
   timeRemainingSec      Int?
   scorePercent          Float?
-  markingPreference     String? // 'SELF' | 'ADMIN' — how constructed responses should be marked
+  markingPreference     String? // 'SELF' | 'ADMIN' - how constructed responses should be marked
   secureMode            Boolean              @default(false)
   integrityWarningCount Int                  @default(0)
   integrityStatus       String               @default("CLEAN") // CLEAN | WARNING_ISSUED | FLAGGED | REVIEWED | TERMINATED
@@ -470,6 +473,7 @@ model ExamAttempt {
   integrityEvents       ExamIntegrityEvent[]
 
   @@index([userId, status, secureMode])
+  @@index([userId, status])
   @@index([deadlineAt])
 }
 
@@ -598,6 +602,7 @@ model Course {
   topics               Topic[]
   mockExamTopicWeights MockExamTopicWeight[]
   mockExams            MockExam[]
+  mockExamSchedules    MockExamSchedule[]
   curriculumDocuments  CurriculumDocument[]
   formulas             Formula[]
   summarySheets        SummarySheet[]
@@ -873,7 +878,8 @@ model MockExamTopicWeight {
   @@index([courseId, session])
 }
 
-// Mock Exam - Parent record linking two session exams together
+// Mock Exam - Parent record linking two session exams together.
+// For admin-scheduled mocks this is a per-student assignment within a MockExamSchedule.
 model MockExam {
   id              String    @id @default(cuid())
   userId          String
@@ -884,11 +890,18 @@ model MockExam {
   session1Minutes Int       @default(135)
   session2Minutes Int       @default(135)
   currentSession  Int       @default(1) // 1 = session 1, 2 = break, 3 = session 2
-  status          String    @default("PENDING") // PENDING, SESSION1, BREAK, SESSION2, COMPLETED
+  status          String    @default("PENDING") // SCHEDULED, PENDING, SESSION1, BREAK, SESSION2, COMPLETED, CANCELLED, EXPIRED, CLOSED, TERMINATED, FAILED
+  statusReason    String?
   startedAt       DateTime?
   breakStartedAt  DateTime?
   breakEndsAt     DateTime?
   completedAt     DateTime?
+  cancelledAt     DateTime?
+  expiredAt       DateTime?
+  closedAt        DateTime?
+  terminatedAt    DateTime?
+  failedAt        DateTime?
+  closedById      String?
   totalScore      Float?
   session1Score   Float?
   session2Score   Float?
@@ -896,6 +909,8 @@ model MockExam {
   isScheduled     Boolean   @default(false)
   scheduledById   String?
   scheduledBy     User?     @relation("MockScheduledBy", fields: [scheduledById], references: [id])
+  scheduledExamId String?
+  scheduledExam   MockExamSchedule? @relation("MockScheduleAssignments", fields: [scheduledExamId], references: [id], onDelete: SetNull)
   title           String? // Admin-defined title for scheduled mocks
   availableFrom   DateTime?
   availableUntil  DateTime?
@@ -909,6 +924,40 @@ model MockExam {
   @@index([userId, status])
   @@index([courseId])
   @@index([isScheduled, courseId])
+  @@index([scheduledExamId])
+  @@index([status, availableUntil])
+}
+
+// Master admin-scheduled Milven mock examination. The master owns template
+// session exams; each student receives an independent MockExam assignment
+// with cloned session exams so cancelling/completing one student never affects others.
+model MockExamSchedule {
+  id              String    @id @default(cuid())
+  title           String
+  courseId        String
+  course          Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  scheduledById   String
+  scheduledBy     User      @relation("MockScheduleCreatedBy", fields: [scheduledById], references: [id])
+  session1ExamId  String?   @unique
+  session2ExamId  String?   @unique
+  session1Exam    Exam?     @relation("ScheduledMockSession1", fields: [session1ExamId], references: [id], onDelete: SetNull)
+  session2Exam    Exam?     @relation("ScheduledMockSession2", fields: [session2ExamId], references: [id], onDelete: SetNull)
+  breakMinutes    Int       @default(30)
+  session1Minutes Int       @default(135)
+  session2Minutes Int       @default(135)
+  availableFrom   DateTime?
+  availableUntil  DateTime?
+  status          String    @default("ACTIVE") // SCHEDULED, ACTIVE, CLOSED, CANCELLED, EXPIRED
+  statusReason    String?
+  closedAt        DateTime?
+  cancelledAt     DateTime?
+  closedById      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  assignments     MockExam[] @relation("MockScheduleAssignments")
+
+  @@index([courseId, status])
+  @@index([availableFrom, availableUntil])
 }
 
 // Curriculum Documents - uploaded PDFs for AI question generation fine-tuning

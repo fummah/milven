@@ -20,6 +20,8 @@
     "migrate": "node src/scripts/migrate.js",
     "migrate:dev": "prisma migrate dev --name init",
     "questions:repair-option-text": "node src/scripts/repair-option-text.js",
+    "reconcile:exam-lifecycle": "node src/scripts/reconcileExamLifecycle.js",
+    "reconcile:exam-lifecycle:apply": "node src/scripts/reconcileExamLifecycle.js --apply",
     "generate": "prisma generate"
   },
   "dependencies": {

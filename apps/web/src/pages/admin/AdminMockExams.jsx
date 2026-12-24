@@ -1,36 +1,75 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Card, Button, Typography, Table, Tag, Modal, Form, Input, Select, DatePicker,
-  Space, message, Spin, Empty, Popconfirm, Badge, Statistic, Row, Col, Radio
+  Space, message, Empty, Popconfirm, Row, Col, Radio
 } from 'antd';
 import {
   PlusOutlined, DeleteOutlined, CalendarOutlined, TeamOutlined,
-  BookOutlined, ClockCircleOutlined, CheckCircleOutlined, SyncOutlined,
-  ExclamationCircleOutlined, SearchOutlined, ReloadOutlined
+  ClockCircleOutlined, CheckCircleOutlined, SyncOutlined, ExclamationCircleOutlined,
+  ReloadOutlined, EyeOutlined, StopOutlined, ScheduleOutlined
 } from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { DAYJS_DATE_TIME_FORMAT, formatDateTime } from '../../lib/dateFormat';
 
 const { Title, Text } = Typography;
 const { RangePicker } = DatePicker;
 
+const MASTER_STATUS = {
+  SCHEDULED: { label: 'Scheduled', color: '#102540', bg: '#eef2f7', icon: <CalendarOutlined /> },
+  PENDING: { label: 'Pending', color: '#9a7400', bg: '#fffbeb', icon: <ClockCircleOutlined /> },
+  IN_PROGRESS: { label: 'In Progress', color: '#1d4ed8', bg: '#eff6ff', icon: <SyncOutlined spin /> },
+  COMPLETED: { label: 'Completed', color: '#15803d', bg: '#f0fdf4', icon: <CheckCircleOutlined /> },
+  CLOSED: { label: 'Closed', color: '#475569', bg: '#f1f5f9', icon: <StopOutlined /> },
+  CANCELLED: { label: 'Cancelled', color: '#b91c1c', bg: '#fef2f2', icon: <ExclamationCircleOutlined /> },
+  EXPIRED: { label: 'Expired', color: '#9a3412', bg: '#fff7ed', icon: <ExclamationCircleOutlined /> }
+};
+
+const SUMMARY_CARDS = [
+  { key: 'all', title: 'Total Scheduled', summaryKey: 'total', accent: '#102540', icon: <CalendarOutlined /> },
+  { key: 'SCHEDULED', title: 'Scheduled', summaryKey: 'scheduled', accent: '#102540', icon: <ScheduleOutlined /> },
+  { key: 'PENDING', title: 'Pending', summaryKey: 'pending', accent: '#d4a72c', icon: <ClockCircleOutlined /> },
+  { key: 'IN_PROGRESS', title: 'In Progress', summaryKey: 'inProgress', accent: '#1d4ed8', icon: <SyncOutlined /> },
+  { key: 'COMPLETED', title: 'Completed', summaryKey: 'completed', accent: '#15803d', icon: <CheckCircleOutlined /> },
+  { key: 'closed', title: 'Closed / Cancelled', summaryKey: 'closed', accent: '#475569', icon: <StopOutlined /> }
+];
+
+function statusTag(status) {
+  const config = MASTER_STATUS[status] || MASTER_STATUS.PENDING;
+  return (
+    <Tag
+      style={{
+        color: config.color,
+        background: config.bg,
+        borderColor: `${config.accent || config.color}55`,
+        fontWeight: 600,
+        borderRadius: 999
+      }}
+      icon={config.icon}
+    >
+      {config.label}
+    </Tag>
+  );
+}
+
 export default function AdminMockExams() {
-  const [mockExams, setMockExams] = useState([]);
+  const navigate = useNavigate();
+  const [schedules, setSchedules] = useState([]);
+  const [summary, setSummary] = useState({ total: 0, scheduled: 0, pending: 0, inProgress: 0, completed: 0, closed: 0 });
   const [courses, setCourses] = useState([]);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [filterCourse, setFilterCourse] = useState(null);
-  const [studentMode, setStudentMode] = useState('all'); // 'all' | 'individual'
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [studentMode, setStudentMode] = useState('all');
   const [form] = Form.useForm();
   const selectedCourseId = Form.useWatch('courseId', form);
 
-  // Derive the course level from selected course
   const selectedCourse = useMemo(() => courses.find(c => c.id === selectedCourseId), [courses, selectedCourseId]);
   const selectedLevel = selectedCourse?.level;
 
-  // Filter students by the course's level
   const studentsAtLevel = useMemo(() => {
     if (!selectedLevel) return students;
     return students.filter(s => s.level === selectedLevel);
@@ -40,8 +79,9 @@ export default function AdminMockExams() {
     setLoading(true);
     try {
       const params = filterCourse ? `?courseId=${filterCourse}` : '';
-      const { data } = await api.get(`/api/exams/mock/scheduled${params}`);
-      setMockExams(data.mockExams || []);
+      const { data } = await api.get(`/api/exams/mock/scheduled/exams${params}`);
+      setSchedules(Array.isArray(data?.schedules) ? data.schedules : []);
+      setSummary(data?.summary || { total: 0, scheduled: 0, pending: 0, inProgress: 0, completed: 0, closed: 0 });
     } catch (err) {
       message.error('Failed to load scheduled mock exams');
     } finally {
@@ -87,10 +127,11 @@ export default function AdminMockExams() {
       if (values.dateRange?.[1]) payload.availableUntil = values.dateRange[1].toISOString();
 
       const { data } = await api.post('/api/exams/mock/schedule', payload);
-      message.success(`Scheduled for ${data.created} student(s)${data.skipped ? ` (${data.skipped} skipped — already have active mock)` : ''}`);
+      message.success(`Scheduled for ${data.created} student(s)${data.skipped ? ` (${data.skipped} skipped)` : ''}`);
       setModalOpen(false);
       form.resetFields();
       setStudentMode('all');
+      setFilterStatus('all');
       fetchScheduled();
     } catch (err) {
       message.error(err?.response?.data?.error || 'Failed to schedule mock exam');
@@ -99,71 +140,80 @@ export default function AdminMockExams() {
     }
   };
 
-  const handleCancel = async (id) => {
+  const handleMasterAction = async (schedule, action) => {
     try {
-      await api.delete(`/api/exams/mock/scheduled/${id}`);
-      message.success('Mock exam cancelled');
+      const endpoint = action === 'close' ? 'close' : 'cancel';
+      const { data } = await api.post(`/api/exams/mock/scheduled/exams/${schedule.id}/${endpoint}`);
+      const affected = data?.affectedAssignments ?? 0;
+      message.success(
+        action === 'close'
+          ? `Master examination closed${data?.changed ? ` (${affected} student assignment${affected === 1 ? '' : 's'} affected)` : ''}`
+          : `Master examination cancelled${data?.changed ? ` (${affected} student assignment${affected === 1 ? '' : 's'} affected)` : ''}`
+      );
       fetchScheduled();
     } catch (err) {
-      message.error(err?.response?.data?.error || 'Failed to cancel');
+      message.error(err?.response?.data?.error || `Failed to ${action} scheduled examination`);
     }
   };
 
-  const statusTag = (status) => {
-    const map = {
-      PENDING: { color: 'gold', icon: <ClockCircleOutlined /> },
-      SESSION1: { color: 'processing', icon: <SyncOutlined spin /> },
-      BREAK: { color: 'cyan', icon: <ClockCircleOutlined /> },
-      SESSION2: { color: 'processing', icon: <SyncOutlined spin /> },
-      COMPLETED: { color: 'success', icon: <CheckCircleOutlined /> },
-      CANCELLED: { color: 'default', icon: <ExclamationCircleOutlined /> },
-    };
-    const s = map[status] || map.PENDING;
-    return <Tag color={s.color} icon={s.icon}>{status}</Tag>;
-  };
+  const filteredSchedules = useMemo(() => {
+    return schedules.filter(schedule => {
+      if (filterStatus === 'all') return true;
+      if (filterStatus === 'closed') return ['CLOSED', 'CANCELLED', 'EXPIRED'].includes(schedule.lifecycleStatus);
+      return schedule.lifecycleStatus === filterStatus;
+    });
+  }, [schedules, filterStatus]);
 
   const columns = [
     {
-      title: 'Title',
+      title: 'Examination',
       dataIndex: 'title',
       key: 'title',
-      render: (t) => <Text strong>{t || 'Untitled'}</Text>,
-      ellipsis: true,
-    },
-    {
-      title: 'Student',
-      key: 'student',
-      render: (_, r) => (
+      render: (title, record) => (
         <div>
-          <Text className="block">{r.user?.firstName} {r.user?.lastName}</Text>
-          <Text type="secondary" className="text-xs">{r.user?.email}</Text>
+          <Text strong style={{ color: '#102540' }}>{title || 'Untitled Scheduled Mock'}</Text>
+          <div><Text type="secondary" className="text-xs">{record.course?.name || 'Course'} · {record.scheduledBy?.email || 'Administrator'}</Text></div>
         </div>
       ),
+      ellipsis: true,
     },
     {
       title: 'Course',
       key: 'course',
-      render: (_, r) => <Tag color="blue">{r.course?.name}</Tag>,
+      render: (_, record) => <Tag color="blue">{record.course?.name}</Tag>,
       filters: courses.map(c => ({ text: c.name, value: c.id })),
-      onFilter: (v, r) => r.courseId === v,
+      onFilter: (value, record) => record.courseId === value,
     },
     {
       title: 'Status',
-      dataIndex: 'status',
+      dataIndex: 'lifecycleStatus',
       key: 'status',
       render: statusTag,
-      filters: ['PENDING', 'SESSION1', 'SESSION2', 'COMPLETED', 'CANCELLED'].map(s => ({ text: s, value: s })),
-      onFilter: (v, r) => r.status === v,
     },
     {
-      title: 'Available',
+      title: 'Students',
+      key: 'students',
+      render: (_, record) => {
+        const counts = record.assignmentStatusCounts || {};
+        return (
+          <div>
+            <Text strong>{record.studentCount || 0}</Text> assigned
+            <div className="text-xs text-slate-500">
+              {counts.completed || 0} completed · {counts.inProgress || 0} in progress · {(counts.expired || 0) + (counts.cancelled || 0) + (counts.closed || 0)} closed
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      title: 'Availability',
       key: 'available',
-      render: (_, r) => {
-        if (!r.availableFrom && !r.availableUntil) return <Text type="secondary">Anytime</Text>;
+      render: (_, record) => {
+        if (!record.availableFrom && !record.availableUntil) return <Text type="secondary">Anytime</Text>;
         return (
           <div className="text-xs">
-            {r.availableFrom && <div>From: {formatDateTime(r.availableFrom)}</div>}
-            {r.availableUntil && <div>Until: {formatDateTime(r.availableUntil)}</div>}
+            {record.availableFrom && <div>From: {formatDateTime(record.availableFrom)}</div>}
+            {record.availableUntil && <div>Until: {formatDateTime(record.availableUntil)}</div>}
           </div>
         );
       },
@@ -171,78 +221,144 @@ export default function AdminMockExams() {
     {
       title: 'Questions',
       key: 'questions',
-      render: (_, r) => {
-        const s1 = r.session1Exam?.examQuestions?.length || 0;
-        const s2 = r.session2Exam?.examQuestions?.length || 0;
-        return <Text>{s1 + s2} Qs</Text>;
-      },
+      render: (_, record) => <Text>{record.questionCount || 0} Qs</Text>,
     },
     {
-      title: 'Scheduled',
+      title: 'Created',
+      dataIndex: 'createdAt',
       key: 'created',
-      render: (_, r) => <Text type="secondary" className="text-xs">{formatDateTime(r.createdAt)}</Text>,
+      render: (value) => <Text type="secondary" className="text-xs">{formatDateTime(value)}</Text>,
       sorter: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
-      defaultSortOrder: 'ascend',
+      defaultSortOrder: 'descend',
     },
     {
-      title: '',
+      title: 'Actions',
       key: 'actions',
-      width: 80,
-      render: (_, r) => r.status === 'PENDING' ? (
-        <Popconfirm title="Cancel this scheduled mock?" onConfirm={() => handleCancel(r.id)} okText="Yes" cancelText="No">
-          <Button type="text" danger icon={<DeleteOutlined />} size="small" />
-        </Popconfirm>
-      ) : null,
+      width: 250,
+      render: (_, record) => {
+        const terminal = ['CLOSED', 'CANCELLED', 'EXPIRED'].includes(record.lifecycleStatus);
+        const counts = record.assignmentStatusCounts || {};
+        const finished = (counts.completed || 0) + (counts.cancelled || 0) + (counts.expired || 0) + (counts.closed || 0);
+        const affectedCount = Math.max(0, (record.studentCount || 0) - finished);
+        return (
+          <Space size={4} wrap>
+            <Button
+              type="link"
+              size="small"
+              icon={<EyeOutlined />}
+              onClick={() => navigate(`/admin/mock-exams/${record.id}`)}
+            >
+              Details
+            </Button>
+            {!terminal && (
+              <Popconfirm
+                title="Close master examination?"
+                description={`This will close ${affectedCount} affected student assignment${affectedCount === 1 ? '' : 's'} and finalize their active attempts.`}
+                okText="Close Master"
+                cancelText="Keep Open"
+                onConfirm={() => handleMasterAction(record, 'close')}
+              >
+                <Button type="link" size="small" icon={<StopOutlined />}>Close</Button>
+              </Popconfirm>
+            )}
+            {!terminal && (
+              <Popconfirm
+                title="Cancel master examination?"
+                description={`This will cancel ${affectedCount} affected student assignment${affectedCount === 1 ? '' : 's'} and release their active-exam locks.`}
+                okText="Cancel Master"
+                okButtonProps={{ danger: true }}
+                cancelText="Keep"
+                onConfirm={() => handleMasterAction(record, 'cancel')}
+              >
+                <Button type="link" danger size="small" icon={<DeleteOutlined />}>Cancel</Button>
+              </Popconfirm>
+            )}
+          </Space>
+        );
+      },
     },
   ];
 
-  // Stats
-  const total = mockExams.length;
-  const pending = mockExams.filter(m => m.status === 'PENDING').length;
-  const inProgress = mockExams.filter(m => ['SESSION1', 'SESSION2', 'BREAK'].includes(m.status)).length;
-  const completed = mockExams.filter(m => m.status === 'COMPLETED').length;
+  const selectedCard = SUMMARY_CARDS.find(card => card.key === filterStatus) || SUMMARY_CARDS[0];
 
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <Title level={3} className="!mb-1">Scheduled Mock Exams</Title>
-          <Text type="secondary">Create and manage mock exams assigned to students</Text>
+          <Title level={3} className="!mb-1" style={{ color: '#102540' }}>Scheduled Mock Exams</Title>
+          <Text type="secondary">Create, monitor and manage Milven scheduled mock examinations for students</Text>
         </div>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={fetchScheduled} loading={loading}>Refresh</Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)} style={{ background: '#102540', borderColor: '#102540' }}>
             Schedule Mock Exam
           </Button>
         </Space>
       </div>
 
-      <Row gutter={[16, 16]} className="mb-6">
-        <Col xs={12} sm={6}><Card className="stat-card"><Statistic title="Total Scheduled" value={total} prefix={<CalendarOutlined />} /></Card></Col>
-        <Col xs={12} sm={6}><Card className="stat-card"><Statistic title="Pending" value={pending} prefix={<ClockCircleOutlined />} valueStyle={{ color: '#d97706' }} /></Card></Col>
-        <Col xs={12} sm={6}><Card className="stat-card"><Statistic title="In Progress" value={inProgress} prefix={<SyncOutlined />} valueStyle={{ color: '#2563eb' }} /></Card></Col>
-        <Col xs={12} sm={6}><Card className="stat-card"><Statistic title="Completed" value={completed} prefix={<CheckCircleOutlined />} valueStyle={{ color: '#16a34a' }} /></Card></Col>
+      <Row gutter={[12, 12]} className="mb-5">
+        {SUMMARY_CARDS.map(card => {
+          const active = filterStatus === card.key;
+          return (
+            <Col xs={12} sm={8} lg={4} key={card.key}>
+              <button
+                type="button"
+                onClick={() => setFilterStatus(card.key)}
+                aria-pressed={active}
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  borderRadius: 12,
+                  padding: '12px 14px',
+                  background: active ? '#102540' : '#ffffff',
+                  color: active ? '#ffffff' : '#102540',
+                  border: active ? '1px solid #d4a72c' : '1px solid #e2e8f0',
+                  borderTop: `3px solid ${active ? '#d4a72c' : card.accent}`,
+                  boxShadow: active ? '0 8px 20px rgba(16,37,64,0.18)' : '0 1px 3px rgba(16,37,64,0.06)'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, opacity: active ? 0.92 : 0.72 }}>{card.title}</span>
+                  <span style={{ color: active ? '#d4a72c' : card.accent }}>{card.icon}</span>
+                </div>
+                <div style={{ fontSize: 26, fontWeight: 700, lineHeight: 1.2, marginTop: 6 }}>
+                  {summary[card.summaryKey] ?? 0}
+                </div>
+              </button>
+            </Col>
+          );
+        })}
       </Row>
 
-      <Card className="modern-card">
-        <div className="mb-4">
-          <Select
-            allowClear
-            placeholder="Filter by course"
-            style={{ width: 260 }}
-            value={filterCourse}
-            onChange={setFilterCourse}
-            options={courses.map(c => ({ label: c.name, value: c.id }))}
-          />
+      <Card className="modern-card" style={{ borderTop: '3px solid #102540' }}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <Space wrap>
+            <Select
+              allowClear
+              placeholder="Filter by course"
+              style={{ width: 240 }}
+              value={filterCourse}
+              onChange={setFilterCourse}
+              options={courses.map(c => ({ label: c.name, value: c.id }))}
+            />
+            <Tag style={{ background: '#fffbeb', color: '#9a7400', borderColor: '#f1d58a', borderRadius: 999, fontWeight: 600 }}>
+              Filter: {selectedCard.title} ({filteredSchedules.length})
+            </Tag>
+            {filterStatus !== 'all' && (
+              <Button size="small" onClick={() => setFilterStatus('all')}>Clear status filter</Button>
+            )}
+          </Space>
+          <Text type="secondary" className="text-xs">Click a summary card to filter scheduled examinations</Text>
         </div>
         <Table
-          dataSource={mockExams}
+          dataSource={filteredSchedules}
           columns={columns}
           rowKey="id"
           loading={loading}
           pagination={{ pageSize: 20, showSizeChanger: true }}
-          scroll={{ x: 900 }}
-          locale={{ emptyText: <Empty description="No scheduled mock exams yet" /> }}
+          scroll={{ x: 1050 }}
+          locale={{ emptyText: <Empty description="No scheduled mock exams match this view" /> }}
           className="modern-table"
         />
       </Card>
@@ -258,7 +374,7 @@ export default function AdminMockExams() {
       >
         <Form form={form} layout="vertical" onFinish={handleCreate} className="mt-4">
           <Form.Item name="title" label="Exam Title" rules={[{ required: true, message: 'Enter a title' }]}>
-            <Input placeholder="e.g. Mid-Term Mock Exam — June 2026" maxLength={200} />
+            <Input placeholder="e.g. Mid-Term Mock Exam - June 2026" maxLength={200} />
           </Form.Item>
 
           <Form.Item name="courseId" label="Course" rules={[{ required: true, message: 'Select a course' }]}>
@@ -315,6 +431,7 @@ export default function AdminMockExams() {
               htmlType="submit"
               loading={creating}
               icon={<CalendarOutlined />}
+              style={{ background: '#102540', borderColor: '#102540' }}
             >
               Schedule
             </Button>

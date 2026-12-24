@@ -1,3 +1,5 @@
+import { isTerminalAttemptStatus } from './examLifecycle.js';
+
 function finiteNumber(value) {
 	const numeric = Number(value);
 	return Number.isFinite(numeric) ? numeric : null;
@@ -48,7 +50,7 @@ export function getMockSessionAttempt(mock, session) {
 
 export function getSubmittedAttemptId(mock, session) {
 	const attempt = getMockSessionAttempt(mock, session);
-	return attempt?.id && attempt.status === 'SUBMITTED' ? attempt.id : null;
+	return attempt?.id && isTerminalAttemptStatus(attempt.status) ? attempt.id : null;
 }
 
 export function canShowWholeExamResults(mock) {
@@ -86,9 +88,9 @@ export function resolveMockExamScores(mock, overrides = {}) {
 	const attempt1 = getMockSessionAttempt(mock, 1);
 	const attempt2 = getMockSessionAttempt(mock, 2);
 	const liveSession1 = scoreOrNull(overrides.session1Score)
-		?? (attempt1?.status === 'SUBMITTED' ? scoreOrNull(attempt1.scorePercent) : null);
+		?? (isTerminalAttemptStatus(attempt1?.status) ? scoreOrNull(attempt1.scorePercent) : null);
 	const liveSession2 = scoreOrNull(overrides.session2Score)
-		?? (attempt2?.status === 'SUBMITTED' ? scoreOrNull(attempt2.scorePercent) : null);
+		?? (isTerminalAttemptStatus(attempt2?.status) ? scoreOrNull(attempt2.scorePercent) : null);
 	const session1Score = storedSession1 ?? liveSession1;
 	const session2Score = storedSession2 ?? liveSession2;
 	const singleSession = isSingleSessionMock(mock);

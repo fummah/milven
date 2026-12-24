@@ -39,6 +39,7 @@ import { oauthRouter, oauthAuthorizationServerMetadata, oauthProtectedResourceMe
 import { mcpAuthMiddleware } from './lib/mcp/tokenAuth.js';
 import { createMcpRequestHandler } from './mcp-dist/http.mjs';
 import { initModuleNotePdfWorker } from './lib/moduleNotePdfs/worker.js';
+import { initExamLifecycleWorker } from './lib/examLifecycleWorker.js';
 
 /* ===========================
    DATABASE URL COMPOSITION
@@ -321,6 +322,7 @@ ensureDefaultAdmin().finally(() => {
   initSummarySheetWorker(prisma);
   initFormulaBookPdfWorker(prisma);
   initModuleNotePdfWorker(prisma);
+  initExamLifecycleWorker(prisma);
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`API listening on http://0.0.0.0:${PORT}`);
   });

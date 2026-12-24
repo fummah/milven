@@ -17,6 +17,7 @@ import { ExamIntegrityWarningModal } from '../components/exam/ExamIntegrityWarni
 import { ExamBreakScreen } from '../components/exam/ExamBreakScreen.jsx';
 import { useExamIntegrity } from '../hooks/useExamIntegrity.js';
 import { DEFAULT_EXAM_SECURITY_CONFIG, getSecurityPolicyForCategory } from '../lib/examSecurity.js';
+import { isTerminalAttemptStatus } from '../lib/examLifecycle.js';
 import { ShieldCheck, ShieldAlert, WifiOff, LogOut, Maximize2 } from 'lucide-react';
 
 // Strip leading question numbers like "Question 2:", "Q2.", "Question 12 -", "Q.2:", etc.
@@ -545,15 +546,16 @@ export function ExamTake() {
 			}
 			if (action === 'AUTO_SUBMIT' || action === 'TERMINATION') {
 				const current = attemptRef.current || {};
+				const finalAttemptStatus = action === 'TERMINATION' ? 'TERMINATED' : (submitted?.status || 'SUBMITTED');
 				const nextResult = {
 					...(current),
 					...(submitted || {}),
-					status: 'SUBMITTED',
+					status: finalAttemptStatus,
 					integrityStatus: action === 'TERMINATION' ? 'TERMINATED' : (submitted?.integrityStatus || 'FLAGGED')
 				};
 				setAttempt(prev => prev ? {
 					...prev,
-					status: 'SUBMITTED',
+					status: finalAttemptStatus,
 					submittedAt: nextResult.submittedAt || prev.submittedAt,
 					scorePercent: nextResult.scorePercent ?? prev.scorePercent,
 					integrityStatus: nextResult.integrityStatus
@@ -565,7 +567,7 @@ export function ExamTake() {
 					.then(async ({ data }) => {
 						if (data?.attempt) {
 							setAttempt(data.attempt);
-							if (data.attempt.status === 'SUBMITTED') {
+							if (isTerminalAttemptStatus(data.attempt.status)) {
 								if (isMockExam && mockExamId && data.attempt.currentSession === 1) {
 									await completeMockOrShowResult(data.attempt);
 								} else {
@@ -845,7 +847,7 @@ export function ExamTake() {
 					setMode('exam');
 					setAttempt(prev => prev ? {
 						...prev,
-						status: 'SUBMITTED',
+						status: submittedAttempt?.status || 'SUBMITTED',
 						submittedAt: submittedAttempt?.submittedAt || new Date().toISOString(),
 						mockExamStatus: 'BREAK',
 						breakEndsAt: updatedMock.breakEndsAt || null,
@@ -943,7 +945,7 @@ export function ExamTake() {
 	const courseName = attempt?.courseName || attempt?.exam?.name || 'Exam';
 	const examLevel = attempt?.exam?.level || mockExamData?.course?.level || null;
 	const timeUp = remainingSec !== null && remainingSec <= 0;
-	const isSubmitted = attempt?.status === 'SUBMITTED';
+	const isSubmitted = isTerminalAttemptStatus(attempt?.status);
 	const hasConstructedPending = (attempt?.answers || []).some(
 		(a) => a?.question?.type === 'CONSTRUCTED_RESPONSE' && a.marksAwarded == null
 	);
@@ -1132,7 +1134,7 @@ export function ExamTake() {
 						const res = await api.get(`/api/exams/attempts/${attemptId}`);
 						if (res.data?.attempt) {
 							setAttempt(res.data.attempt);
-							if (res.data.attempt.status === 'SUBMITTED') {
+							if (isTerminalAttemptStatus(res.data.attempt.status)) {
 								await completeMockOrShowResult(res.data.attempt);
 							}
 						}
