@@ -142,17 +142,29 @@ async function lockUsersInTx(tx, userIds) {
 
 export async function findMockContextForExam(prisma, examId, userId = null) {
 	if (!prisma?.mockExam || !examId) return null;
-	const baseWhere = userId ? { userId } : {};
-	const asSession1 = await prisma.mockExam.findFirst({
-		where: { ...baseWhere, session1ExamId: examId },
-		include: { course: { select: { id: true, name: true, level: true } } }
-	}).catch(() => null);
-	if (asSession1) return { mock: asSession1, session: 1 };
-	const asSession2 = await prisma.mockExam.findFirst({
-		where: { ...baseWhere, session2ExamId: examId },
-		include: { course: { select: { id: true, name: true, level: true } } }
-	}).catch(() => null);
-	if (asSession2) return { mock: asSession2, session: 2 };
+	const ownerWhere = userId ? { userId } : {};
+	for (const [field, session] of [['session1ExamId', 1], ['session2ExamId', 2]]) {
+		const mock = await prisma.mockExam.findFirst({
+			where: { ...ownerWhere, [field]: examId },
+			include: { course: { select: { id: true, name: true, level: true } } }
+		}).catch(() => null);
+		if (!mock) continue;
+		return {
+			mock,
+			session,
+			currentSession: session,
+			examId,
+			mockExamId: mock.id,
+			ownerMatches: userId ? mock.userId === userId : null,
+			availability: {
+				isScheduled: Boolean(mock.isScheduled),
+				availableFrom: mock.availableFrom || null,
+				availableUntil: mock.availableUntil || null
+			},
+			lifecycleStatus: mock.status || null,
+			terminal: isTerminalMockStatus(mock.status)
+		};
+	}
 	return null;
 }
 

@@ -59,6 +59,18 @@ test('student mock, Milven mock and practice surfaces use the conflict dialog an
 	assert.match(examTake, /isTerminalAttemptStatus\(attempt\?\.status\)/);
 });
 
+test('failed attempt loading clears the spinner and shows a meaningful retryable error', () => {
+	assert.match(examTake, /const \[loadError, setLoadError\] = useState\(''\)/);
+	assert.match(examTake, /const \[loadRetryKey, setLoadRetryKey\] = useState\(0\)/);
+	assert.match(examTake, /catch \(err\) \{[\s\S]*?setLoadError\(errorMessage\)[\s\S]*?setAttempt\(null\)/);
+	assert.match(examTake, /if \(!attempt && loadError\)/);
+	assert.match(examTake, /if \(!attempt\) \{/);
+	assert.match(examTake, /Unable to load examination/);
+	assert.match(examTake, /Retry/);
+	assert.match(examTake, /setLoadRetryKey\(key => key \+ 1\)/);
+	assert.match(examTake, /Back to Exams/);
+});
+
 test('admin scheduled mock exams have clickable navy/gold summary filters, actions and details with per-student controls', () => {
 	assert.match(adminPage, /\/api\/exams\/mock\/scheduled\/exams/);
 	assert.match(adminPage, /SUMMARY_CARDS/);

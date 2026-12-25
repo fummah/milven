@@ -28,6 +28,7 @@ import {
 	closeOrCancelMasterSchedule,
 	completeMockSession,
 	findActiveExamConflict,
+	findMockContextForExam,
 	forceSubmitMockAssignment,
 	isTerminalAttemptStatus,
 	isTerminalMockStatus,
@@ -46,6 +47,20 @@ import {
 
 export function examsRouter(prisma) {
 	const router = Router();
+
+	const asyncRoute = (handler, fallbackMessage = 'Failed to process examination request') => async (req, res, next) => {
+		try {
+			return await handler(req, res, next);
+		} catch (error) {
+			console.error(`[exams] ${fallbackMessage}:`, error);
+			if (res.headersSent) return next(error);
+			const status = Number(error?.status || error?.statusCode) || 500;
+			return res.status(status).json({
+				error: fallbackMessage,
+				code: error?.code && !String(error.code).startsWith('P') ? error.code : 'EXAM_REQUEST_FAILED'
+			});
+		}
+	};
 
 	const integrityLimiter = rateLimit({
 		windowMs: 60 * 1000,
@@ -1119,7 +1134,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Set marking preference for an attempt (SELF or ADMIN)
-	router.post('/attempts/:attemptId/marking-preference', requireAuth(), async (req, res) => {
+	router.post('/attempts/:attemptId/marking-preference', requireAuth(), asyncRoute(async (req, res) => {
 		const schema = z.object({ preference: z.enum(['SELF', 'ADMIN']) });
 		const parse = schema.safeParse(req.body);
 		if (!parse.success) return res.status(400).json({ error: 'Invalid preference' });
@@ -1153,7 +1168,7 @@ export function examsRouter(prisma) {
 		}
 
 		return res.json({ attempt: updated });
-	});
+	}, 'Failed to update marking preference'));
 
 	// Student self-grade: award marks for constructed response answers
 	router.post('/attempts/:attemptId/self-grade', requireAuth(), async (req, res) => {
@@ -1279,7 +1294,7 @@ export function examsRouter(prisma) {
 	});
 
 	// Attempt details (include course name for exam platform header)
-	router.get('/attempts/:attemptId', requireAuth(), async (req, res) => {
+	router.get('/attempts/:attemptId', requireAuth(), asyncRoute(async (req, res) => {
 		const { attemptId } = req.params;
 		let attempt = await prisma.examAttempt.findUnique({
 			where: { id: attemptId },
@@ -1373,7 +1388,7 @@ export function examsRouter(prisma) {
 			}
 		}
 		return res.json({ attempt: responseAttempt });
-	});
+	}, 'Failed to load examination attempt'));
 
 	// Attempt analytics (hierarchical Volume → Module → Topic breakdown)
 	router.get('/attempts/:attemptId/analytics', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
@@ -1630,7 +1645,7 @@ export function examsRouter(prisma) {
 		};
 	}
 
-	router.post('/attempts/:attemptId/integrity/start', requireAuth(), integrityLimiter, async (req, res) => {
+	router.post('/attempts/:attemptId/integrity/start', requireAuth(), integrityLimiter, asyncRoute(async (req, res) => {
 		const parsed = integrityStartSchema.safeParse(req.body);
 		if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 		const { clientSessionId, mode, session } = parsed.data;
@@ -1717,9 +1732,9 @@ export function examsRouter(prisma) {
 			secureMode: secureRequested,
 			...integrityStateResponse(attempt, payload, parentMock, currentSession, { timeLimitMinutes: attempt.exam?.timeLimitMinutes || null })
 		});
-	});
+	}, 'Failed to start secure examination session'));
 
-	router.post('/attempts/:attemptId/integrity/heartbeat', requireAuth(), integrityLimiter, async (req, res) => {
+	router.post('/attempts/:attemptId/integrity/heartbeat', requireAuth(), integrityLimiter, asyncRoute(async (req, res) => {
 		const parsed = z.object({ clientSessionId: z.string().min(8).max(160) }).safeParse(req.body);
 		if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 		let attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
@@ -1757,9 +1772,9 @@ export function examsRouter(prisma) {
 			ok: true,
 			...integrityStateResponse(attempt, refreshed, parentMock, currentSession)
 		});
-	});
+	}, 'Failed to refresh secure examination session'));
 
-	router.post('/attempts/:attemptId/integrity/events', requireAuth(), integrityLimiter, async (req, res) => {
+	router.post('/attempts/:attemptId/integrity/events', requireAuth(), integrityLimiter, asyncRoute(async (req, res) => {
 		const parsed = integrityEventsSchema.safeParse(req.body);
 		if (!parsed.success) return res.status(400).json({ error: parsed.error.flatten() });
 		const attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
@@ -1791,9 +1806,9 @@ export function examsRouter(prisma) {
 			},
 			serverTime: new Date().toISOString()
 		});
-	});
+	}, 'Failed to record examination integrity events'));
 
-	router.get('/attempts/:attemptId/integrity', requireAuth(), integrityLimiter, async (req, res) => {
+	router.get('/attempts/:attemptId/integrity', requireAuth(), integrityLimiter, asyncRoute(async (req, res) => {
 		let attempt = await prisma.examAttempt.findUnique({ where: { id: req.params.attemptId }, include: { exam: true } });
 		if (!attempt || (attempt.userId !== req.user.id && req.user.role !== 'ADMIN')) return res.status(404).json({ error: 'Attempt not found' });
 		const { parentMock, currentSession } = await loadAttemptMockContext(attempt);
@@ -1808,9 +1823,9 @@ export function examsRouter(prisma) {
 			ok: true,
 			...integrityStateResponse(attempt, payload, parentMock, currentSession, { timeLimitMinutes: attempt.exam?.timeLimitMinutes || null })
 		});
-	});
+	}, 'Failed to load examination integrity state'));
 
-	router.patch('/attempts/:attemptId/integrity/review', requireAuth(), requireRole('ADMIN'), async (req, res) => {
+	router.patch('/attempts/:attemptId/integrity/review', requireAuth(), requireRole('ADMIN'), asyncRoute(async (req, res) => {
 		const schema = z.object({
 			reviewStatus: z.enum(['REVIEWED', 'FLAGGED']),
 			notes: z.string().max(4000).optional()
@@ -1847,7 +1862,7 @@ export function examsRouter(prisma) {
 				integrityReviewNotes: updated.integrityReviewNotes || ''
 			}
 		});
-	});
+	}, 'Failed to update examination integrity review'));
 
 	// Rich AI help for a single question, including vignette/case-study context and syllabus metadata
 	router.post('/questions/:questionId/ai-help', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {

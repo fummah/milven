@@ -18,7 +18,7 @@ import { ExamBreakScreen } from '../components/exam/ExamBreakScreen.jsx';
 import { useExamIntegrity } from '../hooks/useExamIntegrity.js';
 import { DEFAULT_EXAM_SECURITY_CONFIG, getSecurityPolicyForCategory } from '../lib/examSecurity.js';
 import { isTerminalAttemptStatus } from '../lib/examLifecycle.js';
-import { ShieldCheck, ShieldAlert, WifiOff, LogOut, Maximize2 } from 'lucide-react';
+import { ShieldCheck, ShieldAlert, WifiOff, LogOut, Maximize2, AlertCircle, RefreshCw } from 'lucide-react';
 
 // Strip leading question numbers like "Question 2:", "Q2.", "Question 12 -", "Q.2:", etc.
 function stripQuestionNumber(text) {
@@ -434,6 +434,8 @@ export function ExamTake() {
 	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
 	const [attempt, setAttempt] = useState(null);
+	const [loadError, setLoadError] = useState('');
+	const [loadRetryKey, setLoadRetryKey] = useState(0);
 	const [currentPage, setCurrentPage] = useState(0);
 	const [showCalc, setShowCalc] = useState(false);
 	const questionRefs = useRef([]);
@@ -664,12 +666,16 @@ export function ExamTake() {
 
 	useEffect(() => {
 		let mounted = true;
+		setLoadError('');
+		setAttempt(null);
 		(async () => {
 			try {
 				const requestedMode = searchParams.get('mode');
 				const res = await api.get(`/api/exams/attempts/${attemptId}${isMockExam || requestedMode === 'mock' || requestedMode === 'exam' ? '?secure=1' : ''}`);
 				if (!mounted) return;
-				const loadedAttempt = res.data.attempt;
+				const loadedAttempt = res.data?.attempt;
+				if (!loadedAttempt) throw new Error('The examination attempt could not be loaded.');
+				setLoadError('');
 				setAttempt(loadedAttempt);
 				syncServerClock(loadedAttempt?.serverTime);
 				const breakActive = loadedAttempt?.mockExamStatus === 'BREAK' && Boolean(loadedAttempt?.breakEndsAt);
@@ -689,14 +695,21 @@ export function ExamTake() {
 						setShowModeSelection(true);
 					}
 				}
-			} catch {
-				message.error('Unable to load attempt');
+			} catch (err) {
+				if (!mounted) return;
+				const detail = err?.response?.data?.error || err?.message;
+				const errorMessage = detail
+					? `Unable to load examination: ${detail}`
+					: 'Unable to load examination. Please try again.';
+				setLoadError(errorMessage);
+				setAttempt(null);
+				message.error(errorMessage);
 			}
 		})();
 		return () => {
 			mounted = false;
 		};
-	}, [attemptId]);
+	}, [attemptId, loadRetryKey]);
 
 	// If a candidate refreshes while on an approved break, resume secure break monitoring when the policy enables it.
 	useEffect(() => {
@@ -755,7 +768,9 @@ export function ExamTake() {
 						syncServerClock(data.attempt.serverTime);
 					}
 				})
-				.catch(() => {});
+				.catch((err) => {
+					message.error(err?.response?.data?.error || 'Unable to refresh secure examination state');
+				});
 		}
 		message.success(`${selectedMode === 'practice' ? 'Practice' : 'Exam'} mode activated`);
 	};
@@ -1226,10 +1241,43 @@ export function ExamTake() {
 		/>
 	);
 
+	if (!attempt && loadError) {
+		return (
+			<SecureExamLayout active={isMockExam || examModeRoute}>
+				<div className="min-h-screen flex items-center justify-center px-4">
+					<div className="max-w-lg w-full rounded-2xl border border-red-200 bg-white p-6 text-center shadow-lg">
+						<AlertCircle className="mx-auto h-10 w-10 text-red-600" aria-hidden="true" />
+						<Typography.Title level={4} className="!mt-3 !mb-2" style={{ color: '#102540' }}>
+							Unable to load examination
+						</Typography.Title>
+						<Typography.Paragraph type="secondary" className="!mb-5">
+							{loadError}
+						</Typography.Paragraph>
+						<Space wrap className="justify-center">
+							<Button
+								type="primary"
+								icon={<RefreshCw className="h-4 w-4" />}
+								onClick={() => {
+									setLoadError('');
+									setLoadRetryKey(key => key + 1);
+								}}
+							>
+								Retry
+							</Button>
+							<Button onClick={() => navigate(isMockExam ? '/student/mock-exams' : '/student/exams')}>
+								Back to Exams
+							</Button>
+						</Space>
+					</div>
+				</div>
+			</SecureExamLayout>
+		);
+	}
+
 	if (!attempt) {
 		return (
 			<SecureExamLayout active={isMockExam || examModeRoute}>
-				<div className="min-h-screen flex items-center justify-center">
+				<div className="min-h-screen flex items-center justify-center" role="status" aria-label="Loading examination">
 					<motion.div
 						animate={{ rotate: 360 }}
 						transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
