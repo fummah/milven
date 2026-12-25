@@ -17,6 +17,7 @@ import {
 	ShieldCheck
 } from 'lucide-react';
 import { EXAM_SECURITY_RULES } from '../../lib/examSecurity.js';
+import { getMockSessionQuestionRange } from '../../lib/questionNumbering.js';
 import {
 	buildConfiguredSummary,
 	buildSessionQuestionDistribution,
@@ -252,7 +253,9 @@ export function ExamInstructions({
 						</div>
 
 						<div className={`exam-session-grid ${sessions.length === 1 ? 'is-single' : ''}`}>
-							{sessions.map(session => (
+							{sessions.map(session => {
+								const questionRange = getMockSessionQuestionRange(mock, session.number);
+								return (
 								<article
 									key={session.number}
 									className={`exam-session-panel ${session.isCurrent ? 'is-current' : ''}`}
@@ -285,9 +288,16 @@ export function ExamInstructions({
 											<dt>Time allocation</dt>
 											<dd>{session.minutes != null ? `${session.minutes} minutes` : '—'}</dd>
 										</div>
+										{questionRange && (
+											<div>
+												<dt>Question numbers</dt>
+												<dd>{questionRange.label}</dd>
+											</div>
+										)}
 									</dl>
 								</article>
-							))}
+								);
+							})}
 						</div>
 
 						{hasSecondSession && (

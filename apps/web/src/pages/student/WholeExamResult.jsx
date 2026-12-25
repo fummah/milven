@@ -10,6 +10,7 @@ import {
 import { ArrowLeft, ArrowRight, ChartColumnIncreasing } from 'lucide-react';
 import { api } from '../../lib/api';
 import { isTerminalAttemptStatus as isTerminalExamAttemptStatus } from '../../lib/examLifecycle.js';
+import { getMockSessionStartNumber, numberAnswers } from '../../lib/questionNumbering.js';
 import {
 	calculateMarksScorePercent,
 	combineExamMetrics,
@@ -172,6 +173,7 @@ export function WholeExamResult() {
 		session1Score: session1.attempt?.scorePercent,
 		session2Score: session2.attempt?.scorePercent
 	}), [mock, session1.attempt, session2.attempt]);
+	const session2QuestionStart = getMockSessionStartNumber(mock, 2);
 
 	const listingPath = mock?.isScheduled ? '/student/milven-mocks' : '/student/mock-exams';
 
@@ -542,7 +544,10 @@ export function WholeExamResult() {
 
 				<div className="whole-exam-review-sections">
 					{sessionSections.map(section => {
-						const answers = section.data?.attempt?.answers || [];
+						const answers = numberAnswers(
+							section.data?.attempt?.answers || [],
+							section.session === 2 ? session2QuestionStart : 1
+						);
 						const scoreValue = sessionScoreLabel(section.data, section.metrics, section.score);
 						const numericScore = Number(section.score);
 						return (

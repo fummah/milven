@@ -24,6 +24,14 @@ import { ExamReviewList, ReviewDetails, fixNestedNumbering } from '../components
 import { PerformanceBreakdown } from '../components/exam/PerformanceBreakdown.jsx';
 import { hasMilvenNotesAcademicContext } from '../lib/milvenNotes';
 import { isSingleSessionMock } from '../lib/mockExamResults';
+import {
+	formatQuestionNumber,
+	formatQuestionRange,
+	getMockSessionStartNumber,
+	numberAnswers,
+	numberReviewGroups,
+	prepareQuestionStem
+} from '../lib/questionNumbering.js';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
 import '../components/exam/exam-spacing.css';
 
@@ -45,12 +53,8 @@ export function ExamResult() {
 	const [siblingAttemptId, setSiblingAttemptId] = useState(null);
 	const [mainAnswerIds, setMainAnswerIds] = useState(new Set());
 	const [fullExamResultsPath, setFullExamResultsPath] = useState(null);
+	const [questionNumberStart, setQuestionNumberStart] = useState(1);
 	const topRef = useRef(null);
-
-	const toRoman = (num) => {
-		const romanNumerals = ['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii','xiv','xv','xvi','xvii','xviii','xix','xx'];
-		return romanNumerals[num - 1] || String(num);
-	};
 
 	const scrollToTop = () => {
 		if (topRef.current) topRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -68,6 +72,7 @@ export function ExamResult() {
 				]);
 				if (mounted) {
 					let mainAttempt = a.data.attempt;
+					let mergedBothSessions = false;
 					// Track which answer IDs belong to the main attempt
 					const mainAIds = new Set((mainAttempt.answers || []).map(ans => ans.id));
 					setMainAnswerIds(mainAIds);
@@ -83,23 +88,30 @@ export function ExamResult() {
 								const s1Answers = currentSession === 1 ? mainAttempt.answers : sibAttempt.answers;
 								const s2Answers = currentSession === 1 ? sibAttempt.answers : mainAttempt.answers;
 								mainAttempt = { ...mainAttempt, answers: [...s1Answers, ...s2Answers] };
+								mergedBothSessions = true;
 							}
 						} catch { /* sibling load failed, proceed with single session */ }
 					}
+					let numberingStart = 1;
+					if (mainAttempt.mockExamId) {
+						try {
+							const mockRes = await api.get(`/api/exams/mock/${mainAttempt.mockExamId}`);
+							if (!mounted) return;
+							const parentMock = mockRes.data?.mockExam;
+							if (parentMock && parentMock.status === 'COMPLETED' && !isSingleSessionMock(parentMock)) {
+								setFullExamResultsPath(`/student/mock-exams/${mainAttempt.mockExamId}/results`);
+							}
+							const attemptSession = Number(mainAttempt.currentSession || location.state?.mockSession) || 1;
+							if (attemptSession === 2 && !mergedBothSessions) {
+								numberingStart = getMockSessionStartNumber(parentMock, 2);
+							}
+						} catch { /* keep single-session numbering if mock details are unavailable */ }
+					}
+					if (!mounted) return;
+					setQuestionNumberStart(numberingStart);
 					setAttempt(mainAttempt);
 					setTopics(analytics?.data?.byTopic ?? []);
 					setAnalyticsTree(analytics?.data?.tree ?? []);
-					if (mainAttempt.mockExamId) {
-						api.get(`/api/exams/mock/${mainAttempt.mockExamId}`)
-							.then((mockRes) => {
-								if (!mounted) return;
-								const parentMock = mockRes.data?.mockExam;
-								if (parentMock && parentMock.status === 'COMPLETED' && !isSingleSessionMock(parentMock)) {
-									setFullExamResultsPath(`/student/mock-exams/${mainAttempt.mockExamId}/results`);
-								}
-							})
-							.catch(() => {});
-					}
 				}
 			} finally {
 				if (mounted) setLoading(false);
@@ -126,10 +138,15 @@ export function ExamResult() {
 	};
 	const isConstructed = (a) => a?.question?.type === 'CONSTRUCTED_RESPONSE';
 
+	const numberedAnswers = useMemo(
+		() => numberAnswers(attempt?.answers || [], questionNumberStart),
+		[attempt?.answers, questionNumberStart]
+	);
+
 	// Group answers by case study (parent question) for vignette display
 	const answerGroups = useMemo(() => {
 		if (!attempt?.answers) return [];
-		const ans = attempt.answers;
+		const ans = numberedAnswers;
 		const groups = [];
 		let i = 0;
 		let caseStudyNum = 0;
@@ -157,8 +174,8 @@ export function ExamResult() {
 				i++;
 			}
 		}
-		return groups;
-	}, [attempt?.answers]);
+		return numberReviewGroups(groups, questionNumberStart);
+	}, [attempt?.answers, numberedAnswers, questionNumberStart]);
 
 	// Self-grade helpers
 	const setGrade = (answerId, choice, maxMarks) => {
@@ -254,7 +271,7 @@ export function ExamResult() {
 		);
 	}
 
-	const answers = attempt.answers || [];
+	const answers = numberedAnswers;
 	const hasPendingConstructed = answers.some((a) => isConstructed(a) && a.marksAwarded == null);
 	const scorePct = Math.round(attempt.scorePercent ?? 0);
 	const passed = scorePct >= 70;
@@ -395,7 +412,7 @@ export function ExamResult() {
 											onClick={() => { setSelfMarkPage(gIdx); scrollToTop(); }}
 											className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${isCurrent ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : allGraded ? 'bg-green-100 text-green-800 border-green-300' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}`}
 										>
-											<span>Q{group.caseStudyNum}</span>
+											<span>Q{formatQuestionRange(group.firstQuestionNumber, group.lastQuestionNumber)}</span>
 											{allGraded && !isCurrent && <CheckCircleOutlined className="text-green-600 text-[10px]" />}
 										</button>
 									);
@@ -446,7 +463,7 @@ export function ExamResult() {
 												<div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center">
 													<span className="text-white text-xs font-bold">{group.caseStudyNum}</span>
 												</div>
-												<Typography.Text strong className="text-slate-700">Question {group.caseStudyNum}</Typography.Text>
+												<Typography.Text strong className="text-slate-700">Question {group.firstQuestionNumber}</Typography.Text>
 												<Tag className="!m-0 ml-auto rounded-full border-0 bg-purple-100 !px-2 !py-0 !text-[11px] !leading-5 text-purple-700"><EditOutlined className="mr-1" /> Self-Marking</Tag>
 											</div>
 										</div>
@@ -470,9 +487,9 @@ export function ExamResult() {
 												return (
 													<div key={a.id} className="exam-review-question">
 														<div className="flex items-start gap-3 mb-2">
-															<div className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-slate-500">{toRoman(subIdx + 1)}</div>
+															<div className="flex-shrink-0 min-w-7 h-7 px-1.5 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-slate-500">{formatQuestionNumber(a.questionNumber)}</div>
 															<div className="flex-1">
-																<div className="exam-stem-text exam-rich-text prose prose-sm text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(a?.question?.stem || '')) }} />
+																<div className="exam-stem-text exam-rich-text prose prose-sm text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(a?.question?.stem || '')) }} />
 																<div className="mt-2">{correct ? <Tag color="green"><CheckCircleOutlined /> Correct</Tag> : <Tag color="red"><CloseCircleOutlined /> Incorrect</Tag>}</div>
 															</div>
 														</div>
@@ -483,9 +500,9 @@ export function ExamResult() {
 											return (
 												<div key={a.id} className="exam-review-question">
 													<div className="flex items-start gap-3 mb-2">
-														<div className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-indigo-600">{toRoman(subIdx + 1)}</div>
+														<div className="flex-shrink-0 min-w-7 h-7 px-1.5 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-indigo-600">{formatQuestionNumber(a.questionNumber)}</div>
 														<div className="flex-1">
-															<div className="exam-stem-text exam-rich-text prose prose-sm text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(a?.question?.stem || '')) }} />
+															<div className="exam-stem-text exam-rich-text prose prose-sm text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(a?.question?.stem || '')) }} />
 															<Tag color="blue" className="mt-1">{maxMarks} point{maxMarks !== 1 ? 's' : ''}</Tag>
 														</div>
 													</div>

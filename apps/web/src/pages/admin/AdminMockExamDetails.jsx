@@ -11,6 +11,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/dateFormat';
 import { getMockStatusLabel, isTerminalMockStatus } from '../../lib/examLifecycle';
+import { numberQuestionEntries, stripQuestionNumberPrefix } from '../../lib/questionNumbering.js';
 
 const { Title, Text, Paragraph } = Typography;
 
@@ -48,7 +49,8 @@ function statusTag(status) {
 }
 
 function stripText(value, limit = 180) {
-  const text = String(value || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const raw = stripQuestionNumberPrefix(value);
+  const text = String(raw || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   return text.length > limit ? `${text.slice(0, limit)}…` : text;
 }
 
@@ -247,12 +249,16 @@ export default function AdminMockExamDetails() {
 
   const questionRows = useMemo(() => {
     const rows = [];
+    let nextNumber = 1;
     for (const session of [1, 2]) {
       const exam = session === 1 ? schedule?.session1Exam : schedule?.session2Exam;
-      for (const link of exam?.examQuestions || []) {
+      const numbered = numberQuestionEntries(exam?.examQuestions || [], nextNumber);
+      nextNumber += numbered.length;
+      for (const link of numbered) {
         rows.push({
           key: `${session}-${link.questionId}`,
           session,
+          questionNumber: link.questionNumber,
           order: link.order,
           questionId: link.questionId,
           type: link.question?.type,
@@ -398,6 +404,7 @@ export default function AdminMockExamDetails() {
             dataSource={questionRows}
             pagination={{ pageSize: 12, showSizeChanger: true }}
             columns={[
+              { title: 'No.', dataIndex: 'questionNumber', width: 65, render: n => <Tag color="blue">{n}</Tag> },
               { title: 'Session', dataIndex: 'session', width: 90, render: s => <Tag color={s === 1 ? 'blue' : 'gold'}>S{s}</Tag> },
               { title: 'Order', dataIndex: 'order', width: 70 },
               { title: 'Type', dataIndex: 'type', width: 160, render: v => <Tag>{v}</Tag> },

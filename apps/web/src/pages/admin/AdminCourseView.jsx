@@ -4,6 +4,7 @@ import { Card, Descriptions, Typography, Space, Button, Tabs, Table, Tag, Select
 import { ArrowLeftOutlined, UploadOutlined, EditOutlined, DeleteOutlined, EyeOutlined, PlusOutlined, CheckCircleOutlined, StopOutlined, InfoCircleOutlined, TeamOutlined, ReadOutlined, FileTextOutlined, ExperimentOutlined, DollarOutlined, FolderOutlined, BulbOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/dateFormat';
+import { formatQuestionNumber, numberQuestionEntries, stripQuestionNumberPrefix } from '../../lib/questionNumbering.js';
 import { RichTextEditor } from '../../components/RichTextEditor';
 
 // Natural sort comparison - handles "Volume 1", "Volume 10" correctly
@@ -1273,10 +1274,10 @@ export function AdminCourseView() {
               </Descriptions>
             )}
             <Divider />
-            {(examViewQuestions || []).map((q, idx) => (
-              <Card key={q.id} size="small" bordered>
+            {numberQuestionEntries(examViewQuestions).map((q) => (
+              <Card key={q.id || q.questionId} size="small" bordered>
                 <Space direction="vertical" style={{ width: '100%' }}>
-                  <Typography.Text strong>{`Q${idx + 1}. ${q.stem}`}</Typography.Text>
+                  <Typography.Text strong>{`Q${formatQuestionNumber(q.questionNumber)} ${stripQuestionNumberPrefix(q.stem || '')}`}</Typography.Text>
                   {q.type === 'MCQ' || q.type === 'VIGNETTE_MCQ' ? (
                     <Radio.Group
                       value={(q.options || []).find(o => o.isCorrect)?.id}

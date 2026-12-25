@@ -4,6 +4,7 @@ import { Layout, List, Typography, Button, Space, Card, Tag, message, Avatar, To
 import { ArrowLeftOutlined, EyeOutlined, PlusOutlined, MenuFoldOutlined, MenuUnfoldOutlined, BookOutlined, ReadOutlined, FieldTimeOutlined, HistoryOutlined, CheckCircleFilled, LinkOutlined, FilePdfOutlined, FileImageOutlined, CaretRightOutlined, TrophyOutlined, CheckCircleOutlined, CloseCircleOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { useSettings } from '../../contexts/SettingsContext.jsx';
+import { formatQuestionNumber, numberQuestionEntries, stripQuestionNumberPrefix } from '../../lib/questionNumbering.js';
 
 // Natural sort comparison - handles "Volume 1", "Volume 10" correctly
 function naturalCompare(a, b) {
@@ -1027,9 +1028,9 @@ export function AdminCoursePreview() {
                 {inlineQuestions.length === 0 && (
                   <Typography.Text type="secondary">Loading questions...</Typography.Text>
                 )}
-                {inlineQuestions.map((q, idx) => (
-                  <div key={q.id}>
-                    <Typography.Text strong>{`Q${idx + 1}. ${q.stem}`}</Typography.Text>
+                {numberQuestionEntries(inlineQuestions).map((q) => (
+                  <div key={q.id || q.questionId}>
+                    <Typography.Text strong>{`Q${formatQuestionNumber(q.questionNumber)} ${stripQuestionNumberPrefix(q.stem || '')}`}</Typography.Text>
                     {q.options?.length ? (
                       <Radio.Group onChange={(e) => onSelectOption(q.id, e.target.value)} style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
                         {q.options.map(o => (
@@ -1171,8 +1172,8 @@ export function AdminCoursePreview() {
                 const yourText = a?.selectedOption?.text ?? '—';
                 return (
                   <div key={a.id || idx} style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
-                    <Typography.Text strong>Question {idx + 1}</Typography.Text>
-                    <Typography.Paragraph style={{ margin: '8px 0 4px' }}>{a?.question?.stem}</Typography.Paragraph>
+                    <Typography.Text strong>Question {formatQuestionNumber(idx + 1)}</Typography.Text>
+                    <Typography.Paragraph style={{ margin: '8px 0 4px' }}>{stripQuestionNumberPrefix(a?.question?.stem || '')}</Typography.Paragraph>
                     <Space direction="vertical" size={4}>
                       <Space>
                         {correct ? <CheckCircleOutlined style={{ color: '#52c41a' }} /> : <CloseCircleOutlined style={{ color: '#ff4d4f' }} />}

@@ -18,32 +18,13 @@ import { ExamBreakScreen } from '../components/exam/ExamBreakScreen.jsx';
 import { useExamIntegrity } from '../hooks/useExamIntegrity.js';
 import { DEFAULT_EXAM_SECURITY_CONFIG, getSecurityPolicyForCategory } from '../lib/examSecurity.js';
 import { isTerminalAttemptStatus } from '../lib/examLifecycle.js';
+import {
+	formatQuestionNumber,
+	formatQuestionRange,
+	getMockSessionStartNumber,
+	prepareQuestionStem
+} from '../lib/questionNumbering.js';
 import { ShieldCheck, ShieldAlert, WifiOff, LogOut, Maximize2, AlertCircle, RefreshCw } from 'lucide-react';
-
-// Strip leading question numbers like "Question 2:", "Q2.", "Question 12 -", "Q.2:", etc.
-function stripQuestionNumber(text) {
-	if (!text) return text;
-	return text.replace(/^(<[^>]*>)*\s*(Question|Q)\.?\s*\d+\s*[:.\-–—]\s*/i, '$1');
-}
-
-// Fix nested numbering: convert inner roman numerals (i., ii., iii., iv., v., vi.) to a), b), c) etc.
-// This handles cases like "i) i. What is your name? ii. Your surname" where inner numbering conflicts
-function fixNestedNumbering(text) {
-	if (!text) return text;
-	const romanToLetter = { 'i': 'a', 'ii': 'b', 'iii': 'c', 'iv': 'd', 'v': 'e', 'vi': 'f', 'vii': 'g', 'viii': 'h', 'ix': 'i', 'x': 'j' };
-	// Detect if there are nested roman numerals inside the stem (i. ii. iii. patterns after the first word)
-	const hasNestedRoman = /(?:^|[\s>])([ivx]+)\.\s/i.test(text);
-	if (!hasNestedRoman) return text;
-	// Replace patterns like "i." "ii." "iii." etc. with "a)" "b)" "c)" and ensure line break before each
-	let result = text.replace(/(?:<br\s*\/?>|\n)?\s*([ivx]+)[.)]\s/gi, (match, numeral, offset) => {
-		const lower = numeral.toLowerCase();
-		const letter = romanToLetter[lower];
-		if (!letter) return match;
-		const prefix = offset > 0 ? '<br/>' : '';
-		return `${prefix}${letter}) `;
-	});
-	return result;
-}
 
 // Strip leading bold volume/topic title line from question stems (e.g. "<strong>Ethical and Professional Standards</strong>")
 // Used for Level 1 exams where volume name should not appear at top of question
@@ -970,6 +951,11 @@ export function ExamTake() {
 	const questions = useMemo(() => answers.map(a => a.question).filter(Boolean), [answers]);
 	const hasQuestions = questions.length > 0;
 	const totalQuestions = questions.length;
+	const activeSessionNumber = Number(mockSession) || Number(attempt?.currentSession) || 1;
+	const sessionStartNumber = useMemo(
+		() => (isMockExam ? getMockSessionStartNumber(mockExamData, activeSessionNumber) : 1),
+		[isMockExam, mockExamData, activeSessionNumber]
+	);
 
 	const buildGroups = useCallback((ans) => {
 		const out = [];
@@ -1044,11 +1030,6 @@ export function ExamTake() {
 		};
 	}, [groups, currentPage]);
 
-	const toRoman = (n) => {
-		const romans = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
-		return romans[n - 1] || String(n);
-	};
-
 	const flatPageItems = useMemo(() => {
 		const items = [];
 		let idx = pageStartAnswerIndex;
@@ -1060,6 +1041,7 @@ export function ExamTake() {
 					ans,
 					q: ans?.question,
 					globalIdx: idx,
+					questionNumber: sessionStartNumber + idx,
 					subIdx,
 					groupType: group.type,
 					vignetteGroupNumber: isVignetteGroup ? group.vignetteGroupNumber : null,
@@ -1070,7 +1052,7 @@ export function ExamTake() {
 			}
 		}
 		return items;
-	}, [pageGroups, pageStartAnswerIndex]);
+	}, [pageGroups, pageStartAnswerIndex, sessionStartNumber]);
 
 	const pageStart = pageStartAnswerIndex;
 	const pageEnd = pageStartAnswerIndex + flatPageItems.length;
@@ -1091,9 +1073,13 @@ export function ExamTake() {
 		for (const g of groups) {
 			const groupAnswers = g.answers;
 			const isAnswered = groupAnswers.every(a => isAnswerConfirmed(a));
+			const questionStart = sessionStartNumber + ansIdx;
+			const questionEnd = questionStart + groupAnswers.length - 1;
 			items.push({
 				type: g.type,
-				label: items.length + 1,
+				label: formatQuestionRange(questionStart, questionEnd),
+				questionStart,
+				questionEnd,
 				answerStartIdx: ansIdx,
 				answerCount: groupAnswers.length,
 				isAnswered,
@@ -1103,7 +1089,7 @@ export function ExamTake() {
 			ansIdx += groupAnswers.length;
 		}
 		return items;
-	}, [groups, allPages, isAnswerConfirmed]);
+	}, [groups, allPages, isAnswerConfirmed, sessionStartNumber]);
 
 	// Total display items (vignettes count as 1, singles count as 1)
 	const displayTotalItems = navItems.length;
@@ -1628,16 +1614,19 @@ export function ExamTake() {
 									</span>
 									{navItems.map((nav, i) => {
 										const isCurrent = nav.pageIdx === currentPage;
+										const navLabel = nav.type === 'vignette'
+											? (nav.questionStart === nav.questionEnd ? `Question ${nav.questionStart}` : `Questions ${nav.questionStart}\u2013${nav.questionEnd}`)
+											: `Question ${nav.questionStart}`;
 										return (
-											<Tooltip key={i} title={`${nav.type === 'vignette' ? 'Item Set' : 'Question'} ${nav.label}${nav.isAnswered ? ' (Answered)' : ' (Not answered)'}`}>
+											<Tooltip key={i} title={`${navLabel}${nav.isAnswered ? ' (Answered)' : ' (Not answered)'}`}>
 												<motion.button
 													type="button"
 													whileHover={{ scale: 1.06 }}
 													whileTap={{ scale: 0.95 }}
 													onClick={() => setCurrentPage(nav.pageIdx)}
-													aria-label={`${nav.type === 'vignette' ? 'Item Set' : 'Question'} ${nav.label}${nav.isAnswered ? ', answered' : ', not answered'}`}
+													aria-label={`${navLabel}${nav.isAnswered ? ', answered' : ', not answered'}`}
 													className={`
-														w-8 h-8 rounded-lg text-xs font-semibold transition-all
+														min-w-8 h-8 rounded-lg px-2 text-xs font-semibold transition-all
 														${nav.isAnswered
 															? 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-sm'
 															: isCurrent
@@ -1956,7 +1945,7 @@ export function ExamTake() {
 													<div className="exam-case-divider" role="separator" />
 
 													<div className="exam-question-list">
-														{vignetteItems.map(({ ans: subAns, q: subQ, globalIdx: subGlobalIdx, subIdx: subQuestionIdx }, subRenderIdx) => {
+														{vignetteItems.map(({ ans: subAns, q: subQ, globalIdx: subGlobalIdx, questionNumber: subQuestionNumber }, subRenderIdx) => {
 															const subConstructed = subQ?.type === 'CONSTRUCTED_RESPONSE';
 															const subAnswered = isAnswerConfirmed(subAns);
 
@@ -1969,7 +1958,7 @@ export function ExamTake() {
 																	<div className="exam-question-head">
 																		<div
 																			className="exam-question-stem exam-stem-text exam-rich-text prose max-w-none text-slate-600"
-																			dangerouslySetInnerHTML={{ __html: `<p>${toRoman(subQuestionIdx + 1)}) ${formatProseWithMath(fixNestedNumbering(examLevel === 'LEVEL1' ? stripLeadingVolumeTitle(stripQuestionNumber(subQ?.stem)) || '' : stripQuestionNumber(subQ?.stem) || ''))}</p>` }}
+																			dangerouslySetInnerHTML={{ __html: `<p>${formatQuestionNumber(subQuestionNumber)} ${formatProseWithMath(prepareQuestionStem(examLevel === 'LEVEL1' ? stripLeadingVolumeTitle(subQ?.stem) || '' : subQ?.stem || ''))}</p>` }}
 																		/>
 																		{(answerSaveStates[subQ?.id] || subAnswered) && (
 																			<div className="exam-question-status">
@@ -2001,7 +1990,7 @@ export function ExamTake() {
 																			value={subAns?.selectedOptionId}
 																			onChange={(optionId) => onSelectOption(subQ.id, optionId)}
 																			name={`sub-question-${subQ.id}`}
-																			ariaLabel={`Answer options for sub-question ${subGlobalIdx + 1}`}
+																			ariaLabel={`Answer options for question ${subQuestionNumber}`}
 																			renderOption={(option) => <span>{option.text}</span>}
 																		/>
 																	)}
@@ -2031,7 +2020,7 @@ export function ExamTake() {
 
 								const isConstructed = q?.type === 'CONSTRUCTED_RESPONSE';
 								const isAnswered = isAnswerConfirmed(ans);
-								const displayNumber = String(globalIdx + 1);
+								const globalQuestionNumber = sessionStartNumber + globalIdx;
 
 								renderedItems.push(
 																		<motion.div
@@ -2055,8 +2044,8 @@ export function ExamTake() {
 												}}
 											>
 												<div className="flex items-center gap-2.5">
-													<div className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-md bg-white/20">
-														<span className="text-white text-xs font-bold">{displayNumber}</span>
+													<div className="flex h-[26px] min-w-[26px] flex-none items-center justify-center rounded-md bg-white/20 px-1">
+														<span className="text-white text-xs font-bold">{formatQuestionNumber(globalQuestionNumber)}</span>
 													</div>
 													<AnswerSaveStatus
 														status={answerSaveStates[q?.id]}
@@ -2069,7 +2058,7 @@ export function ExamTake() {
 											<div className="exam-question-card-body">
 												<div
 													className="exam-question-card-stem exam-stem-text exam-rich-text prose max-w-none text-slate-800"
-													dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(examLevel === 'LEVEL1' ? stripLeadingVolumeTitle(stripQuestionNumber(q?.stem)) || '' : stripQuestionNumber(q?.stem) || '')) }}
+													dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(examLevel === 'LEVEL1' ? stripLeadingVolumeTitle(q?.stem) || '' : q?.stem || '')) }}
 												/>
 
 												{isConstructed ? (
@@ -2091,7 +2080,7 @@ export function ExamTake() {
 														value={ans?.selectedOptionId}
 														onChange={(optionId) => onSelectOption(q.id, optionId)}
 														name={`question-${q.id}`}
-														ariaLabel={`Answer options for question ${displayNumber}`}
+														ariaLabel={`Answer options for question ${globalQuestionNumber}`}
 														renderOption={(option) => (
 															<span
 																className="exam-rich-text prose prose-sm max-w-none question-preview-content"
@@ -2365,6 +2354,7 @@ export function ExamTake() {
 								const yourText = isConstructed ? (a?.textAnswer || '—') : (a?.selectedOption?.text ?? '—');
 								const maxMarks = a?.question?.marks ?? 1;
 								const awarded = a?.marksAwarded ?? null;
+								const questionNumber = sessionStartNumber + idx;
 								return (
 									<Card
 										key={a.id || idx}
@@ -2388,7 +2378,7 @@ export function ExamTake() {
 												<CloseCircleOutlined className="text-white text-lg" />
 											)}
 											<Typography.Text className="text-white font-semibold">
-												{idx + 1}
+												{formatQuestionNumber(questionNumber)}
 											</Typography.Text>
 											{isConstructed ? (
 												<>
@@ -2409,7 +2399,7 @@ export function ExamTake() {
 											)}
 										</div>
 										<div className="p-4">
-											<div className="text-slate-700 font-medium mb-4 prose max-w-none text-sm rich-content-display" dangerouslySetInnerHTML={{ __html: a?.question?.stem || '' }} />
+											<div className="text-slate-700 font-medium mb-4 prose max-w-none text-sm rich-content-display" dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(a?.question?.stem || '')) }} />
 											<div className="space-y-2">
 												<div className={`p-3 rounded-xl ${correct ? 'bg-emerald-50 border border-emerald-200' : isConstructed && awarded == null ? 'bg-slate-50 border border-slate-200' : 'bg-red-50 border border-red-200'}`}>
 													<Typography.Text className="text-slate-500 text-xs block mb-1">Your Answer</Typography.Text>

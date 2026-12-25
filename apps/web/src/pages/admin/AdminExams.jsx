@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/dateFormat';
 import { safeHtml, formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
+import { formatQuestionNumber, numberQuestionEntries, prepareQuestionStem } from '../../lib/questionNumbering.js';
 import { GradeAttemptDrawer } from '../../components/GradeAttemptDrawer.jsx';
 import { MilvenIconButton } from '../../components/ui/MilvenUI.jsx';
 
@@ -166,6 +167,7 @@ export function AdminExams() {
     if (!filterCourseId) return topics.map(t => ({ label: `${t.name}`, value: t.id }));
     return topics.filter(t => t.courseId === filterCourseId || t.course?.id === filterCourseId).map(t => ({ label: `${t.name}`, value: t.id }));
   }, [topics, filterCourseId]);
+  const numberedPreviewQuestions = useMemo(() => numberQuestionEntries(previewQuestions), [previewQuestions]);
 
   const getExamStatus = (exam) => {
     if (!exam.endAt) return { status: 'open', color: 'blue', text: 'Open' };
@@ -901,17 +903,17 @@ export function AdminExams() {
               <Descriptions.Item label="Created">{formatDateTime(previewExam.createdAt)}</Descriptions.Item>
             </Descriptions>
             <Divider />
-            <Typography.Title level={5}>Questions ({previewQuestions.length})</Typography.Title>
-            {previewQuestions.length === 0 ? (
+            <Typography.Title level={5}>Questions ({numberedPreviewQuestions.length})</Typography.Title>
+            {numberedPreviewQuestions.length === 0 ? (
               <Typography.Text type="secondary">No questions added yet.</Typography.Text>
             ) : (
               <List
-                dataSource={previewQuestions}
-                renderItem={(q, idx) => (
+                dataSource={numberedPreviewQuestions}
+                renderItem={(q) => (
                   <List.Item>
                     <Space direction="vertical" size={4} style={{ width: '100%' }}>
                       <Space>
-                        <Typography.Text strong>Q{idx + 1}:</Typography.Text>
+                        <Typography.Text strong>Q{formatQuestionNumber(q.questionNumber)}</Typography.Text>
                         <Tag color={q.type === 'MCQ' ? 'blue' : q.type === 'VIGNETTE_MCQ' ? 'purple' : 'default'}>{q.type}</Tag>
                         <Tag color={q.difficulty === 'EASY' ? 'green' : q.difficulty === 'MEDIUM' ? 'orange' : 'red'}>{q.difficulty}</Tag>
                       </Space>
@@ -927,7 +929,7 @@ export function AdminExams() {
                           <div className="prose question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.vignetteText || '') }} />
                         </div>
                       )}
-                      <div className="prose question-preview-content" style={{ margin: 0 }} dangerouslySetInnerHTML={{ __html: formatProseWithMath(q.stem || '') }} />
+                      <div className="prose question-preview-content" style={{ margin: 0 }} dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(q.stem || '')) }} />
                       {q.options && q.options.length > 0 && (
                         <List
                           size="small"

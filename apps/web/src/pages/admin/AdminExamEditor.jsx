@@ -5,6 +5,7 @@ import { ArrowLeftOutlined, CalendarOutlined, FileTextOutlined, EditOutlined } f
 import dayjs from 'dayjs';
 import { api } from '../../lib/api';
 import { DAYJS_DATE_TIME_FORMAT, formatDateTime } from '../../lib/dateFormat';
+import { numberQuestionEntries, stripQuestionNumberPrefix } from '../../lib/questionNumbering.js';
 import { GradeAttemptDrawer } from '../../components/GradeAttemptDrawer.jsx';
 
 export function AdminExamEditor() {
@@ -34,6 +35,7 @@ export function AdminExamEditor() {
   const [gradeDrawerAttemptId, setGradeDrawerAttemptId] = useState(null);
 
   const existingQuestionIds = useMemo(() => new Set((questions || []).map(q => q.id)), [questions]);
+  const numberedQuestions = useMemo(() => numberQuestionEntries(questions || []), [questions]);
 
   const loadExam = async () => {
     setLoading(true);
@@ -182,7 +184,8 @@ export function AdminExamEditor() {
   };
 
   const columns = [
-    { title: 'Stem', dataIndex: 'stem', ellipsis: true },
+    { title: 'No.', dataIndex: 'questionNumber', width: 70 },
+    { title: 'Stem', dataIndex: 'stem', ellipsis: true, render: (text) => stripQuestionNumberPrefix(text) },
     { title: 'Type', dataIndex: 'type' },
     { title: 'Difficulty', dataIndex: 'difficulty' },
     { title: 'Created', dataIndex: 'createdAt', render: v => formatDateTime(v, '-') },
@@ -313,7 +316,7 @@ export function AdminExamEditor() {
       </Card>
 
       <Card title="Questions">
-        <Table rowKey="id" dataSource={questions} columns={columns} pagination={false} />
+        <Table rowKey="id" dataSource={numberedQuestions} columns={columns} pagination={false} />
       </Card>
 
       <Card

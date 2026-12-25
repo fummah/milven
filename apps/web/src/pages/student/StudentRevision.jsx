@@ -15,6 +15,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../../lib/api';
 import { formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
+import { prepareQuestionStem } from '../../lib/questionNumbering.js';
 import { CompactAnswerReview } from '../../components/exam/CompactAnswerGroup.jsx';
 import {
 	CompactReviewCaseStudy,
@@ -269,7 +270,7 @@ export default function StudentRevision() {
 													<div className="compact-question-body">
 														<div
 															className="compact-question-stem exam-stem-text exam-rich-text prose max-w-none question-preview-content"
-															dangerouslySetInnerHTML={{ __html: formatProseWithMath(q?.stem || '') }}
+															dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(q?.stem || '')) }}
 														/>
 
 														<Collapse

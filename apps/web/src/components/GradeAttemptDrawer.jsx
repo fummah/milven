@@ -5,6 +5,7 @@ import { ShieldCheck, ShieldAlert, Clock3 } from 'lucide-react';
 import { api } from '../lib/api';
 import { formatDateTime } from '../lib/dateFormat';
 import { formatFormulaHtml, formatProseWithMath } from '../lib/formatFormula';
+import { formatQuestionNumber, prepareQuestionStem } from '../lib/questionNumbering.js';
 import { INTEGRITY_ACTION_LABELS, INTEGRITY_CLASSIFICATION_LABELS, INTEGRITY_EVENT_LABELS } from '../lib/examSecurity.js';
 
 const INTEGRITY_STATUS_COLORS = {
@@ -344,8 +345,8 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
             const maxMarks = a?.question?.marks ?? 1;
             if (!isConstructed) {
               return (
-                <Card size="small" key={a.id} title={`Question ${idx + 1} (MCQ)`}>
-                  <Typography.Paragraph className="!mb-2 text-slate-600" ellipsis={{ rows: 2 }}>{a?.question?.stem?.replace(/<[^>]+>/g, '')}</Typography.Paragraph>
+                <Card size="small" key={a.id} title={`Question ${formatQuestionNumber(idx + 1)} (MCQ)`}>
+                  <Typography.Paragraph className="!mb-2 text-slate-600" ellipsis={{ rows: 2 }}>{prepareQuestionStem(a?.question?.stem || '').replace(/<[^>]+>/g, '')}</Typography.Paragraph>
                   <Tag color={a.isCorrect ? 'green' : 'red'}>{a.isCorrect ? 'Correct' : 'Incorrect'}</Tag>
                 </Card>
               );
@@ -359,7 +360,7 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
                     {a?.question?.qid && (
                       <Typography.Text strong style={{ fontSize: 18, color: '#1e293b' }}>{a.question.qid}</Typography.Text>
                     )}
-                    <span>Question {idx + 1} (Essay)</span>
+                    <span>Question {formatQuestionNumber(idx + 1)} (Essay)</span>
                     {a.marksAwarded != null && <Tag color="blue">Mark: {a.marksAwarded} / {maxMarks}</Tag>}
                   </Space>
                 }
@@ -367,7 +368,7 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
                 <Space direction="vertical" size={12} style={{ width: '100%' }}>
                   <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-3">
                     <Typography.Text strong className="text-slate-700 block mb-2">Question</Typography.Text>
-                    <div className="text-slate-700 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: a?.question?.stem || '' }} />
+                    <div className="text-slate-700 text-sm prose max-w-none question-preview-content" dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(a?.question?.stem || '')) }} />
                   </div>
 
                   {(a?.question?.los || a?.question?.traceSection || a?.question?.tracePage || a?.question?.topic?.losCode || a?.question?.topic?.commandWord || a?.question?.topic?.learningOutcomeStatement) && (

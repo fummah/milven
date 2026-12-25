@@ -13,24 +13,17 @@ import {
 import { api } from '../../lib/api';
 import { hasMilvenNotesAcademicContext } from '../../lib/milvenNotes';
 import { formatFormulaHtml, formatProseWithMath, safeHtml } from '../../lib/formatFormula';
+import {
+	fixNestedNumbering,
+	formatQuestionNumber,
+	numberReviewGroups,
+	prepareQuestionStem
+} from '../../lib/questionNumbering.js';
 import { AIHelpPanel } from '../AIHelpPanel.jsx';
 import { MilvenNotesButton } from '../MilvenNotesButton.jsx';
 import './exam-spacing.css';
 
-// Fix nested numbering: convert inner roman numerals (i., ii., iii.) to a), b), c) etc.
-export function fixNestedNumbering(text) {
-	if (!text) return text;
-	const romanToLetter = { i: 'a', ii: 'b', iii: 'c', iv: 'd', v: 'e', vi: 'f', vii: 'g', viii: 'h', ix: 'i', x: 'j' };
-	const hasNestedRoman = /(?:^|[\s>])([ivx]+)\.\s/i.test(text);
-	if (!hasNestedRoman) return text;
-	return text.replace(/(?:<br\s*\/?>|\n)?\s*([ivx]+)[.)]\s/gi, (match, numeral, offset) => {
-		const lower = numeral.toLowerCase();
-		const letter = romanToLetter[lower];
-		if (!letter) return match;
-		const prefix = offset > 0 ? '<br/>' : '';
-		return `${prefix}${letter}) `;
-	});
-}
+export { fixNestedNumbering };
 
 export function ReviewDetails({ question }) {
 	if (!question) return null;
@@ -52,11 +45,6 @@ export function ReviewDetails({ question }) {
 			))}
 		</div>
 	);
-}
-
-function toRoman(num) {
-	const romanNumerals = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x', 'xi', 'xii', 'xiii', 'xiv', 'xv', 'xvi', 'xvii', 'xviii', 'xix', 'xx'];
-	return romanNumerals[num - 1] || String(num);
 }
 
 function isConstructed(answer) {
@@ -112,8 +100,11 @@ export function groupAnswersByCaseStudy(answers = []) {
 	return groups;
 }
 
-export function ExamReviewList({ answers = [], aiHints = {} }) {
-	const answerGroups = useMemo(() => groupAnswersByCaseStudy(answers), [answers]);
+export function ExamReviewList({ answers = [], aiHints = {}, startNumber = 1 }) {
+	const answerGroups = useMemo(
+		() => numberReviewGroups(groupAnswersByCaseStudy(answers), startNumber),
+		[answers, startNumber]
+	);
 	const [revisionBusy, setRevisionBusy] = useState(() => new Set());
 	const [revisionAdded, setRevisionAdded] = useState(() => new Set());
 
@@ -180,9 +171,9 @@ export function ExamReviewList({ answers = [], aiHints = {} }) {
 								return (
 									<div key={a.id || subIdx} className="exam-review-question" style={{ borderLeftWidth: 4, borderLeftColor: correct ? '#22c55e' : (constructed && marksAwarded == null ? '#eab308' : '#ef4444') }}>
 										<div className="flex items-start gap-3 mb-2">
-											<div className="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-slate-600">{toRoman(subIdx + 1)}</div>
+											<div className="flex-shrink-0 min-w-7 h-7 px-1.5 rounded-lg flex items-center justify-center text-white font-semibold text-sm bg-slate-600">{formatQuestionNumber(a.questionNumber)}</div>
 											<div className="flex-1 min-w-0">
-												<div className="exam-stem-text exam-rich-text prose prose-sm question-preview-content text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(fixNestedNumbering(a?.question?.stem || '')) }} />
+												<div className="exam-stem-text exam-rich-text prose prose-sm question-preview-content text-slate-700 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(a?.question?.stem || '')) }} />
 											</div>
 										</div>
 										<div className="exam-review-answer-box rounded-lg bg-slate-50 border border-slate-200">

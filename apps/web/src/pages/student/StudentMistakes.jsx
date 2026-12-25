@@ -13,6 +13,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../../lib/api';
 import { formatProseWithMath } from '../../lib/formatFormula';
+import { prepareQuestionStem } from '../../lib/questionNumbering.js';
 import { CompactAnswerGroup, CompactAnswerReview } from '../../components/exam/CompactAnswerGroup.jsx';
 import {
 	CompactReviewEmpty,
@@ -261,7 +262,7 @@ export default function StudentMistakes() {
 													<div className="compact-question-body">
 														<div
 															className="compact-question-stem exam-stem-text exam-rich-text prose max-w-none question-preview-content"
-															dangerouslySetInnerHTML={{ __html: formatProseWithMath(q?.stem || '') }}
+															dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(q?.stem || '')) }}
 														/>
 
 														<div className="compact-review-question-actions">
@@ -408,7 +409,7 @@ export default function StudentMistakes() {
 						<div className="p-4 sm:p-5">
 							<div
 								className="exam-rich-text text-slate-800 font-medium text-base mb-3 prose max-w-none question-preview-content"
-								dangerouslySetInnerHTML={{ __html: formatProseWithMath(practiceQuestion.stem || '') }}
+								dangerouslySetInnerHTML={{ __html: formatProseWithMath(prepareQuestionStem(practiceQuestion.stem || '')) }}
 							/>
 
 							{showPracticeResult ? (
