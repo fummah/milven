@@ -480,7 +480,7 @@ export function AdminQuestionEdit() {
 								const t = getFieldValue('type');
 								if (t === 'CONSTRUCTED_RESPONSE' && Array.isArray(question?.children) && question.children.length > 0) return null;
 								return (
-									<Form.Item name="marks" label="Marks" rules={[{ required: true }]}>
+									<Form.Item name="marks" label="Points" rules={[{ required: true }]}>
 										<Input type="number" min={1} style={{ width: 120 }} />
 									</Form.Item>
 								);
@@ -607,7 +607,7 @@ export function AdminQuestionEdit() {
 																		<RichTextEditor placeholder="Enter question text..." />
 																	</Form.Item>
 																	<Space size="large" wrap>
-																		<Form.Item name={[qField.name, 'marks']} label="Marks" rules={[{ required: true }]}>
+																		<Form.Item name={[qField.name, 'marks']} label="Points" rules={[{ required: true }]}>
 																			<InputNumber min={1} style={{ width: 120 }} />
 																		</Form.Item>
 																		<Form.Item name={[qField.name, 'difficulty']} label="Difficulty">
@@ -761,7 +761,7 @@ export function AdminQuestionEdit() {
 																	<Form.Item name={[qField.name, 'stem']} label="Question" rules={[{ required: true, min: 5 }]}>
 																		<RichTextEditor placeholder="Enter sub-question..." minHeight={100} />
 																	</Form.Item>
-																	<Form.Item name={[qField.name, 'marks']} label="Marks" rules={[{ required: true }]}>
+																	<Form.Item name={[qField.name, 'marks']} label="Points" rules={[{ required: true }]}>
 																		<InputNumber min={1} style={{ width: 140 }} />
 																	</Form.Item>
 																</Collapse.Panel>

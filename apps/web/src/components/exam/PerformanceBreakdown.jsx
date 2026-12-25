@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { ChartColumnIncreasing, ChevronRight } from 'lucide-react';
 import { clampPerformancePercent, getPerformanceTone } from '../../lib/performanceBreakdown.js';
+import { formatPoints } from '../../lib/points.js';
 import './performance-breakdown.css';
 
 function toggleExpanded(setter, key) {
@@ -53,7 +54,7 @@ function PerformanceBreakdownRow({
 				</span>
 			</span>
 			<span className="performance-breakdown-score">{percent}%</span>
-			<span className="performance-breakdown-marks" aria-label={`${earned} of ${total} marks`}>
+			<span className="performance-breakdown-marks" aria-label={`${earned} of ${formatPoints(total)}`}>
 				{earned} / {total}
 			</span>
 		</RowTag>
@@ -81,7 +82,7 @@ export function PerformanceBreakdown({ tree = [] }) {
 				<span>Academic Area</span>
 				<span>Performance</span>
 				<span className="performance-breakdown-number">Score</span>
-				<span className="performance-breakdown-number">Marks</span>
+				<span className="performance-breakdown-number">Points</span>
 			</div>
 
 			<div className="performance-breakdown-list">

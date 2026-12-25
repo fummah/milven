@@ -217,7 +217,7 @@ test('admin exam integrity panel and configurable security settings are present'
 	assert.match(gradeDrawer, /api\.patch\(`\/api\/exams\/attempts\/\$\{attempt\.id\}\/integrity\/review`/);
 	assert.match(gradeDrawer, /saveIntegrityReview\('REVIEWED'\)/);
 	assert.match(gradeDrawer, /saveIntegrityReview\('FLAGGED'\)/);
-	assert.match(gradeDrawer, /does not automatically change academic marks/i);
+	assert.match(gradeDrawer, /does not automatically change academic points/i);
 	assert.match(adminSettings, /key: 'exam-security'/);
 	assert.match(adminSettings, /SECURITY_TOGGLE_FIELDS/);
 	for (const label of [

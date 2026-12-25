@@ -309,14 +309,14 @@ export function WholeExamResult() {
 				: 'Objective questions'
 		},
 		{
-			label: 'Total Earned Marks',
+			label: 'Total Earned Points',
 			value: combinedPending ? 'Pending' : combinedMetrics.earnedMarks,
 			hint: combinedPending && combinedMetrics.pendingConstructed > 0
 				? `${combinedMetrics.pendingConstructed} awaiting marking`
 				: ''
 		},
 		{
-			label: 'Total Available Marks',
+			label: 'Total Available Points',
 			value: combinedMetrics.availableMarks
 		}
 	];
@@ -477,7 +477,7 @@ export function WholeExamResult() {
 						{combinedPending && (
 							<div className="whole-exam-note whole-exam-note--pending">
 								<span>
-									Some constructed responses are still awaiting marking. Pending marks are not shown as zero.
+									Some constructed responses are still awaiting marking. Pending points are not shown as zero.
 								</span>
 								{pendingSelfMarkAttempt && (
 									<Button

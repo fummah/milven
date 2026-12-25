@@ -2340,7 +2340,7 @@ export function cmsRouter(prisma, deps = {}) {
 				continue;
 			}
 			if (!Number.isFinite(marks) || marks <= 0) {
-				errors.push({ row: rowNum, error: 'marks must be a positive number' });
+				errors.push({ row: rowNum, error: 'points must be a positive number' });
 				continue;
 			}
 
@@ -2785,7 +2785,7 @@ FORMATTING RULES (STRICT) — these apply to ALL HTML in "vignetteText", "stem",
 - The HTML must be compact with no unnecessary vertical spacing.
 
 VIGNETTE REQUIREMENTS (for VIGNETTE_MCQ):
-- 4 sub-questions (3 marks each), total 12 points
+- 4 sub-questions (3 points each), total 12 points
 - Protagonist: ${volPrompt ? volPrompt.roles : 'a financial professional'}
 - UNIQUE randomly generated name and company — NEVER repeat names
 - VOLUME / MODULE CONTEXT: The vignette MUST be explicitly grounded in the volume "${volumeName}". The opening line MUST be "${volumeName}". The case study content, protagonist's role, and business scenario must directly reflect the volume topic area.
@@ -3707,7 +3707,7 @@ ${volPrompt ? volPrompt.exhibits : `Include realistic exhibits where appropriate
     • Have "stem": string, "options": exactly 3 objects { "text": string, "isCorrect": boolean } with exactly ONE correct
     • IMPORTANT: The "stem" and "options" text must be plain language — do NOT include LaTeX formulas, \\( \\), or mathematical notation in question stems or option text. Formulas belong ONLY in "keyFormulas" and "workedSolution".
     • Cover a different aspect of the scenario/topic than the other sub-questions
-    • Each sub-question is worth 3 marks (do NOT include a "marks" field for vignette MCQ sub-questions)
+    • Each sub-question is worth 3 points (do NOT include a "marks" field for vignette MCQ sub-questions)
 ${selectedTopics.length > 1 ? `    • TOPIC DISTRIBUTION: The selected topics are [${selectedTopics.map(t => t.name).join(', ')}]. You MUST spread these topics equally across the 4 sub-questions. Each sub-question should test a different topic from this list. Assign topics round-robin so all selected topics are covered.
 ` : ''}
 ${volPrompt ? `    • VOLUME-SPECIFIC QUESTION DESIGN:
@@ -3769,9 +3769,9 @@ ${isEthics ? `    • ETHICS TOPIC: This is an ETHICS case study — it MUST be 
     • Have "stem" — clearly state what to calculate/explain. In SOME sub-questions (not all), include roman-numeral sub-points within the stem when it makes sense, e.g.:
       "Determine whether the stock market is overvalued using the:\ni. Fed model.\nii. Yardeni model.\nJustify each response with one reason."
       Only use sub-points when the question naturally breaks into distinct parts. Other sub-questions should be single direct prompts.
-    • Have "marks" (integer — SPREAD the 12 total marks UNEVENLY across the sub-questions. NEVER give every sub-question the same mark. Examples: a 4-question set could be 4,3,3,2 or 3,2,4,3; a 5-question set could be 3,2,3,2,2 or 2,2,3,2,3. Award more marks to harder/multi-part sub-questions and fewer to shorter ones. The total across ALL sub-questions MUST equal exactly 12)
-    • Have "questionGuidelines" (DETAILED marking criteria showing how marks are split — e.g. "Formula identification (1 mark)\nCorrect substitution (1 mark)\nFinal calculation (1 mark)\nInterpretation (1 mark)" — each step MUST show its mark allocation so students can self-assess)
-    • Have "output" (full model answer that would receive maximum marks — use valid LaTeX for all formulas and show the step-by-step working with mark allocations inline, e.g. "Step 1: Identify formula... [1 mark]\nStep 2: Substitute values... [1 mark]")
+    • Have "marks" (integer — SPREAD the 12 total points UNEVENLY across the sub-questions. NEVER give every sub-question the same point value. Examples: a 4-question set could be 4,3,3,2 or 3,2,4,3; a 5-question set could be 3,2,3,2,2 or 2,2,3,2,3. Award more points to harder/multi-part sub-questions and fewer to shorter ones. The total across ALL sub-questions MUST equal exactly 12)
+    • Have "questionGuidelines" (DETAILED point criteria showing how points are split — e.g. "Formula identification (1 point)\nCorrect substitution (1 point)\nFinal calculation (1 point)\nInterpretation (1 point)" — each step MUST show its point allocation so students can self-assess)
+    • Have "output" (full model answer that would receive maximum points — use valid LaTeX for all formulas and show the step-by-step working with point allocations inline, e.g. "Step 1: Identify formula... [1 point]\nStep 2: Substitute values... [1 point]")
 ${selectedTopics.length > 1 ? `    • TOPIC DISTRIBUTION: The selected topics are [${selectedTopics.map(t => t.name).join(', ')}]. You MUST spread these topics equally across the sub-questions. Each sub-question should test a different topic from this list. Assign topics round-robin so all selected topics are covered.
 ` : ''}
     • Plus ALL metadata fields below. No "options" field.
@@ -3783,10 +3783,10 @@ ${metaFieldsBlock}`;
 { "items": [ ... ${count} constructed response question objects ... ] }
 
 Each object in the "items" array MUST have:
-- "stem": string (clearly describe what the candidate must calculate/explain and how many marks are available)
-- "marks": integer (marks for this question)
-- "questionGuidelines": string (DETAILED marking criteria showing how marks are split per step — e.g. "Formula identification (1 mark)\nCorrect substitution (1 mark)\nFinal calculation (1 mark)" — each component MUST show its mark so students can self-assess)
-- "output": string (full model answer using valid LaTeX for formulas — show step-by-step working with mark allocations inline, e.g. "Step 1: \\( formula \\) [1 mark]\nStep 2: Substitute... [1 mark]")
+- "stem": string (clearly describe what the candidate must calculate/explain and how many points are available)
+- "marks": integer (points for this question)
+- "questionGuidelines": string (DETAILED point criteria showing how points are split per step — e.g. "Formula identification (1 point)\nCorrect substitution (1 point)\nFinal calculation (1 point)" — each component MUST show its point value so students can self-assess)
+- "output": string (full model answer using valid LaTeX for formulas — show step-by-step working with point allocations inline, e.g. "Step 1: \\( formula \\) [1 point]\nStep 2: Substitute... [1 point]")
 - No "options" field
 - Plus ALL metadata fields listed below (keyFormulas and workedSolution are especially important for constructed response)
 
@@ -3839,7 +3839,7 @@ FORMATTING RULES (STRICT) — these apply to ALL HTML in "vignetteText", "stem",
 - The HTML must be compact with no unnecessary vertical spacing.
 VIGNETTE REQUIREMENTS (for VIGNETTE_MCQ):
 - MINIMUM 250 PROSE words in vignetteText (target 250–650 words of actual prose text). HTML tags, table markup, and exhibit labels do NOT count toward this minimum — only narrative prose words count.
-- 4 sub-questions (3 marks each), total 12 points
+- 4 sub-questions (3 points each), total 12 points
 - Protagonist: ${testVol ? testVol.roles : 'a financial professional'}
 - UNIQUE randomly generated name and company — NEVER repeat names
 - All information required to answer must be in the vignette

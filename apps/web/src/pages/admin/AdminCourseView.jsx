@@ -1783,7 +1783,7 @@ export function AdminCourseView() {
                 { value: 'HARD', label: 'Hard' }
               ]} />
             </Form.Item>
-            <Form.Item name="marks" label="Marks" rules={[{ required: true }]}>
+            <Form.Item name="marks" label="Points" rules={[{ required: true }]}>
               <Input type="number" min={1} style={{ width: 120 }} />
             </Form.Item>
           </Space>

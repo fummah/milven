@@ -4,6 +4,7 @@ import { DownloadOutlined, UploadOutlined, PlusOutlined, EditOutlined, DeleteOut
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { api, API_URL } from '../../lib/api';
 import { formatDate } from '../../lib/dateFormat';
+import { formatPoints } from '../../lib/points.js';
 import { safeHtml, formatFormulaHtml, formatProseWithMath, cleanVignetteHtml } from '../../lib/formatFormula';
 import { RichTextEditor } from '../../components/RichTextEditor.jsx';
 import { ModuleNotesDrawer } from '../../components/ModuleNotesDrawer.jsx';
@@ -1033,7 +1034,7 @@ export function AdminQuestions() {
 		if (!selectedQuestions.length) return;
 		const escape = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 		const rows = [
-			['Question', 'Type', 'Difficulty', 'Marks', 'Topics', 'Concepts', 'Created'],
+			['Question', 'Type', 'Difficulty', 'Points', 'Topics', 'Concepts', 'Created'],
 			...selectedQuestions.map(record => [
 				(record.vignetteText || record.stem || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
 				record.type,
@@ -1120,7 +1121,7 @@ export function AdminQuestions() {
 		},
 		{
 			accessorKey: 'marks',
-			header: 'Marks',
+			header: 'Points',
 			size: 70,
 			minSize: 60,
 			enableSorting: false,
@@ -1881,7 +1882,7 @@ export function AdminQuestions() {
 										{(bundle.questions || []).map((q, qIdx) => (
 											<div key={qIdx} style={{ padding: '10px 12px', borderRadius: 10, background: '#fafafa', border: '1px solid #f0f0f0', marginBottom: 8 }}>
 												<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-													<Typography.Text strong style={{ color: '#531dab' }}>{`Sub-question ${qIdx + 1}`}{!isVignette && q?.marks ? ` (${q.marks} mark${q.marks > 1 ? 's' : ''})` : ''}</Typography.Text>
+													<Typography.Text strong style={{ color: '#531dab' }}>{`Sub-question ${qIdx + 1}`}{!isVignette && q?.marks ? ` (${formatPoints(q.marks)})` : ''}</Typography.Text>
 													<Tooltip title="Edit question">
 														<Button size="small" type="text" icon={<EditOutlined />} onClick={() => openQuestionEditor(bIdx, qIdx)} />
 													</Tooltip>
@@ -2258,7 +2259,7 @@ export function AdminQuestions() {
 								const bundleMode = getFieldValue('bundleMode');
 								if (t === 'CONSTRUCTED_RESPONSE' && bundleMode === 'bundle') return null;
 								return (
-									<Form.Item name="marks" label="Marks" rules={[{ required: true }]}>
+									<Form.Item name="marks" label="Points" rules={[{ required: true }]}>
 										<Input type="number" min={1} style={{ width: 120 }} />
 									</Form.Item>
 								);
@@ -2470,7 +2471,7 @@ export function AdminQuestions() {
 																	<Form.Item name={[qField.name, 'stem']} label="Question" rules={[{ required: true, min: 5 }]}>
 																		<RichTextEditor placeholder="Enter sub-question..." minHeight={100} />
 																	</Form.Item>
-																	<Form.Item name={[qField.name, 'marks']} label="Marks" rules={[{ required: true }]}>
+																	<Form.Item name={[qField.name, 'marks']} label="Points" rules={[{ required: true }]}>
 																		<InputNumber min={1} style={{ width: 140 }} />
 																	</Form.Item>
 																</Collapse.Panel>
@@ -2707,7 +2708,7 @@ export function AdminQuestions() {
 												<Tag color={q.difficulty === 'EASY' ? 'green' : q.difficulty === 'MEDIUM' ? 'orange' : 'red'}>
 													{q.difficulty}
 												</Tag>
-												<Typography.Text type="secondary">Marks: {q.marks || 1}</Typography.Text>
+												<Typography.Text type="secondary">Points: {q.marks || 1}</Typography.Text>
 											</Space>
 											<div
 												className="prose question-preview-content"
@@ -2739,7 +2740,7 @@ export function AdminQuestions() {
 											<Tag color={previewQuestion.question.difficulty === 'EASY' ? 'green' : previewQuestion.question.difficulty === 'MEDIUM' ? 'orange' : 'red'}>
 												{previewQuestion.question.difficulty}
 											</Tag>
-											<Typography.Text type="secondary">Marks: {previewQuestion.question.marks || 1}</Typography.Text>
+											<Typography.Text type="secondary">Points: {previewQuestion.question.marks || 1}</Typography.Text>
 										</Space>
 										{previewQuestion.question.vignetteText && (
 											<>

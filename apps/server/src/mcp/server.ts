@@ -319,7 +319,7 @@ export function createMilvenMcpServer({ prisma, auth, endpoint }: McpContext) {
 
 	server.registerTool('milven_validate_questions', {
 		title: 'Validate question payloads',
-		description: 'Read-only. Strictly validates one or more complete question payloads for schema, academic mapping, options, marks, HTML, Unicode, LaTeX, difficulty and internal consistency. Automatic validation is not human academic approval.',
+		description: 'Read-only. Strictly validates one or more complete question payloads for schema, academic mapping, options, points, HTML, Unicode, LaTeX, difficulty and internal consistency. Automatic validation is not human academic approval.',
 		inputSchema: {
 			questions: z.array(questionPayloadInputSchema).min(1).max(50)
 		}
@@ -518,7 +518,7 @@ export function createMilvenMcpServer({ prisma, auth, endpoint }: McpContext) {
 
 	server.registerResource('validation-rules', 'milven://validation/rules', {
 		title: 'Question import validation rules',
-		description: 'Schema, academic, HTML, Unicode, option, marks, difficulty and duplicate validation rules.',
+		description: 'Schema, academic, HTML, Unicode, option, points, difficulty and duplicate validation rules.',
 		mimeType: 'application/json'
 	}, async () => {
 		if (!hasScope(auth, VALIDATE_SCOPE)) throw new Error('Missing questions:validate scope.');
@@ -542,7 +542,7 @@ export function createMilvenMcpServer({ prisma, auth, endpoint }: McpContext) {
 			name: 'generate-level-2-vignette-item-set',
 			title: 'Generate a Level II vignette item set',
 			description: 'Generate a CFA Level II case study with independently complete child MCQs.',
-			intro: 'Generate a Level II vignette item set with a substantial case study and four child MCQs. Every child needs its own difficulty, marks, LOS, trace references, formulas, worked solution and concept mapping.'
+			intro: 'Generate a Level II vignette item set with a substantial case study and four child MCQs. Every child needs its own difficulty, points, LOS, trace references, formulas, worked solution and concept mapping.'
 		},
 		{
 			name: 'generate-level-3-vignette-item-set',
@@ -553,8 +553,8 @@ export function createMilvenMcpServer({ prisma, auth, endpoint }: McpContext) {
 		{
 			name: 'generate-constructed-response',
 			title: 'Generate a constructed-response question',
-			description: 'Generate a CFA constructed-response question with mark allocation, expected output and worked steps.',
-			intro: 'Generate a constructed-response question with detailed mark allocation, expected model answer, ordered calculation steps and full academic mapping.'
+			description: 'Generate a CFA constructed-response question with point allocation, expected output and worked steps.',
+			intro: 'Generate a constructed-response question with detailed point allocation, expected model answer, ordered calculation steps and full academic mapping.'
 		},
 		{
 			name: 'validate-existing-question',

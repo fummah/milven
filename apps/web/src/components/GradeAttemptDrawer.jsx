@@ -70,10 +70,10 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
     try {
       const { data } = await api.put(`/api/exams/attempts/${attempt.id}/answers/${answerId}`, { marksAwarded });
       if (data.attempt) setAttempt(data.attempt);
-      message.success('Marks saved; score updated.');
+      message.success('Points saved; score updated.');
       onSaved?.();
     } catch (e) {
-      message.error(e?.response?.data?.error || 'Failed to save marks');
+      message.error(e?.response?.data?.error || 'Failed to save points');
     } finally {
       setSaving(false);
     }
@@ -236,7 +236,7 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
                       type="warning"
                       showIcon
                       message="Flagged for administrator review"
-                      description="Review the warning history below. Reviewing or adding notes does not automatically change academic marks."
+                      description="Review the warning history below. Reviewing or adding notes does not automatically change academic points."
                     />
                   )}
 
@@ -298,7 +298,7 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
                       rows={3}
                       value={reviewNotes}
                       onChange={event => setReviewNotes(event.target.value)}
-                      placeholder="Record the outcome of your integrity review. Notes do not change academic marks."
+                      placeholder="Record the outcome of your integrity review. Notes do not change academic points."
                       maxLength={4000}
                       showCount
                     />
@@ -361,7 +361,7 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
                       <Typography.Text strong style={{ fontSize: 18, color: '#1e293b' }}>{a.question.qid}</Typography.Text>
                     )}
                     <span>Question {formatQuestionNumber(idx + 1)} (Essay)</span>
-                    {a.marksAwarded != null && <Tag color="blue">Mark: {a.marksAwarded} / {maxMarks}</Tag>}
+                    {a.marksAwarded != null && <Tag color="blue">Points: {a.marksAwarded} / {maxMarks}</Tag>}
                   </Space>
                 }
               >
@@ -477,7 +477,7 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
                     >
                       Y
                     </Button>
-                    <Typography.Text type="secondary" className="text-xs">(max marks)</Typography.Text>
+                    <Typography.Text type="secondary" className="text-xs">(max points)</Typography.Text>
                     <Button
                       type="default"
                       danger
@@ -488,7 +488,7 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
                     >
                       N
                     </Button>
-                    <Typography.Text type="secondary" className="text-xs">(zero marks)</Typography.Text>
+                    <Typography.Text type="secondary" className="text-xs">(zero points)</Typography.Text>
                   </div>
                 </Space>
               </Card>
@@ -504,17 +504,17 @@ export function GradeAttemptDrawer({ attemptId, open, onClose, onSaved }) {
 
       {/* Popup when admin presses Y: set mark (default max) */}
       <Modal
-        title="Award marks"
+        title="Award points"
         open={markModalOpen}
         onCancel={() => { setMarkModalOpen(false); setMarkModalAnswerId(null); }}
         onOk={submitMarkFromModal}
-        okText="Save mark"
+        okText="Save point"
         destroyOnClose
       >
         <Space direction="vertical" size={12} style={{ width: '100%' }}>
           <Typography.Text type="secondary">Maximum for this question is {markModalMax}. You can award up to that value (default is max).</Typography.Text>
           <div className="flex items-center gap-2">
-            <Typography.Text>Marks:</Typography.Text>
+            <Typography.Text>Points:</Typography.Text>
             <InputNumber
               min={0}
               max={markModalMax}

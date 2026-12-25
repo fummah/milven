@@ -50,13 +50,13 @@ test('combined header includes the title, Back button, authoritative score and s
 	assert.match(page, /Back to Mock Exams/);
 });
 
-test('combined overview displays all required metrics without treating pending marks as zero', () => {
-	for (const label of ['Total Questions', 'Correct / Incorrect', 'Total Earned Marks', 'Total Available Marks']) {
+test('combined overview displays all required metrics without treating pending points as zero', () => {
+	for (const label of ['Total Questions', 'Correct / Incorrect', 'Total Earned Points', 'Total Available Points']) {
 		assert.ok(page.includes(label), label);
 	}
 	assert.match(page, /value: combinedPending \? 'Pending' : combinedMetrics\.earnedMarks/);
 	assert.match(page, /const overallScore = combinedPending\s*\? null/);
-	assert.match(page, /pending marks are not shown as zero/i);
+	assert.match(page, /pending points are not shown as zero/i);
 	assert.match(page, /Some constructed responses are still awaiting marking/);
 	assert.match(page, /Continue Self-Marking/);
 	assert.match(page, /selfMark=1/);

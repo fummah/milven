@@ -409,7 +409,7 @@ export default function AdminMockExamDetails() {
               { title: 'Order', dataIndex: 'order', width: 70 },
               { title: 'Type', dataIndex: 'type', width: 160, render: v => <Tag>{v}</Tag> },
               { title: 'Difficulty', dataIndex: 'difficulty', width: 110 },
-              { title: 'Marks', dataIndex: 'marks', width: 80 },
+              { title: 'Points', dataIndex: 'marks', width: 80 },
               { title: 'Question', dataIndex: 'stem', render: v => <span>{stripText(v)}</span> }
             ]}
           />

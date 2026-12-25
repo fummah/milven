@@ -348,7 +348,7 @@ export async function transformSampleSetToQuestion(prisma, sample, {
 	const equalMarks = deriveEqualMarks && sample.totalMarks && sample.questions.length && sample.totalMarks % sample.questions.length === 0
 		? sample.totalMarks / sample.questions.length
 		: null;
-	if (!equalMarks) warnings.push({ code: 'PER_QUESTION_MARKS_REQUIRED', message: 'Source set does not provide per-question marks; administrator mapping is required.' });
+	if (!equalMarks) warnings.push({ code: 'PER_QUESTION_MARKS_REQUIRED', message: 'Source set does not provide per-question points; administrator mapping is required.' });
 	const subQuestions = sample.questions.map((question, index) => {
 		const missingRequired = [];
 		const missingOptional = [];

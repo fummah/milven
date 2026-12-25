@@ -1070,7 +1070,7 @@ export function examsRouter(prisma) {
 		});
 		if (!answer) return res.status(404).json({ error: 'Answer not found' });
 		if (answer.question?.type !== 'CONSTRUCTED_RESPONSE') {
-			return res.status(400).json({ error: 'Only constructed response answers can be awarded marks' });
+			return res.status(400).json({ error: 'Only constructed response answers can be awarded points' });
 		}
 		const maxMarks = answer.question?.marks ?? 1;
 		const marksAwarded = Math.min(parse.data.marksAwarded, maxMarks);

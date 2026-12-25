@@ -184,7 +184,7 @@ function validateCommon(payload, errors, warnings) {
 			{ requested: difficulty, assessed }
 		));
 	}
-	if (!payload.marks || payload.marks < 1) errors.push(issue('MARKS_INVALID', 'Marks must be a positive integer.', 'marks'));
+	if (!payload.marks || payload.marks < 1) errors.push(issue('MARKS_INVALID', 'Points must be a positive integer.', 'marks'));
 	if (!(payload.subQuestions || []).length && !payload.workedSolution && !payload.expectedOutput && !payload.markingGuidelines) {
 		errors.push(issue('SOLUTION_REQUIRED', 'A worked solution, marking guideline, or expected output is required.', 'workedSolution'));
 	}
@@ -432,7 +432,7 @@ export async function validateQuestionPayload(prisma, payload, { batchExternalId
 		}
 		const totalMarks = children.reduce((sum, child) => sum + (child.marks || 0), 0);
 		if (payload.marks && totalMarks && payload.marks !== totalMarks) {
-			warnings.push(issue('MARKS_TOTAL_MISMATCH', `Parent marks (${payload.marks}) differ from the sub-question total (${totalMarks}).`, 'marks', 'warning'));
+			warnings.push(issue('MARKS_TOTAL_MISMATCH', `Parent points (${payload.marks}) differ from the sub-question total (${totalMarks}).`, 'marks', 'warning'));
 		}
 	}
 
@@ -448,7 +448,7 @@ export async function validateQuestionPayload(prisma, payload, { batchExternalId
 			}
 			const totalMarks = children.reduce((sum, child) => sum + (child.marks || 0), 0);
 			if (payload.marks && totalMarks && payload.marks !== totalMarks) {
-				warnings.push(issue('MARKS_TOTAL_MISMATCH', `Parent marks (${payload.marks}) differ from the sub-question total (${totalMarks}).`, 'marks', 'warning'));
+				warnings.push(issue('MARKS_TOTAL_MISMATCH', `Parent points (${payload.marks}) differ from the sub-question total (${totalMarks}).`, 'marks', 'warning'));
 			}
 		} else {
 			validateSubject(payload, 'question', errors, warnings, { constructed: true });

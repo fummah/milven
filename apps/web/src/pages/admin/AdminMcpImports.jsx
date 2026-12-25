@@ -10,6 +10,7 @@ import {
 import { api } from '../../lib/api';
 import { formatDateTime } from '../../lib/dateFormat';
 import { formatFormulaHtml, formatProseWithMath } from '../../lib/formatFormula';
+import { formatPoints } from '../../lib/points.js';
 import { ModalInlineError } from '../../components/ui/modal-inline-error.jsx';
 
 const STATUS_COLORS = {
@@ -96,7 +97,7 @@ function QuestionPreview({ item, onEdit }) {
 		<Card
 			size="small"
 			style={{ marginBottom: 14, borderRadius: 12, border: '1px solid #e2e8f0' }}
-			title={<Space wrap><Tag color={item.status === 'VALIDATED' ? 'blue' : STATUS_COLORS[item.status] || 'default'}>{item.status}</Tag>{reviewStatus && <Tag color={reviewStatus === 'READY_FOR_APPROVAL' ? 'green' : reviewStatus === 'NEEDS_REVIEW' ? 'orange' : 'red'}>{reviewStatus}</Tag>}<Typography.Text strong>{payload.externalQuestionId || item.externalQuestionId}</Typography.Text><Tag>{payload.questionType || item.questionType}</Tag><Tag color="purple">{payload.difficulty}</Tag><Tag color="gold">{payload.marks} marks</Tag></Space>}
+			title={<Space wrap><Tag color={item.status === 'VALIDATED' ? 'blue' : STATUS_COLORS[item.status] || 'default'}>{item.status}</Tag>{reviewStatus && <Tag color={reviewStatus === 'READY_FOR_APPROVAL' ? 'green' : reviewStatus === 'NEEDS_REVIEW' ? 'orange' : 'red'}>{reviewStatus}</Tag>}<Typography.Text strong>{payload.externalQuestionId || item.externalQuestionId}</Typography.Text><Tag>{payload.questionType || item.questionType}</Tag><Tag color="purple">{payload.difficulty}</Tag><Tag color="gold">{formatPoints(payload.marks)}</Tag></Space>}
 			extra={<Button size="small" icon={<SaveOutlined />} onClick={() => onEdit(item)}>Edit staged item</Button>}
 		>
 			<Descriptions size="small" column={1} bordered>
@@ -143,7 +144,7 @@ function QuestionPreview({ item, onEdit }) {
 								<div style={{ marginTop: 6 }}>{child.stem}</div>
 								<Space wrap size={4} style={{ marginTop: 6 }}>
 									<Tag color="purple">{child.difficulty}</Tag>
-									<Tag color="gold">{child.marks} marks</Tag>
+									<Tag color="gold">{formatPoints(child.marks)}</Tag>
 									{child.sourceSetId && <Tag>{child.sourceSetId}</Tag>}
 									{child.answerVerificationStatus && <Tag color={child.answerVerificationStatus === 'SOURCE_PROVIDED' ? 'blue' : 'default'}>{child.answerVerificationStatus}</Tag>}
 								</Space>

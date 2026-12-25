@@ -399,8 +399,8 @@ export function buildSessionSummaries({ mock, level, currentSession, attempt }) 
 	const labelFor = level === 'LEVEL3'
 		? { countLabel: 'Case studies', pointsLabel: 'Points per case study' }
 		: level === 'LEVEL2'
-			? { countLabel: 'Item sets', pointsLabel: 'Marks per item set' }
-			: { countLabel: 'Questions', pointsLabel: 'Marks per question' };
+			? { countLabel: 'Item sets', pointsLabel: 'Points per item set' }
+			: { countLabel: 'Questions', pointsLabel: 'Points per question' };
 
 	return sessionNumbers.map(number => {
 		const sessionExam = number === 1 ? mock?.session1Exam : mock?.session2Exam;

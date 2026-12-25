@@ -36,7 +36,7 @@ test('shared Performance Breakdown renders a Lucide chart heading, aligned colum
 	assert.match(component, /Academic Area/);
 	assert.match(component, /Performance/);
 	assert.match(component, /Score/);
-	assert.match(component, /Marks/);
+	assert.match(component, /Points/);
 	assert.match(component, /performance-breakdown-grid/);
 	assert.match(component, /performance-breakdown-row--\$\{level\}/);
 	assert.match(component, /<ChevronRight/);
@@ -47,7 +47,7 @@ test('shared Performance Breakdown renders a Lucide chart heading, aligned colum
 	assert.doesNotMatch(component, /<Progress|<Collapse|truncate|ellipsis|style=\{\{ width: 1[5-8]0/);
 });
 
-test('performance rows keep actual academic names, percentages and earned/available marks', () => {
+test('performance rows keep actual academic names, percentages and earned/available points', () => {
 	assert.match(component, /const name = item\?\.name \|\| 'Unknown'/);
 	assert.match(component, /const percent = item\?\.percent \?\? 0/);
 	assert.match(component, /const earned = item\?\.correct \?\? 0/);

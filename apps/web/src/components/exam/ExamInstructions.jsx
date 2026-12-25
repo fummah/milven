@@ -17,6 +17,7 @@ import {
 	ShieldCheck
 } from 'lucide-react';
 import { EXAM_SECURITY_RULES } from '../../lib/examSecurity.js';
+import { formatPoints } from '../../lib/points.js';
 import { getMockSessionQuestionRange } from '../../lib/questionNumbering.js';
 import {
 	buildConfiguredSummary,
@@ -278,10 +279,10 @@ export function ExamInstructions({
 										</div>
 										<div>
 											<dt>{session.pointsLabel}</dt>
-											<dd>{session.pointsPerItem != null ? `${session.pointsPerItem} points` : '—'}</dd>
+											<dd>{session.pointsPerItem != null ? formatPoints(session.pointsPerItem) : '—'}</dd>
 										</div>
 										<div>
-											<dt>Total available marks</dt>
+											<dt>Total available points</dt>
 											<dd>{session.totalMarks != null ? session.totalMarks : '—'}</dd>
 										</div>
 										<div>
