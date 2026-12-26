@@ -3,6 +3,7 @@ import { Alert, Button, Modal, Tag, Typography, message } from 'antd';
 import { ClockCircleOutlined, PlayCircleOutlined, StopOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api.js';
+import { getExamPortalContainer } from '../../lib/examPortal.js';
 import {
 	formatRemainingTime,
 	getMockStatusLabel,
@@ -74,6 +75,7 @@ export default function ActiveExamConflictModal({
 			onCancel={onClose}
 			footer={null}
 			width={520}
+			getContainer={getExamPortalContainer}
 			title="Active Examination In Progress"
 			destroyOnClose
 		>

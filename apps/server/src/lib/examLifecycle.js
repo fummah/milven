@@ -727,7 +727,13 @@ export async function completeMockSessionInTx(tx, mockId, userId, session, {
 	const mock = await tx.mockExam.findUnique({ where: { id: mockId } });
 	if (!mock || mock.userId !== userId) return { notFound: true };
 	if (isTerminalMockStatus(mock.status)) {
+		// Retried session completion after an already-finalised mock is idempotent
+		// and must not create a second result or overwrite stored scores.
+		if (mock.status === MOCK_STATUS.COMPLETED) return { mock, alreadyCompleted: true };
 		return { error: 'This mock examination is already finished.', code: 'MOCK_TERMINAL', mock };
+	}
+	if (session === 1 && [MOCK_STATUS.BREAK, MOCK_STATUS.SESSION2].includes(mock.status)) {
+		return { mock, alreadyAdvanced: true };
 	}
 	const examId = session === 1 ? mock.session1ExamId : mock.session2ExamId;
 	if (!examId) return { error: `Session ${session} not available`, code: 'SESSION_UNAVAILABLE' };
@@ -1020,8 +1026,11 @@ export async function submitAttempt(prisma, attemptId, userId, { now = new Date(
 			include: { exam: { select: { timeLimitMinutes: true } } }
 		});
 		if (!attempt || attempt.userId !== userId) return { notFound: true };
-		if (attempt.status !== ATTEMPT_STATUS.IN_PROGRESS) return { attempt };
 		const parentMock = await findMockForExam(tx, attempt.examId, userId);
+		if (attempt.status !== ATTEMPT_STATUS.IN_PROGRESS) {
+			if (parentMock) await reconcileMockStateInTx(tx, parentMock.id, { now });
+			return { attempt };
+		}
 		const deadline = attemptDeadlineDate(attempt, parentMock);
 		if (deadline && now.getTime() >= deadline.getTime()) {
 			const expired = await finalizeAttemptInTx(tx, attempt, {
@@ -1039,6 +1048,7 @@ export async function submitAttempt(prisma, attemptId, userId, { now = new Date(
 			reason,
 			now
 		});
+		if (parentMock) await reconcileMockStateInTx(tx, parentMock.id, { now });
 		return { attempt: updated };
 	});
 }

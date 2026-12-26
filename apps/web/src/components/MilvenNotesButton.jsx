@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Tooltip, message } from 'antd';
 import { FileText } from 'lucide-react';
 import { api } from '../lib/api';
+import { getExamPortalContainer } from '../lib/examPortal.js';
 import {
 	MILVEN_NOTES_UNAVAILABLE_MESSAGE,
 	extractQuestionAcademicContext,
@@ -160,6 +161,7 @@ export function MilvenNotesButton({
 				title="Select Milven Notes"
 				footer={null}
 				centered
+				getContainer={getExamPortalContainer}
 				onCancel={() => setChooser(null)}
 			>
 				<p style={{ margin: '0 0 12px', color: '#475569' }}>
@@ -194,6 +196,7 @@ export function MilvenNotesButton({
 				open={Boolean(error)}
 				title="Unable to load Milven Notes"
 				centered
+				getContainer={getExamPortalContainer}
 				onCancel={() => setError('')}
 				footer={[
 					<Button key="close" onClick={() => setError('')}>Close</Button>,

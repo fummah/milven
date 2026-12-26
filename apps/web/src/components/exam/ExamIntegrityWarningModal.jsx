@@ -6,6 +6,7 @@ import {
 	INTEGRITY_ACTION_LABELS,
 	INTEGRITY_CLASSIFICATION_LABELS
 } from '../../lib/examSecurity.js';
+import { getExamPortalContainer } from '../../lib/examPortal.js';
 
 function formatDuration(seconds) {
 	const value = Math.max(0, Math.round(Number(seconds) || 0));
@@ -46,6 +47,7 @@ export function ExamIntegrityWarningModal({
 			keyboard={false}
 			centered
 			width={580}
+			getContainer={getExamPortalContainer}
 			rootClassName="exam-integrity-warning-modal"
 			styles={{ body: { padding: 0 } }}
 			aria-label="Examination integrity warning"

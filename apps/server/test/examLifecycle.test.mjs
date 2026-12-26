@@ -13,6 +13,7 @@ import {
 	activeConflictResponse,
 	cancelMockAssignment,
 	closeOrCancelMasterSchedule,
+	completeMockSession,
 	findActiveExamConflict,
 	findMockContextForExam,
 	forceSubmitMockAssignment,
@@ -21,6 +22,7 @@ import {
 	serializeMockLifecycle,
 	startExamAttempt,
 	startMockSession,
+	submitAttempt,
 	sweepUserExamLifecycle
 } from '../src/lib/examLifecycle.js';
 
@@ -290,6 +292,71 @@ test('automatic server-side expiry finalizes attempts, preserves scores, release
 		assert.equal(completed.status, MOCK_STATUS.COMPLETED);
 		assert.equal(completed.statusReason, SUBMISSION_REASON.BREAK_EXPIRED);
 		assert.equal(completed.session2Score, 0);
+	} finally {
+		await fixture?.cleanup();
+		await prisma.$disconnect();
+	}
+});
+
+test('session submission reconciles parent mock lifecycle and completion retries are idempotent', { skip: !enabled }, async () => {
+	const prisma = new PrismaClient();
+	let fixture;
+	try {
+		fixture = await createFixture(prisma, 'submit-finalize');
+		const now = new Date();
+		const owner = fixture.users[0];
+		const assignment = await createAssignment(prisma, fixture, { user: owner, status: MOCK_STATUS.SESSION1 });
+		const attempt1 = await prisma.examAttempt.create({
+			data: {
+				examId: assignment.exam1.id,
+				userId: owner.id,
+				status: ATTEMPT_STATUS.IN_PROGRESS,
+				startedAt: now,
+				deadlineAt: new Date(now.getTime() + 60 * 60 * 1000)
+			}
+		});
+		const submitted1 = await submitAttempt(prisma, attempt1.id, owner.id, { now });
+		assert.equal(submitted1.attempt.status, ATTEMPT_STATUS.SUBMITTED);
+		const after1 = await prisma.mockExam.findUnique({ where: { id: assignment.mock.id } });
+		assert.equal(after1.status, MOCK_STATUS.BREAK);
+		assert.ok(after1.breakEndsAt);
+		const breakEndsAt = after1.breakEndsAt.toISOString();
+
+		const retry1 = await completeMockSession(prisma, assignment.mock.id, owner.id, 1, {
+			score: 0,
+			now: new Date(now.getTime() + 1000)
+		});
+		assert.equal(retry1.mock.status, MOCK_STATUS.BREAK);
+		assert.equal(retry1.mock.breakEndsAt.toISOString(), breakEndsAt, 'retried Session 1 completion must not lengthen the break');
+
+		await prisma.mockExam.update({
+			where: { id: assignment.mock.id },
+			data: { status: MOCK_STATUS.SESSION2, session1Score: 55 }
+		});
+		const attempt2 = await prisma.examAttempt.create({
+			data: {
+				examId: assignment.exam2.id,
+				userId: owner.id,
+				status: ATTEMPT_STATUS.IN_PROGRESS,
+				startedAt: new Date(now.getTime() + 2000),
+				deadlineAt: new Date(now.getTime() + 60 * 60 * 1000)
+			}
+		});
+		const submitted2 = await submitAttempt(prisma, attempt2.id, owner.id, { now: new Date(now.getTime() + 3000) });
+		assert.equal(submitted2.attempt.status, ATTEMPT_STATUS.SUBMITTED);
+		const after2 = await prisma.mockExam.findUnique({ where: { id: assignment.mock.id } });
+		assert.equal(after2.status, MOCK_STATUS.COMPLETED);
+		assert.equal(after2.session1Score, 55, 'Session 1 score must be preserved on Session 2 finalisation');
+		assert.equal(after2.session2Score, submitted2.attempt.scorePercent);
+		const storedTotal = after2.totalScore;
+
+		const retry2 = await completeMockSession(prisma, assignment.mock.id, owner.id, 2, {
+			score: 99,
+			now: new Date(now.getTime() + 4000)
+		});
+		assert.equal(retry2.alreadyCompleted, true);
+		assert.equal(retry2.mock.status, MOCK_STATUS.COMPLETED);
+		assert.equal(retry2.mock.totalScore, storedTotal, 'retried Session 2 completion must not overwrite final results');
 	} finally {
 		await fixture?.cleanup();
 		await prisma.$disconnect();

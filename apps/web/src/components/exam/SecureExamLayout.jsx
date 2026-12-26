@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
+import { ConfigProvider } from 'antd';
 import { cn } from '@/lib/utils';
 import { useExamSecurity } from '@/contexts/ExamSecurityContext.jsx';
+import { getExamPortalContainer } from '../../lib/examPortal.js';
 import './exam-security.css';
 
 /**
@@ -29,12 +31,15 @@ export function SecureExamLayout({ active = true, className, children }) {
 	}, [active, setSecureExamActive]);
 
 	return (
-		<div
-			className={cn('secure-exam-layout', active && 'is-active', className)}
-			data-secure-exam={active ? 'true' : undefined}
-		>
-			{children}
-		</div>
+		<ConfigProvider getPopupContainer={() => getExamPortalContainer()}>
+			<div
+				className={cn('secure-exam-layout', active && 'is-active', className)}
+				data-secure-exam={active ? 'true' : undefined}
+				data-exam-portal-root="true"
+			>
+				{children}
+			</div>
+		</ConfigProvider>
 	);
 }
 

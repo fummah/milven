@@ -17,6 +17,8 @@ import { ExamIntegrityWarningModal } from '../components/exam/ExamIntegrityWarni
 import { ExamBreakScreen } from '../components/exam/ExamBreakScreen.jsx';
 import { useExamIntegrity } from '../hooks/useExamIntegrity.js';
 import { DEFAULT_EXAM_SECURITY_CONFIG, getSecurityPolicyForCategory } from '../lib/examSecurity.js';
+import { getExamPortalContainer } from '../lib/examPortal.js';
+import { getWholeExamResultsPath } from '../lib/mockExamResults.js';
 import { isTerminalAttemptStatus } from '../lib/examLifecycle.js';
 import {
 	formatQuestionNumber,
@@ -280,6 +282,7 @@ function ModeSelectionModal({ visible, onSelect, examName }) {
 			closable={false}
 			centered
 			width={520}
+			getContainer={getExamPortalContainer}
 			styles={{ body: { padding: 0 } }}
 		>
 			<div className="p-6">
@@ -425,6 +428,12 @@ export function ExamTake() {
 	const [resultAttempt, setResultAttempt] = useState(null);
 	const [answersDrawerOpen, setAnswersDrawerOpen] = useState(false);
 	const [answersDrawerAttempt, setAnswersDrawerAttempt] = useState(null);
+	const [submitting, setSubmitting] = useState(false);
+	const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
+	const [autoSubmitRetryKey, setAutoSubmitRetryKey] = useState(0);
+	const submitRef = useRef(false);
+	const submitPortalContainerRef = useRef(null);
+	const autoSubmitRetryTimerRef = useRef(null);
 	
 	// Mode & Smart Review state
 	const [mode, setMode] = useState(searchParams.get('mode') || null); // 'practice' | 'exam' | null
@@ -647,6 +656,31 @@ export function ExamTake() {
 
 	useEffect(() => {
 		let mounted = true;
+		// The exam route component is reused when navigating from Session 1 to
+		// Session 2. Reset all per-attempt guards and transient state so Session 2
+		// cannot inherit a completed Session 1 submit lock.
+		if (autoSubmitRetryTimerRef.current) {
+			clearTimeout(autoSubmitRetryTimerRef.current);
+			autoSubmitRetryTimerRef.current = null;
+		}
+		submitRef.current = false;
+		answerSaveSeqRef.current.clear();
+		answerSavePromisesRef.current.clear();
+		answerSaveStatesRef.current = {};
+		setAnswerSaveStates({});
+		setConstructedDrafts({});
+		setCurrentPage(0);
+		setSubmitting(false);
+		setSubmitConfirmOpen(false);
+		setResultModalOpen(false);
+		setResultAttempt(null);
+		setAnswersDrawerOpen(false);
+		setAnswersDrawerAttempt(null);
+		setShowInstructions(false);
+		setShowSession2Prompt(false);
+		setBreakExpiresAt(null);
+		breakExpiredRef.current = false;
+		breakCompletionStartedRef.current = false;
 		setLoadError('');
 		setAttempt(null);
 		(async () => {
@@ -666,6 +700,15 @@ export function ExamTake() {
 					breakExpiredRef.current = false;
 					breakCompletionStartedRef.current = false;
 					setShowSession2Prompt(true);
+					return;
+				}
+				if (
+					isTerminalAttemptStatus(loadedAttempt?.status)
+					&& loadedAttempt?.mockExamId
+					&& Number(loadedAttempt?.currentSession) === 2
+					&& loadedAttempt?.mockExamStatus === 'COMPLETED'
+				) {
+					navigate(getWholeExamResultsPath(loadedAttempt.mockExamId), { replace: true });
 					return;
 				}
 				if (loadedAttempt?.status === 'IN_PROGRESS') {
@@ -820,39 +863,41 @@ export function ExamTake() {
 	const timeProgress = totalTimeSec && remainingSec != null ? Math.round((remainingSec / totalTimeSec) * 100) : 100;
 
 	async function completeMockOrShowResult(submittedAttempt) {
-		const mId = searchParams.get('mockExamId');
-		const mSession = searchParams.get('session');
+		const paramMockId = searchParams.get('mockExamId');
+		const paramSession = searchParams.get('session');
+		const fallbackAttempt = attemptRef.current || {};
+		const resolvedMockId = paramMockId || submittedAttempt?.mockExamId || fallbackAttempt.mockExamId || null;
+		const resolvedSession = Number(paramSession || submittedAttempt?.currentSession || fallbackAttempt.currentSession) || null;
 		let breakStarted = false;
-		if (mId && mSession) {
-			try {
-				const score = submittedAttempt?.scorePercent ?? null;
-				const completeRes = await api.post(`/api/exams/mock/${mId}/complete-session`, {
-					session: parseInt(mSession, 10),
-					score
-				});
-				if (completeRes.data?.serverTime) syncServerClock(completeRes.data.serverTime);
-				const updatedMock = completeRes.data?.mockExam;
-				if (parseInt(mSession, 10) === 1 && updatedMock?.status === 'BREAK' && updatedMock?.session2ExamId) {
-					const breakDeadlineMs = updatedMock.breakEndsAt
-						? new Date(updatedMock.breakEndsAt).getTime()
-						: Date.now() + (updatedMock.breakMinutes || 30) * 60 * 1000;
-					breakExpiredRef.current = false;
-					breakCompletionStartedRef.current = false;
-					setBreakExpiresAt(breakDeadlineMs);
-					setShowSession2Prompt(true);
-					setMode('exam');
-					setAttempt(prev => prev ? {
-						...prev,
-						status: submittedAttempt?.status || 'SUBMITTED',
-						submittedAt: submittedAttempt?.submittedAt || new Date().toISOString(),
-						mockExamStatus: 'BREAK',
-						breakEndsAt: updatedMock.breakEndsAt || null,
-						currentSession: 1,
-						mockExamId: mId
-					} : prev);
-					breakStarted = true;
-				}
-			} catch { /* silent: mock status can be reconciled on next load */ }
+		let updatedMock = null;
+		if (resolvedMockId && (resolvedSession === 1 || resolvedSession === 2)) {
+			const score = submittedAttempt?.scorePercent ?? null;
+			const completeRes = await api.post(`/api/exams/mock/${encodeURIComponent(resolvedMockId)}/complete-session`, {
+				session: resolvedSession,
+				score
+			});
+			if (completeRes.data?.serverTime) syncServerClock(completeRes.data.serverTime);
+			updatedMock = completeRes.data?.mockExam || null;
+			if (resolvedSession === 1 && updatedMock?.status === 'BREAK' && updatedMock?.session2ExamId) {
+				const breakDeadlineMs = updatedMock.breakEndsAt
+					? new Date(updatedMock.breakEndsAt).getTime()
+					: Date.now() + (updatedMock.breakMinutes || 30) * 60 * 1000;
+				breakExpiredRef.current = false;
+				breakCompletionStartedRef.current = false;
+				setBreakExpiresAt(breakDeadlineMs);
+				setShowSession2Prompt(true);
+				setMode('exam');
+				setAttempt(prev => prev ? {
+					...prev,
+					status: submittedAttempt?.status || 'SUBMITTED',
+					submittedAt: submittedAttempt?.submittedAt || new Date().toISOString(),
+					mockExamStatus: 'BREAK',
+					breakEndsAt: updatedMock.breakEndsAt || null,
+					currentSession: 1,
+					mockExamId: resolvedMockId
+				} : prev);
+				breakStarted = true;
+			}
 		}
 		if (breakStarted) {
 			setResultModalOpen(false);
@@ -862,14 +907,34 @@ export function ExamTake() {
 				setIntegrityActive(false);
 				setIntegritySecure(false);
 			}
-			return;
+			return { breakStarted: true, mock: updatedMock };
 		}
-		setShowInstructions(false);
-		setResultAttempt(submittedAttempt);
-		setResultModalOpen(true);
 		try { await integrity.endSecureSession(); } catch { /* ignore */ }
 		setIntegrityActive(false);
 		setIntegritySecure(false);
+		setShowInstructions(false);
+		const pendingConstructed = (submittedAttempt?.answers || []).some(
+			(a) => a?.question?.type === 'CONSTRUCTED_RESPONSE' && a.marksAwarded == null
+		);
+		const completedMultiSessionMock = Boolean(
+			resolvedMockId
+			&& updatedMock?.status === 'COMPLETED'
+			&& updatedMock?.session2ExamId
+		);
+		setAttempt(prev => prev ? {
+			...prev,
+			...submittedAttempt,
+			mockExamStatus: updatedMock?.status || prev.mockExamStatus || submittedAttempt?.mockExamStatus
+		} : submittedAttempt);
+		if (completedMultiSessionMock && !pendingConstructed) {
+			setResultModalOpen(false);
+			setResultAttempt(null);
+			navigate(getWholeExamResultsPath(resolvedMockId), { replace: true });
+			return { redirected: true, mock: updatedMock };
+		}
+		setResultAttempt(submittedAttempt);
+		setResultModalOpen(true);
+		return { breakStarted: false, redirected: false, mock: updatedMock };
 	}
 
 	async function handleViolationAction(action, nextResult) {
@@ -898,45 +963,43 @@ export function ExamTake() {
 			setIntegritySecure(false);
 			return;
 		}
-		await completeMockOrShowResult(nextResult);
+		try {
+			await completeMockOrShowResult(nextResult);
+		} catch {
+			setShowInstructions(false);
+			setAttempt(prev => prev ? { ...prev, ...nextResult } : nextResult);
+			setResultAttempt(nextResult);
+			setResultModalOpen(true);
+			try { await integrity.endSecureSession(); } catch { /* ignore */ }
+			setIntegrityActive(false);
+			setIntegritySecure(false);
+		}
 	}
 
-	const submitRef = useRef(false);
-
 	useEffect(() => {
-		if (remainingSec !== 0 || attempt?.status !== 'IN_PROGRESS' || submitRef.current) return;
-		submitRef.current = true;
+		if (remainingSec !== 0 || attempt?.status !== 'IN_PROGRESS' || submitRef.current) return undefined;
+		let cancelled = false;
 		(async () => {
-			try {
-				const draftsSaved = await saveAllConstructedDrafts();
-				if (answerSavePromisesRef.current.size > 0) {
-					await Promise.allSettled([...answerSavePromisesRef.current.values()]);
-				}
-				const hasSaveErrors = !draftsSaved || Object.values(answerSaveStatesRef.current).some(state => state === 'error');
-				if (hasSaveErrors) {
-					// The server finalises expired attempts authoritatively; reconcile before retrying saves.
-					try {
-						const res = await api.get(`/api/exams/attempts/${attemptId}`);
-						const latest = res.data?.attempt;
-						if (latest && latest.status !== 'IN_PROGRESS') {
-							setAttempt(latest);
-							await completeMockOrShowResult(latest);
-							return;
-						}
-					} catch { /* fall through to retry message */ }
-					message.error('Time is up, but some answers could not be saved. Retry their save before submitting.');
-					submitRef.current = false;
-					return;
-				}
-				await api.post(`/api/exams/attempts/${attemptId}/submit`);
-				const res = await api.get(`/api/exams/attempts/${attemptId}`);
-				setAttempt(res.data.attempt);
-				await completeMockOrShowResult(res.data.attempt);
-			} catch {
-				submitRef.current = false;
+			if (Object.values(answerSaveStatesRef.current).some(state => state === 'error')) {
+				const reconciled = await reconcileServerFinalizedAttempt();
+				if (reconciled) return;
+			}
+			const submitted = await performSubmission({ automatic: true });
+			if (!cancelled && !submitted && attemptRef.current?.status === 'IN_PROGRESS') {
+				autoSubmitRetryTimerRef.current = setTimeout(() => {
+					setAutoSubmitRetryKey(key => key + 1);
+				}, 4000);
 			}
 		})();
-	}, [remainingSec, attempt?.status, attemptId]);
+		return () => {
+			cancelled = true;
+			if (autoSubmitRetryTimerRef.current) {
+				clearTimeout(autoSubmitRetryTimerRef.current);
+				autoSubmitRetryTimerRef.current = null;
+			}
+		};
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [remainingSec, attempt?.status, attemptId, autoSubmitRetryKey]);
 
 	const courseName = attempt?.courseName || attempt?.exam?.name || 'Exam';
 	const examLevel = attempt?.exam?.level || mockExamData?.course?.level || null;
@@ -1105,6 +1168,7 @@ export function ExamTake() {
 	const scorePct = Math.round(attempt?.scorePercent ?? 0);
 	const passed = scorePct >= 70;
 	const answeredCount = useMemo(() => answers.filter(a => isAnswerConfirmed(a)).length, [answers, isAnswerConfirmed]);
+	const unansweredCount = Math.max(0, totalQuestions - answeredCount);
 
 	const handleBeginExam = async () => {
 		if (beginLoading) return;
@@ -1479,36 +1543,124 @@ export function ExamTake() {
 		return true;
 	};
 
-	const submit = async () => {
-		if (submitRef.current) return;
+	const waitForPendingAnswerSaves = async (timeoutMs = 15000) => {
+		const pending = [...answerSavePromisesRef.current.values()];
+		if (!pending.length) return true;
+		let timeoutId = null;
+		try {
+			return await Promise.race([
+				Promise.allSettled(pending).then(() => true),
+				new Promise(resolve => {
+					timeoutId = setTimeout(() => resolve(false), timeoutMs);
+				})
+			]);
+		} finally {
+			if (timeoutId) clearTimeout(timeoutId);
+		}
+	};
+
+	const reconcileServerFinalizedAttempt = async () => {
+		try {
+			const res = await api.get(`/api/exams/attempts/${attemptId}`);
+			const latest = res.data?.attempt;
+			if (latest && latest.status !== 'IN_PROGRESS') {
+				await completeMockOrShowResult(latest);
+				return true;
+			}
+		} catch { /* leave submit retry available */ }
+		return false;
+	};
+
+	const submit = async ({ automatic = false } = {}) => {
+		if (submitRef.current) return false;
 		submitRef.current = true;
+		if (!automatic) setSubmitting(true);
 		try {
 			// Make sure any unsaved constructed answers are persisted first
 			const draftsSaved = await saveAllConstructedDrafts();
 			if (!draftsSaved) {
-				message.error('Some answers could not be saved. Retry them before submitting.');
+				if (automatic) {
+					const reconciled = await reconcileServerFinalizedAttempt();
+					if (reconciled) return true;
+				}
+				message.error(automatic
+					? 'Time is up, but some answers could not be saved. The examination will retry submission.'
+					: 'Some answers could not be saved. Retry them before submitting.');
 				submitRef.current = false;
-				return;
+				return false;
 			}
 
 			if (answerSavePromisesRef.current.size > 0) {
-				message.info('Waiting for answers to finish saving...');
-				await Promise.allSettled([...answerSavePromisesRef.current.values()]);
+				if (!automatic) message.info('Waiting for answers to finish saving...');
+				const settled = await waitForPendingAnswerSaves();
+				if (!settled) {
+					if (automatic) {
+						const reconciled = await reconcileServerFinalizedAttempt();
+						if (reconciled) return true;
+					}
+					message.error(automatic
+						? 'Time is up, but some answers are still saving. The examination will retry submission.'
+						: 'Some answers are still saving. Check your connection and retry submission.');
+					submitRef.current = false;
+					return false;
+				}
 			}
 
 			if (Object.values(answerSaveStatesRef.current).some(state => state === 'error')) {
-				message.error('Some answers failed to save. Retry them before submitting.');
+				if (automatic) {
+					const reconciled = await reconcileServerFinalizedAttempt();
+					if (reconciled) return true;
+				}
+				message.error(automatic
+					? 'Time is up, but some answers failed to save. The examination will retry submission.'
+					: 'Some answers failed to save. Retry them before submitting.');
 				submitRef.current = false;
-				return;
+				return false;
 			}
 
-			await api.post(`/api/exams/attempts/${attemptId}/submit`);
-			const res = await api.get(`/api/exams/attempts/${attemptId}`);
-			setAttempt(res.data.attempt);
-			await completeMockOrShowResult(res.data.attempt);
-		} catch {
+			const submitRes = await api.post(`/api/exams/attempts/${attemptId}/submit`);
+			let submittedAttempt = submitRes?.data?.attempt || null;
+			try {
+				const res = await api.get(`/api/exams/attempts/${attemptId}`);
+				if (res.data?.attempt) submittedAttempt = res.data.attempt;
+			} catch {
+				// The submit response is sufficient to continue finalisation.
+				submittedAttempt = submittedAttempt
+					? { ...(attemptRef.current || {}), ...submittedAttempt }
+					: submittedAttempt;
+			}
+			if (!submittedAttempt?.id) throw new Error('Submission response missing attempt');
+			await completeMockOrShowResult(submittedAttempt);
+			return true;
+		} catch (err) {
+			const detail = err?.response?.data?.error;
+			message.error(typeof detail === 'string'
+				? detail
+				: 'Unable to submit the examination. Your answers remain saved; please retry submission.');
 			submitRef.current = false;
+			return false;
+		} finally {
+			if (!automatic) setSubmitting(false);
 		}
+	};
+
+	const performSubmission = async ({ automatic = false } = {}) => {
+		if (submitRef.current) return false;
+		return submit({ automatic });
+	};
+
+	const openSubmitConfirmation = () => {
+		if (submitRef.current || submitting || timeUp) return;
+		if (typeof document !== 'undefined') {
+			const activeFullscreenElement = document.fullscreenElement || document.webkitFullscreenElement || null;
+			submitPortalContainerRef.current = getExamPortalContainer(activeFullscreenElement);
+		}
+		setSubmitConfirmOpen(true);
+	};
+
+	const confirmSubmit = () => {
+		setSubmitConfirmOpen(false);
+		submit();
 	};
 
 	const closeResultModal = () => {
@@ -1718,20 +1870,20 @@ export function ExamTake() {
 									type="button"
 									whileHover={{ scale: 1.03 }}
 									whileTap={{ scale: 0.97 }}
-									onClick={submit}
-									disabled={timeUp}
+									onClick={openSubmitConfirmation}
+									disabled={timeUp || submitting}
 									aria-label={timeUp ? "Time's up" : 'Submit Exam'}
 									className={`
 										exam-submit-btn flex items-center gap-1.5 font-semibold transition-all
-										${timeUp
+										${timeUp || submitting
 											? 'bg-gray-400 text-white cursor-not-allowed'
 											: 'bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-sm hover:shadow-md'
 										}
 									`}
 								>
 									<SendOutlined />
-									<span className="hidden sm:inline">{timeUp ? "Time's up" : 'Submit Exam'}</span>
-									<span className="sm:hidden">{timeUp ? "Time's up" : 'Submit'}</span>
+									<span className="hidden sm:inline">{timeUp ? "Time's up" : submitting ? 'Submitting...' : 'Submit Exam'}</span>
+									<span className="sm:hidden">{timeUp ? "Time's up" : submitting ? 'Submitting...' : 'Submit'}</span>
 								</motion.button>
 
 								<AnimatePresence>
@@ -2123,8 +2275,9 @@ export function ExamTake() {
 							type="primary"
 							size="large"
 							danger
-							onClick={submit}
-							disabled={timeUp}
+							onClick={openSubmitConfirmation}
+							disabled={timeUp || submitting}
+							loading={submitting}
 							className="rounded-xl px-8"
 						>
 							{timeUp ? "Time's up" : 'Submit Exam'}
@@ -2132,6 +2285,32 @@ export function ExamTake() {
 					</Card>
 				)}
 			</div>
+
+			{/* Submit Confirmation Modal */}
+			<Modal
+				title="Submit Examination?"
+				open={submitConfirmOpen}
+				onCancel={() => setSubmitConfirmOpen(false)}
+				onOk={confirmSubmit}
+				okText="Submit Exam"
+				cancelText="Cancel"
+				confirmLoading={submitting}
+				centered
+				destroyOnClose
+				getContainer={() => submitPortalContainerRef.current || getExamPortalContainer()}
+			>
+				<Space direction="vertical" size={10} className="w-full">
+					<Typography.Text strong>
+						{activeSessionNumber === 2 ? 'Submit Session 2 examination?' : 'Submit examination?'}
+					</Typography.Text>
+					<Typography.Text>
+						{unansweredCount > 0
+							? `You have ${unansweredCount} unanswered question${unansweredCount === 1 ? '' : 's'}.`
+							: 'All questions have been answered.'}
+					</Typography.Text>
+					<Typography.Text type="secondary">Once submitted, your answers cannot be changed.</Typography.Text>
+				</Space>
+			</Modal>
 
 			{/* Result Modal */}
 			<Modal
@@ -2142,6 +2321,7 @@ export function ExamTake() {
 				width={440}
 				centered
 				destroyOnClose
+				getContainer={getExamPortalContainer}
 				styles={{ body: { padding: 0 } }}
 				className="result-modal"
 			>
@@ -2297,6 +2477,7 @@ export function ExamTake() {
 				open={answersDrawerOpen}
 				onClose={closeAnswersDrawer}
 				destroyOnClose
+				getContainer={getExamPortalContainer}
 				styles={{ body: { padding: '16px', background: '#f8fafc' } }}
 			>
 				{!answersDrawerAttempt ? (
