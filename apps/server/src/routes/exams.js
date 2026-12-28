@@ -18,6 +18,7 @@ import {
 	sanitizeSecureAttemptForStudent,
 	summarizeIntegrity
 } from '../lib/examIntegrity.js';
+import { buildVolumePerformance } from '../lib/academicPerformance.js';
 import {
 	ATTEMPT_STATUS,
 	MOCK_STATUS,
@@ -2353,6 +2354,34 @@ export function examsRouter(prisma) {
 				select: { courseId: true, course: { select: { id: true, name: true, level: true } } }
 			});
 			const enrolledCourseIds = enrollments.map((e) => e.courseId).filter(Boolean);
+			const subscribedLevel = userLevel || enrollments.find((e) => e.course?.level)?.course?.level || null;
+			const subscribedCourseIds = [...new Set(
+				enrollments
+					.filter((e) => e.course?.id && (!subscribedLevel || e.course.level === subscribedLevel))
+					.map((e) => e.course.id)
+			)];
+			const [courseVolumeLinks, curriculumModules] = subscribedCourseIds.length > 0
+				? await Promise.all([
+					prisma.courseVolume.findMany({
+						where: { courseId: { in: subscribedCourseIds } },
+						include: { volume: true },
+						orderBy: [{ order: 'asc' }, { createdAt: 'asc' }]
+					}).catch(() => []),
+					prisma.module.findMany({
+						where: {
+							courseId: { in: subscribedCourseIds },
+							...(subscribedLevel ? { level: subscribedLevel } : {})
+						},
+						select: { id: true, name: true, volumeId: true, order: true },
+						orderBy: [{ order: 'asc' }, { name: 'asc' }]
+					}).catch(() => [])
+				])
+				: [[], []];
+			const emptyVolumePerformance = buildVolumePerformance({
+				volumeLinks: courseVolumeLinks,
+				modules: curriculumModules,
+				answers: []
+			});
 			
 			// Get all submitted attempts for this user with answers and topic info
 			const attempts = await prisma.examAttempt.findMany({
@@ -2364,7 +2393,17 @@ export function examsRouter(prisma) {
 				include: {
 					exam: { select: { name: true, courseId: true } },
 					answers: {
-						include: { question: { include: { topic: true } } }
+						include: {
+							question: {
+								include: {
+									topic: {
+										include: {
+											module: { include: { volume: true } }
+										}
+									}
+								}
+							}
+						}
 					}
 				},
 				orderBy: { submittedAt: 'asc' }
@@ -2380,6 +2419,7 @@ export function examsRouter(prisma) {
 					avgScore: 0,
 					scoreTrend: [],
 					topicPerformance: [],
+					volumePerformance: emptyVolumePerformance,
 					weeklyProgress: [],
 					improvement: 0,
 					peerComparison: null
@@ -2453,6 +2493,12 @@ export function examsRouter(prisma) {
 				}))
 				.sort((a, b) => b.total - a.total) // Sort by most questions
 				.slice(0, 10); // Top 10 topics
+
+			const volumePerformance = buildVolumePerformance({
+				volumeLinks: courseVolumeLinks,
+				modules: curriculumModules,
+				answers: attempts.flatMap((attempt) => attempt.answers || [])
+			});
 
 			// Calculate overall stats
 			const avgScore = Math.round(attempts.reduce((sum, a) => sum + (a.scorePercent || 0), 0) / attempts.length);
@@ -2653,6 +2699,7 @@ export function examsRouter(prisma) {
 				avgScore,
 				scoreTrend,
 				topicPerformance,
+				volumePerformance,
 				weeklyProgress,
 				improvement,
 				lastAttemptDate: attempts[attempts.length - 1]?.submittedAt,

@@ -17,10 +17,18 @@ import { Badge as UiBadge } from '../../components/ui/badge';
 import { toast } from 'sonner';
 import {
   Gauge, Target, Clock3, LineChart, BookOpen, CircleHelp, FlaskConical, FunctionSquare,
-  StickyNote, Presentation, Sparkles, CalendarCheck2, ArrowUpRight, ArrowRight, Layers3, PlayCircle, FileText, Trophy
+  StickyNote, Presentation, Sparkles, CalendarCheck2, ArrowUpRight, ArrowRight, Layers3, PlayCircle, FileText, Trophy,
+  ChevronRight
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { LearningResourcesCard } from '../../components/student/LearningResourcesCard.jsx';
+import {
+  formatVolumePercent,
+  getVolumeFillPercent,
+  getVolumeTone,
+  isVolumeAttempted,
+  sortDashboardVolumes
+} from '../../lib/volumePerformance.js';
 import './student-dashboard.css';
 
 /* ── helpers ─────────────────────────────────────────── */
@@ -71,6 +79,8 @@ export function StudentDashboard() {
   const [startingExamId, setStartingExamId] = useState(null);
   const [analytics, setAnalytics] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
+  const [volumeTab, setVolumeTab] = useState('weakest');
+  const [expandedVolumes, setExpandedVolumes] = useState(() => new Set());
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -257,15 +267,25 @@ export function StudentDashboard() {
     return items;
   }, [courses, examsByCourse, now]);
 
-  // Topic performance sorted
-  const sortedTopics = useMemo(() => {
-    if (!analytics?.topicPerformance?.length) return { weakest: [], strongest: [] };
-    const sorted = [...analytics.topicPerformance].sort((a, b) => a.percent - b.percent);
-    return {
-      weakest: sorted.slice(0, 5),
-      strongest: [...sorted].reverse().slice(0, 5)
-    };
-  }, [analytics]);
+  // Volume performance sorted for the dashboard hierarchy
+  const sortedVolumes = useMemo(() => {
+    const volumes = Array.isArray(analytics?.volumePerformance) ? analytics.volumePerformance : [];
+    return sortDashboardVolumes(volumes, volumeTab);
+  }, [analytics?.volumePerformance, volumeTab]);
+
+  const toggleVolume = (volumeId) => {
+    setExpandedVolumes((previous) => {
+      const next = new Set(previous);
+      if (next.has(volumeId)) next.delete(volumeId);
+      else next.add(volumeId);
+      return next;
+    });
+  };
+
+  const selectVolumeTab = (tab) => {
+    setVolumeTab(tab);
+    setExpandedVolumes(new Set());
+  };
 
   const startExam = async (examId) => {
     if (!examId) return;
@@ -310,8 +330,6 @@ export function StudentDashboard() {
     })();
     return () => { cancelled = true; };
   }, [stripeSessionId]);
-
-  const [topicTab, setTopicTab] = useState('weakest');
 
   /* ═══════════════════════ RENDER ═══════════════════════ */
   return (
@@ -561,39 +579,94 @@ export function StudentDashboard() {
 
             {/* ROW 3: Deeper performance and quick access */}
             <Row gutter={[12, 12]}>
-              {/* Topic Performance */}
+              {/* Volume Performance */}
               <Col xs={24} md={8}>
-                <UiCard className="student-dashboard-panel h-full border-border bg-white shadow-milven">
+                <UiCard className="student-dashboard-panel student-volume-panel h-full border-border bg-white shadow-milven">
                   <div className="p-5">
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-semibold text-[#102540]">Topic Performance</p>
-                        <p className="text-[11px] text-muted-foreground">Based on your exam answers by topic</p>
+                    <div className="mb-3 flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="student-volume-heading-icon" aria-hidden="true">
+                          <Layers3 className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <p className="text-sm font-semibold text-[#102540]">Volume Performance</p>
+                          <p className="text-[11px] text-muted-foreground">Based on your examination results</p>
+                        </div>
                       </div>
-                      <UiBadge variant="outline" className="border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]">
-                        {topicTab === 'weakest' ? 'Focus' : 'Strength'}
-                      </UiBadge>
                     </div>
-                    <div className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-[#f8fafc] p-1">
+                    <div className="student-volume-tabs mb-3" role="tablist" aria-label="Volume performance filter">
                       {['weakest', 'strongest'].map(tab => (
-                        <button key={tab} type="button" onClick={() => setTopicTab(tab)}
-                          className={`rounded-md px-2 py-1.5 text-xs font-semibold transition-all ${topicTab === tab ? 'bg-white text-[#102540] shadow-sm' : 'text-[#94a3b8] hover:text-[#475569]'}`}>
-                          {tab === 'weakest' ? 'Weakest topics' : 'Strongest topics'}
+                        <button
+                          key={tab}
+                          type="button"
+                          role="tab"
+                          aria-selected={volumeTab === tab}
+                          onClick={() => selectVolumeTab(tab)}
+                          className={`student-volume-tab${volumeTab === tab ? ' is-active' : ''}`}
+                        >
+                          {tab === 'weakest' ? 'Weakest volumes' : 'Strongest volumes'}
                         </button>
                       ))}
                     </div>
-                    {analytics?.hasData && (topicTab === 'weakest' ? sortedTopics.weakest : sortedTopics.strongest).length > 0 ? (
-                      <div className="space-y-3">
-                        {(topicTab === 'weakest' ? sortedTopics.weakest : sortedTopics.strongest).map((item, idx) => {
-                          const tone = item.percent >= 70 ? 'green' : item.percent >= 50 ? 'amber' : 'red';
-                          const barColor = tone === 'green' ? 'from-[#16a34a] to-[#4ade80]' : tone === 'amber' ? 'from-[#d97706] to-[#fbbf24]' : 'from-[#ef4444] to-[#f87171]';
+                    {sortedVolumes.length > 0 ? (
+                      <div className="student-volume-list">
+                        {sortedVolumes.map((volume, volumeIndex) => {
+                          const volumeId = volume.id || `${volume.name}-${volumeIndex}`;
+                          const chevronId = `dashboard-volume-${volumeId}`;
+                          const expanded = expandedVolumes.has(volumeId);
+                          const attempted = isVolumeAttempted(volume);
+                          const tone = getVolumeTone(volume);
+                          const modules = Array.isArray(volume.modules) ? volume.modules : [];
                           return (
-                            <div key={idx} className="space-y-1.5">
-                              <div className="flex items-center justify-between gap-3">
-                                <span className="truncate text-xs text-[#475569]" title={item.topic}>{item.topic}</span>
-                                <span className={`text-xs font-semibold ${tone === 'green' ? 'text-[#16a34a]' : tone === 'amber' ? 'text-[#d97706]' : 'text-[#ef4444]'}`}>{item.percent}%</span>
+                            <div key={volumeId} className={`student-volume-item${expanded ? ' is-expanded' : ''}`}>
+                              <button
+                                type="button"
+                                className="student-volume-toggle"
+                                onClick={() => toggleVolume(volumeId)}
+                                aria-expanded={expanded}
+                                aria-controls={chevronId}
+                              >
+                                <span className={`student-volume-chevron${expanded ? ' is-expanded' : ''}`} aria-hidden="true">
+                                  <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+                                </span>
+                                <span className="student-volume-main">
+                                  <span className="student-volume-row">
+                                    <span className="student-volume-name" title={volume.name}>{volume.name}</span>
+                                    <span className={`student-volume-percent is-${tone}`} aria-label={attempted ? `${formatVolumePercent(volume)} performance` : 'Not attempted'}>
+                                      {formatVolumePercent(volume)}
+                                    </span>
+                                  </span>
+                                  <span className="student-volume-track" aria-hidden="true">
+                                    <span className={`student-volume-fill is-${tone}`} style={{ width: `${getVolumeFillPercent(volume)}%` }} />
+                                  </span>
+                                </span>
+                              </button>
+                              <div id={chevronId} className={`student-volume-modules${expanded ? ' is-expanded' : ''}`} aria-hidden={!expanded}>
+                                <div className="student-volume-modules-inner">
+                                  <div className="student-volume-modules-list">
+                                    {modules.length > 0 ? modules.map((module, moduleIndex) => {
+                                      const moduleKey = module.id || `${volumeId}-module-${moduleIndex}`;
+                                      const moduleAttempted = isVolumeAttempted(module);
+                                      const moduleTone = getVolumeTone(module);
+                                      return (
+                                        <div key={moduleKey} className="student-volume-module-row">
+                                          <div className="student-volume-module-head">
+                                            <span className="student-volume-module-name" title={module.name}>{module.name}</span>
+                                            <span className={`student-volume-module-percent is-${moduleTone}`} aria-label={moduleAttempted ? `${formatVolumePercent(module)} performance` : 'Not attempted'}>
+                                              {formatVolumePercent(module)}
+                                            </span>
+                                          </div>
+                                          <span className="student-volume-track student-volume-track--module" aria-hidden="true">
+                                            <span className={`student-volume-fill is-${moduleTone}`} style={{ width: `${getVolumeFillPercent(module)}%` }} />
+                                          </span>
+                                        </div>
+                                      );
+                                    }) : (
+                                      <p className="student-volume-modules-empty">No learning modules for this volume.</p>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
-                              <MilvenProgress value={item.percent} barClassName={barColor} />
                             </div>
                           );
                         })}
@@ -601,11 +674,11 @@ export function StudentDashboard() {
                     ) : (
                       <div className="flex h-40 flex-col items-center justify-center gap-2 text-center">
                         <Layers3 className="h-6 w-6 text-[#cbd5e1]" />
-                        <p className="text-xs text-muted-foreground">Complete exams to see topic performance</p>
+                        <p className="text-xs text-muted-foreground">Complete exams to see volume performance</p>
                       </div>
                     )}
-                    <button type="button" onClick={() => navigate('/student/comparison')} className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#1d4ed8] hover:underline">
-                      View full topic analysis <ArrowUpRight className="h-3.5 w-3.5" />
+                    <button type="button" onClick={() => navigate('/student/comparison')} className="student-volume-analysis-link">
+                      View full performance analysis <ArrowUpRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </UiCard>
