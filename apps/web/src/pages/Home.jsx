@@ -252,9 +252,9 @@ export function Home() {
 									</span>
 								</h1>
 								<p className="mt-5 text-lg text-gray-300 max-w-xl">
-									AI-powered analytics, 10,000+ practice questions, full-length mocks, and real-time performance tracking. Know exactly where you stand and what to focus on.
+									Exam-style practice questions, full-length mock simulations and performance analytics. Know where you stand and what to focus on next.
 								</p>
-								
+
 								{/* Key Metrics Row */}
 								<div className="mt-8 flex flex-wrap gap-6">
 									<div className="flex items-center gap-3">
@@ -262,8 +262,8 @@ export function Home() {
 											<FileTextOutlined style={{ fontSize: 22, color: '#3b82f6' }} />
 										</div>
 										<div>
-											<div className="text-2xl font-bold text-white">10,000+</div>
-											<div className="text-sm text-gray-400">Practice Questions</div>
+											<div className="text-lg font-semibold text-white">Exam-Style Practice</div>
+											<div className="text-sm text-gray-400">Question Bank</div>
 										</div>
 									</div>
 									<div className="flex items-center gap-3">
@@ -271,8 +271,8 @@ export function Home() {
 											<AuditOutlined style={{ fontSize: 22, color: '#c8961e' }} />
 										</div>
 										<div>
-											<div className="text-2xl font-bold text-white">50+</div>
-											<div className="text-sm text-gray-400">Full-Length Mocks</div>
+											<div className="text-lg font-semibold text-white">Full-Length Mocks</div>
+											<div className="text-sm text-gray-400">Timed Simulation</div>
 										</div>
 									</div>
 									<div className="flex items-center gap-3">
@@ -280,38 +280,38 @@ export function Home() {
 											<TrophyOutlined style={{ fontSize: 22, color: '#22c55e' }} />
 										</div>
 										<div>
-											<div className="text-2xl font-bold text-white">85%</div>
-											<div className="text-sm text-gray-400">Pass Rate</div>
+											<div className="text-lg font-semibold text-white">Performance Analytics</div>
+											<div className="text-sm text-gray-400">Volume &amp; Module Insights</div>
 										</div>
 									</div>
 								</div>
 
 								{/* CTA Buttons */}
 								<div className="mt-8 flex flex-wrap gap-4">
-									<Button 
-										type="primary" 
-										size="large" 
+									<Button
+										type="primary"
+										size="large"
 										icon={<PlayCircleOutlined />}
 										onClick={() => navigate('/register')}
-										style={{ 
-											height: 52, 
-											paddingInline: 32, 
-											fontSize: 16, 
+										style={{
+											height: 52,
+											paddingInline: 32,
+											fontSize: 16,
 											fontWeight: 600,
 											background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
 											border: 'none',
 											borderRadius: 12
 										}}
 									>
-										Start Free Mock Exam
+										Create Free Account
 									</Button>
-									<Button 
-										size="large" 
+									<Button
+										size="large"
 										icon={<DashboardOutlined />}
-										onClick={() => navigate('/demo-dashboard')}
-										style={{ 
-											height: 52, 
-											paddingInline: 28, 
+										onClick={() => navigate('/courses')}
+										style={{
+											height: 52,
+											paddingInline: 28,
 											fontSize: 16,
 											borderRadius: 12,
 											background: 'rgba(255,255,255,0.1)',
@@ -319,7 +319,7 @@ export function Home() {
 											color: 'white'
 										}}
 									>
-										View Demo Dashboard
+										Explore Courses
 									</Button>
 								</div>
 
@@ -327,11 +327,11 @@ export function Home() {
 								<div className="mt-8 flex items-center gap-4 flex-wrap">
 									<div className="flex items-center gap-2 text-gray-400 text-sm">
 										<CheckCircleOutlined style={{ color: '#22c55e' }} />
-										<span>CFA® Charterholder Instructors</span>
+										<span>Structured CFA Exam Preparation</span>
 									</div>
 									<div className="flex items-center gap-2 text-gray-400 text-sm">
 										<CheckCircleOutlined style={{ color: '#22c55e' }} />
-										<span>Updated for 2026 Curriculum</span>
+										<span>Updated for the 2027 Curriculum</span>
 									</div>
 								</div>
 							</motion.div>
@@ -345,9 +345,9 @@ export function Home() {
 								transition={{ duration: 0.7, delay: 0.2 }}
 								className="relative"
 							>
-								<div 
+								<div
 									className="rounded-2xl p-6"
-									style={{ 
+									style={{
 										background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(30, 41, 59, 0.95) 100%)',
 										border: '1px solid rgba(255,255,255,0.15)',
 										boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
@@ -358,33 +358,33 @@ export function Home() {
 											<UserOutlined style={{ color: 'white' }} />
 										</div>
 										<div>
-											<div className="text-white font-semibold">Your Performance Dashboard</div>
-											<div className="text-gray-400 text-sm">Real-time exam readiness</div>
+											<div className="text-white font-semibold">Sample Performance Dashboard</div>
+											<div className="text-gray-400 text-sm">Illustrative data only</div>
 										</div>
 									</div>
 
 									{/* Readiness Score */}
 									<div className="bg-white/5 rounded-xl p-4 mb-4">
 										<div className="flex items-center justify-between mb-2">
-											<span className="text-gray-300 text-sm">Milven Readiness Score™</span>
-											<Tag color="green">On Track</Tag>
+											<span className="text-gray-300 text-sm">Sample Readiness Score</span>
+											<Tag color="default">Sample Data</Tag>
 										</div>
 										<div className="flex items-center gap-4">
 											<div className="text-4xl font-bold text-white">78</div>
 											<div className="flex-1">
-												<Progress 
-													percent={78} 
+												<Progress
+													percent={78}
 													showInfo={false}
 													strokeColor={{ from: '#22c55e', to: '#3b82f6' }}
 													trailColor="rgba(255,255,255,0.1)"
 												/>
 											</div>
 										</div>
-										<div className="text-xs text-gray-400 mt-2">Estimated pass probability: 82%</div>
+										<div className="text-xs text-gray-400 mt-2">Illustrative weighted performance indicator only — not a pass probability.</div>
 									</div>
 
-									{/* Topic Performance */}
-									<div className="text-gray-300 text-sm mb-3">Topic Performance</div>
+									{/* Sample performance */}
+									<div className="text-gray-300 text-sm mb-3">Sample Volume Performance</div>
 									<div className="space-y-2">
 										{[
 											{ topic: 'Ethics', score: 71, color: '#22c55e' },
@@ -395,8 +395,8 @@ export function Home() {
 											<div key={idx} className="flex items-center gap-3">
 												<span className="text-gray-400 text-xs w-24">{item.topic}</span>
 												<div className="flex-1">
-													<Progress 
-														percent={item.score} 
+													<Progress
+														percent={item.score}
 														size="small"
 														strokeColor={item.color}
 														trailColor="rgba(255,255,255,0.1)"
@@ -425,8 +425,8 @@ export function Home() {
 								</div>
 
 								{/* Floating badges */}
-								<div className="absolute -top-3 -right-3 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-lg">
-									Live Preview
+								<div className="absolute -top-3 -right-3 bg-slate-700 text-white px-3 py-1 rounded-full text-sm font-semibold shadow-lg">
+									Sample Data
 								</div>
 							</motion.div>
 						</Col>
@@ -449,71 +449,71 @@ export function Home() {
 							Know Exactly Where You Stand
 						</Typography.Title>
 						<Typography.Text style={{ fontSize: 17, color: '#64748b' }}>
-							AI-powered insights that tell you what to study, not just what to read
+							Performance insights built from your eligible examinations to help you focus your next study session
 						</Typography.Text>
 					</div>
 					<Row gutter={[28, 28]}>
 						{[
-							{ 
-								icon: <DashboardOutlined />, 
-								title: 'Readiness Score', 
-								desc: 'AI-calculated probability of passing based on your performance, coverage, and time efficiency.',
+							{
+								icon: <DashboardOutlined />,
+								title: 'Readiness Score',
+								desc: 'A transparent weighted performance indicator based on eligible mocks, accuracy and recent exam results. Not a pass probability.',
 								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(59, 130, 246, 0.08)'
 							},
-							{ 
-								icon: <PieChartOutlined />, 
-								title: 'Topic Heat Map', 
-								desc: 'Visual breakdown of every topic. Green (>70%), Yellow (60-70%), Red (<60%). Know your weak spots instantly.',
+							{
+								icon: <PieChartOutlined />,
+								title: 'Volume & Module Breakdown',
+								desc: 'Volume and learning-module performance with sample-size safeguards. Green is 70%+, amber is 50–69% and red is below 50%.',
 								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(34, 197, 94, 0.08)'
 							},
-							{ 
-								icon: <AlertOutlined />, 
-								title: 'Weakness Detection', 
-								desc: 'Sub-topic level analysis. "Fixed Income → Term Structure → Weak". Surgical precision.',
+							{
+								icon: <AlertOutlined />,
+								title: 'Weakness Detection',
+								desc: 'Identify weak volumes and learning modules from eligible examination answers and see where to focus next.',
 								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(245, 158, 11, 0.08)'
 							},
-							{ 
-								icon: <FieldTimeOutlined />, 
-								title: 'Speed Analytics', 
-								desc: 'Track time per question, identify slowest topics, compare against peers.',
+							{
+								icon: <FieldTimeOutlined />,
+								title: 'Performance Breakdown',
+								desc: 'Review volume and learning-module performance, with sample-size safeguards before percentages are shown.',
 								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(139, 92, 246, 0.08)'
 							},
-							{ 
-								icon: <FundOutlined />, 
-								title: 'Improvement Trends', 
-								desc: 'Visual progress from first mock to latest. See your growth curve.',
+							{
+								icon: <FundOutlined />,
+								title: 'Performance Trend',
+								desc: 'Review results from your eligible completed exams in chronological order against a 70% target.',
 								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(6, 182, 212, 0.08)'
 							},
-							{ 
-								icon: <AimOutlined />, 
-								title: 'Percentile Ranking', 
-								desc: 'See how you compare against other candidates. Top 10%? Top 25%?',
+							{
+								icon: <AimOutlined />,
+								title: 'Peer Comparison',
+								desc: 'Compare against eligible active peers at the same CFA level when sufficient data is available.',
 								gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 								bgLight: 'rgba(236, 72, 153, 0.08)'
 							}
 						].map((item, idx) => (
 							<Col xs={24} sm={12} lg={8} key={idx}>
 								<motion.div initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ delay: idx * 0.05, duration: 0.4 }}>
-									<Card 
-										bordered={false} 
-										className="h-full hover:shadow-2xl transition-all duration-300 hover:-translate-y-2" 
-										style={{ 
-											borderRadius: 20, 
+									<Card
+										bordered={false}
+										className="h-full hover:shadow-2xl transition-all duration-300 hover:-translate-y-2"
+										style={{
+											borderRadius: 20,
 											background: '#ffffff',
 											boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)'
-										}} 
+										}}
 										styles={{ body: { padding: 28 } }}
 									>
-										<div 
+										<div
 											className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5"
 											style={{ background: item.bgLight }}
 										>
-											<div 
+											<div
 												className="w-10 h-10 rounded-xl flex items-center justify-center"
 												style={{ background: item.gradient }}
 											>
@@ -577,7 +577,7 @@ export function Home() {
 				</Card>
 			</section>
 
-			{/* Trust + Stats band - Performance Metrics */}
+			{/* Performance and study workflow band */}
 			<section className="w-full !mt-0">
 				<div className="bg-gradient-to-r from-[#0f172a] via-[#1e3a5f] to-[#0f172a] text-white">
 					<div className="px-6 md:px-10 py-6">
@@ -587,8 +587,8 @@ export function Home() {
 									<FileTextOutlined style={{ color: '#3b82f6', fontSize: 18 }} />
 								</span>
 								<div className="text-left">
-									<span className="text-2xl font-bold text-white">10,000+</span>
-									<span className="block text-xs text-gray-400">Practice Questions</span>
+									<span className="text-base font-semibold text-white">Exam-Style Practice</span>
+									<span className="block text-xs text-gray-400">Question Bank &amp; Explanations</span>
 								</div>
 							</div>
 							<div className="hidden md:block w-px h-10 bg-white/10" />
@@ -597,8 +597,8 @@ export function Home() {
 									<AuditOutlined style={{ color: '#c8961e', fontSize: 18 }} />
 								</span>
 								<div className="text-left">
-									<span className="text-2xl font-bold text-white">50+</span>
-									<span className="block text-xs text-gray-400">Full-Length Mocks</span>
+									<span className="text-base font-semibold text-white">Full-Length Mocks</span>
+									<span className="block text-xs text-gray-400">Timed Exam Simulation</span>
 								</div>
 							</div>
 							<div className="hidden md:block w-px h-10 bg-white/10" />
@@ -607,8 +607,8 @@ export function Home() {
 									<TrophyOutlined style={{ color: '#22c55e', fontSize: 18 }} />
 								</span>
 								<div className="text-left">
-									<span className="text-2xl font-bold text-white">85%</span>
-									<span className="block text-xs text-gray-400">Pass Rate</span>
+									<span className="text-base font-semibold text-white">Volume &amp; Module Analytics</span>
+									<span className="block text-xs text-gray-400">Points-Based Performance</span>
 								</div>
 							</div>
 							<div className="hidden md:block w-px h-10 bg-white/10" />
@@ -617,16 +617,8 @@ export function Home() {
 									<RiseOutlined style={{ color: '#f59e0b', fontSize: 18 }} />
 								</span>
 								<div className="text-left">
-									<span className="text-2xl font-bold text-white">+23%</span>
-									<span className="block text-xs text-gray-400">Avg Score Improvement</span>
-								</div>
-							</div>
-							<div className="hidden md:block w-px h-10 bg-white/10" />
-							<div className="flex items-center gap-3">
-								<span className="text-[#00b67a] text-xl">★★★★★</span>
-								<div className="text-left">
-									<span className="text-lg font-semibold text-white">4.9/5</span>
-									<span className="block text-xs text-gray-400">Candidate Rating</span>
+									<span className="text-base font-semibold text-white">Learning Resources</span>
+									<span className="block text-xs text-gray-400">Notes, Slides, Summaries &amp; Formula Book</span>
 								</div>
 							</div>
 						</div>
@@ -670,13 +662,13 @@ export function Home() {
 								))}
 							</div>
 							<div className="mt-8">
-								<Button 
-									type="primary" 
+								<Button
+									type="primary"
 									size="large"
 									icon={<RocketOutlined />}
 									onClick={() => navigate('/student/exams')}
-									style={{ 
-										height: 48, 
+									style={{
+										height: 48,
 										paddingInline: 28,
 										background: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 										border: 'none',
@@ -696,7 +688,7 @@ export function Home() {
 							viewport={{ once: true }}
 							transition={{ duration: 0.5, delay: 0.1 }}
 						>
-							<Card 
+							<Card
 								className="shadow-xl"
 								style={{ borderRadius: 20, border: '1px solid #e2e8f0' }}
 								styles={{ body: { padding: 24 } }}
@@ -733,12 +725,12 @@ export function Home() {
 										<Tag color="green">60 minutes</Tag>
 									</div>
 								</div>
-								<Button 
-									type="primary" 
-									block 
+								<Button
+									type="primary"
+									block
 									size="large"
-									style={{ 
-										marginTop: 20, 
+									style={{
+										marginTop: 20,
 										height: 44,
 										background: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)',
 										border: 'none',
@@ -911,25 +903,25 @@ export function Home() {
 					{[
 						{ icon: <ReadOutlined />, title: 'Structured curriculum', desc: 'Topics and modules aligned to the CFA curriculum. Study at your own pace with volumes and learning materials.', gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)', bgLight: 'rgba(59, 130, 246, 0.08)' },
 						{ icon: <FileTextOutlined />, title: 'Practice exams & MCQs', desc: 'Mock exams and vignette-style questions to build exam readiness and time management.', gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)', bgLight: 'rgba(34, 197, 94, 0.08)' },
-						{ icon: <ExperimentOutlined />, title: 'Track progress', desc: 'See what you’ve covered and where to focus. Stay on track for your exam date.', gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)', bgLight: 'rgba(139, 92, 246, 0.08)' }
+						{ icon: <ExperimentOutlined />, title: 'Track performance', desc: 'Review your examination results and performance by volume and learning module to focus your next study session.', gradient: 'linear-gradient(135deg, #102540 0%, #1b3557 100%)', bgLight: 'rgba(139, 92, 246, 0.08)' }
 					].map((item, idx) => (
 						<Col xs={24} md={8} key={idx}>
 							<motion.div initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }} transition={{ delay: idx * 0.08, duration: 0.4 }}>
-								<Card 
-									bordered={false} 
-									className="h-full hover:shadow-2xl transition-all duration-300 hover:-translate-y-2" 
-									style={{ 
-										borderRadius: 20, 
+								<Card
+									bordered={false}
+									className="h-full hover:shadow-2xl transition-all duration-300 hover:-translate-y-2"
+									style={{
+										borderRadius: 20,
 										background: '#ffffff',
 										boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)'
-									}} 
+									}}
 									styles={{ body: { padding: 28 } }}
 								>
-									<div 
+									<div
 										className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5"
 										style={{ background: item.bgLight || 'rgba(59, 130, 246, 0.08)' }}
 									>
-										<div 
+										<div
 											className="w-10 h-10 rounded-xl flex items-center justify-center"
 											style={{ background: item.gradient || 'linear-gradient(135deg, #102540 0%, #1b3557 100%)' }}
 										>

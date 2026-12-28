@@ -1,7 +1,7 @@
 import { Layout, Menu, Button, Typography, Grid, Dropdown, Space, Tag, Row, Col, Card, Modal, Drawer, Tooltip } from 'antd';
 import { Routes, Route, Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { DownOutlined, UserOutlined, BookOutlined, SolutionOutlined, DollarCircleOutlined, FacebookFilled, TwitterSquareFilled, LinkedinFilled, YoutubeFilled, LoginOutlined, UserAddOutlined, CrownOutlined, AndroidOutlined, AppleOutlined } from '@ant-design/icons';
-import { IconMenu2, IconDeviceMobile, IconUserCircle, IconChevronDown, IconBrandAndroid, IconBrandApple } from '@tabler/icons-react';
+import { IconMenu2, IconDeviceMobile, IconUserCircle, IconChevronDown } from '@tabler/icons-react';
 import { motion } from 'framer-motion';
 import React, { Suspense, useEffect, useState } from 'react';
 
@@ -113,6 +113,8 @@ const { useBreakpoint } = Grid;
 const TOP_BAR_HEIGHT = 32;
 
 function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent, jobsMenu, accountMenuItems, user, cfaCourses, hasTopBar }) {
+	const location = useLocation();
+	const hidePublicMobileMenu = location.pathname.startsWith('/student');
 	const [scrolled, setScrolled] = useState(false);
 	const [mobileAppModalOpen, setMobileAppModalOpen] = useState(false);
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -252,13 +254,15 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 				</Dropdown>
 			</div>
 			<div className="milven-header-actions">
-				<Button
-					className="site-mobile-menu-button milven-menu-button"
-					type="text"
-					aria-label="Open navigation menu"
-					icon={<IconMenu2 size={22} stroke={1.75} />}
-					onClick={() => setMobileNavOpen(true)}
-				/>
+				{!hidePublicMobileMenu && (
+					<Button
+						className="site-mobile-menu-button milven-menu-button"
+						type="text"
+						aria-label="Open navigation menu"
+						icon={<IconMenu2 size={22} stroke={1.75} />}
+						onClick={() => setMobileNavOpen(true)}
+					/>
+				)}
 				<Drawer
 					title={<img src={logoUrl} alt={brandName} className="milven-drawer-logo" />}
 					placement="left"
@@ -293,39 +297,11 @@ function PublicHeader({ logoUrl, brandName, exploreMenu, exploreDropdownContent,
 					width={400}
 					styles={{ body: { padding: '24px 0' } }}
 				>
-					<Space direction="vertical" size={16} style={{ width: '100%' }}>
-						<a
-							href="#"
-							target="_blank"
-							rel="noopener noreferrer"
-							onClick={(e) => { e.preventDefault(); window.open('#', '_blank'); }}
-							className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-slate-300 hover:bg-slate-50 transition-all no-underline text-gray-800"
-							style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}
-						>
-							<div style={{ width: 48, height: 48, borderRadius: 12, background: '#f0fdf4', color: '#15803d', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-								<IconBrandAndroid size={24} stroke={1.75} color="#15803d" />
-							</div>
-							<div>
-								<div style={{ fontWeight: 600, fontSize: 15, color: '#0f172a' }}>Android</div>
-								<div style={{ fontSize: 13, color: '#6b7280' }}>Download on Google Play</div>
-							</div>
-						</a>
-						<a
-							href="#"
-							target="_blank"
-							rel="noopener noreferrer"
-							onClick={(e) => { e.preventDefault(); window.open('#', '_blank'); }}
-							className="flex items-center gap-4 p-4 rounded-xl border border-gray-100 hover:border-slate-300 hover:bg-slate-50 transition-all no-underline text-gray-800"
-							style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 16, borderRadius: 12, border: '1px solid #e5e7eb' }}
-						>
-							<div style={{ width: 48, height: 48, borderRadius: 12, background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-								<IconBrandApple size={24} stroke={1.75} color="#0f172a" />
-							</div>
-							<div>
-								<div style={{ fontWeight: 600, fontSize: 15, color: '#0f172a' }}>iOS</div>
-								<div style={{ fontSize: 13, color: '#6b7280' }}>Download on the App Store</div>
-							</div>
-						</a>
+					<Space direction="vertical" size={12} style={{ width: '100%', padding: '0 24px' }}>
+						<Typography.Text strong style={{ color: '#102540' }}>Use Milven on your phone browser</Typography.Text>
+						<Typography.Text type="secondary">
+							The Milven mobile app is not available yet. Open Milven in your phone&apos;s web browser and sign in with the same account to keep your learning, practice and analytics in sync.
+						</Typography.Text>
 					</Space>
 				</Modal>
 				<Dropdown
@@ -926,12 +902,8 @@ export default function App() {
 								<Typography.Title level={5} style={{ color: 'white', marginBottom: 12 }}>CONNECT</Typography.Title>
 								<div className="h-px bg-white/10 mb-4" />
 								<ul className="space-y-2 text-gray-200">
-									<li><a className="hover:text-white text-gray-200" href="#">Contact Us</a></li>
-									<li className="flex gap-3 mt-2">
-										<a href="#" aria-label="Facebook" className="text-white/70 hover:text-white"><FacebookFilled /></a>
-										<a href="#" aria-label="Twitter" className="text-white/70 hover:text-white"><TwitterSquareFilled /></a>
-										<a href="#" aria-label="LinkedIn" className="text-white/70 hover:text-white"><LinkedinFilled /></a>
-									</li>
+									<li><Link to="/faq" className="hover:text-white text-gray-200">Support &amp; FAQ</Link></li>
+									<li><Link to="/about-cfa" className="hover:text-white text-gray-200">About the CFA Program</Link></li>
 								</ul>
 							</Col>
 						</Row>
@@ -945,6 +917,11 @@ export default function App() {
 									© {new Date().getFullYear()} {brandName}. All rights reserved.
 								</Typography.Text>
 							</div>
+						</div>
+						<div className="mt-5 border-t border-white/10 pt-5">
+							<Typography.Text style={{ color: 'rgba(255,255,255,0.68)', fontSize: 11.5, lineHeight: 1.55, display: 'block' }}>
+								CFA Institute does not endorse, promote, or warrant the accuracy or quality of the products or services offered by Milven Finance School. CFA Institute, CFA®, and Chartered Financial Analyst® are trademarks owned by CFA Institute.
+							</Typography.Text>
 						</div>
 					</div>
 				</Footer>

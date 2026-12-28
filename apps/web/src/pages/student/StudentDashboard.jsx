@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Card, Space, Button, Typography, Empty, Row, Col, Tag, Spin } from 'antd';
+import { Card, Space, Button, Typography, Empty, Row, Col, Tag, Spin, Modal } from 'antd';
 import {
   ReadOutlined, CheckCircleOutlined, CloseCircleOutlined, ClockCircleOutlined, CreditCardOutlined,
   BookOutlined, ShoppingCartOutlined, RiseOutlined, TrophyOutlined, FileTextOutlined, CalendarOutlined,
@@ -8,7 +8,7 @@ import {
   ExclamationCircleOutlined, ThunderboltOutlined, RightOutlined, InfoCircleOutlined, FilePptOutlined
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
-import { formatDateTime } from '../../lib/dateFormat';
+import { formatDate, formatDateTime } from '../../lib/dateFormat';
 import { MilvenPageHeader } from '../../components/ui/MilvenUI';
 import { StatCard, Progress as MilvenProgress } from '../../components/ui/stat-card';
 import { MilvenChart } from '../../components/ui/milven-chart';
@@ -17,10 +17,10 @@ import { Badge as UiBadge } from '../../components/ui/badge';
 import { toast } from 'sonner';
 import {
   Gauge, Target, Clock3, LineChart, BookOpen, CircleHelp, FlaskConical, FunctionSquare,
-  StickyNote, Presentation, Sparkles, CalendarCheck2, ArrowUpRight, ArrowRight, Layers3, PlayCircle, FileText, Trophy,
-  ChevronRight
+  StickyNote, Presentation, Sparkles, CalendarCheck2, CalendarDays, ArrowUpRight, ArrowRight, Layers3, PlayCircle, FileText, Trophy,
+  ChevronRight, AlertTriangle, CheckCircle2, Info, TrendingUp
 } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { LearningResourcesCard } from '../../components/student/LearningResourcesCard.jsx';
 import {
   formatVolumePercent,
@@ -29,6 +29,8 @@ import {
   isVolumeAttempted,
   sortDashboardVolumes
 } from '../../lib/volumePerformance.js';
+import { formatExamDateValue, getExamCountdown, getExamDateRecommendation, readExamDate, writeExamDate } from '../../lib/examDate.js';
+import { DatePicker } from '../../components/ui/date-picker';
 import './student-dashboard.css';
 
 /* ── helpers ─────────────────────────────────────────── */
@@ -81,6 +83,10 @@ export function StudentDashboard() {
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
   const [volumeTab, setVolumeTab] = useState('weakest');
   const [expandedVolumes, setExpandedVolumes] = useState(() => new Set());
+  const [readinessModalOpen, setReadinessModalOpen] = useState(false);
+  const [examDateModalOpen, setExamDateModalOpen] = useState(false);
+  const [examDate, setExamDate] = useState(null);
+  const [examDateDraft, setExamDateDraft] = useState('');
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -211,25 +217,46 @@ export function StudentDashboard() {
     return matchingLevel?.courseId || matchingLevel?.id || resumeCourse?.courseId || courses?.[0]?.courseId || courses?.[0]?.id || null;
   }, [courses, userLevel, resumeCourse]);
 
-  // Targeted practice counts are derived from the student's actual accuracy and level.
-  const practicePlan = useMemo(() => {
-    const accuracy = Math.max(0, Math.min(100, Number(analytics?.avgScore) || 0));
-    if (!analytics?.hasData) {
-      return { practiceQuestions: 0, vignetteSets: 0, essayPractice: 0 };
-    }
-    const practiceQuestions = Math.max(10, Math.min(60, Math.round(((100 - accuracy) * 0.4) / 5) * 5));
-    const vignetteSets = userLevel === 'LEVEL1' ? 0 : Math.max(1, Math.min(4, Math.round((100 - accuracy) / 40)));
-    const essayPractice = userLevel === 'LEVEL3' ? Math.min(3, Math.max(1, Math.round((100 - accuracy) / 70))) : 0;
-    return { practiceQuestions, vignetteSets, essayPractice };
-  }, [analytics?.avgScore, analytics?.hasData, userLevel]);
+  useEffect(() => {
+    setExamDate(readExamDate(currentUser?.id));
+  }, [currentUser?.id]);
 
-  const EXAM_MILESTONE_TARGET = 10;
-  const totalAttempts = analytics?.totalAttempts || 0;
-  const milestoneAchieved = totalAttempts >= EXAM_MILESTONE_TARGET;
-  const milestoneExceeded = totalAttempts > EXAM_MILESTONE_TARGET;
-  const milestoneDifference = Math.abs(totalAttempts - EXAM_MILESTONE_TARGET);
-  const milestoneProgress = Math.min(100, (totalAttempts / EXAM_MILESTONE_TARGET) * 100);
-  const recentScoreTrend = useMemo(() => (analytics?.scoreTrend || []).slice(-8), [analytics]);
+  const totalAttempts = analytics?.completedExams ?? analytics?.totalAttempts ?? 0;
+  const readinessAvailable = analytics?.readinessAvailable === true && analytics?.readinessScore != null;
+  const accuracyAvailable = analytics?.questionAccuracy != null && Number.isFinite(Number(analytics.questionAccuracy));
+  const mockAverageAvailable = analytics?.mockExamAverage != null && Number.isFinite(Number(analytics.mockExamAverage));
+  const recommendations = analytics?.recommendations || [];
+  const milestones = analytics?.milestones || null;
+  const encouragement = milestones?.encouragement || null;
+  const nextMilestone = useMemo(() => {
+    if (!milestones?.items?.length) return null;
+    if (milestones.status === 'achieved') return milestones.items.find(item => item.achieved) || milestones.items[0];
+    const incomplete = milestones.items.filter(item => !item.achieved);
+    return incomplete.sort((a, b) => {
+      const aTarget = Number(a.target) || 1;
+      const bTarget = Number(b.target) || 1;
+      return (Number(b.current || 0) / bTarget) - (Number(a.current || 0) / aTarget);
+    })[0] || milestones.items[0];
+  }, [milestones]);
+  const nextMilestoneProgress = nextMilestone && Number(nextMilestone.target) > 0
+    ? Math.max(0, Math.min(100, Math.round((Number(nextMilestone.current || 0) / Number(nextMilestone.target)) * 100)))
+    : 0;
+  const recentScoreTrend = useMemo(() => analytics?.scoreTrend || [], [analytics]);
+  const examCountdown = useMemo(() => getExamCountdown(examDate), [examDate]);
+  const weakestAreaName = recommendations[0]?.moduleName || recommendations[0]?.volumeName || 'your weakest volume';
+  const examCountdownAdvice = getExamDateRecommendation(examCountdown?.daysRemaining ?? null, weakestAreaName);
+
+  const openExamDateModal = () => {
+    setExamDateDraft(examDate || '');
+    setExamDateModalOpen(true);
+  };
+
+  const saveExamDate = () => {
+    const normalized = formatExamDateValue(examDateDraft || null);
+    writeExamDate(currentUser?.id, normalized || null);
+    setExamDate(normalized || null);
+    setExamDateModalOpen(false);
+  };
 
   // Upcoming mock exams
   const upcomingMockExam = useMemo(() => {
@@ -267,11 +294,37 @@ export function StudentDashboard() {
     return items;
   }, [courses, examsByCourse, now]);
 
+  const nextExamEntry = useMemo(() => {
+    if (upcomingMockExam) {
+      return { ...upcomingMockExam, scheduleLabel: 'Upcoming mock exam' };
+    }
+    const ready = examItems.find(item => item.examStatus === 'ready') || examItems[0];
+    if (!ready) return null;
+    return {
+      ...ready.exam,
+      courseName: ready.course?.name,
+      scheduleLabel: ready.examStatus === 'ready' ? 'Ready now' : 'Opening soon'
+    };
+  }, [upcomingMockExam, examItems]);
+
   // Volume performance sorted for the dashboard hierarchy
   const sortedVolumes = useMemo(() => {
     const volumes = Array.isArray(analytics?.volumePerformance) ? analytics.volumePerformance : [];
     return sortDashboardVolumes(volumes, volumeTab);
   }, [analytics?.volumePerformance, volumeTab]);
+
+  const volumeGroups = useMemo(() => {
+    if (analytics?.level !== 'LEVEL3') return [{ key: 'all', label: null, volumes: sortedVolumes }];
+    const pathwayName = analytics?.level3?.pathway?.name;
+    return [
+      { key: 'core', label: 'Core', volumes: sortedVolumes.filter(volume => !volume.isPathway) },
+      {
+        key: 'pathway',
+        label: pathwayName ? `Selected Pathway · ${pathwayName}` : 'Selected Pathway',
+        volumes: sortedVolumes.filter(volume => volume.isPathway)
+      }
+    ].filter(group => group.volumes.length > 0);
+  }, [sortedVolumes, analytics?.level, analytics?.level3?.pathway?.name]);
 
   const toggleVolume = (volumeId) => {
     setExpandedVolumes((previous) => {
@@ -402,41 +455,80 @@ export function StudentDashboard() {
               eyebrow="Student dashboard"
               title={`Welcome back, ${userName}!`}
               subtitle="Stay consistent. Stay focused. Pass the CFA Exam."
-              extra={<UiBadge variant="slate" dot={false} className="h-7 px-3 text-[13px] font-semibold">{levelLabel}</UiBadge>}
+              extra={<UiBadge variant="slate" dot={false} className="student-dashboard-level-badge h-7 px-3 text-[13px] font-semibold">{levelLabel}</UiBadge>}
             />
+
+            {/* Primary actions, examination countdown and readiness explanation */}
+            <div className="student-dashboard-action-bar">
+              <div className="student-dashboard-exam-date">
+                <span className="student-dashboard-exam-date-icon" aria-hidden="true"><CalendarDays className="h-4 w-4" /></span>
+                <div className="min-w-0">
+                  <strong>{examCountdown ? `Examination date: ${examCountdown.dateLabel}` : 'Examination date not configured'}</strong>
+                  <span>
+                    {examCountdown
+                      ? `${examCountdown.past ? 'Date passed' : examCountdown.today ? 'Today' : `${examCountdown.daysRemaining} day${examCountdown.daysRemaining === 1 ? '' : 's'} remaining`} · ${examCountdownAdvice}`
+                      : 'Set your examination date for a countdown and preparation guidance.'}
+                  </span>
+                </div>
+                <Button size="small" onClick={openExamDateModal} className="student-dashboard-date-button">
+                  {examCountdown ? 'Update date' : 'Set exam date'}
+                </Button>
+              </div>
+              <div className="student-dashboard-primary-actions">
+                <Link
+                  to={resumeCourse ? `/student/learning?courseId=${encodeURIComponent(resumeCourse.courseId || resumeCourse.id || '')}` : '/student/courses'}
+                  className="student-dashboard-action-link is-primary"
+                >
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  {resumeCourse ? 'Continue Learning' : 'Browse Courses'}
+                </Link>
+                <Link to="/student/exams?practice=1" className="student-dashboard-action-link">
+                  <PlayCircle className="h-4 w-4" aria-hidden="true" />
+                  Start Practice
+                </Link>
+                <button type="button" className="student-dashboard-action-help" onClick={() => setReadinessModalOpen(true)}>
+                  <Info className="h-4 w-4" aria-hidden="true" />
+                  How is this calculated?
+                </button>
+              </div>
+            </div>
 
             {/* ROW 1: Four equal top statistics cards */}
             <div className="student-dashboard-stats grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
                 label="Exam Readiness"
-                value={`${analytics?.readinessScore || 0}%`}
-                hint="Target readiness 85%"
+                value={readinessAvailable ? `${analytics.readinessScore}%` : 'Insufficient data'}
+                hint={readinessAvailable
+                  ? `Weighted performance indicator · ${analytics.readiness.sampleSize} answers`
+                  : `Requires at least ${analytics?.readiness?.minimumSampleSize || 10} answered questions`}
                 icon={<Gauge className="h-5 w-5" />}
-                tone={(analytics?.readinessScore || 0) >= 70 ? 'green' : (analytics?.readinessScore || 0) >= 50 ? 'amber' : 'blue'}
-                progress={analytics?.readinessScore || 0}
+                tone={!readinessAvailable ? 'navy' : analytics.readinessScore >= 70 ? 'green' : analytics.readinessScore >= 50 ? 'amber' : 'blue'}
+                progress={readinessAvailable ? analytics.readinessScore : undefined}
                 footer="View readiness report"
-                onClick={() => navigate('/student/comparison')}
+                to="/student/comparison"
               />
               <LearningResourcesCard courseId={resourceCourseId} />
               <StatCard
                 label="Question Accuracy"
-                value={`${analytics?.avgScore || 0}%`}
-                hint={`${Number(analytics?.totalQuestions || 0).toLocaleString('en-US')} questions attempted`}
+                value={accuracyAvailable ? `${Math.round(analytics.questionAccuracy)}%` : 'Insufficient data'}
+                hint={`${Number(analytics?.totalQuestions || 0).toLocaleString('en-US')} questions attempted${accuracyAvailable ? '' : ' · minimum 10 answers'}`}
                 icon={<Target className="h-5 w-5" />}
-                tone={(analytics?.avgScore || 0) >= 70 ? 'green' : (analytics?.avgScore || 0) >= 50 ? 'amber' : 'navy'}
-                progress={analytics?.avgScore || 0}
-                footer="Review weak topics"
-                onClick={() => navigate('/student/mistakes')}
+                tone={!accuracyAvailable ? 'navy' : analytics.questionAccuracy >= 70 ? 'green' : analytics.questionAccuracy >= 50 ? 'amber' : 'navy'}
+                progress={accuracyAvailable ? analytics.questionAccuracy : undefined}
+                footer="View accuracy analysis"
+                to="/student/mistakes"
               />
               <StatCard
                 label="Exams Completed"
                 value={totalAttempts}
-                hint="Milestone target: 10 exams"
+                hint={mockAverageAvailable
+                  ? `Mock average ${Math.round(analytics.mockExamAverage)}% · eligible completed exams only`
+                  : 'No eligible mock average yet · completed exams only'}
                 icon={<LineChart className="h-5 w-5" />}
-                tone={milestoneAchieved ? 'green' : 'navy'}
-                progress={milestoneProgress}
+                tone={milestones?.status === 'needs_attention' ? 'amber' : 'navy'}
+                progress={nextMilestoneProgress || undefined}
                 footer="View exam history"
-                onClick={() => navigate('/student/exams')}
+                to="/student/exams"
               />
             </div>
 
@@ -489,89 +581,90 @@ export function StudentDashboard() {
                   <span className="student-dashboard-card-icon is-blue" aria-hidden="true"><CircleHelp className="h-5 w-5" /></span>
                 </div>
                 <div className="student-dashboard-practice-list">
-                  <div className="student-dashboard-practice-row">
-                    <span className="student-dashboard-practice-label">
-                      <span className="student-dashboard-practice-icon" aria-hidden="true"><CircleHelp className="h-4 w-4" /></span>
-                      Practice questions
-                    </span>
-                    <span className="student-dashboard-practice-value">{practicePlan.practiceQuestions}</span>
-                  </div>
-                  <div className="student-dashboard-practice-row">
-                    <span className="student-dashboard-practice-label">
-                      <span className="student-dashboard-practice-icon" aria-hidden="true"><Layers3 className="h-4 w-4" /></span>
-                      Vignette sets
-                    </span>
-                    <span className="student-dashboard-practice-value">{practicePlan.vignetteSets}</span>
-                  </div>
-                  <div className="student-dashboard-practice-row">
-                    <span className="student-dashboard-practice-label">
-                      <span className="student-dashboard-practice-icon" aria-hidden="true"><FileText className="h-4 w-4" /></span>
-                      Essay practice
-                    </span>
-                    <span className="student-dashboard-practice-value">{practicePlan.essayPractice}</span>
-                  </div>
+                  {recommendations.length > 0 ? recommendations.slice(0, 3).map((rec, index) => {
+                    const primaryAction = rec.actions?.find(action => action.type === 'practice') || rec.actions?.[0];
+                    const notesAction = rec.actions?.find(action => action.type === 'notes');
+                    const RecIcon = index === 0 ? Target : index === 1 ? Layers3 : FileText;
+                    return (
+                      <div key={rec.id || index} className="student-dashboard-recommendation-row">
+                        <span className="student-dashboard-practice-icon" aria-hidden="true"><RecIcon className="h-4 w-4" /></span>
+                        <div className="student-dashboard-recommendation-copy">
+                          <strong>{rec.title}</strong>
+                          <span>{rec.description}</span>
+                          {rec.availableQuestions > 0 && (
+                            <small>{rec.availableQuestions} question{rec.availableQuestions === 1 ? '' : 's'} available{rec.questionType ? ` · ${rec.questionType.replaceAll('_', ' ').toLowerCase()}` : ''}</small>
+                          )}
+                        </div>
+                        <div className="student-dashboard-recommendation-actions">
+                          {primaryAction && (
+                            <Link to={primaryAction.path} className="student-dashboard-recommendation-link">
+                              {primaryAction.type === 'practice' ? 'Practice Now' : 'Open'}
+                            </Link>
+                          )}
+                          {notesAction && notesAction.path !== primaryAction?.path && (
+                            <Link to={notesAction.path} className="student-dashboard-recommendation-secondary-link">Notes</Link>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }) : (
+                    <p className="student-dashboard-card-copy">Your practice recommendations will appear after your course curriculum is available.</p>
+                  )}
                 </div>
                 <div className="student-dashboard-card-footer">
-                  <Button
-                    type="primary"
-                    block
-                    className="student-dashboard-primary-action"
-                    icon={<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />}
-                    iconPosition="end"
-                    onClick={() => navigate('/student/exams')}
-                  >
-                    Start Practice
-                  </Button>
+                  <Link to="/student/exams?practice=1" className="student-dashboard-primary-link">
+                    Open Practice Builder <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </div>
               </UiCard>
 
               <div className="student-dashboard-stack">
                 <UiCard className="student-dashboard-card">
                   <div className="student-dashboard-card-head">
-                    <h3 className="student-dashboard-card-title">{milestoneAchieved ? 'Milestone Achieved' : 'Next Milestone'}</h3>
+                    <h3 className="student-dashboard-card-title">
+                      {milestones?.status === 'achieved' ? 'Quality Milestone Achieved' : milestones?.status === 'needs_attention' ? 'Performance Focus' : 'Next Quality Milestone'}
+                    </h3>
                     <span className="student-dashboard-card-icon is-gold" aria-hidden="true"><Trophy className="h-5 w-5" /></span>
                   </div>
-                  <p className="student-dashboard-milestone">{totalAttempts}<span>exams</span></p>
-                  <p className={`student-dashboard-milestone-status${milestoneAchieved ? '' : ' is-pending'}`}>
-                    {milestoneExceeded ? 'Target exceeded' : milestoneAchieved ? 'Target achieved' : 'Target in progress'}
+                  <p className="student-dashboard-milestone-title">{milestones?.title || 'Complete an eligible examination'}</p>
+                  <p className={`student-dashboard-milestone-status${milestones?.status === 'needs_attention' ? ' is-pending' : ''}`}>
+                    {milestones?.message || 'Complete an eligible examination to begin tracking quality milestones.'}
                   </p>
-                  <MilvenProgress
-                    value={milestoneProgress}
-                    barClassName={milestoneAchieved ? 'from-[#16a34a] to-[#4ade80]' : 'from-[#d97706] to-[#fbbf24]'}
-                  />
+                  {nextMilestone && Number(nextMilestone.target) > 0 && (
+                    <MilvenProgress
+                      value={nextMilestoneProgress}
+                      barClassName={milestones?.status === 'achieved' ? 'from-[#16a34a] to-[#4ade80]' : milestones?.status === 'needs_attention' ? 'from-[#d97706] to-[#fbbf24]' : 'from-[#102540] to-[#1e3a5f]'}
+                    />
+                  )}
                   <p className="student-dashboard-milestone-hint" style={{ marginTop: 8 }}>
-                    {milestoneExceeded
-                      ? `${milestoneDifference} exam${milestoneDifference === 1 ? '' : 's'} above your target`
-                      : milestoneAchieved
-                        ? 'Milestone target reached'
-                        : `${milestoneDifference} more exam${milestoneDifference === 1 ? '' : 's'} to reach your milestone`}
+                    {encouragement?.message || 'Recommendations use your eligible examination results, not attempt volume alone.'}
                   </p>
                 </UiCard>
 
                 <UiCard className="student-dashboard-card">
                   <div className="student-dashboard-card-head">
-                    <h3 className="student-dashboard-card-title">Upcoming Mock Exam</h3>
+                    <h3 className="student-dashboard-card-title">Exams &amp; Mock Schedule</h3>
                     <span className="student-dashboard-card-icon is-navy" aria-hidden="true"><CalendarCheck2 className="h-5 w-5" /></span>
                   </div>
-                  {upcomingMockExam ? (
+                  {nextExamEntry ? (
                     <div className="student-dashboard-upcoming-item">
                       <span className="student-dashboard-upcoming-mark" aria-hidden="true"><CalendarCheck2 className="h-5 w-5" /></span>
                       <div className="min-w-0">
-                        <strong>{upcomingMockExam.name}</strong>
-                        <span>{upcomingMockExam.courseName}</span>
+                        <strong>{nextExamEntry.name}</strong>
+                        <span>{nextExamEntry.courseName || nextExamEntry.scheduleLabel}</span>
                         <span>
-                          {formatDateTime(upcomingMockExam.startAt)}
-                          {upcomingMockExam.timeLimitMinutes ? ` · ${formatExamDuration(upcomingMockExam.timeLimitMinutes)}` : ''}
+                          {nextExamEntry.startAt ? formatDateTime(nextExamEntry.startAt) : nextExamEntry.scheduleLabel || 'Ready now'}
+                          {nextExamEntry.timeLimitMinutes ? ` · ${formatExamDuration(nextExamEntry.timeLimitMinutes)}` : ''}
                         </span>
                       </div>
                     </div>
                   ) : (
-                    <p className="student-dashboard-upcoming-empty">No upcoming mock exams scheduled.</p>
+                    <p className="student-dashboard-upcoming-empty">No upcoming mock or available exam is scheduled.</p>
                   )}
                   <div className="student-dashboard-card-footer">
-                    <button type="button" className="student-dashboard-card-link" onClick={() => navigate('/student/milven-mocks')}>
-                      Explore Mock Exams <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                    <Link to={nextExamEntry ? '/student/exams' : '/student/mock-exams'} className="student-dashboard-card-link">
+                      {nextExamEntry ? 'View available exams' : 'Start a Mock'} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
                   </div>
                 </UiCard>
               </div>
@@ -580,7 +673,7 @@ export function StudentDashboard() {
             {/* ROW 3: Deeper performance and quick access */}
             <Row gutter={[12, 12]}>
               {/* Volume Performance */}
-              <Col xs={24} md={8}>
+              <Col xs={24} lg={12} xl={8}>
                 <UiCard className="student-dashboard-panel student-volume-panel h-full border-border bg-white shadow-milven">
                   <div className="p-5">
                     <div className="mb-3 flex items-start justify-between gap-2">
@@ -594,6 +687,22 @@ export function StudentDashboard() {
                         </div>
                       </div>
                     </div>
+                    {analytics?.level === 'LEVEL3' && analytics?.level3 && (
+                      <div className="student-dashboard-l3-strip" aria-label="Level III examination performance">
+                        <div>
+                          <span>Item-set accuracy</span>
+                          <strong>{formatVolumePercent(analytics.level3.itemSet)}</strong>
+                        </div>
+                        <div>
+                          <span>Constructed response</span>
+                          <strong>{formatVolumePercent(analytics.level3.constructedResponse)}</strong>
+                          <small>
+                            {analytics.level3.constructedResponse.earned || 0} / {analytics.level3.constructedResponse.total || 0} points
+                            {(analytics.level3.constructedResponse.pendingCount || 0) > 0 ? ` · ${analytics.level3.constructedResponse.pendingCount} pending grading` : ''}
+                          </small>
+                        </div>
+                      </div>
+                    )}
                     <div className="student-volume-tabs mb-3" role="tablist" aria-label="Volume performance filter">
                       {['weakest', 'strongest'].map(tab => (
                         <button
@@ -609,8 +718,11 @@ export function StudentDashboard() {
                       ))}
                     </div>
                     {sortedVolumes.length > 0 ? (
-                      <div className="student-volume-list">
-                        {sortedVolumes.map((volume, volumeIndex) => {
+                      volumeGroups.map(group => (
+                        <div key={group.key} className="student-dashboard-volume-group">
+                          {group.label && <p className="student-dashboard-volume-group-label">{group.label}</p>}
+                          <div className="student-volume-list">
+                        {group.volumes.map((volume, volumeIndex) => {
                           const volumeId = volume.id || `${volume.name}-${volumeIndex}`;
                           const chevronId = `dashboard-volume-${volumeId}`;
                           const expanded = expandedVolumes.has(volumeId);
@@ -632,6 +744,7 @@ export function StudentDashboard() {
                                 <span className="student-volume-main">
                                   <span className="student-volume-row">
                                     <span className="student-volume-name" title={volume.name}>{volume.name}</span>
+                                    {volume.isPathway && <span className="student-volume-pathway-tag">Pathway</span>}
                                     <span className={`student-volume-percent is-${tone}`} aria-label={attempted ? `${formatVolumePercent(volume)} performance` : 'Not attempted'}>
                                       {formatVolumePercent(volume)}
                                     </span>
@@ -670,56 +783,57 @@ export function StudentDashboard() {
                             </div>
                           );
                         })}
-                      </div>
+                          </div>
+                        </div>
+                      ))
                     ) : (
                       <div className="flex h-40 flex-col items-center justify-center gap-2 text-center">
                         <Layers3 className="h-6 w-6 text-[#cbd5e1]" />
                         <p className="text-xs text-muted-foreground">Complete exams to see volume performance</p>
                       </div>
                     )}
-                    <button type="button" onClick={() => navigate('/student/comparison')} className="student-volume-analysis-link">
+                    <Link to="/student/comparison" className="student-volume-analysis-link">
                       View full performance analysis <ArrowUpRight className="h-3.5 w-3.5" />
-                    </button>
+                    </Link>
                   </div>
                 </UiCard>
               </Col>
 
               {/* Score Trend (ApexCharts) */}
-              <Col xs={24} md={8}>
+              <Col xs={24} lg={12} xl={8}>
                 <UiCard className="student-dashboard-panel h-full border-border bg-white shadow-milven">
                   <div className="p-5">
                     <div className="mb-3 flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-[#102540]">Score Trend</p>
-                        <p className="text-[11px] text-muted-foreground">Exam score trend against the 70% target</p>
+                        <p className="text-sm font-semibold text-[#102540]">Performance Trend</p>
+                        <p className="text-[11px] text-muted-foreground">Completed eligible exams in chronological order against the 70% target</p>
                       </div>
                     </div>
-                    {!analytics?.hasData ? (
+                    {!analytics?.hasData || recentScoreTrend.length === 0 ? (
                       <div className="flex h-[200px] flex-col items-center justify-center gap-2 text-center">
                         <Sparkles className="h-6 w-6 text-[#cbd5e1]" />
-                        <p className="text-xs text-muted-foreground">Complete exams to see trends</p>
+                        <p className="text-xs text-muted-foreground">Complete an eligible exam to see your trend</p>
                       </div>
                     ) : (
                       <MilvenChart
-                        type="area"
+                        type="line"
                         height={200}
                         loading={analyticsLoading}
                         ariaLabel="Exam score trend chart"
                         series={[
-                          { name: 'Score', data: recentScoreTrend.map(s => s.score) },
-                          { name: 'Target', data: Array(Math.max(1, recentScoreTrend.length)).fill(70) }
+                          { name: 'Your score', data: recentScoreTrend.map(s => s.score) },
+                          { name: 'Target', data: recentScoreTrend.map(() => analytics?.targetScore ?? 70) },
+                          ...(analytics?.peerTrend?.some(item => item.score != null)
+                            ? [{ name: 'Peer average', data: recentScoreTrend.map((_, index) => analytics.peerTrend[index]?.score ?? null) }]
+                            : [])
                         ]}
                         options={{
-                          colors: ['#1d4ed8', '#16a34a'],
-                          stroke: { width: [2.5, 2], curve: 'smooth', dashArray: [0, 5] },
-                          fill: {
-                            type: ['gradient', 'solid'],
-                            gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.02, stops: [0, 100] },
-                            opacity: [0.35, 0]
-                          },
-                          markers: { size: 3.5, strokeWidth: 2, hover: { size: 6 } },
+                          colors: ['#1d4ed8', '#16a34a', '#94a3b8'],
+                          stroke: { width: [2.5, 2, 2], curve: 'straight', dashArray: [0, 5, 4] },
+                          fill: { type: ['solid', 'solid', 'solid'], opacity: [0, 0, 0] },
+                          markers: { size: [4, 0, 0], strokeWidth: 2, hover: { size: 6 } },
                           xaxis: {
-                            categories: recentScoreTrend.map((_, i) => `Exam ${i + 1}`),
+                            categories: recentScoreTrend.map(s => s.label || `Exam ${s.index}`),
                             labels: { style: { fontSize: '10px', colors: '#94a3b8' } },
                             axisBorder: { show: false },
                             axisTicks: { show: false }
@@ -727,23 +841,29 @@ export function StudentDashboard() {
                           yaxis: { min: 0, max: 100, labels: { formatter: value => `${Math.round(value)}%`, style: { fontSize: '10px', colors: '#94a3b8' } } },
                           grid: { borderColor: '#eef2f7', strokeDashArray: 4 },
                           legend: { position: 'bottom', horizontalAlign: 'left', markers: { size: 5 }, itemMargin: { horizontal: 10 } },
-                          tooltip: { y: { formatter: value => `${value}%` } }
+                          tooltip: {
+                            x: { formatter: (_value, { dataPointIndex }) => {
+                              const item = recentScoreTrend[dataPointIndex];
+                              return item ? `${item.label} · ${formatDate(item.date)}` : '';
+                            } },
+                            y: { formatter: value => value == null ? 'Not available' : `${Math.round(value)}%` }
+                          }
                         }}
                       />
                     )}
                     {analytics?.hasData && (
                       <div className="mt-3 grid grid-cols-3 gap-3 border-t border-border pt-3">
                         <div>
-                          <p className="text-[11px] font-medium text-muted-foreground">Attempts</p>
-                          <p className="text-base font-bold text-[#102540]">{analytics.totalAttempts}</p>
+                          <p className="text-[11px] font-medium text-muted-foreground">Completed</p>
+                          <p className="text-base font-bold text-[#102540]">{totalAttempts}</p>
                         </div>
                         <div>
                           <p className="text-[11px] font-medium text-muted-foreground">Questions</p>
                           <p className="text-base font-bold text-[#102540]">{analytics.totalQuestions}</p>
                         </div>
                         <div>
-                          <p className="text-[11px] font-medium text-muted-foreground">Avg score</p>
-                          <p className={`text-base font-bold ${analytics.avgScore >= 70 ? 'text-[#16a34a]' : analytics.avgScore >= 50 ? 'text-[#d97706]' : 'text-[#ef4444]'}`}>{analytics.avgScore}%</p>
+                          <p className="text-[11px] font-medium text-muted-foreground">Exam Avg</p>
+                          <p className="text-base font-bold text-[#102540]">{analytics.examAverage != null ? `${Math.round(analytics.examAverage)}%` : '—'}</p>
                         </div>
                       </div>
                     )}
@@ -751,83 +871,95 @@ export function StudentDashboard() {
                 </UiCard>
               </Col>
 
-              {/* Available Exams + Quick Access */}
-              <Col xs={24} md={8}>
-                <div className="flex h-full flex-col gap-4">
-                  <UiCard className="student-dashboard-panel border-border bg-white shadow-milven">
-                    <div className="p-5">
-                      <div className="mb-3 flex items-center justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-semibold text-[#102540]">Available Exams</p>
-                          <p className="text-[11px] text-muted-foreground">Ready now or opening soon</p>
-                        </div>
-                        <button type="button" onClick={() => navigate('/student/exams')} className="inline-flex items-center gap-1 text-xs font-semibold text-[#1d4ed8] hover:underline">
-                          View all <ArrowUpRight className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                      {examItems.length === 0 ? (
-                        <div className="flex flex-col items-center gap-2 py-6 text-center">
-                          <CalendarCheck2 className="h-6 w-6 text-[#cbd5e1]" />
-                          <p className="text-xs text-muted-foreground">No exams available right now</p>
-                        </div>
-                      ) : (
-                        <div className="space-y-1">
-                          {examItems.slice(0, 3).map((item, idx) => (
-                            <div key={idx} className="flex items-center gap-3 rounded-lg px-1.5 py-2 transition-colors hover:bg-[#f8fbff]">
-                              <div className={`flex h-9 w-9 flex-none items-center justify-center rounded-lg ${item.examStatus === 'ready' ? 'bg-[#eff6ff] text-[#1d4ed8]' : 'bg-[#fffbeb] text-[#d97706]'}`}>
-                                {item.examStatus === 'ready' ? <PlayCircle className="h-4 w-4" /> : <Clock3 className="h-4 w-4" />}
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-semibold text-[#334155]">{item.exam.name}</p>
-                                <p className="truncate text-[11px] text-muted-foreground">{item.course?.name}</p>
-                              </div>
-                              <span className={`flex-none rounded-full px-2 py-0.5 text-[10px] font-semibold ${item.examStatus === 'ready' ? 'bg-[#eff6ff] text-[#1d4ed8]' : 'bg-[#fffbeb] text-[#d97706]'}`}>
-                                {item.examStatus === 'ready' ? 'Ready' : 'Pending'}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+              {/* Quick Access */}
+              <Col xs={24} lg={12} xl={8}>
+                <UiCard className="student-dashboard-panel h-full border-border bg-white shadow-milven">
+                  <div className="p-5">
+                    <p className="mb-3 text-sm font-semibold text-[#102540]">Quick Access</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { icon: CircleHelp, label: 'Question Bank', path: '/student/exams', tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
+                        { icon: FlaskConical, label: 'Mock Exams', path: '/student/mock-exams', tone: 'border-[#ede9fe] bg-[#f5f3ff] text-[#7c3aed]' },
+                        { icon: FunctionSquare, label: 'Formula Book', path: '/student/formula-book', tone: 'border-[#dbe3ee] bg-[#f4f7fb] text-[#102540]' },
+                        { icon: BookOpen, label: 'My Courses', path: '/student/courses', tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
+                        { icon: FileText, label: 'Summary Sheets', path: '/student/summary-sheets', tone: 'border-[#cffafe] bg-[#ecfeff] text-[#0891b2]' },
+                        { icon: StickyNote, label: 'Notes', path: '/student/module-notes', tone: 'border-[#dcfce7] bg-[#f0fdf4] text-[#16a34a]' },
+                        { icon: Presentation, label: 'Milven Slides', path: '/student/slides', tone: 'border-[#fef3c7] bg-[#fffbeb] text-[#d97706]' }
+                      ].map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <Link
+                            key={item.path}
+                            to={item.path}
+                            className="student-dashboard-quick-link group"
+                          >
+                            <span className={`student-dashboard-quick-icon ${item.tone}`}>
+                              <Icon className="h-4 w-4" />
+                            </span>
+                            <span className="student-dashboard-quick-label">{item.label}</span>
+                          </Link>
+                        );
+                      })}
                     </div>
-                  </UiCard>
-
-                  <UiCard className="student-dashboard-panel flex-1 border-border bg-white shadow-milven">
-                    <div className="p-5">
-                      <p className="mb-3 text-sm font-semibold text-[#102540]">Quick Access</p>
-                      <div className="grid grid-cols-2 gap-2">
-                        {[
-                          { icon: CircleHelp, label: 'Question Bank', path: '/student/exams', tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
-                          { icon: FlaskConical, label: 'Mock Exams', path: '/student/mock-exams', tone: 'border-[#ede9fe] bg-[#f5f3ff] text-[#7c3aed]' },
-                          { icon: FunctionSquare, label: 'Formula Book', path: '/student/formula-book', tone: 'border-[#dbe3ee] bg-[#f4f7fb] text-[#102540]' },
-                          { icon: BookOpen, label: 'My Courses', path: '/student/courses', tone: 'border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]' },
-                          { icon: FileText, label: 'Summary Sheets', path: '/student/summary-sheets', tone: 'border-[#cffafe] bg-[#ecfeff] text-[#0891b2]' },
-                          { icon: StickyNote, label: 'Notes', path: '/student/module-notes', tone: 'border-[#dcfce7] bg-[#f0fdf4] text-[#16a34a]' },
-                          { icon: Presentation, label: 'Milven Slides', path: '/student/slides', tone: 'border-[#fef3c7] bg-[#fffbeb] text-[#d97706]' }
-                        ].map((item) => {
-                          const Icon = item.icon;
-                          return (
-                            <button
-                              key={item.path}
-                              type="button"
-                              onClick={() => navigate(item.path)}
-                              className="group flex items-center gap-2 rounded-xl border border-border bg-white px-2.5 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-[#c7d7ea] hover:shadow-sm"
-                            >
-                              <span className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg border ${item.tone}`}>
-                                <Icon className="h-4 w-4" />
-                              </span>
-                              <span className="text-[11px] font-semibold leading-tight text-[#475569] group-hover:text-[#102540]">{item.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </UiCard>
-                </div>
+                  </div>
+                </UiCard>
               </Col>
             </Row>
           </div>
         </Space>
       )}
+
+      <Modal
+        title="How is Exam Readiness calculated?"
+        open={readinessModalOpen}
+        onCancel={() => setReadinessModalOpen(false)}
+        footer={<Button type="primary" onClick={() => setReadinessModalOpen(false)}>Close</Button>}
+      >
+        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+          <Typography.Paragraph className="!mb-0">
+            {analytics?.readiness?.formula || 'Exam readiness is a weighted performance indicator built from eligible mock examinations, question accuracy by points and your recent examination average. Components without enough data are excluded rather than treated as zero.'}
+          </Typography.Paragraph>
+          {analytics?.readiness?.components?.length > 0 ? (
+            <div className="student-readiness-breakdown">
+              {analytics.readiness.components.map(component => (
+                <div key={component.key} className="student-readiness-component">
+                  <span>{component.label}</span>
+                  <strong>{Math.round(component.value)}%</strong>
+                  <small>{component.normalizedWeight}% weight</small>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Typography.Text type="secondary">
+              Complete at least one eligible examination and answer at least {analytics?.readiness?.minimumSampleSize || 10} questions to calculate readiness.
+            </Typography.Text>
+          )}
+          <Typography.Text type="secondary" className="block text-xs">
+            {analytics?.readiness?.limitations || 'Exam readiness is an internal study indicator, not a pass probability or guarantee. It does not use curriculum completion or study hours.'}
+          </Typography.Text>
+        </Space>
+      </Modal>
+
+      <Modal
+        title={examDate ? 'Update examination date' : 'Set examination date'}
+        open={examDateModalOpen}
+        onCancel={() => setExamDateModalOpen(false)}
+        onOk={saveExamDate}
+        okText="Save exam date"
+        cancelText="Cancel"
+      >
+        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+          <Typography.Text type="secondary">
+            Choose your scheduled CFA examination date. This is stored on this device and used only for your preparation countdown and guidance.
+          </Typography.Text>
+          <DatePicker
+            aria-label="Examination date"
+            value={examDateDraft || undefined}
+            onChange={(date) => setExamDateDraft(date ? formatExamDateValue(date) : '')}
+            placeholder="DD/MM/YYYY"
+          />
+        </Space>
+      </Modal>
     </div>
   );
 }

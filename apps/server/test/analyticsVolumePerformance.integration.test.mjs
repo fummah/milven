@@ -59,19 +59,51 @@ test('analytics/me returns points-weighted volume and module performance filtere
 		const topicL2 = await prisma.topic.create({ data: { name: `Topic Level II ${stamp}`, level: 'LEVEL2', courseId: course2.id, moduleId: moduleL2.id } });
 		ids.topicIds = [topic1.id, topic2.id, topicL2.id];
 
-		const q1 = await prisma.question.create({
-			data: { stem: `Analytics q1 ${stamp}`, type: 'MCQ', level: 'LEVEL1', difficulty: 'EASY', marks: 1, courseId: course1.id, moduleId: module1.id, volumeId: volume1.id, topic: { connect: { id: topic1.id } } }
+		const questions = [];
+		for (let i = 0; i < 10; i += 1) {
+			questions.push(await prisma.question.create({
+				data: {
+					stem: `Analytics module1 q${i} ${stamp}`,
+					type: 'MCQ',
+					level: 'LEVEL1',
+					difficulty: 'EASY',
+					marks: 1,
+					courseId: course1.id,
+					moduleId: module1.id,
+					volumeId: volume1.id,
+					topic: { connect: { id: topic1.id } }
+				}
+			}));
+		}
+		for (let i = 0; i < 10; i += 1) {
+			questions.push(await prisma.question.create({
+				data: {
+					stem: `Analytics module2 q${i} ${stamp}`,
+					type: 'MCQ',
+					level: 'LEVEL1',
+					difficulty: 'MEDIUM',
+					marks: 2,
+					courseId: course1.id,
+					moduleId: module2.id,
+					volumeId: volume1.id,
+					topic: { connect: { id: topic2.id } }
+				}
+			}));
+		}
+		const l2Question = await prisma.question.create({
+			data: {
+				stem: `Analytics l2 q ${stamp}`,
+				type: 'MCQ',
+				level: 'LEVEL2',
+				difficulty: 'EASY',
+				marks: 10,
+				courseId: course2.id,
+				moduleId: moduleL2.id,
+				volumeId: volumeL2.id,
+				topic: { connect: { id: topicL2.id } }
+			}
 		});
-		const q2 = await prisma.question.create({
-			data: { stem: `Analytics q2 ${stamp}`, type: 'VIGNETTE_MCQ', level: 'LEVEL1', difficulty: 'MEDIUM', marks: 3, courseId: course1.id, moduleId: module1.id, volumeId: volume1.id, topic: { connect: { id: topic1.id } } }
-		});
-		const q3 = await prisma.question.create({
-			data: { stem: `Analytics q3 ${stamp}`, type: 'CONSTRUCTED_RESPONSE', level: 'LEVEL1', difficulty: 'HARD', marks: 8, courseId: course1.id, moduleId: module2.id, volumeId: volume1.id, topic: { connect: { id: topic2.id } } }
-		});
-		const q4 = await prisma.question.create({
-			data: { stem: `Analytics q4 ${stamp}`, type: 'MCQ', level: 'LEVEL2', difficulty: 'EASY', marks: 10, courseId: course2.id, moduleId: moduleL2.id, volumeId: volumeL2.id, topic: { connect: { id: topicL2.id } } }
-		});
-		ids.questionIds = [q1.id, q2.id, q3.id, q4.id];
+		ids.questionIds = [...questions.map(question => question.id), l2Question.id];
 
 		const exam = await prisma.exam.create({
 			data: { name: `Analytics Exam ${stamp}`, level: 'LEVEL1', timeLimitMinutes: 60, type: 'PRACTICE', active: true, createdById: user.id }
@@ -82,17 +114,25 @@ test('analytics/me returns points-weighted volume and module performance filtere
 				examId: exam.id,
 				userId: user.id,
 				status: 'SUBMITTED',
+				submissionReason: 'STUDENT_SUBMITTED',
 				submittedAt: new Date(),
-				scorePercent: 58.3
+				scorePercent: 60
 			}
 		});
 		ids.attemptId = attempt.id;
 		await prisma.examAnswer.createMany({
 			data: [
-				{ attemptId: attempt.id, questionId: q1.id, isCorrect: true },
-				{ attemptId: attempt.id, questionId: q2.id, isCorrect: false },
-				{ attemptId: attempt.id, questionId: q3.id, marksAwarded: 6, isCorrect: false },
-				{ attemptId: attempt.id, questionId: q4.id, isCorrect: true }
+				...questions.slice(0, 10).map((question, index) => ({
+					attemptId: attempt.id,
+					questionId: question.id,
+					isCorrect: index < 8
+				})),
+				...questions.slice(10, 20).map((question, index) => ({
+					attemptId: attempt.id,
+					questionId: question.id,
+					isCorrect: index < 5
+				})),
+				{ attemptId: attempt.id, questionId: l2Question.id, isCorrect: true }
 			]
 		});
 
@@ -108,22 +148,33 @@ test('analytics/me returns points-weighted volume and module performance filtere
 		});
 		const body = await res.json();
 		assert.equal(res.status, 200, JSON.stringify(body));
-		assert.equal(body.hasData, true);
+		assert.equal(body.hasData, true, JSON.stringify(body));
+		assert.equal(body.completedExams, 1);
+		assert.equal(body.readinessAvailable, true);
+		assert.ok(body.readinessScore >= 0 && body.readinessScore <= 100);
+		assert.equal(body.peerComparison.insufficientPeerData, true);
+		assert.equal(body.peerComparison.percentile, null);
+		assert.equal(body.peerComparison.message, 'Insufficient peer data for a reliable comparison.');
 		assert.equal(body.volumePerformance.length, 2, 'only the Level I subscribed curriculum volumes are returned');
 		const [v1, v2] = body.volumePerformance;
 		assert.equal(v1.name, `Volume One ${stamp}`);
 		assert.equal(v1.attempted, true);
-		assert.equal(v1.earned, 7);
-		assert.equal(v1.total, 12);
-		assert.equal(v1.percent, 58);
-		assert.deepEqual(v1.modules.map(m => [m.name, m.percent, m.attempted]), [
-			[`Module One ${stamp}`, 25, true],
-			[`Module Two ${stamp}`, 75, true],
-			[`Module Three ${stamp}`, null, false]
+		assert.equal(v1.earned, 18);
+		assert.equal(v1.total, 30);
+		assert.equal(v1.percent, 60);
+		assert.equal(v1.status, 'actual');
+		assert.deepEqual(v1.modules.map(m => [m.name, m.percent, m.status]), [
+			[`Module One ${stamp}`, 80, 'actual'],
+			[`Module Two ${stamp}`, 50, 'actual'],
+			[`Module Three ${stamp}`, null, 'not_attempted']
 		]);
+		assert.equal(v1.modules[0].availableQuestions, 10);
+		assert.equal(v1.modules[1].availableQuestions, 10);
+		assert.equal(v1.modules[2].availableQuestions, 0);
 		assert.equal(v2.name, `Volume Two ${stamp}`);
 		assert.equal(v2.attempted, false);
 		assert.equal(v2.percent, null);
+		assert.equal(v2.status, 'not_attempted');
 		assert.equal(v2.modules[0].percent, null);
 		assert.equal(body.volumePerformance.some(v => v.name.includes('Level II')), false);
 	} finally {

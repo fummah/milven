@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -13,6 +13,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const dashboard = read('../src/pages/student/StudentDashboard.jsx');
 const dashboardCss = read('../src/pages/student/student-dashboard.css');
 const serverExams = read('../../server/src/routes/exams.js');
+const studentAnalyticsLib = read('../../server/src/lib/studentAnalytics.js');
 
 const sampleVolumes = [
 	{ id: 'v1', name: 'Ethics', order: 1, attempted: true, percent: 80, modules: [] },
@@ -80,12 +81,13 @@ test('Volume Performance styling provides smooth accordion transitions, equal tr
 	assert.match(dashboardCss, /\.student-volume-modules-list\s*\{[^}]*padding:\s*1px 10px 10px 36px;/s);
 });
 
-test('analytics endpoint builds subscribed-level volume performance with points-based aggregation', () => {
-	assert.match(serverExams, /import \{ buildVolumePerformance \} from '\.\.\/lib\/academicPerformance\.js'/);
-	assert.match(serverExams, /const subscribedLevel = userLevel \|\| enrollments\.find\(\(e\) => e\.course\?\.level\)\?\.course\?\.level \|\| null;/);
-	assert.match(serverExams, /e\.course\.level === subscribedLevel/);
-	assert.match(serverExams, /\.\.\.\(subscribedLevel \? \{ level: subscribedLevel \} : \{\}\)/);
-	assert.match(serverExams, /volumePerformance: emptyVolumePerformance/);
-	assert.match(serverExams, /const volumePerformance = buildVolumePerformance\(/);
-	assert.match(serverExams, /\n\s*volumePerformance,/);
+test('analytics endpoint delegates to the central student analytics service for volume performance', () => {
+	assert.match(serverExams, /import \{ getStudentAnalytics,/);
+	assert.match(serverExams, /safestUserSweep/);
+	assert.match(serverExams, /getStudentAnalytics\(prisma, req\.user\)/);
+	assert.match(studentAnalyticsLib, /buildVolumePerformance/);
+	assert.match(studentAnalyticsLib, /enrollments/);
+	assert.match(studentAnalyticsLib, /item\.course\.level === userLevel/);
+	assert.match(studentAnalyticsLib, /volumePerformance/);
+	assert.match(studentAnalyticsLib, /MIN_PERFORMANCE_ANSWERS/);
 });

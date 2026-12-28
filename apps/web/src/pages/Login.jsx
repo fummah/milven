@@ -91,9 +91,9 @@ export function LoginPage() {
 
             <div className="space-y-5 mt-10">
               {[
-                { icon: <TrophyOutlined />, title: '10,000+ Questions', desc: 'Practice with real exam-style questions', color: 'from-amber-400 to-amber-600' },
-                { icon: <RocketOutlined />, title: 'AI Analytics', desc: 'Track your progress with smart insights', color: 'from-[#1e3a5f] to-[#2d4a6f]' },
-                { icon: <SafetyOutlined />, title: 'Pass Guarantee', desc: 'Proven methods for exam success', color: 'from-emerald-500 to-emerald-700' }
+                { icon: <TrophyOutlined />, title: 'Exam-Style Question Bank', desc: 'Practice with exam-style questions', color: 'from-amber-400 to-amber-600' },
+                { icon: <RocketOutlined />, title: 'Performance Analytics', desc: 'Track readiness, accuracy and weak areas', color: 'from-[#1e3a5f] to-[#2d4a6f]' },
+                { icon: <SafetyOutlined />, title: 'Learning Resources', desc: 'Notes, slides, summaries and formula book', color: 'from-emerald-500 to-emerald-700' }
               ].map((item, idx) => (
                 <motion.div 
                   key={idx}
@@ -115,7 +115,7 @@ export function LoginPage() {
 
             <div className="mt-10 pt-6 border-t border-white/10">
               <Typography.Text className="text-slate-400 text-sm">
-                Join thousands of successful CFA candidates
+                Build a consistent CFA preparation routine with Milven.
               </Typography.Text>
             </div>
           </div>

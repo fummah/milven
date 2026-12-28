@@ -18,7 +18,7 @@ import {
 	sanitizeSecureAttemptForStudent,
 	summarizeIntegrity
 } from '../lib/examIntegrity.js';
-import { buildVolumePerformance } from '../lib/academicPerformance.js';
+import { getStudentAnalytics, attemptAnsweredCount, isEligibleCompletedAttempt } from '../lib/studentAnalytics.js';
 import {
 	ATTEMPT_STATUS,
 	MOCK_STATUS,
@@ -1289,9 +1289,29 @@ export function examsRouter(prisma) {
 		const attempts = await prisma.examAttempt.findMany({
 			where: { userId: req.user.id },
 			orderBy: { startedAt: 'desc' },
-			select: { id: true, examId: true, status: true, startedAt: true, submittedAt: true, scorePercent: true }
+			select: {
+				id: true, examId: true, status: true, submissionReason: true, startedAt: true, submittedAt: true, scorePercent: true,
+				answers: {
+					select: {
+						questionId: true, isCorrect: true, marksAwarded: true, selectedOptionId: true, textAnswer: true,
+						question: { select: { type: true } }
+					}
+				}
+			}
 		});
-		return res.json({ attempts });
+		return res.json({
+			attempts: attempts.map(attempt => ({
+				id: attempt.id,
+				examId: attempt.examId,
+				status: attempt.status,
+				submissionReason: attempt.submissionReason,
+				startedAt: attempt.startedAt,
+				submittedAt: attempt.submittedAt,
+				scorePercent: attempt.scorePercent,
+				answeredCount: attemptAnsweredCount(attempt),
+				eligibleCompleted: isEligibleCompletedAttempt(attempt)
+			}))
+		});
 	});
 
 	// Attempt details (include course name for exam platform header)
@@ -2344,372 +2364,12 @@ export function examsRouter(prisma) {
 		}
 	});
 
-	// Student Performance Analytics (aggregated across all attempts)
-	router.get('/analytics/me', requireAuth(), async (req, res) => {
-		try {
-			const userId = req.user.id;
-			const userLevel = req.user.level;
-			const enrollments = await prisma.enrollment.findMany({
-				where: { userId },
-				select: { courseId: true, course: { select: { id: true, name: true, level: true } } }
-			});
-			const enrolledCourseIds = enrollments.map((e) => e.courseId).filter(Boolean);
-			const subscribedLevel = userLevel || enrollments.find((e) => e.course?.level)?.course?.level || null;
-			const subscribedCourseIds = [...new Set(
-				enrollments
-					.filter((e) => e.course?.id && (!subscribedLevel || e.course.level === subscribedLevel))
-					.map((e) => e.course.id)
-			)];
-			const [courseVolumeLinks, curriculumModules] = subscribedCourseIds.length > 0
-				? await Promise.all([
-					prisma.courseVolume.findMany({
-						where: { courseId: { in: subscribedCourseIds } },
-						include: { volume: true },
-						orderBy: [{ order: 'asc' }, { createdAt: 'asc' }]
-					}).catch(() => []),
-					prisma.module.findMany({
-						where: {
-							courseId: { in: subscribedCourseIds },
-							...(subscribedLevel ? { level: subscribedLevel } : {})
-						},
-						select: { id: true, name: true, volumeId: true, order: true },
-						orderBy: [{ order: 'asc' }, { name: 'asc' }]
-					}).catch(() => [])
-				])
-				: [[], []];
-			const emptyVolumePerformance = buildVolumePerformance({
-				volumeLinks: courseVolumeLinks,
-				modules: curriculumModules,
-				answers: []
-			});
-			
-			// Get all submitted attempts for this user with answers and topic info
-			const attempts = await prisma.examAttempt.findMany({
-				where: { 
-					userId,
-					status: 'SUBMITTED',
-					scorePercent: { not: null }
-				},
-				include: {
-					exam: { select: { name: true, courseId: true } },
-					answers: {
-						include: {
-							question: {
-								include: {
-									topic: {
-										include: {
-											module: { include: { volume: true } }
-										}
-									}
-								}
-							}
-						}
-					}
-				},
-				orderBy: { submittedAt: 'asc' }
-			});
-
-			if (attempts.length === 0) {
-				return res.json({
-					hasData: false,
-					readinessScore: 0,
-					passEstimate: 0,
-					totalAttempts: 0,
-					totalQuestions: 0,
-					avgScore: 0,
-					scoreTrend: [],
-					topicPerformance: [],
-					volumePerformance: emptyVolumePerformance,
-					weeklyProgress: [],
-					improvement: 0,
-					peerComparison: null
-				});
-			}
-
-			// Calculate score trend over time (by week)
-			const weeklyScores = new Map();
-			const scoreTrend = [];
-			
-			attempts.forEach(attempt => {
-				if (attempt.submittedAt && attempt.scorePercent != null) {
-					scoreTrend.push({
-						date: attempt.submittedAt,
-						score: Math.round(attempt.scorePercent),
-						examName: attempt.exam?.name || 'Exam'
-					});
-					
-					// Group by week for weekly progress
-					const weekStart = new Date(attempt.submittedAt);
-					weekStart.setHours(0, 0, 0, 0);
-					weekStart.setDate(weekStart.getDate() - weekStart.getDay());
-					const weekKey = weekStart.toISOString().split('T')[0];
-					
-					if (!weeklyScores.has(weekKey)) {
-						weeklyScores.set(weekKey, { total: 0, count: 0 });
-					}
-					const ws = weeklyScores.get(weekKey);
-					ws.total += attempt.scorePercent;
-					ws.count += 1;
-				}
-			});
-
-			// Convert weekly scores to array
-			const weeklyProgress = Array.from(weeklyScores.entries())
-				.sort((a, b) => a[0].localeCompare(b[0]))
-				.slice(-8) // Last 8 weeks
-				.map(([week, data], idx) => ({
-					week: `Week ${idx + 1}`,
-					weekDate: week,
-					avgScore: Math.round(data.total / data.count)
-				}));
-
-			// Aggregate topic performance across all attempts
-			const topicMap = new Map();
-			let totalCorrect = 0;
-			let totalQuestions = 0;
-
-			attempts.forEach(attempt => {
-				attempt.answers.forEach(answer => {
-					const topicName = answer.question?.topic?.name || 'General';
-					if (!topicMap.has(topicName)) {
-						topicMap.set(topicName, { correct: 0, total: 0 });
-					}
-					const topic = topicMap.get(topicName);
-					topic.total += 1;
-					totalQuestions += 1;
-					if (answer.isCorrect) {
-						topic.correct += 1;
-						totalCorrect += 1;
-					}
-				});
-			});
-
-			const topicPerformance = Array.from(topicMap.entries())
-				.map(([topic, data]) => ({
-					topic,
-					correct: data.correct,
-					total: data.total,
-					percent: Math.round((data.correct / (data.total || 1)) * 100)
-				}))
-				.sort((a, b) => b.total - a.total) // Sort by most questions
-				.slice(0, 10); // Top 10 topics
-
-			const volumePerformance = buildVolumePerformance({
-				volumeLinks: courseVolumeLinks,
-				modules: curriculumModules,
-				answers: attempts.flatMap((attempt) => attempt.answers || [])
-			});
-
-			// Calculate overall stats
-			const avgScore = Math.round(attempts.reduce((sum, a) => sum + (a.scorePercent || 0), 0) / attempts.length);
-			
-			// Calculate improvement (first vs last attempt)
-			const firstScore = attempts[0]?.scorePercent || 0;
-			const lastScore = attempts[attempts.length - 1]?.scorePercent || 0;
-			const improvement = Math.round(lastScore - firstScore);
-
-			// Calculate readiness score (weighted average of recent performance)
-			// Weights more recent attempts higher
-			let weightedSum = 0;
-			let weightTotal = 0;
-			attempts.slice(-5).forEach((attempt, idx) => {
-				const weight = idx + 1; // More recent = higher weight
-				weightedSum += (attempt.scorePercent || 0) * weight;
-				weightTotal += weight;
-			});
-			const readinessScore = weightTotal > 0 ? Math.round(weightedSum / weightTotal) : 0;
-
-			// Estimate pass probability (simplified model based on readiness and trend)
-			let passEstimate = readinessScore;
-			if (improvement > 0) passEstimate = Math.min(95, passEstimate + Math.round(improvement / 2));
-			if (readinessScore >= 70) passEstimate = Math.min(95, passEstimate + 5);
-			passEstimate = Math.max(5, Math.min(95, passEstimate));
-
-			const peerAttempts = await prisma.examAttempt.findMany({
-				where: {
-					status: 'SUBMITTED',
-					scorePercent: { not: null },
-					userId: { not: userId },
-					user: { role: 'STUDENT', level: userLevel }
-				},
-				include: {
-					user: { select: { id: true, level: true } },
-					exam: { select: { id: true, courseId: true, level: true, name: true } },
-					answers: {
-						include: {
-							question: { include: { topic: true } }
-						}
-					}
-				}
-			});
-
-			const computeCohortSummary = (cohortAttempts) => {
-				if (!cohortAttempts.length) {
-					return {
-						participants: 0,
-						avgScore: null,
-						avgAttempts: null,
-						avgQuestions: null,
-						avgTopicsCovered: null
-					};
-				}
-				const byUser = new Map();
-				cohortAttempts.forEach((attempt) => {
-					const key = attempt.userId;
-					if (!byUser.has(key)) {
-						byUser.set(key, { attempts: [], topicSet: new Set(), questionCount: 0 });
-					}
-					const bucket = byUser.get(key);
-					bucket.attempts.push(attempt);
-					(attempt.answers || []).forEach((answer) => {
-						bucket.questionCount += 1;
-						const topicName = answer.question?.topic?.name;
-						if (topicName) bucket.topicSet.add(topicName);
-					});
-				});
-				const users = Array.from(byUser.values());
-				const participants = users.length;
-				const avgScore = Math.round(users.reduce((sum, user) => {
-					const userAvg = user.attempts.reduce((s, a) => s + (a.scorePercent || 0), 0) / user.attempts.length;
-					return sum + userAvg;
-				}, 0) / participants);
-				const avgAttempts = Math.round((users.reduce((sum, user) => sum + user.attempts.length, 0) / participants) * 10) / 10;
-				const avgQuestions = Math.round(users.reduce((sum, user) => sum + user.questionCount, 0) / participants);
-				const avgTopicsCovered = Math.round((users.reduce((sum, user) => sum + user.topicSet.size, 0) / participants) * 10) / 10;
-				return { participants, avgScore, avgAttempts, avgQuestions, avgTopicsCovered };
-			};
-
-			const sameCoursePeerAttempts = peerAttempts.filter((attempt) => attempt.exam?.courseId && enrolledCourseIds.includes(attempt.exam.courseId));
-			const userTopicSet = new Set(topicPerformance.map((item) => item.topic).filter(Boolean));
-			const userCourseAttemptCount = attempts.filter((attempt) => attempt.exam?.courseId && enrolledCourseIds.includes(attempt.exam.courseId)).length;
-			const userLevelAttemptCount = attempts.length;
-			const userCourseQuestions = attempts
-				.filter((attempt) => attempt.exam?.courseId && enrolledCourseIds.includes(attempt.exam.courseId))
-				.reduce((sum, attempt) => sum + (attempt.answers?.length || 0), 0);
-
-			const sameLevelSummary = computeCohortSummary(peerAttempts);
-			const sameCourseSummary = computeCohortSummary(sameCoursePeerAttempts);
-			const rankedScores = [
-				...peerAttempts.reduce((acc, attempt) => {
-					const idx = acc.findIndex((item) => item.userId === attempt.userId);
-					if (idx === -1) {
-						acc.push({ userId: attempt.userId, scores: [attempt.scorePercent || 0] });
-					} else {
-						acc[idx].scores.push(attempt.scorePercent || 0);
-					}
-					return acc;
-				}, []),
-				{ userId, scores: attempts.map((attempt) => attempt.scorePercent || 0) }
-			].map((item) => ({ userId: item.userId, avg: item.scores.length ? item.scores.reduce((a, b) => a + b, 0) / item.scores.length : 0 }))
-			.sort((a, b) => a.avg - b.avg);
-			const userRankIndex = rankedScores.findIndex((item) => item.userId === userId);
-			const percentile = rankedScores.length > 0 ? Math.round(((userRankIndex + 1) / rankedScores.length) * 100) : null;
-
-			const commonPeerTopics = new Map();
-			const peerTopicScores = new Map();
-			peerAttempts.forEach((attempt) => {
-				(attempt.answers || []).forEach((answer) => {
-					const topicName = answer.question?.topic?.name;
-					if (!topicName) return;
-					if (!commonPeerTopics.has(topicName)) commonPeerTopics.set(topicName, new Set());
-					commonPeerTopics.get(topicName).add(attempt.userId);
-					if (!peerTopicScores.has(topicName)) peerTopicScores.set(topicName, { correct: 0, total: 0 });
-					const bucket = peerTopicScores.get(topicName);
-					bucket.total += 1;
-					if (answer.isCorrect) bucket.correct += 1;
-				});
-			});
-			const topicCoverageComparison = topicPerformance.slice(0, 6).map((item) => {
-				const peerBucket = peerTopicScores.get(item.topic);
-				const peerAvgScore = peerBucket && peerBucket.total > 0 ? Math.round((peerBucket.correct / peerBucket.total) * 100) : null;
-				return {
-					topic: item.topic,
-					yourScore: item.percent,
-					peerAvgScore,
-					peerParticipation: commonPeerTopics.get(item.topic)?.size || 0
-				};
-			});
-
-			// Score distribution buckets for level cohort
-			const scoreDistribution = { below40: 0, range40to59: 0, range60to79: 0, above80: 0 };
-			rankedScores.forEach((item) => {
-				const avg = Math.round(item.avg);
-				if (avg < 40) scoreDistribution.below40++;
-				else if (avg < 60) scoreDistribution.range40to59++;
-				else if (avg < 80) scoreDistribution.range60to79++;
-				else scoreDistribution.above80++;
-			});
-
-			// Best streak of consecutive exams scoring >= 50%
-			let bestStreak = 0;
-			let currentStreak = 0;
-			attempts.forEach((a) => {
-				if ((a.scorePercent || 0) >= 50) { currentStreak++; bestStreak = Math.max(bestStreak, currentStreak); }
-				else { currentStreak = 0; }
-			});
-
-			// Course-level score comparison
-			const userCourseAttempts = attempts.filter((a) => a.exam?.courseId && enrolledCourseIds.includes(a.exam.courseId));
-			const yourCourseAvgScore = userCourseAttempts.length > 0
-				? Math.round(userCourseAttempts.reduce((s, a) => s + (a.scorePercent || 0), 0) / userCourseAttempts.length)
-				: null;
-
-			const strongestTopic = topicPerformance.length ? [...topicPerformance].sort((a, b) => b.percent - a.percent)[0] : null;
-			const weakestTopic = topicPerformance.length ? [...topicPerformance].sort((a, b) => a.percent - b.percent)[0] : null;
-			const peerComparison = {
-				level: {
-					label: userLevel,
-					participants: sameLevelSummary.participants,
-					avgScore: sameLevelSummary.avgScore,
-					avgAttempts: sameLevelSummary.avgAttempts,
-					avgQuestions: sameLevelSummary.avgQuestions,
-					avgTopicsCovered: sameLevelSummary.avgTopicsCovered,
-					yourAttempts: userLevelAttemptCount,
-					yourQuestions: totalQuestions,
-					yourTopicsCovered: userTopicSet.size,
-					percentile,
-					scoreDistribution
-				},
-				course: {
-					participants: sameCourseSummary.participants,
-					avgScore: sameCourseSummary.avgScore,
-					avgAttempts: sameCourseSummary.avgAttempts,
-					avgQuestions: sameCourseSummary.avgQuestions,
-					avgTopicsCovered: sameCourseSummary.avgTopicsCovered,
-					yourAttempts: userCourseAttemptCount,
-					yourQuestions: userCourseQuestions,
-					yourCourseAvgScore,
-					courseNames: enrollments.map((item) => item.course?.name).filter(Boolean).slice(0, 3)
-				},
-				topics: {
-					yourTopicsCovered: userTopicSet.size,
-					coverageComparison: topicCoverageComparison,
-					strongestTopic,
-					weakestTopic
-				},
-				bestStreak
-			};
-
-			return res.json({
-				hasData: true,
-				readinessScore,
-				passEstimate,
-				totalAttempts: attempts.length,
-				totalQuestions,
-				avgScore,
-				scoreTrend,
-				topicPerformance,
-				volumePerformance,
-				weeklyProgress,
-				improvement,
-				lastAttemptDate: attempts[attempts.length - 1]?.submittedAt,
-				peerComparison
-			});
-		} catch (err) {
-			console.error('Analytics error:', err);
-			return res.status(500).json({ error: 'Failed to compute analytics' });
-		}
-	});
+	// Student Performance Analytics (aggregated across all eligible completed examinations)
+	router.get('/analytics/me', requireAuth(), asyncRoute(async (req, res) => {
+		await safestUserSweep(req.user.id);
+		const analytics = await getStudentAnalytics(prisma, req.user);
+		return res.json(analytics);
+	}, 'Failed to compute analytics'));
 
 	// ==========================================
 	// MOCK EXAM ROUTES

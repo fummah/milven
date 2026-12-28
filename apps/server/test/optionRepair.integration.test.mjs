@@ -41,7 +41,18 @@ test('option repair scans and safely cleans trailing artifacts without changing 
 			include: { options: { orderBy: { position: 'asc' } } }
 		});
 		questionId = question.id;
-		const scan = await scanOptionTextRepairs(prisma, { limit: 10000 });
+		// Other integration suites run against the same database in parallel and may
+		// remove their option fixtures while this full-table scan is in flight.
+		let scan;
+		for (let attempt = 0; attempt < 6; attempt += 1) {
+			try {
+				scan = await scanOptionTextRepairs(prisma, { limit: 10000 });
+				break;
+			} catch (err) {
+				if (attempt === 5) throw err;
+				await new Promise(resolve => setTimeout(resolve, 150));
+			}
+		}
 		const candidates = scan.candidates.filter(candidate => candidate.questionId === question.id);
 		assert.equal(candidates.length, 4);
 		assert.ok(candidates.every(candidate => candidate.safeToAutoClean));

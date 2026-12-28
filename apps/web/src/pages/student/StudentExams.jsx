@@ -3,7 +3,7 @@ import { Modal, Form, InputNumber, Select, Input, DatePicker, Popconfirm, Row, C
 import { FileTextOutlined, PlusOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { DAYJS_DATE_TIME_FORMAT, formatDate, formatDateTime } from '../../lib/dateFormat';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import { ArrowUpRight, BookOpenCheck, CalendarDays, CheckCircle2, Clock3, LayoutGrid, LineChart, Loader2, Play, Plus, RotateCcw, Search, Sparkles, Timer, Trash2, TrendingUp, Trophy, XCircle } from 'lucide-react';
 import { Badge } from '../../components/ui/badge';
@@ -31,6 +31,9 @@ const PRACTICE_PAGE_SIZE = 6;
 const PRACTICE_FORM_SCHEMA = z.object({
 	name: z.string().trim().max(120, 'Name is too long').optional().or(z.literal('')),
 	courseId: z.string().optional().or(z.literal('')),
+	volumeId: z.string().optional().or(z.literal('')),
+	moduleId: z.string().optional().or(z.literal('')),
+	questionType: z.string().optional().or(z.literal('')),
 	difficulty: z.enum(['EASY', 'MEDIUM', 'HARD']).optional().or(z.literal('')),
 	questionCount: z.coerce.number({ invalid_type_error: 'Enter a number' }).int('Use a whole number').min(1, 'At least 1 question').max(200, 'Maximum 200 questions'),
 	timeLimitMinutes: z.preprocess(
@@ -75,9 +78,12 @@ function formatPracticeDateTime(value) {
 function getPracticeExamMeta(exam, now = new Date()) {
   const startDate = exam.startAt ? new Date(exam.startAt) : null;
   const endDate = exam.endAt ? new Date(exam.endAt) : null;
-  const submitted = isTerminalAttemptStatus(exam.latestAttempt?.status);
+  const latestAttempt = exam.latestAttempt;
+  const terminal = isTerminalAttemptStatus(latestAttempt?.status);
+  const submitted = latestAttempt?.eligibleCompleted === true
+    || (latestAttempt?.eligibleCompleted === undefined && terminal);
   const withinWindow = (!startDate || now >= startDate) && (!endDate || now <= endDate);
-  const inProgress = Boolean(exam.latestAttempt && exam.latestAttempt.status === 'IN_PROGRESS' && withinWindow);
+  const inProgress = Boolean(latestAttempt && latestAttempt.status === 'IN_PROGRESS' && withinWindow);
   const canDelete = !exam.hasAttempts && (!startDate || now < startDate);
 
   let status = 'Open';
@@ -117,7 +123,7 @@ export function StudentExams() {
   const [practiceError, setPracticeError] = useState('');
   const practiceForm = useForm({
     resolver: zodResolver(PRACTICE_FORM_SCHEMA),
-    defaultValues: { name: '', courseId: undefined, difficulty: undefined, questionCount: 20, timeLimitMinutes: 60 }
+    defaultValues: { name: '', courseId: undefined, volumeId: '', moduleId: '', questionType: '', difficulty: undefined, questionCount: 20, timeLimitMinutes: 60 }
   });
   const [customExamOpen, setCustomExamOpen] = useState(false);
   const [customExamSubmitting, setCustomExamSubmitting] = useState(false);
@@ -131,7 +137,26 @@ export function StudentExams() {
   const [practiceSearch, setPracticeSearch] = useState('');
   const [practiceFromDate, setPracticeFromDate] = useState(undefined);
   const [activeConflict, setActiveConflict] = useState(null);
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (searchParams.get('practice') !== '1') return;
+    const requestedCount = Number(searchParams.get('questionCount'));
+    const questionType = searchParams.get('questionType') || '';
+    practiceForm.reset({
+      name: '',
+      courseId: searchParams.get('courseId') || undefined,
+      volumeId: searchParams.get('volumeId') || '',
+      moduleId: searchParams.get('moduleId') || '',
+      questionType: ['MCQ', 'VIGNETTE_MCQ', 'CONSTRUCTED_RESPONSE'].includes(questionType) ? questionType : '',
+      difficulty: undefined,
+      questionCount: Number.isFinite(requestedCount) && requestedCount > 0 ? Math.min(200, Math.max(1, requestedCount)) : 20,
+      timeLimitMinutes: 60
+    });
+    setPracticeError('');
+    setPracticeOpen(true);
+  }, [searchParams, practiceForm]);
 
   useEffect(() => {
     const subscription = practiceForm.watch((_, { name }) => {
@@ -416,6 +441,9 @@ export function StudentExams() {
       setPracticeError('');
       const payload = {
         courseId: values.courseId || undefined,
+        volumeId: values.volumeId || undefined,
+        moduleId: values.moduleId || undefined,
+        questionType: values.questionType || undefined,
         difficulty: values.difficulty || undefined,
         questionCount: Number(values.questionCount),
         timeLimitMinutes: values.timeLimitMinutes ? Number(values.timeLimitMinutes) : undefined,
@@ -655,7 +683,7 @@ export function StudentExams() {
                 ]}
                 options={{
                   colors: ['#1d4ed8', '#16a34a'],
-                  stroke: { width: [2.5, 2], curve: 'smooth', dashArray: [0, 5] },
+                  stroke: { width: [2.5, 2], curve: 'straight', dashArray: [0, 5] },
                   fill: {
                     type: ['gradient', 'solid'],
                     gradient: { shadeIntensity: 1, opacityFrom: 0.3, opacityTo: 0.02, stops: [0, 100] },
