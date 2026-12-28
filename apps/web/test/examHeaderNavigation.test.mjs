@@ -78,6 +78,15 @@ test('toolbar, case-study heading and responsive rules match the compact design 
 	assert.match(examSpacing, /\.exam-question-card-header\s*\{[^}]*padding:\s*7px 14px/s);
 	assert.match(examSpacing, /\.exam-case-indicator\s*\{[^}]*font-size:\s*12px/s);
 	assert.match(examSpacing, /\.exam-toolbar-pills\s*\{[^}]*overflow-x:\s*auto/s);
+	assert.match(examSpacing, /\.exam-toolbar-pills\s*\{[^}]*overflow-y:\s*hidden/s);
+	assert.match(examSpacing, /\.exam-toolbar-pills\s*\{[^}]*padding:\s*4px 2px/s);
+	assert.match(examSpacing, /\.exam-toolbar-pills\s*\{[^}]*min-height:\s*44px/s);
+	assert.match(examSpacing, /\.exam-toolbar-pills\s*\{[^}]*line-height:\s*1/s);
+	assert.match(examSpacing, /\.exam-toolbar-pills-row\s*\{[^}]*min-height:\s*36px/s);
+	assert.match(examTake, /inline-flex min-w-9 h-9 items-center justify-center rounded-lg px-2 text-xs font-semibold leading-none/);
+	assert.match(examTake, /bg-gradient-to-br from-emerald-400 to-emerald-600 text-white/);
+	assert.match(examTake, /bg-white\/20 text-white ring-2 ring-cyan-400/);
+	assert.match(examTake, /bg-white\/10 text-white\/70 hover:bg-white\/20/);
 	assert.match(examSpacing, /@media \(max-width: 639px\)\s*\{[\s\S]*\.exam-toolbar-row\s*\{[^}]*flex-wrap:\s*nowrap/s);
 	assert.match(examSpacing, /\.exam-question-card-header \.exam-case-answered\s*\{[^}]*display:\s*none !important/s);
 });

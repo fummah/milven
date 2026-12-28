@@ -374,8 +374,12 @@
 .exam-toolbar-pills {
 	flex: 1 1 160px;
 	min-width: 0;
+	min-height: 44px;
+	box-sizing: border-box;
 	overflow-x: auto;
-	padding: 0;
+	overflow-y: hidden;
+	padding: 4px 2px;
+	line-height: 1;
 }
 
 .exam-toolbar-pills-row {
@@ -383,12 +387,15 @@
 	align-items: center;
 	gap: 6px;
 	min-width: max-content;
+	min-height: 36px;
+	line-height: 1;
 }
 
 .exam-toolbar-pills-label {
 	margin-right: 4px;
 	color: rgba(255, 255, 255, 0.6);
 	font-size: 11px;
+	line-height: 1;
 	white-space: nowrap;
 }
 

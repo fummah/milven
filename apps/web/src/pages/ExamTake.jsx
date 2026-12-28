@@ -1778,7 +1778,7 @@ export function ExamTake() {
 													onClick={() => setCurrentPage(nav.pageIdx)}
 													aria-label={`${navLabel}${nav.isAnswered ? ', answered' : ', not answered'}`}
 													className={`
-														min-w-8 h-8 rounded-lg px-2 text-xs font-semibold transition-all
+														inline-flex min-w-9 h-9 items-center justify-center rounded-lg px-2 text-xs font-semibold leading-none transition-all
 														${nav.isAnswered
 															? 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-sm'
 															: isCurrent
