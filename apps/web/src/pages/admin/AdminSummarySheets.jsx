@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, Form, Input, Button, Select, message, Space, Typography, Table, Modal, Drawer, Tag, Tooltip, Switch, InputNumber, Row, Col, Divider, Empty, Spin, Checkbox, Tabs } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, SearchOutlined, FileTextOutlined, RobotOutlined, ThunderboltOutlined, CheckCircleOutlined, CopyOutlined, StarFilled, StarOutlined, UploadOutlined, FilePdfOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, SearchOutlined, FileTextOutlined, RobotOutlined, ThunderboltOutlined, CheckCircleOutlined, CopyOutlined, StarFilled, StarOutlined, UploadOutlined, FilePdfOutlined, ReloadOutlined } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import MathText, { MathVariables } from '../../components/MathText';
 import AdminSummaryPdfDrawer from '../../components/summarySheets/AdminSummaryPdfDrawer';
+import ResourceProcessingBadge from '../../components/resources/ResourceProcessingBadge';
+import { getPublicationBlockReason, isResourceProcessing } from '../../lib/resourceProcessing.js';
 
 const LEVELS = [
 	{ value: 'LEVEL1', label: 'Level I' },
@@ -132,8 +134,8 @@ export function AdminSummarySheets() {
 	}, [courses]);
 
 	// Load sheets
-	const fetchSheets = useCallback(async () => {
-		setLoading(true);
+	const fetchSheets = useCallback(async (options = {}) => {
+		if (!options.silent) setLoading(true);
 		try {
 			const params = { page, limit: pageSize };
 			if (filterLevel) params.level = filterLevel;
@@ -146,10 +148,12 @@ export function AdminSummarySheets() {
 			const res = await api.get('/api/summary-sheets', { params });
 			setSheets(res.data?.sheets || []);
 			setTotal(res.data?.total || 0);
-		} catch {
-			message.error('Failed to load summary sheets');
+			return { ok: true };
+		} catch (err) {
+			if (!options.silent) message.error('Failed to load summary sheets');
+			return { ok: false, status: err?.response?.status, retryAfter: Number(err?.response?.headers?.['retry-after']) || 0 };
 		} finally {
-			setLoading(false);
+			if (!options.silent) setLoading(false);
 		}
 	}, [page, pageSize, filterLevel, filterCourseId, filterVolumeId, filterModuleId, filterStatus, filterSource, searchText]);
 
@@ -223,13 +227,26 @@ export function AdminSummarySheets() {
 	};
 
 	const toggleStatus = async (record) => {
+		const newStatus = record.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+		if (newStatus === 'PUBLISHED' && record.sourceType === 'UPLOADED_PDF') {
+			const blockReason = getPublicationBlockReason(record, { subject: 'Summary Sheet PDF' });
+			if (blockReason) { message.error(blockReason); return; }
+		}
 		try {
-			const newStatus = record.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
 			await api.put(`/api/summary-sheets/${record.id}`, { status: newStatus });
 			message.success(newStatus === 'PUBLISHED' ? 'Published' : 'Moved to draft');
 			fetchSheets();
-		} catch {
-			message.error('Failed to update status');
+		} catch (err) {
+			message.error(err?.response?.data?.error || 'Failed to update status');
+		}
+	};
+	const reindexPdf = async (record) => {
+		try {
+			const { data } = await api.post(`/api/summary-sheets/${record.id}/reindex`);
+			message.success(data?.message || 'PDF processing queued.');
+			fetchSheets({ silent: true });
+		} catch (err) {
+			message.error(err?.response?.data?.error || 'Could not queue PDF processing');
 		}
 	};
 
@@ -398,32 +415,31 @@ export function AdminSummarySheets() {
 	};
 
 	const hasIndexing = useMemo(
-		() => sheets.some(sheet => sheet.sourceType === 'UPLOADED_PDF' && ['UPLOADED', 'INDEXING'].includes(sheet.processingStatus)),
+		() => sheets.some(sheet => sheet.sourceType === 'UPLOADED_PDF' && isResourceProcessing(sheet)),
 		[sheets]
 	);
 
 	useEffect(() => {
 		if (!hasIndexing) return undefined;
 		let cancelled = false;
-		const timer = setTimeout(async () => {
-			try {
-				const params = { page, limit: pageSize };
-				if (filterLevel) params.level = filterLevel;
-				if (filterCourseId) params.courseId = filterCourseId;
-				if (filterVolumeId) params.volumeId = filterVolumeId;
-				if (filterModuleId) params.moduleId = filterModuleId;
-				if (filterStatus) params.status = filterStatus;
-				if (filterSource) params.source = filterSource;
-				if (searchText) params.search = searchText;
-				const res = await api.get('/api/summary-sheets', { params });
-				if (!cancelled) {
-					setSheets(res.data?.sheets || []);
-					setTotal(res.data?.total || 0);
-				}
-			} catch {}
-		}, 6000);
+		let timer = null;
+		let delay = 4000;
+		const poll = async () => {
+			if (cancelled) return;
+			if (typeof document !== 'undefined' && document.hidden) {
+				timer = setTimeout(poll, 10000);
+				return;
+			}
+			const result = await fetchSheets({ silent: true });
+			if (cancelled) return;
+			if (result?.ok) delay = 4000;
+			else if (result?.status === 429) delay = Math.min(60000, Math.max(15000, delay * 2, (result.retryAfter || 0) * 1000));
+			else delay = Math.min(30000, delay + 4000);
+			timer = setTimeout(poll, delay);
+		};
+		timer = setTimeout(poll, 4000);
 		return () => { cancelled = true; clearTimeout(timer); };
-	}, [hasIndexing, sheets, page, pageSize, filterLevel, filterCourseId, filterVolumeId, filterModuleId, filterStatus, filterSource, searchText]);
+	}, [hasIndexing, fetchSheets]);
 
 	const columns = [
 		{
@@ -470,11 +486,11 @@ export function AdminSummarySheets() {
 			title: 'Status',
 			dataIndex: 'status',
 			key: 'status',
-			width: 100,
+			width: 190,
 			render: (s, record) => (
 				<Space size={4} wrap>
 					<Tag color={STATUS_COLORS[s]}>{s}</Tag>
-					{record.sourceType === 'UPLOADED_PDF' && record.processingStatus !== 'READY' && <Tag color="processing">Indexing</Tag>}
+					{record.sourceType === 'UPLOADED_PDF' && <ResourceProcessingBadge resource={record} compact />}
 				</Space>
 			),
 		},
@@ -483,7 +499,12 @@ export function AdminSummarySheets() {
 			key: 'actions',
 			width: 230,
 			fixed: 'right',
-			render: (_, record) => (
+			render: (_, record) => {
+				const processing = record.sourceType === 'UPLOADED_PDF' && isResourceProcessing(record);
+				const blockReason = record.sourceType === 'UPLOADED_PDF' && record.status !== 'PUBLISHED'
+					? getPublicationBlockReason(record, { subject: 'Summary Sheet PDF' })
+					: null;
+				return (
 				<Space size={4}>
 					<Tooltip title="Preview">
 						<Button size="small" type="text" icon={<EyeOutlined />} onClick={() => openPreviewRecord(record)} />
@@ -496,14 +517,20 @@ export function AdminSummarySheets() {
 							<Button size="small" type="text" icon={<UploadOutlined />} onClick={() => triggerReplacePdf(record)} />
 						</Tooltip>
 					)}
-					<Tooltip title={record.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}>
-						<Button size="small" type="text" icon={record.status === 'PUBLISHED' ? <StarFilled style={{ color: '#22c55e' }} /> : <StarOutlined />} onClick={() => toggleStatus(record)} />
+					{record.sourceType === 'UPLOADED_PDF' && (
+						<Tooltip title={processing ? 'Processing is already running' : record.processingStatus === 'FAILED' ? 'Retry Processing' : 'Re-index PDF'}>
+							<Button size="small" type="text" icon={<ReloadOutlined />} disabled={processing} onClick={() => reindexPdf(record)} />
+						</Tooltip>
+					)}
+					<Tooltip title={blockReason || (record.status === 'PUBLISHED' ? 'Unpublish' : 'Publish')}>
+						<span><Button size="small" type="text" disabled={Boolean(blockReason)} icon={record.status === 'PUBLISHED' ? <StarFilled style={{ color: '#22c55e' }} /> : <StarOutlined />} onClick={() => toggleStatus(record)} /></span>
 					</Tooltip>
 					<Tooltip title="Delete">
 						<Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => handleDelete(record.id)} />
 					</Tooltip>
 				</Space>
-			),
+				);
+			},
 		},
 	];
 

@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { moduleBelongsTo, sameId, volumeBelongsToCourse } from '../../lib/slideUrls';
 import { RESOURCE_TYPES } from '../../lib/resourceTitles';
 import { useSuggestedResourceTitle } from '../../lib/useSuggestedResourceTitle';
+import { getPublicationBlockReason } from '../../lib/resourceProcessing.js';
 
 const { Dragger } = Upload;
 const { TextArea } = Input;
@@ -272,8 +273,17 @@ export default function AdminSummaryPdfDrawer({
             {saving && uploadPercent > 0 && uploadPercent < 100 && <Progress percent={uploadPercent} size="small" style={{ marginTop: 10 }} />}
           </Form.Item>
         )}
-        <Form.Item name="status" label="Publication Status" extra="Only fully indexed PDFs become visible to students. Uploaded PDFs start as drafts.">
-          <Radio.Group><Radio value="DRAFT">Draft</Radio><Radio value="PUBLISHED">Published</Radio></Radio.Group>
+        <Form.Item
+          name="status"
+          label="Publication Status"
+          extra={mode === 'edit' && sheet && sheet.status !== 'PUBLISHED'
+            ? (getPublicationBlockReason(sheet, { subject: 'Summary Sheet PDF' }) || 'Ready PDFs can be published to eligible students.')
+            : 'Only fully indexed PDFs become visible to students. Uploaded PDFs start as drafts.'}
+        >
+          <Radio.Group>
+            <Radio value="DRAFT">Draft</Radio>
+            <Radio value="PUBLISHED" disabled={mode === 'edit' && sheet && sheet.status !== 'PUBLISHED' && Boolean(getPublicationBlockReason(sheet, { subject: 'Summary Sheet PDF' }))}>Published</Radio>
+          </Radio.Group>
         </Form.Item>
       </Form>
     </Drawer>

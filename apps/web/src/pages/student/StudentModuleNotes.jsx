@@ -160,7 +160,7 @@ export function StudentModuleNotes() {
 
 	useEffect(() => { fetchNotes(); }, [fetchNotes, reloadKey]);
 
-	const hasProcessingPdf = useMemo(() => notes.some(item => item.type === 'PDF' && ['UPLOADED', 'INDEXING'].includes(item.processingStatus)), [notes]);
+	const hasProcessingPdf = useMemo(() => notes.some(item => item.type === 'PDF' && ['UPLOADED', 'PROCESSING', 'INDEXING'].includes(item.processingStatus)), [notes]);
 	useEffect(() => {
 		if (!hasProcessingPdf) return undefined;
 		let cancelled = false;

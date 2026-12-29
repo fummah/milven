@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Card, Form, Input, Button, Select, message, Space, Typography, Table, Modal, Drawer, Tag, Tooltip, Switch, InputNumber, Row, Col, Divider, Empty, Spin, Checkbox, Pagination } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, SearchOutlined, BookOutlined, RobotOutlined, ThunderboltOutlined, CheckCircleOutlined, StarFilled, StarOutlined, FilePdfOutlined, UploadOutlined, DownloadOutlined, AppstoreOutlined, OrderedListOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, SearchOutlined, BookOutlined, RobotOutlined, ThunderboltOutlined, CheckCircleOutlined, StarFilled, StarOutlined, FilePdfOutlined, UploadOutlined, DownloadOutlined, AppstoreOutlined, OrderedListOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import MathText from '../../components/MathText';
@@ -8,6 +8,8 @@ import { ModuleNotePreviewCard } from '../../components/ModuleNotePreviewCard';
 import AdminModuleNotePdfDrawer from '../../components/moduleNotePdfs/AdminModuleNotePdfDrawer';
 import ModuleNoteResourceCard from '../../components/resources/ModuleNoteResourceCard';
 import { PdfThumbnail, ResourceSourceTag, ResourceTypeTag } from '../../components/resources/ResourceVisuals';
+import ResourceProcessingBadge from '../../components/resources/ResourceProcessingBadge';
+import { getPublicationBlockReason, isResourceProcessing } from '../../lib/resourceProcessing.js';
 
 const LEVELS = [
 	{ value: 'LEVEL1', label: 'Level I' },
@@ -100,8 +102,8 @@ export function AdminModuleNotes() {
 	}, []);
 	useEffect(() => { if (courses.length) { api.get('/api/cms/modules').then(r => setModules(r.data?.modules || [])).catch(() => {}); api.get('/api/cms/topics').then(r => setTopics(r.data?.topics || [])).catch(() => {}); } }, [courses]);
 
-	const fetchNotes = useCallback(async () => {
-		setLoading(true);
+	const fetchNotes = useCallback(async (options = {}) => {
+		if (!options.silent) setLoading(true);
 		try {
 			const params = { page, limit: pageSize };
 			if (filterLevel) params.level = filterLevel;
@@ -115,22 +117,35 @@ export function AdminModuleNotes() {
 			const res = await api.get('/api/module-notes/unified', { params });
 			setNotes(res.data?.resources || []);
 			setTotal(res.data?.total || 0);
-		} catch { message.error('Failed to load module notes'); } finally { setLoading(false); }
+			return { ok: true };
+		} catch (err) {
+			if (!options.silent) message.error('Failed to load module notes');
+			return { ok: false, status: err?.response?.status, retryAfter: Number(err?.response?.headers?.['retry-after']) || 0 };
+		} finally { if (!options.silent) setLoading(false); }
 	}, [page, pageSize, filterLevel, filterCourseId, filterVolumeId, filterModuleId, filterTopicId, filterStatus, filterSource, searchText]);
 
 	useEffect(() => { fetchNotes(); }, [fetchNotes]);
 
-	const hasProcessingPdf = useMemo(() => notes.some(item => item.type === 'PDF' && ['UPLOADED', 'INDEXING'].includes(item.processingStatus)), [notes]);
+	const hasProcessingPdf = useMemo(() => notes.some(item => item.type === 'PDF' && isResourceProcessing(item)), [notes]);
 	useEffect(() => {
 		if (!hasProcessingPdf) return undefined;
 		let cancelled = false;
 		let timer = null;
+		let delay = 4000;
 		const poll = async () => {
 			if (cancelled) return;
-			try { await fetchNotes(); } catch {}
-			if (!cancelled) timer = setTimeout(poll, 6000);
+			if (typeof document !== 'undefined' && document.hidden) {
+				timer = setTimeout(poll, 10000);
+				return;
+			}
+			const result = await fetchNotes({ silent: true });
+			if (cancelled) return;
+			if (result?.ok) delay = 4000;
+			else if (result?.status === 429) delay = Math.min(60000, Math.max(15000, delay * 2, (result.retryAfter || 0) * 1000));
+			else delay = Math.min(30000, delay + 4000);
+			timer = setTimeout(poll, delay);
 		};
-		timer = setTimeout(poll, 6000);
+		timer = setTimeout(poll, 4000);
 		return () => { cancelled = true; if (timer) clearTimeout(timer); };
 	}, [hasProcessingPdf, fetchNotes]);
 
@@ -163,12 +178,25 @@ export function AdminModuleNotes() {
 	const openPdfResource = resource => navigate(`/learning/module-notes-pdf/${resource.resourceId || resource.id}${resource.matchPage ? `?page=${resource.matchPage}` : ''}`);
 	const editPdfResource = resource => { setPdfEditing(resource); setPdfDrawerOpen(true); };
 	const togglePdfStatus = async resource => {
+		const publicationStatus = resource.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+		if (publicationStatus === 'PUBLISHED') {
+			const blockReason = getPublicationBlockReason(resource, { subject: 'Module Notes PDF' });
+			if (blockReason) { message.error(blockReason); return; }
+		}
 		try {
-			const publicationStatus = resource.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
 			await api.put(`/api/module-note-pdfs/${resource.resourceId || resource.id}`, { publicationStatus });
 			message.success(publicationStatus === 'PUBLISHED' ? 'Published' : 'Moved to draft');
 			fetchNotes();
 		} catch (err) { message.error(err?.response?.data?.error || 'Failed to update PDF status'); }
+	};
+	const reindexPdf = async resource => {
+		try {
+			const { data } = await api.post(`/api/module-note-pdfs/${resource.resourceId || resource.id}/reindex`);
+			message.success(data?.message || 'PDF processing queued.');
+			fetchNotes({ silent: true });
+		} catch (err) {
+			message.error(err?.response?.data?.error || 'Could not queue PDF processing');
+		}
 	};
 	const downloadPdf = async resource => {
 		try {
@@ -363,22 +391,37 @@ export function AdminModuleNotes() {
 		{ title: 'Level', key: 'level', width: 95, render: (_, resource) => <Tag color={LEVEL_COLORS[resource.level]}>{LEVEL_LABELS[resource.level] || resource.level}</Tag> },
 		{ title: 'Volume', key: 'volume', width: 150, render: (_, resource) => resource.volume?.name || <Typography.Text type="secondary">-</Typography.Text> },
 		{ title: 'Module', key: 'module', width: 180, render: (_, resource) => resource.type === 'PDF' ? <Tag>Whole Volume</Tag> : resource.module?.name || <Typography.Text type="secondary">-</Typography.Text> },
-		{ title: 'Status', key: 'status', width: 110, render: (_, resource) => <Tag color={resource.status === 'PUBLISHED' ? 'green' : 'default'}>{resource.status === 'PUBLISHED' ? 'Published' : 'Draft'}</Tag> },
+		{
+			title: 'Status',
+			key: 'status',
+			width: 190,
+			render: (_, resource) => (
+				<Space size={4} wrap>
+					<Tag color={resource.status === 'PUBLISHED' ? 'green' : 'default'}>{resource.status === 'PUBLISHED' ? 'Published' : resource.status === 'ARCHIVED' ? 'Archived' : 'Draft'}</Tag>
+					{resource.type === 'PDF' && <ResourceProcessingBadge resource={resource} compact />}
+				</Space>
+			)
+		},
 		{
 			title: 'Actions',
 			key: 'actions',
 			width: 230,
 			fixed: 'right',
-			render: (_, resource) => resource.type === 'PDF' ? (
+			render: (_, resource) => resource.type === 'PDF' ? (() => {
+				const processing = isResourceProcessing(resource);
+				const blockReason = resource.status !== 'PUBLISHED' ? getPublicationBlockReason(resource, { subject: 'Module Notes PDF' }) : null;
+				return (
 				<Space size={2}>
 					<Tooltip title="Preview PDF"><Button size="small" type="text" icon={<EyeOutlined />} onClick={() => openPdfResource(resource)} /></Tooltip>
 					<Tooltip title="Edit details"><Button size="small" type="text" icon={<EditOutlined />} onClick={() => editPdfResource(resource)} /></Tooltip>
 					<Tooltip title="Replace PDF"><Button size="small" type="text" icon={<UploadOutlined />} onClick={() => triggerPdfReplace(resource)} /></Tooltip>
-					<Tooltip title={resource.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}><Button size="small" type="text" icon={resource.status === 'PUBLISHED' ? <StarFilled style={{ color: '#22c55e' }} /> : <StarOutlined />} onClick={() => togglePdfStatus(resource)} /></Tooltip>
+					<Tooltip title={processing ? 'Processing is already running' : resource.processingStatus === 'FAILED' ? 'Retry Processing' : 'Re-index PDF'}><Button size="small" type="text" icon={<ReloadOutlined />} disabled={processing} onClick={() => reindexPdf(resource)} /></Tooltip>
+					<Tooltip title={blockReason || (resource.status === 'PUBLISHED' ? 'Unpublish' : 'Publish')}><span><Button size="small" type="text" disabled={Boolean(blockReason)} icon={resource.status === 'PUBLISHED' ? <StarFilled style={{ color: '#22c55e' }} /> : <StarOutlined />} onClick={() => togglePdfStatus(resource)} /></span></Tooltip>
 					<Tooltip title="Download"><Button size="small" type="text" icon={<DownloadOutlined />} onClick={() => downloadPdf(resource)} /></Tooltip>
 					<Tooltip title="Delete"><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteResource(resource)} /></Tooltip>
 				</Space>
-			) : (
+				);
+			})() : (
 				<Space size={2}>
 					<Tooltip title="Preview"><Button size="small" type="text" icon={<EyeOutlined />} onClick={() => resourcePreview(resource)} /></Tooltip>
 					<Tooltip title="Edit"><Button size="small" type="text" icon={<EditOutlined />} onClick={() => openEdit(resource)} /></Tooltip>
@@ -472,6 +515,7 @@ export function AdminModuleNotes() {
 								onReplacePdf={triggerPdfReplace}
 								onDownloadPdf={downloadPdf}
 								onTogglePdfStatus={togglePdfStatus}
+								onReindexPdf={reindexPdf}
 							/>
 						))}
 					</div>

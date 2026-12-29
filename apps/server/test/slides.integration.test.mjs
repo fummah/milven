@@ -169,7 +169,7 @@ test('only processed presentations can be published', async () => {
     });
     assert.equal(res.status, 400);
     const body = await res.json();
-    assert.match(body.error, /successfully processed/i);
+    assert.match(body.error, /processing is still in progress/i);
   });
 });
 

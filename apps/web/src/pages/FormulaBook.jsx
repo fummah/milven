@@ -78,7 +78,7 @@ export function FormulaBook() {
 	}, [courseId, volumeId, moduleId, topicId, searchTerm, highYieldOnly, filterSource, refreshTick, page]);
 
 	useEffect(() => {
-		const processing = pdfResources.some(item => ['UPLOADED', 'INDEXING'].includes(item.processingStatus));
+		const processing = pdfResources.some(item => ['UPLOADED', 'PROCESSING', 'INDEXING'].includes(item.processingStatus));
 		if (!processing) return undefined;
 		const timer = setTimeout(() => setRefreshTick(value => value + 1), 6000);
 		return () => clearTimeout(timer);

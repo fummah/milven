@@ -6,6 +6,8 @@ import {
 } from '@ant-design/icons';
 import { formatDate } from '../../lib/dateFormat';
 import { PdfThumbnail, ResourceSourceTag, ResourceTypeTag } from './ResourceVisuals';
+import ResourceProcessingBadge from './ResourceProcessingBadge';
+import { getPublicationBlockReason, isResourceProcessing } from '../../lib/resourceProcessing.js';
 
 const LEVEL_LABELS = { LEVEL1: 'Level I', LEVEL2: 'Level II', LEVEL3: 'Level III' };
 const LEVEL_COLORS = { LEVEL1: 'blue', LEVEL2: 'purple', LEVEL3: 'gold' };
@@ -25,7 +27,8 @@ export default function ModuleNoteResourceCard({
   onEditPdf,
   onReplacePdf,
   onDownloadPdf,
-  onTogglePdfStatus
+  onTogglePdfStatus,
+  onReindexPdf
 }) {
   const isPdf = resource.type === 'PDF';
   const status = resource.status;
@@ -33,7 +36,8 @@ export default function ModuleNoteResourceCard({
   const moduleName = resource.module?.name;
 
   if (isPdf) {
-    const ready = resource.processingStatus === 'READY';
+    const processing = isResourceProcessing(resource);
+    const publishBlockReason = status === 'PUBLISHED' ? null : getPublicationBlockReason(resource, { subject: 'Module Notes PDF' });
     return (
       <Card
         hoverable
@@ -45,7 +49,10 @@ export default function ModuleNoteResourceCard({
         <div style={{ padding: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start' }}>
             <div style={{ fontWeight: 700, fontSize: 15, color: '#102540', lineHeight: 1.35 }}>{resource.title}</div>
-            {isAdmin && <Tag color={status === 'PUBLISHED' ? 'green' : 'default'}>{status === 'PUBLISHED' ? 'Published' : 'Draft'}</Tag>}
+            {isAdmin && <Space size={4} wrap style={{ justifyContent: 'flex-end' }}>
+              <Tag color={status === 'PUBLISHED' ? 'green' : 'default'}>{status === 'PUBLISHED' ? 'Published' : status === 'ARCHIVED' ? 'Archived' : 'Draft'}</Tag>
+              <ResourceProcessingBadge resource={resource} compact />
+            </Space>}
           </div>
           <Space size={[4, 4]} wrap style={{ marginTop: 9 }}>
             <ResourceTypeTag type="PDF" />
@@ -55,7 +62,6 @@ export default function ModuleNoteResourceCard({
             {isAdmin && (moduleName ? <Tag>{moduleName}</Tag> : <Tag>Whole Volume</Tag>)}
             {isAdmin && resource.pageCount ? <Tag>{resource.pageCount} pages</Tag> : null}
             {isAdmin && resource.year ? <Tag>{resource.year}</Tag> : null}
-            {!ready && <Tag color={resource.processingStatus === 'FAILED' ? 'error' : 'processing'}>{resource.processingStatus === 'FAILED' ? 'Processing failed' : 'Processing'}</Tag>}
           </Space>
           {!isAdmin && <Button type="link" icon={<EyeOutlined />} style={{ padding: 0, marginTop: 10 }}>View</Button>}
           {isAdmin && resource.originalFilename && <div style={{ marginTop: 10, fontSize: 12, color: '#64748b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{resource.originalFilename}</div>}
@@ -65,7 +71,8 @@ export default function ModuleNoteResourceCard({
             <Tooltip title="Preview PDF"><Button size="small" type="text" icon={<EyeOutlined />} onClick={() => onOpenPdf?.(resource)} /></Tooltip>
             <Tooltip title="Edit details"><Button size="small" type="text" icon={<EditOutlined />} onClick={() => onEditPdf?.(resource)} /></Tooltip>
             <Tooltip title="Replace PDF"><Button size="small" type="text" icon={<UploadOutlined />} onClick={() => onReplacePdf?.(resource)} /></Tooltip>
-            <Tooltip title={status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}><Button size="small" type="text" icon={status === 'PUBLISHED' ? <StarFilled style={{ color: '#22c55e' }} /> : <StarOutlined />} onClick={() => onTogglePdfStatus?.(resource)} /></Tooltip>
+            {onReindexPdf && <Tooltip title={processing ? 'Processing is already running' : resource.processingStatus === 'FAILED' ? 'Retry Processing' : 'Re-index PDF'}><Button size="small" type="text" icon={<ReloadOutlined />} disabled={processing} onClick={() => onReindexPdf(resource)} /></Tooltip>}
+            <Tooltip title={publishBlockReason || (status === 'PUBLISHED' ? 'Unpublish' : 'Publish')}><span><Button size="small" type="text" disabled={Boolean(publishBlockReason)} icon={status === 'PUBLISHED' ? <StarFilled style={{ color: '#22c55e' }} /> : <StarOutlined />} onClick={() => onTogglePdfStatus?.(resource)} /></span></Tooltip>
             {onDownloadPdf && <Tooltip title="Download"><Button size="small" type="text" icon={<DownloadOutlined />} onClick={() => onDownloadPdf?.(resource)} /></Tooltip>}
             <Tooltip title="Delete"><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => onDelete?.(resource)} /></Tooltip>
           </div>

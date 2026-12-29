@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import { Card, Form, Input, Button, Select, message, Space, Typography, Table, Modal, Drawer, Tag, Tooltip, Switch, InputNumber, Row, Col, Divider, Empty, Spin, Progress, Checkbox, Collapse, Pagination } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, SearchOutlined, BookOutlined, FilterOutlined, StarOutlined, StarFilled, CopyOutlined, OrderedListOutlined, AppstoreOutlined, RobotOutlined, ThunderboltOutlined, CheckCircleOutlined, FilePdfOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, EyeOutlined, SearchOutlined, BookOutlined, FilterOutlined, StarOutlined, StarFilled, CopyOutlined, OrderedListOutlined, AppstoreOutlined, RobotOutlined, ThunderboltOutlined, CheckCircleOutlined, FilePdfOutlined, UploadOutlined, DownloadOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../lib/api';
 import { formatFormulaHtml, formatVariablesHtml, formatProseWithMath } from '../../lib/formatFormula';
@@ -9,6 +9,8 @@ import AdminFormulaBookPdfDrawer from '../../components/formulaBooks/AdminFormul
 import FormulaResourceCard from '../../components/resources/FormulaResourceCard';
 import MathText from '../../components/MathText';
 import { PdfThumbnail, ResourceSourceTag, ResourceTypeTag } from '../../components/resources/ResourceVisuals';
+import ResourceProcessingBadge from '../../components/resources/ResourceProcessingBadge';
+import { getPublicationBlockReason, isResourceProcessing } from '../../lib/resourceProcessing.js';
 
 const LEVELS = [
 	{ value: 'LEVEL1', label: 'Level I' },
@@ -158,8 +160,8 @@ export function AdminFormulas() {
 	}, [formModuleId, formCourseId, topics]);
 
 	// Load unified formula resources
-	const fetchFormulas = useCallback(async () => {
-		setLoading(true);
+	const fetchFormulas = useCallback(async (options = {}) => {
+		if (!options.silent) setLoading(true);
 		try {
 			const params = { page, limit: pageSize };
 			if (filterLevel) params.level = filterLevel;
@@ -174,26 +176,45 @@ export function AdminFormulas() {
 			const res = await api.get('/api/formulas/unified', { params });
 			setFormulas(res.data?.resources || []);
 			setTotal(res.data?.total || 0);
-		} catch {
-			message.error('Failed to load formula resources');
+			return { ok: true };
+		} catch (err) {
+			if (!options.silent) message.error('Failed to load formula resources');
+			return {
+				ok: false,
+				status: err?.response?.status,
+				retryAfter: Number(err?.response?.headers?.['retry-after']) || 0
+			};
 		} finally {
-			setLoading(false);
+			if (!options.silent) setLoading(false);
 		}
 	}, [page, pageSize, filterLevel, filterCourseId, filterVolumeId, filterModuleId, filterTopicId, filterHighYield, filterSource, filterStatus, searchText]);
 
 	useEffect(() => { fetchFormulas(); }, [fetchFormulas]);
 
-	const hasProcessingPdf = useMemo(() => formulas.some(item => item.type === 'PDF' && ['UPLOADED', 'INDEXING'].includes(item.processingStatus)), [formulas]);
+	const hasProcessingPdf = useMemo(() => formulas.some(item => item.type === 'PDF' && isResourceProcessing(item)), [formulas]);
 	useEffect(() => {
 		if (!hasProcessingPdf) return undefined;
 		let cancelled = false;
 		let timer = null;
+		let delay = 4000;
 		const poll = async () => {
 			if (cancelled) return;
-			try { await fetchFormulas(); } catch {}
-			if (!cancelled) timer = setTimeout(poll, 6000);
+			if (typeof document !== 'undefined' && document.hidden) {
+				timer = setTimeout(poll, 10000);
+				return;
+			}
+			const result = await fetchFormulas({ silent: true });
+			if (cancelled) return;
+			if (result?.ok) {
+				delay = 4000;
+			} else if (result?.status === 429) {
+				delay = Math.min(60000, Math.max(15000, delay * 2, (result.retryAfter || 0) * 1000));
+			} else {
+				delay = Math.min(30000, delay + 4000);
+			}
+			timer = setTimeout(poll, delay);
 		};
-		timer = setTimeout(poll, 6000);
+		timer = setTimeout(poll, 4000);
 		return () => { cancelled = true; if (timer) clearTimeout(timer); };
 	}, [hasProcessingPdf, fetchFormulas]);
 
@@ -287,12 +308,25 @@ export function AdminFormulas() {
 	const openPdfResource = resource => navigate(`/learning/formula-books/${resource.resourceId || resource.id}${resource.matchPage ? `?page=${resource.matchPage}` : ''}`);
 	const editPdfResource = resource => { setPdfEditing(resource); setPdfDrawerOpen(true); };
 	const togglePdfStatus = async resource => {
+		const publicationStatus = resource.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+		if (publicationStatus === 'PUBLISHED') {
+			const blockReason = getPublicationBlockReason(resource, { subject: 'Formula Book PDF' });
+			if (blockReason) { message.error(blockReason); return; }
+		}
 		try {
-			const publicationStatus = resource.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
 			await api.put(`/api/formula-books/${resource.resourceId || resource.id}`, { publicationStatus });
 			message.success(publicationStatus === 'PUBLISHED' ? 'Published' : 'Moved to draft');
 			fetchFormulas();
 		} catch (err) { message.error(err?.response?.data?.error || 'Failed to update PDF status'); }
+	};
+	const reindexPdf = async resource => {
+		try {
+			const { data } = await api.post(`/api/formula-books/${resource.resourceId || resource.id}/reindex`);
+			message.success(data?.message || 'PDF processing queued.');
+			fetchFormulas({ silent: true });
+		} catch (err) {
+			message.error(err?.response?.data?.error || 'Could not queue PDF processing');
+		}
 	};
 	const downloadPdf = async resource => {
 		try {
@@ -556,24 +590,36 @@ export function AdminFormulas() {
 		{
 			title: 'Status',
 			key: 'status',
-			width: 110,
-			render: (_, record) => <Tag color={record.status === 'PUBLISHED' ? 'green' : 'default'}>{record.status === 'PUBLISHED' ? 'Published' : 'Draft'}</Tag>
+			width: 190,
+			render: (_, record) => (
+				<Space size={4} wrap>
+					<Tag color={record.status === 'PUBLISHED' ? 'green' : 'default'}>{record.status === 'PUBLISHED' ? 'Published' : record.status === 'ARCHIVED' ? 'Archived' : 'Draft'}</Tag>
+					{record.type === 'PDF' && <ResourceProcessingBadge resource={record} compact />}
+				</Space>
+			)
 		},
 		{
 			title: 'Actions',
 			key: 'actions',
 			width: 230,
 			fixed: 'right',
-			render: (_, record) => record.type === 'PDF' ? (
-				<Space size={2}>
-					<Tooltip title="Preview PDF"><Button size="small" type="text" icon={<EyeOutlined />} onClick={() => openPdfResource(record)} /></Tooltip>
-					<Tooltip title="Edit details"><Button size="small" type="text" icon={<EditOutlined />} onClick={() => editPdfResource(record)} /></Tooltip>
-					<Tooltip title="Replace PDF"><Button size="small" type="text" icon={<UploadOutlined />} onClick={() => triggerPdfReplace(record)} /></Tooltip>
-					<Tooltip title={record.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}><Button size="small" type="text" icon={record.status === 'PUBLISHED' ? <StarFilled style={{ color: '#22c55e' }} /> : <StarOutlined />} onClick={() => togglePdfStatus(record)} /></Tooltip>
-					<Tooltip title="Download"><Button size="small" type="text" icon={<DownloadOutlined />} onClick={() => downloadPdf(record)} /></Tooltip>
-					<Tooltip title="Delete"><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteResource(record)} /></Tooltip>
-				</Space>
-			) : (
+			render: (_, record) => {
+				if (record.type === 'PDF') {
+					const processing = isResourceProcessing(record);
+					const blockReason = record.status !== 'PUBLISHED' ? getPublicationBlockReason(record, { subject: 'Formula Book PDF' }) : null;
+					return (
+						<Space size={2}>
+							<Tooltip title="Preview PDF"><Button size="small" type="text" icon={<EyeOutlined />} onClick={() => openPdfResource(record)} /></Tooltip>
+							<Tooltip title="Edit details"><Button size="small" type="text" icon={<EditOutlined />} onClick={() => editPdfResource(record)} /></Tooltip>
+							<Tooltip title="Replace PDF"><Button size="small" type="text" icon={<UploadOutlined />} onClick={() => triggerPdfReplace(record)} /></Tooltip>
+							<Tooltip title={processing ? 'Processing is already running' : record.processingStatus === 'FAILED' ? 'Retry Processing' : 'Re-index PDF'}><Button size="small" type="text" icon={<ReloadOutlined />} disabled={processing} onClick={() => reindexPdf(record)} /></Tooltip>
+							<Tooltip title={blockReason || (record.status === 'PUBLISHED' ? 'Unpublish' : 'Publish')}><span><Button size="small" type="text" disabled={Boolean(blockReason)} icon={record.status === 'PUBLISHED' ? <StarFilled style={{ color: '#22c55e' }} /> : <StarOutlined />} onClick={() => togglePdfStatus(record)} /></span></Tooltip>
+							<Tooltip title="Download"><Button size="small" type="text" icon={<DownloadOutlined />} onClick={() => downloadPdf(record)} /></Tooltip>
+							<Tooltip title="Delete"><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteResource(record)} /></Tooltip>
+						</Space>
+					);
+				}
+				return (
 				<Space size={2}>
 					<Tooltip title="Preview"><Button size="small" type="text" icon={<EyeOutlined />} onClick={() => resourcePreview(record)} /></Tooltip>
 					<Tooltip title="Edit"><Button size="small" type="text" icon={<EditOutlined />} onClick={() => openEdit(record)} /></Tooltip>
@@ -581,7 +627,8 @@ export function AdminFormulas() {
 					<Tooltip title="Duplicate"><Button size="small" type="text" icon={<CopyOutlined />} onClick={() => duplicateFormula(record)} /></Tooltip>
 					<Tooltip title="Delete"><Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => deleteResource(record)} /></Tooltip>
 				</Space>
-			)
+				);
+			}
 		}
 	];
 
@@ -657,6 +704,7 @@ export function AdminFormulas() {
 								onReplacePdf={triggerPdfReplace}
 								onDownloadPdf={downloadPdf}
 								onTogglePdfStatus={togglePdfStatus}
+								onReindexPdf={reindexPdf}
 							/>
 						))}
 					</div>

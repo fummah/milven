@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { volumeBelongsToCourse } from '../../lib/slideUrls';
 import { RESOURCE_TYPES } from '../../lib/resourceTitles';
 import { useSuggestedResourceTitle } from '../../lib/useSuggestedResourceTitle';
+import { getPublicationBlockReason } from '../../lib/resourceProcessing.js';
 
 const { Dragger } = Upload;
 const { TextArea } = Input;
@@ -131,8 +132,17 @@ export default function AdminFormulaBookPdfDrawer({ open, mode = 'upload', book 
           </Form.Item>
         )}
 
-        <Form.Item name="publicationStatus" label="Publication Status" extra="Published PDFs appear only after indexing reaches READY.">
-          <Radio.Group><Radio value="DRAFT">Draft</Radio><Radio value="PUBLISHED">Published</Radio></Radio.Group>
+        <Form.Item
+          name="publicationStatus"
+          label="Publication Status"
+          extra={mode === 'edit' && book && book.publicationStatus !== 'PUBLISHED'
+            ? (getPublicationBlockReason(book, { subject: 'Formula Book PDF' }) || 'Ready PDFs can be published to eligible students.')
+            : 'Published PDFs appear only after indexing reaches READY. Uploaded PDFs start as drafts.'}
+        >
+          <Radio.Group>
+            <Radio value="DRAFT">Draft</Radio>
+            <Radio value="PUBLISHED" disabled={mode === 'edit' && book && book.publicationStatus !== 'PUBLISHED' && Boolean(getPublicationBlockReason(book, { subject: 'Formula Book PDF' }))}>Published</Radio>
+          </Radio.Group>
         </Form.Item>
       </Form>
     </Drawer>

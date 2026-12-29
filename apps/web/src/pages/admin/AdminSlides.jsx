@@ -11,6 +11,7 @@ import {
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { levelLabel, presentationViewerPath } from '../../lib/slideUrls';
+import { getPresentationPublicationBlockReason } from '../../lib/resourceProcessing.js';
 import { ProtectedImage } from '../../components/viewers/ProtectedImage.jsx';
 import AdminSlidesUploadDrawer from '../../components/slides/AdminSlidesUploadDrawer';
 import AdminSlidesZipWizard from '../../components/slides/AdminSlidesZipWizard';
@@ -302,6 +303,10 @@ export function AdminSlides() {
   };
 
   const togglePublish = async (presentation) => {
+    if (presentation.status !== 'PUBLISHED') {
+      const blockReason = getPresentationPublicationBlockReason(presentation);
+      if (blockReason) { message.error(blockReason); return; }
+    }
     try {
       await api.patch(`/api/slides/admin/presentations/${presentation.id}/publish`, {
         published: presentation.status !== 'PUBLISHED'
@@ -404,7 +409,7 @@ export function AdminSlides() {
       { key: 'preview', icon: <EyeOutlined />, label: 'Preview' },
       { key: 'edit', icon: <EditOutlined />, label: 'Edit Details' },
       { key: 'replace', icon: <UploadOutlined />, label: 'Replace PowerPoint', disabled: replacing },
-      { key: 'publish', icon: <CheckCircleOutlined />, label: presentation.status === 'PUBLISHED' ? 'Unpublish' : 'Publish' },
+      { key: 'publish', icon: <CheckCircleOutlined />, label: presentation.status === 'PUBLISHED' ? 'Unpublish' : 'Publish', disabled: presentation.status !== 'PUBLISHED' && Boolean(getPresentationPublicationBlockReason(presentation)) },
       { key: 'download', icon: <DownloadOutlined />, label: 'Download Original' },
       { key: 'regenerate', icon: <ReloadOutlined />, label: 'Regenerate Preview', disabled: ['PENDING', 'PROCESSING'].includes(presentation.processingStatus) },
       ...(presentation.processingStatus === 'FAILED'

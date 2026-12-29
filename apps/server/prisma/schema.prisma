@@ -1084,8 +1084,11 @@ model SummarySheet {
   pdfFileHash        String?
   pdfFileSize        Int                   @default(0)
   pdfPageCount       Int                   @default(0)
+  pendingPageCount   Int?
+  indexedPageCount   Int                   @default(0)
+  searchablePageCount Int                  @default(0)
   pdfVersion         String?
-  processingStatus   String                @default("READY") // UPLOADING | UPLOADED | INDEXING | READY | FAILED
+  processingStatus   String                @default("READY") // UPLOADED | PROCESSING | INDEXING | READY | FAILED
   searchIndexStatus  String                @default("READY") // PENDING | INDEXING | READY | FAILED
   processingError    String?               @db.Text
   processingWarning  String?               @db.Text
@@ -1116,6 +1119,8 @@ model SummarySheetPage {
   pageNumber     Int
   text           String?      @db.Text
   normalizedText String?      @db.Text
+  extractionStatus String     @default("INDEXED") // INDEXED | OCR | NO_TEXT | FAILED
+  extractionError  String?    @db.Text
   thumbnailKey   String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -1360,8 +1365,11 @@ model FormulaBookPdf {
   fileHash           String
   fileSize           Int                     @default(0)
   pageCount          Int                     @default(0)
+  pendingPageCount   Int?
+  indexedPageCount   Int                     @default(0)
+  searchablePageCount Int                    @default(0)
   pdfVersion         String?
-  processingStatus   String                  @default("UPLOADED") // UPLOADED | INDEXING | READY | FAILED
+  processingStatus   String                  @default("UPLOADED") // UPLOADED | PROCESSING | INDEXING | READY | FAILED
   searchIndexStatus  String                  @default("PENDING") // PENDING | INDEXING | READY | FAILED
   publicationStatus  String                  @default("DRAFT") // DRAFT | PUBLISHED
   processingError    String?                 @db.Text
@@ -1391,6 +1399,8 @@ model FormulaBookPdfPage {
   pageNumber       Int
   text             String?        @db.Text
   normalizedText   String?        @db.Text
+  extractionStatus String         @default("INDEXED") // INDEXED | OCR | NO_TEXT | FAILED
+  extractionError  String?        @db.Text
   thumbnailKey     String?
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
@@ -1437,8 +1447,11 @@ model ModuleNotePdf {
   fileHash           String
   fileSize           Int                    @default(0)
   pageCount          Int                    @default(0)
+  pendingPageCount   Int?
+  indexedPageCount   Int                    @default(0)
+  searchablePageCount Int                   @default(0)
   pdfVersion         String?
-  processingStatus   String                 @default("UPLOADED") // UPLOADED | INDEXING | READY | FAILED
+  processingStatus   String                 @default("UPLOADED") // UPLOADED | PROCESSING | INDEXING | READY | FAILED
   searchIndexStatus  String                 @default("PENDING") // PENDING | INDEXING | READY | FAILED
   publicationStatus  String                 @default("DRAFT") // DRAFT | PUBLISHED
   processingError    String?                @db.Text
@@ -1468,6 +1481,8 @@ model ModuleNotePdfPage {
   pageNumber      Int
   text            String?       @db.Text
   normalizedText  String?       @db.Text
+  extractionStatus String       @default("INDEXED") // INDEXED | OCR | NO_TEXT | FAILED
+  extractionError  String?      @db.Text
   thumbnailKey    String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt

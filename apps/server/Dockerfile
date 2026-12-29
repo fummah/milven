@@ -7,6 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openssl \
     libreoffice-impress \
     poppler-utils \
+    tesseract-ocr \
+    tesseract-ocr-eng \
     fontconfig \
     fonts-liberation \
     fonts-crosextra-carlito \

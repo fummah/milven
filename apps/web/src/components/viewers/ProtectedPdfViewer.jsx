@@ -7,6 +7,7 @@ import {
 } from '@ant-design/icons';
 import { api } from '../../lib/api';
 import { highlightParts, levelLabel } from '../../lib/slideUrls';
+import { getResourceProcessingInfo } from '../../lib/resourceProcessing.js';
 import { ContentStageError, ContentStageLoader } from '../viewers/ContentStageFeedback';
 import { DocumentWatermark } from './DocumentWatermark.jsx';
 import { useProtectedImageUrl } from './ProtectedImage.jsx';
@@ -289,6 +290,7 @@ export default function ProtectedPdfViewer({
 	const entity = meta?.[entityKey] || null;
 	const watermark = meta?.watermark || null;
 	const statusValue = entity?.publicationStatus || entity?.status;
+	const processingInfo = meta ? getResourceProcessingInfo({ ...meta, ...(entity || {}) }) : null;
 
 	const navigator = (
 		<div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#111827' }}>
@@ -389,7 +391,9 @@ export default function ProtectedPdfViewer({
 						{levelLabel(entity?.level || entity?.course?.level)} · {entity?.volume?.name}{entity?.module?.name ? ` · ${entity.module.name}` : ''}
 						{isAdmin && <Tag color="gold" style={{ marginLeft: 8 }}>Admin preview</Tag>}
 						{statusValue === 'DRAFT' && <Tag style={{ marginLeft: 4 }}>Draft</Tag>}
-						{meta?.processingStatus !== 'READY' && <Tag color="processing" style={{ marginLeft: 4 }}>Indexing</Tag>}
+						{processingInfo && processingInfo.status !== 'READY' && (
+							<Tag color={processingInfo.tone === 'error' ? 'error' : 'processing'} style={{ marginLeft: 4 }}>{processingInfo.label}</Tag>
+						)}
 					</Text>
 				</div>
 				<Text style={{ color: '#94a3b8', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{page} / {numPages}</Text>

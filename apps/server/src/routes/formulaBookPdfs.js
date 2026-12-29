@@ -8,9 +8,16 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { blockDuringActiveSecureExam } from '../middleware/examLockdown.js';
 import { hasActiveSecureExamAttempt } from '../lib/examIntegrity.js';
 import { requireRole } from '../middleware/requireRole.js';
-import { extractPdfPages, looksLikePdfBuffer } from '../lib/summarySheets/pdf.js';
+import { inspectPdfSource } from '../lib/formulaBooks/pdf.js';
 import { searchFormulaBookPdfs, searchWithinFormulaBook, serializeBook } from '../lib/formulaBooks/search.js';
-import { enqueueFormulaBookPdf } from '../lib/formulaBooks/worker.js';
+import { enqueueFormulaBookPdf, isFormulaBookPdfProcessing } from '../lib/formulaBooks/worker.js';
+import {
+  PROCESSING_STATUS,
+  PUBLICATION_STATUS,
+  SEARCH_INDEX_STATUS,
+  getPublicationBlockReason,
+  normalizePublicationStatus
+} from '../lib/pdfProcessing/lifecycle.js';
 import { generatePdfThumbnail } from '../lib/pdfThumbnails.js';
 import { renderPdfPage } from '../lib/pdfPageRenderer.js';
 import { buildDocumentWatermark, setProtectedPreviewHeaders } from '../lib/documentWatermark.js';
@@ -221,14 +228,13 @@ export function formulaBookPdfsRouter(prisma) {
     const file = req.file;
     try {
       if (!file) return res.status(400).json({ error: 'A PDF file is required.' });
-      const buffer = await fs.promises.readFile(file.path);
-      if (!looksLikePdfBuffer(buffer)) return res.status(400).json({ error: 'The uploaded file is not a valid PDF.' });
       const courseId = String(req.body.courseId || '').trim();
       const volumeId = String(req.body.volumeId || '').trim();
       const validation = await validateCourseVolume(prisma, courseId, volumeId);
       if (validation.errors.length) return res.status(400).json({ error: validation.errors[0], errors: validation.errors });
       let parsed;
-      try { parsed = await extractPdfPages(buffer); } catch (err) { return res.status(400).json({ error: err?.message || 'Could not read this PDF.' }); }
+      try { parsed = await inspectPdfSource({ filePath: file.path }); } catch (err) { return res.status(400).json({ error: err?.message || 'Could not read this PDF.' }); }
+      if (!parsed.pageCount || parsed.pageCount < 1) return res.status(400).json({ error: 'No pages could be read from this PDF.' });
 
       const id = crypto.randomUUID();
       const version = `pdf-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
@@ -252,16 +258,18 @@ export function formulaBookPdfsRouter(prisma) {
           fileHash: hash,
           fileSize: stat.size,
           pageCount: parsed.pageCount,
+          indexedPageCount: 0,
+          searchablePageCount: 0,
           pdfVersion: version,
-          processingStatus: 'INDEXING',
-          searchIndexStatus: 'INDEXING',
-          publicationStatus: 'DRAFT',
+          processingStatus: PROCESSING_STATUS.UPLOADED,
+          searchIndexStatus: SEARCH_INDEX_STATUS.PENDING,
+          publicationStatus: PUBLICATION_STATUS.DRAFT,
           createdById: req.user.id
         },
         include: BOOK_INCLUDE
       });
       enqueueFormulaBookPdf(id);
-      return res.status(201).json({ book: stripBook(book), message: 'Formula Book PDF uploaded. Indexing has started.' });
+      return res.status(201).json({ book: stripBook(book), message: 'Formula Book PDF uploaded. Processing and search indexing have started.' });
     } catch (err) {
       console.error('[formula-books.upload]', err);
       return res.status(500).json({ error: err?.message || 'Failed to upload formula book PDF' });
@@ -369,9 +377,9 @@ export function formulaBookPdfsRouter(prisma) {
       const book = await prisma.formulaBookPdf.findUnique({ where: { id: req.params.id } });
       if (!book) return res.status(404).json({ error: 'Formula Book not found' });
       if (!file) return res.status(400).json({ error: 'A PDF file is required.' });
-      const buffer = await fs.promises.readFile(file.path);
-      if (!looksLikePdfBuffer(buffer)) return res.status(400).json({ error: 'The uploaded file is not a valid PDF.' });
-      try { await extractPdfPages(buffer); } catch (err) { return res.status(400).json({ error: err?.message || 'Could not read this PDF.' }); }
+      let parsed;
+      try { parsed = await inspectPdfSource({ filePath: file.path }); } catch (err) { return res.status(400).json({ error: err?.message || 'Could not read this PDF.' }); }
+      if (!parsed.pageCount || parsed.pageCount < 1) return res.status(400).json({ error: 'No pages could be read from this PDF.' });
       const version = `pdf-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
       const destination = path.join(formulaBookDir(book.id), 'versions', version, 'original.pdf');
       await moveFile(file.path, destination);
@@ -383,10 +391,14 @@ export function formulaBookPdfsRouter(prisma) {
           pendingFileSize: (await fs.promises.stat(destination)).size,
           pendingPdfVersion: version,
           pendingFilename: safeFilename(file.originalname),
-          processingStatus: 'INDEXING',
-          searchIndexStatus: 'INDEXING',
+          pendingPageCount: parsed.pageCount,
+          processingStatus: PROCESSING_STATUS.UPLOADED,
+          searchIndexStatus: SEARCH_INDEX_STATUS.PENDING,
           processingError: null,
-          processingAttempts: 0
+          processingWarning: null,
+          processingAttempts: 0,
+          indexedPageCount: 0,
+          searchablePageCount: 0
         },
         include: BOOK_INCLUDE
       });
@@ -405,9 +417,16 @@ export function formulaBookPdfsRouter(prisma) {
     const volumeId = String(req.body.volumeId || book.volumeId);
     const validation = await validateCourseVolume(prisma, courseId, volumeId);
     if (validation.errors.length) return res.status(400).json({ error: validation.errors[0], errors: validation.errors });
-    const nextStatus = req.body.publicationStatus ? String(req.body.publicationStatus).toUpperCase() : book.publicationStatus;
-    if (nextStatus === 'PUBLISHED' && (book.processingStatus !== 'READY' || book.pageCount < 1)) {
-      return res.status(400).json({ error: 'Only fully indexed Formula Book PDFs can be published.' });
+    const requestedPublication = req.body.publicationStatus;
+    if (requestedPublication && !['DRAFT', 'PUBLISHED', 'ARCHIVED'].includes(String(requestedPublication).toUpperCase())) {
+      return res.status(400).json({ error: 'Invalid publication status.' });
+    }
+    const nextStatus = requestedPublication
+      ? normalizePublicationStatus(requestedPublication, book.publicationStatus)
+      : book.publicationStatus;
+    if (nextStatus === PUBLICATION_STATUS.PUBLISHED && book.publicationStatus !== PUBLICATION_STATUS.PUBLISHED) {
+      const blockReason = getPublicationBlockReason(book, { subject: 'Formula Book PDF' });
+      if (blockReason) return res.status(400).json({ error: blockReason });
     }
     const updated = await prisma.formulaBookPdf.update({
       where: { id: book.id },
@@ -417,7 +436,7 @@ export function formulaBookPdfsRouter(prisma) {
         ...(typeof req.body.keywords !== 'undefined' ? { keywords: parseArray(req.body.keywords) } : {}),
         ...(req.body.year ? { year: Number(req.body.year) } : {}),
         courseId, volumeId, level: validation.course.level,
-        publicationStatus: nextStatus === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT'
+        publicationStatus: nextStatus
       },
       include: BOOK_INCLUDE
     });
@@ -427,9 +446,32 @@ export function formulaBookPdfsRouter(prisma) {
   router.post('/:id/reindex', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const book = await prisma.formulaBookPdf.findUnique({ where: { id: req.params.id } });
     if (!book) return res.status(404).json({ error: 'Formula Book not found' });
-    await prisma.formulaBookPdf.update({ where: { id: book.id }, data: { processingStatus: 'INDEXING', searchIndexStatus: 'INDEXING', processingError: null, processingAttempts: 0 } });
+    if (isFormulaBookPdfProcessing(book.id)) {
+      return res.status(409).json({ error: 'This Formula Book PDF is already being processed.' });
+    }
+    const sourceKey = book.pendingStorageKey || book.storageKey;
+    if (!sourceKey) return res.status(400).json({ error: 'Original PDF file is missing from storage.' });
+    try {
+      if (!fs.existsSync(resolveFormulaBookKey(sourceKey))) {
+        return res.status(400).json({ error: 'Original PDF file is missing from storage. Upload a replacement PDF before retrying.' });
+      }
+    } catch {
+      return res.status(400).json({ error: 'Original PDF storage path is invalid.' });
+    }
+    await prisma.formulaBookPdf.update({
+      where: { id: book.id },
+      data: {
+        processingStatus: PROCESSING_STATUS.UPLOADED,
+        searchIndexStatus: SEARCH_INDEX_STATUS.PENDING,
+        processingError: null,
+        processingWarning: null,
+        processingAttempts: 0,
+        indexedPageCount: 0,
+        searchablePageCount: 0
+      }
+    });
     enqueueFormulaBookPdf(book.id);
-    return res.json({ ok: true });
+    return res.json({ ok: true, message: 'Formula Book PDF re-indexing queued. Existing pages and publication status are preserved until processing completes.' });
   });
 
   router.get('/:id/download', requireAuth(), requireRole('ADMIN'), async (req, res) => {

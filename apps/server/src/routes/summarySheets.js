@@ -12,8 +12,13 @@ import { requireRole } from '../middleware/requireRole.js';
 import { LATEX_SYSTEM_RULES, validateFormulaItems } from '../lib/openai.js';
 import { getAIApiKey, getActiveProvider, getActiveModel, getDefaultModel, chatCompletion, AI_PROVIDERS } from '../lib/aiProvider.js';
 import { stripJsonFences, worstStatus, extractCurriculumExcerpt, STATUS_RANK } from '../lib/aiContent.js';
-import { extractPdfPages, looksLikePdfBuffer } from '../lib/summarySheets/pdf.js';
-import { enqueueSummarySheet } from '../lib/summarySheets/worker.js';
+import { inspectPdfSource } from '../lib/summarySheets/pdf.js';
+import { enqueueSummarySheet, isSummarySheetProcessing } from '../lib/summarySheets/worker.js';
+import {
+  PROCESSING_STATUS,
+  SEARCH_INDEX_STATUS,
+  getPublicationBlockReason
+} from '../lib/pdfProcessing/lifecycle.js';
 import { searchSummarySheets, searchWithinSummarySheet, serializeSheet } from '../lib/summarySheets/search.js';
 import { getAccessibleCourseIds, canAccessCourse, hasActiveCourseAccess } from '../lib/entitlements.js';
 import { loadResourceNavigation } from '../lib/resourceNavigation.js';
@@ -802,9 +807,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		const file = req.file;
 		try {
 			if (!file) return res.status(400).json({ error: 'A PDF file is required.' });
-			const buffer = await fs.promises.readFile(file.path);
-			if (!looksLikePdfBuffer(buffer)) return res.status(400).json({ error: 'The uploaded file is not a valid PDF.' });
-			if (buffer.length > MAX_SUMMARY_PDF_BYTES) return res.status(400).json({ error: 'PDF exceeds the allowed size.' });
+			if (file.size > MAX_SUMMARY_PDF_BYTES) return res.status(400).json({ error: 'PDF exceeds the allowed size.' });
 
 			const courseId = String(req.body.courseId || '').trim();
 			const volumeId = String(req.body.volumeId || '').trim();
@@ -816,10 +819,11 @@ export function summarySheetsRouter(prisma, deps = {}) {
 
 			let parsed;
 			try {
-				parsed = await extractPdfPages(buffer);
+				parsed = await inspectPdfSource({ filePath: file.path });
 			} catch (err) {
 				return res.status(400).json({ error: err?.message || 'Could not read this PDF.' });
 			}
+			if (!parsed.pageCount || parsed.pageCount < 1) return res.status(400).json({ error: 'No pages could be read from this PDF.' });
 
 			const id = crypto.randomUUID();
 			const version = `pdf-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
@@ -851,9 +855,11 @@ export function summarySheetsRouter(prisma, deps = {}) {
 						pdfFileHash: fileHash,
 						pdfFileSize: stat.size,
 						pdfPageCount: parsed.pageCount,
+						indexedPageCount: 0,
+						searchablePageCount: 0,
 						pdfVersion: version,
-						processingStatus: 'INDEXING',
-						searchIndexStatus: 'INDEXING',
+						processingStatus: PROCESSING_STATUS.UPLOADED,
+						searchIndexStatus: SEARCH_INDEX_STATUS.PENDING,
 						processingAttempts: 0,
 						createdById: req.user.id
 					},
@@ -876,7 +882,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 			enqueueSummarySheet(id);
 			return res.status(201).json({
 				sheet: stripStorage(sheet),
-				message: 'PDF uploaded. Text indexing is running in the background.'
+				message: 'PDF uploaded. Processing and text indexing are running in the background.'
 			});
 		} catch (err) {
 			console.error('[summarySheets.upload-pdf]', err);
@@ -893,13 +899,13 @@ export function summarySheetsRouter(prisma, deps = {}) {
 			if (!existing) return res.status(404).json({ error: 'Summary sheet not found' });
 			if (existing.sourceType !== 'UPLOADED_PDF') return res.status(400).json({ error: 'Only uploaded PDF summary sheets can be replaced.' });
 			if (!file) return res.status(400).json({ error: 'A PDF file is required.' });
-			const buffer = await fs.promises.readFile(file.path);
-			if (!looksLikePdfBuffer(buffer)) return res.status(400).json({ error: 'The uploaded file is not a valid PDF.' });
+			let parsed;
 			try {
-				await extractPdfPages(buffer);
+				parsed = await inspectPdfSource({ filePath: file.path });
 			} catch (err) {
 				return res.status(400).json({ error: err?.message || 'Could not read this PDF.' });
 			}
+			if (!parsed.pageCount || parsed.pageCount < 1) return res.status(400).json({ error: 'No pages could be read from this PDF.' });
 
 			const version = `pdf-${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
 			const destination = path.join(summarySheetDir(existing.id), 'versions', version, 'original.pdf');
@@ -914,10 +920,14 @@ export function summarySheetsRouter(prisma, deps = {}) {
 					pendingPdfSize: stat.size,
 					pendingPdfVersion: version,
 					pendingFilename: safeFilename(file.originalname),
-					processingStatus: 'INDEXING',
-					searchIndexStatus: 'INDEXING',
+					pendingPageCount: parsed.pageCount,
+					processingStatus: PROCESSING_STATUS.UPLOADED,
+					searchIndexStatus: SEARCH_INDEX_STATUS.PENDING,
 					processingError: null,
-					processingAttempts: 0
+					processingWarning: null,
+					processingAttempts: 0,
+					indexedPageCount: 0,
+					searchablePageCount: 0
 				},
 				include: defaultInclude
 			});
@@ -935,12 +945,32 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		const existing = await prisma.summarySheet.findUnique({ where: { id: req.params.id } });
 		if (!existing) return res.status(404).json({ error: 'Summary sheet not found' });
 		if (existing.sourceType !== 'UPLOADED_PDF') return res.status(400).json({ error: 'Only uploaded PDF summary sheets can be re-indexed.' });
+		if (isSummarySheetProcessing(existing.id)) {
+			return res.status(409).json({ error: 'This summary sheet PDF is already being processed.' });
+		}
+		const sourceKey = existing.pendingPdfKey || existing.pdfStorageKey;
+		if (!sourceKey) return res.status(400).json({ error: 'Original PDF file is missing from storage.' });
+		try {
+			if (!fs.existsSync(resolveSummaryKey(sourceKey))) {
+				return res.status(400).json({ error: 'Original PDF file is missing from storage. Upload a replacement PDF before retrying.' });
+			}
+		} catch {
+			return res.status(400).json({ error: 'Original PDF storage path is invalid.' });
+		}
 		await prisma.summarySheet.update({
 			where: { id: existing.id },
-			data: { processingStatus: 'INDEXING', searchIndexStatus: 'INDEXING', processingError: null, processingAttempts: 0 }
+			data: {
+				processingStatus: PROCESSING_STATUS.UPLOADED,
+				searchIndexStatus: SEARCH_INDEX_STATUS.PENDING,
+				processingError: null,
+				processingWarning: null,
+				processingAttempts: 0,
+				indexedPageCount: 0,
+				searchablePageCount: 0
+			}
 		});
 		enqueueSummarySheet(existing.id);
-		return res.json({ ok: true, message: 'PDF indexing queued.' });
+		return res.json({ ok: true, message: 'PDF re-indexing queued. Existing pages and publication status are preserved until processing completes.' });
 	});
 
 	router.put('/:id/pdf-metadata', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
@@ -956,8 +986,9 @@ export function summarySheetsRouter(prisma, deps = {}) {
 			const validation = await validateSummaryMapping(prisma, { courseId, volumeId, moduleId, topicIds, conceptIds });
 			if (validation.errors.length) return res.status(400).json({ error: validation.errors[0], errors: validation.errors });
 			const nextStatus = req.body.status ? String(req.body.status).toUpperCase() : existing.status;
-			if (nextStatus === 'PUBLISHED' && (existing.processingStatus !== 'READY' || existing.pdfPageCount < 1)) {
-				return res.status(400).json({ error: 'Only fully indexed PDFs can be published.' });
+			if (nextStatus === 'PUBLISHED' && existing.status !== 'PUBLISHED') {
+				const blockReason = getPublicationBlockReason(existing, { subject: 'Summary Sheet PDF' });
+				if (blockReason) return res.status(400).json({ error: blockReason });
 			}
 			const description = typeof req.body.description !== 'undefined' ? (String(req.body.description || '').trim().slice(0, 10000) || null) : existing.description;
 			const keywords = typeof req.body.keywords !== 'undefined' ? parseIdArray(req.body.keywords).map(k => String(k).trim()).filter(Boolean).slice(0, 40) : existing.keywords;
@@ -1029,10 +1060,14 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	router.put('/:id', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
 		try {
 			const data = sheetSchema.partial().parse(req.body);
-			const existing = await prisma.summarySheet.findUnique({ where: { id: req.params.id }, select: { sourceType: true, processingStatus: true, pdfPageCount: true } });
+			const existing = await prisma.summarySheet.findUnique({
+				where: { id: req.params.id },
+				select: { sourceType: true, status: true, processingStatus: true, searchIndexStatus: true, pdfPageCount: true, pendingPageCount: true, indexedPageCount: true }
+			});
 			if (!existing) return res.status(404).json({ error: 'Summary sheet not found' });
-			if (existing.sourceType === 'UPLOADED_PDF' && data.status === 'PUBLISHED' && (existing.processingStatus !== 'READY' || existing.pdfPageCount < 1)) {
-				return res.status(400).json({ error: 'Only fully indexed PDFs can be published.' });
+			if (existing.sourceType === 'UPLOADED_PDF' && data.status === 'PUBLISHED' && existing.status !== 'PUBLISHED') {
+				const blockReason = getPublicationBlockReason(existing, { subject: 'Summary Sheet PDF' });
+				if (blockReason) return res.status(400).json({ error: blockReason });
 			}
 			const sheet = await prisma.summarySheet.update({
 				where: { id: req.params.id },

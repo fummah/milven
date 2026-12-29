@@ -23,6 +23,7 @@ import {
 import { inspectPptx, looksLikePptx } from '../lib/slides/pptx.js';
 import { analyzeZip, importZipMappings, retryFailedBatch } from '../lib/slides/zipImport.js';
 import { enqueuePresentation } from '../lib/slides/worker.js';
+import { getPresentationPublicationBlockReason } from '../lib/pdfProcessing/lifecycle.js';
 import {
   combinedSearch,
   searchWithinPresentation,
@@ -591,8 +592,9 @@ export function slidesRouter(prisma) {
       const nextStatus = req.body.status
         ? (String(req.body.status).toUpperCase() === 'PUBLISHED' ? 'PUBLISHED' : 'DRAFT')
         : existing.status;
-      if (nextStatus === 'PUBLISHED' && (existing.processingStatus !== 'READY' || existing.slideCount < 1)) {
-        return res.status(400).json({ error: 'Only successfully processed presentations can be published.' });
+      if (nextStatus === 'PUBLISHED' && existing.status !== 'PUBLISHED') {
+        const blockReason = getPresentationPublicationBlockReason(existing);
+        if (blockReason) return res.status(400).json({ error: blockReason });
       }
 
       const updated = await prisma.$transaction(async (tx) => {
@@ -687,11 +689,12 @@ export function slidesRouter(prisma) {
     const published = Boolean(req.body.published);
     const existing = await prisma.presentation.findUnique({
       where: { id: req.params.id },
-      select: { id: true, deletedAt: true, processingStatus: true, slideCount: true }
+      select: { id: true, deletedAt: true, status: true, processingStatus: true, slideCount: true }
     });
     if (!existing || existing.deletedAt) return res.status(404).json({ error: 'Not found' });
-    if (published && (existing.processingStatus !== 'READY' || existing.slideCount < 1)) {
-      return res.status(400).json({ error: 'Only successfully processed presentations can be published.' });
+    if (published && existing.status !== 'PUBLISHED') {
+      const blockReason = getPresentationPublicationBlockReason(existing);
+      if (blockReason) return res.status(400).json({ error: blockReason });
     }
     const updated = await prisma.presentation.update({
       where: { id: existing.id },
