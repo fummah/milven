@@ -279,12 +279,12 @@ export async function inspectPdfSource({ filePath = null, buffer = null } = {}) 
   return { pageCount: parsed.pageCount, metadata: parsed.info, engine: parsed.engine };
 }
 
-export async function extractPdfDocument({ filePath = null, buffer = null, expectedPageCount = 0, allowOcr = true } = {}) {
+export async function extractPdfDocument({ filePath = null, buffer = null, expectedPageCount = 0, allowOcr = true, allowPoppler = true } = {}) {
   if (buffer && !looksLikePdfBuffer(buffer)) {
     throw Object.assign(new Error('Invalid PDF file signature.'), { code: 'PDF_INVALID' });
   }
   let parsed = null;
-  if (filePath && fs.existsSync(filePath)) {
+  if (allowPoppler && filePath && fs.existsSync(filePath)) {
     try {
       parsed = await extractWithPoppler(filePath, { expectedPageCount });
     } catch (err) {
@@ -294,7 +294,8 @@ export async function extractPdfDocument({ filePath = null, buffer = null, expec
       const buf = buffer || await fs.promises.readFile(filePath);
       parsed = await extractWithLegacyParser(buf);
     }
-  } else {
+  }
+  if (!parsed) {
     const buf = buffer || (filePath ? await fs.promises.readFile(filePath) : null);
     if (!buf) throw Object.assign(new Error('PDF file is missing.'), { code: 'PDF_MISSING' });
     parsed = await extractWithLegacyParser(buf);

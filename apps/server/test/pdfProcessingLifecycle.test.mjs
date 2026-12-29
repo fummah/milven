@@ -61,7 +61,12 @@ test('PDF extraction handles formulas, blank pages and image-only pages without 
   assert.match(parsed.pages[3].text, /Search term present/);
 
   // The fallback parser in environments without Poppler must also keep
-  // formula/text pages and distinguish empty pages.
+  // formula/text pages and distinguish empty pages, including the file-path path.
+  const fileFallback = await extractPdfDocument({ filePath: fixturePath, allowOcr: false, allowPoppler: false });
+  assert.equal(fileFallback.pageCount, 4);
+  assert.equal(fileFallback.searchablePageCount, 2);
+  assert.deepEqual(fileFallback.noTextPages, [2, 3]);
+  assert.match(fileFallback.pages[0].text, /Formula:/);
   const fallback = await extractPdfDocument({ buffer, allowOcr: false });
   assert.equal(fallback.pageCount, 4);
   assert.equal(fallback.searchablePageCount, 2);
