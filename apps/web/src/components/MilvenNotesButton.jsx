@@ -92,7 +92,7 @@ export function MilvenNotesButton({
 		setError('');
 		const preopenedTab = preopenTab();
 		try {
-			const result = await resolveMilvenNotesForQuestion(question, { apiClient: api });
+			const result = await resolveMilvenNotesForQuestion(question, { apiClient: api, from: typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : undefined });
 			if (result.status === 'no-academic-context') {
 				closeTab(preopenedTab);
 				if (mountedRef.current) setError('Could not identify the course and volume for this question.');

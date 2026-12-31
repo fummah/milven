@@ -10,6 +10,7 @@ import {
 } from './lifecycle.js';
 import { extractPdfDocument, inspectPdfSource } from './pdfText.js';
 import { generatePdfThumbnail } from '../pdfThumbnails.js';
+import { hasPdfNavigation, persistPdfNavigation, safeExtractPdfNavigation } from './pdfNavigationStore.js';
 
 function clampInt(value, fallback, min, max) {
   const number = Number(value);
@@ -33,6 +34,7 @@ export function createPdfBookWorker(adapter) {
   const queue = [];
   const queued = new Set();
   const activeIds = new Set();
+  const navigationBackfills = new Set();
   let active = 0;
   let prismaRef = null;
   let initialized = false;
@@ -72,6 +74,22 @@ export function createPdfBookWorker(adapter) {
 
   async function updateBook(prisma, id, data) {
     return model(prisma).update({ where: { id }, data });
+  }
+
+  function scheduleNavigationBackfill(prisma, { resourceType, resourceId, filePath, pageCount, pdfVersion }) {
+    const key = `${resourceType}:${resourceId}`;
+    if (navigationBackfills.has(key)) return;
+    navigationBackfills.add(key);
+    setImmediate(() => {
+      (async () => {
+        const navigation = await safeExtractPdfNavigation({ filePath, pageCount });
+        await prisma.$transaction(async (tx) => {
+          await persistPdfNavigation(tx, { resourceType, resourceId, pdfVersion, navigation });
+        }, { timeout: 120_000, maxWait: 30_000 });
+      })().catch(err => {
+        console.warn(`[${prefix}] navigation backfill failed for ${resourceId}:`, err?.message ?? err);
+      }).finally(() => navigationBackfills.delete(key));
+    });
   }
 
   async function markFailed(prisma, id, message, { searchFailed = true } = {}) {
@@ -255,6 +273,15 @@ export function createPdfBookWorker(adapter) {
         }).catch(() => {});
         // (searchIndexedAt is configured on every adapter)
         verified += 1;
+        if (adapter.resourceType && !(await hasPdfNavigation(prisma, adapter.resourceType, record.id))) {
+          scheduleNavigationBackfill(prisma, {
+            resourceType: adapter.resourceType,
+            resourceId: record.id,
+            filePath: sourcePath,
+            pageCount: currentTotal,
+            pdfVersion: record[fields.pdfVersion] || null
+          });
+        }
         continue;
       }
 
@@ -347,12 +374,19 @@ export function createPdfBookWorker(adapter) {
         thumbnailWarning = `Thumbnail generation failed: ${String(err?.message || err).slice(0, 300)}`;
       }
 
+      const navigation = adapter.resourceType
+        ? await safeExtractPdfNavigation({ filePath: absolute, pageCount: pages.length })
+        : null;
+      const navigationWarning = navigation?.error
+        ? `Navigation metadata could not be fully extracted: ${String(navigation.error).slice(0, 200)}`
+        : null;
+
       const extractionWarning = buildExtractionWarning({
         noTextPages: extracted.noTextPages,
         failedPages: extracted.failedPages,
         ocrPages: extracted.ocrPages
       });
-      const processingWarning = [extractionWarning, thumbnailWarning].filter(Boolean).join(' ') || null;
+      const processingWarning = [extractionWarning, thumbnailWarning, navigationWarning].filter(Boolean).join(' ') || null;
       const pageCount = pages.length;
       const searchablePageCount = extracted.searchablePageCount;
 
@@ -370,6 +404,14 @@ export function createPdfBookWorker(adapter) {
               extractionStatus: page.extractionStatus,
               extractionError: page.extractionError || null
             }))
+          });
+        }
+        if (navigation && adapter.resourceType) {
+          await persistPdfNavigation(tx, {
+            resourceType: adapter.resourceType,
+            resourceId: id,
+            pdfVersion: nextVersion,
+            navigation
           });
         }
         await tx[adapter.modelName].update({

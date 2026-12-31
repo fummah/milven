@@ -1511,3 +1511,60 @@ model ModuleNotePdfPageMap {
   @@index([topicId])
   @@index([conceptId])
 }
+
+// Smart Reader navigation metadata extracted from the original PDF. Keyed by
+// resource type/id so Formula Books, Module Notes and Summary Sheets share one
+// additive storage model without duplicating schema per resource.
+model PdfNavigationDocument {
+  id           String   @id @default(cuid())
+  resourceType String
+  resourceId   String
+  pdfVersion   String?
+  pageCount    Int      @default(0)
+  engine       String?
+  outline      Json?
+  sections     Json?
+  detectedHeadings Json?
+  destinations Json?
+  metadata     Json?
+  extractedAt  DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([resourceType, resourceId])
+  @@index([resourceId])
+}
+
+model PdfNavigationPage {
+  id           String   @id @default(cuid())
+  resourceType String
+  resourceId   String
+  pageNumber   Int
+  width        Float    @default(0)
+  height       Float    @default(0)
+  rotation     Int      @default(0)
+  links        Json?
+  words        Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([resourceType, resourceId, pageNumber])
+  @@index([resourceId, pageNumber])
+}
+
+model PdfSectionMapping {
+  id           String   @id @default(cuid())
+  resourceType String
+  resourceId   String
+  pageStart    Int
+  pageEnd      Int
+  title        String
+  moduleId     String?
+  topicId      String?
+  conceptId    String?
+  source       String   @default("MANUAL")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([resourceType, resourceId, pageStart])
+}

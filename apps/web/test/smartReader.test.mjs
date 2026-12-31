@@ -1,0 +1,154 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+	appendFromToUrl,
+	buildOriginPath,
+	clamp,
+	flattenOutline,
+	isSafeHttpsUrl,
+	normalizeTitle,
+	readStoredJson,
+	resolveSectionTarget,
+	safeInternalPath,
+	sectionForPage,
+	writeStoredJson
+} from '../src/components/viewers/smartReaderUtils.js';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const viewer = read('../src/components/viewers/ProtectedPdfViewer.jsx');
+const css = read('../src/components/viewers/document-viewer.css');
+const mappingModal = read('../src/components/viewers/SmartReaderMappingModal.jsx');
+const protectedImage = read('../src/components/viewers/ProtectedImage.jsx');
+const milvenNotes = read('../src/lib/milvenNotes.js');
+const notesButton = read('../src/components/MilvenNotesButton.jsx');
+const slideViewer = read('../src/pages/student/SlideViewerPage.jsx');
+
+test('Smart Reader preserves protected page images and never exposes raw PDFs or iframes', () => {
+	assert.match(viewer, /pdf-access/);
+	assert.match(viewer, /\/pages\/\$\{page\}\?width=\$\{requestWidth\}/);
+	assert.match(viewer, /navigation\/pages\/\$\{pageNumber\}/);
+	assert.match(viewer, /useProtectedImageUrl/);
+	assert.match(viewer, /DocumentWatermark watermark=\{watermark\}/);
+	assert.match(viewer, /if \(!isAdmin \|\| !meta\?\.canDownload\) return;/);
+	assert.match(viewer, /Admin Preview/);
+	assert.match(viewer, /View Only/);
+	assert.doesNotMatch(viewer, /pdfUrl/);
+	assert.doesNotMatch(viewer, /<iframe/i);
+	assert.doesNotMatch(viewer, /dangerouslySetInnerHTML/);
+});
+
+test('Smart Reader includes header toolbar, contents, thumbnails, search matches, related learning and layouts', () => {
+	assert.match(viewer, /Fit width/);
+	assert.match(viewer, /Fit page/);
+	assert.match(viewer, /Single page/);
+	assert.match(viewer, /Continuous/);
+	assert.match(viewer, /Contents/);
+	assert.match(viewer, /Results/);
+	assert.match(viewer, /Related learning/);
+	assert.match(viewer, /Exact section/);
+	assert.match(viewer, /Approximate/);
+	assert.match(viewer, /sr-search-highlight/);
+	assert.match(viewer, /sr-link-annotation/);
+	assert.match(viewer, /highlightParts\(result\.excerpt/);
+	assert.match(viewer, /IntersectionObserver/);
+	assert.match(viewer, /aria-label="Previous page"/);
+	assert.match(viewer, /aria-label="Next page"/);
+	assert.match(viewer, /aria-label="Page number"/);
+	assert.match(viewer, /edit mappings|Edit mappings/i);
+});
+
+test('Smart Reader search is debounced and cancellable and refuses inaccurate highlight fallback', () => {
+	assert.match(viewer, /setTimeout\(\(\) => setSearchTerm\(searchInput\.trim\(\)\), 280\)/);
+	assert.match(viewer, /new AbortController\(\)/);
+	assert.match(viewer, /signal: controller\.signal/);
+	assert.match(viewer, /Exact highlight position is unavailable for this match/);
+	assert.match(viewer, /exact highlight coordinates are not available/);
+});
+
+test('Smart Reader supports deep links, local history, origin preservation and local preferences', () => {
+	assert.match(viewer, /resolveSectionTarget\(navigation, sectionParam\)/);
+	assert.match(viewer, /safeInternalPath\(searchParams\.get\('from'\), ''\)/);
+	assert.match(viewer, /pendingScrollRef/);
+	assert.match(viewer, /goToHistory/);
+	assert.match(viewer, /writeStoredJson\(prefKey/);
+	assert.match(viewer, /readStoredJson\(posKey/);
+	assert.match(viewer, /appendFromToUrl/);
+	assert.match(viewer, /fromParam \|\| backPath/);
+	assert.match(viewer, /setSearchParamsRef\.current/);
+});
+
+test('Smart Reader link handling only permits internal destinations and confirmed HTTPS external links', () => {
+	assert.match(viewer, /isSafeHttpsUrl\(link\.url\)/);
+	assert.match(viewer, /Open external link\?/);
+	assert.match(viewer, /noopener,noreferrer/);
+	assert.match(viewer, /link\.type === 'internal'/);
+	assert.match(mappingModal, /section-mappings/);
+});
+
+test('Smart Reader responsive CSS covers mobile, tablet and desktop breakpoints and fixed header overflow', () => {
+	assert.match(css, /\.sr-viewer\s*\{/);
+	assert.match(css, /\.sr-header\s*\{[^}]*background:\s*linear-gradient\(180deg, #102540/);
+	assert.match(css, /\.sr-toolbar\s*\{/);
+	assert.match(css, /\.sr-sidebar-left/);
+	assert.match(css, /\.sr-sidebar-right/);
+	assert.match(css, /@media \(max-width: 1024px\)/);
+	assert.match(css, /@media \(max-width: 767px\)/);
+	assert.match(css, /@media \(max-width: 390px\)/);
+	assert.match(css, /\.sr-stage\s*\{[^}]*overflow:\s*auto;/s);
+	assert.match(css, /@media print[\s\S]*\.protected-document-viewer\s*\{\s*display:\s*none !important;/);
+});
+
+test('Protected images share a bounded request queue to avoid bursts on long documents', () => {
+	assert.match(protectedImage, /MAX_CONCURRENT_PROTECTED_IMAGES/);
+	assert.match(protectedImage, /protectedImageQueue/);
+	assert.match(protectedImage, /acquireProtectedImageSlot/);
+	assert.match(protectedImage, /responseType: 'blob'/);
+});
+
+test('exam result, mistakes and revision Notes links pass a safe origin and slides preserve it', () => {
+	assert.match(notesButton, /resolveMilvenNotesForQuestion\(question, \{ apiClient: api, from:/);
+	assert.match(milvenNotes, /params\.set\('from', origin\)/);
+	assert.match(slideViewer, /safeInternalPath\(searchParams\.get\('from'\), ''\)/);
+	assert.match(slideViewer, /fromParam \|\| backPath/);
+});
+
+test('Smart Reader utilities resolve sections, safe origins, HTTPS links and preferences safely', () => {
+	assert.equal(clamp(15, 1, 10), 10);
+	assert.equal(normalizeTitle('  Investment   Planning! '), 'investment planning');
+	assert.equal(isSafeHttpsUrl('https://example.com/a'), true);
+	assert.equal(isSafeHttpsUrl('http://example.com'), false);
+	assert.equal(isSafeHttpsUrl('javascript:alert(1)'), false);
+
+	globalThis.window = { location: { origin: 'https://app.milven.test' } };
+	assert.equal(safeInternalPath('/student/exams/result/123?tab=review'), '/student/exams/result/123?tab=review');
+	assert.equal(safeInternalPath('https://evil.example/phish', '/student'), '/student');
+	assert.equal(safeInternalPath('//evil.example/phish', '/student'), '/student');
+	assert.equal(safeInternalPath('javascript:alert(1)', '/student'), '/student');
+	assert.equal(buildOriginPath({ pathname: '/student/mistakes', search: '?page=2' }), '/student/mistakes?page=2');
+	assert.equal(
+		appendFromToUrl('/learning/formula-books/doc?page=4', '/student/exams/result/1'),
+		'/learning/formula-books/doc?page=4&from=%2Fstudent%2Fexams%2Fresult%2F1'
+	);
+
+	const navigation = {
+		outline: [
+			{ id: 'outline-1', title: 'Ethics', pageNumber: 2, children: [{ id: 'outline-2', title: 'Standards', pageNumber: 4, y: 0.25 }] }
+		],
+		sections: [{ id: 'section-1', title: 'Quantitative Methods', pageStart: 10, pageEnd: 14, page: 10 }]
+	};
+	assert.equal(flattenOutline(navigation.outline).length, 2);
+	assert.deepEqual(resolveSectionTarget(navigation, 'outline-2'), { id: 'outline-2', title: 'Standards', page: 4, y: 0.25 });
+	assert.equal(resolveSectionTarget(navigation, 'Quantitative Methods')?.page, 10);
+	assert.equal(resolveSectionTarget(navigation, 'missing'), null);
+	assert.equal(sectionForPage(navigation, 12)?.id, 'section-1');
+
+	const store = new Map();
+	globalThis.localStorage = {
+		getItem: key => store.get(key) ?? null,
+		setItem: (key, value) => store.set(key, value)
+	};
+	writeStoredJson('reader-prefs', { page: 3, layout: 'continuous' });
+	assert.deepEqual(readStoredJson('reader-prefs', {}), { page: 3, layout: 'continuous' });
+	assert.deepEqual(readStoredJson('invalid', { fallback: true }), { fallback: true });
+});

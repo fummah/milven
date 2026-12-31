@@ -21,6 +21,7 @@ const worker = createPdfBookWorker({
   envPrefix: 'SUMMARY_SHEET',
   modelName: 'summarySheet',
   pageModelName: 'summarySheetPage',
+  resourceType: 'SUMMARY_SHEET',
   pageForeignKey: 'summarySheetId',
   baseWhere: { sourceType: 'UPLOADED_PDF' },
   ensureSearchIndexes,

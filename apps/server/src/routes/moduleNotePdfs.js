@@ -10,6 +10,9 @@ import { hasActiveSecureExamAttempt } from '../lib/examIntegrity.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { inspectPdfSource } from '../lib/summarySheets/pdf.js';
 import { searchModuleNotePdfs, searchWithinModuleNote, serializeBook } from '../lib/moduleNotePdfs/search.js';
+import { enrichSearchResultsWithRects } from '../lib/pdfReader/search.js';
+import { createReaderRouteHandlers } from '../lib/pdfReader/routes.js';
+import { PDF_RESOURCE_TYPES, deletePdfNavigation } from '../lib/pdfProcessing/pdfNavigationStore.js';
 import { enqueueModuleNotePdf, isModuleNotePdfProcessing } from '../lib/moduleNotePdfs/worker.js';
 import {
   PROCESSING_STATUS,
@@ -111,6 +114,20 @@ function cleanupTemp(file) {
 
 export function moduleNotePdfsRouter(prisma) {
   const router = Router();
+
+  const reader = createReaderRouteHandlers({
+    prisma,
+    resourceType: PDF_RESOURCE_TYPES.MODULE_NOTES,
+    resolveResource: async (req) => {
+      const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id }, include: BOOK_INCLUDE });
+      if (!book) return {};
+      return { resource: book, allowed: await canAccess(prisma, req.user, book) };
+    },
+    getPageMaps: async (resource) => resource.pageMaps || [],
+    pageCountOf: (resource) => Number(resource.pageCount) || 0,
+    notFoundMessage: 'Module Notes not found.',
+    forbiddenMessage: 'You do not have access to this Module Notes.'
+  });
 
   router.get('/assets/:id/pdf', requireAuth(), requireRole('ADMIN'), async (req, res) => {
     const payload = verifyModuleNotePdfToken(String(req.query.token || ''));
@@ -327,8 +344,17 @@ export function moduleNotePdfsRouter(prisma) {
     const book = await prisma.moduleNotePdf.findUnique({ where: { id: req.params.id }, select: { id: true, courseId: true, publicationStatus: true } });
     if (!book) return res.status(404).json({ error: 'Module Notes not found' });
     if (!(await canAccess(prisma, req.user, book))) return res.status(403).json({ error: 'You do not have access to this Module Notes.' });
-    return res.json({ q: req.query.q || '', results: await searchWithinModuleNote(prisma, book.id, req.query.q) });
+    const q = String(req.query.q || '').trim();
+    const baseResults = await searchWithinModuleNote(prisma, book.id, q);
+    const results = await enrichSearchResultsWithRects(prisma, { resourceType: PDF_RESOURCE_TYPES.MODULE_NOTES, resourceId: book.id, term: q, results: baseResults });
+    return res.json({ q, results, total: results.length });
   });
+
+  router.get('/:id/navigation', requireAuth(), blockDuringActiveSecureExam(prisma), reader.navigation);
+  router.get('/:id/navigation/pages/:page', requireAuth(), blockDuringActiveSecureExam(prisma), reader.pageMetadata);
+  router.get('/:id/related', requireAuth(), blockDuringActiveSecureExam(prisma), reader.related);
+  router.get('/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.getSectionMappings);
+  router.put('/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.putSectionMappings);
 
   router.get('/:id/page-maps', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const maps = await prisma.moduleNotePdfPageMap.findMany({
@@ -493,6 +519,7 @@ export function moduleNotePdfsRouter(prisma) {
     if (!book) return res.status(404).json({ error: 'Module Notes not found' });
     await prisma.moduleNotePdf.delete({ where: { id: book.id } });
     removeModuleNotePdfStorage(book.id);
+    await deletePdfNavigation(prisma, PDF_RESOURCE_TYPES.MODULE_NOTES, book.id);
     return res.json({ ok: true });
   });
 

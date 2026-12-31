@@ -12,6 +12,7 @@ import { ContentStageError, ContentStageLoader } from '../../components/viewers/
 import { DocumentWatermark } from '../../components/viewers/DocumentWatermark.jsx';
 import { useProtectedImageUrl } from '../../components/viewers/ProtectedImage.jsx';
 import '../../components/viewers/document-viewer.css';
+import { safeInternalPath } from '../../components/viewers/smartReaderUtils.js';
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -96,6 +97,8 @@ export default function SlideViewerPage() {
   }, []);
   const isAdmin = user?.role === 'ADMIN';
   const backPath = isAdmin ? '/admin/slides' : '/student/slides';
+  const fromParam = safeInternalPath(searchParams.get('from'), '');
+  const backTarget = fromParam || backPath;
 
   useEffect(() => {
     let cancelled = false;
@@ -347,7 +350,7 @@ export default function SlideViewerPage() {
             showIcon
             message="Presentation unavailable"
             description={error}
-            action={<Button onClick={() => navigate(backPath)}>Back to Slides</Button>}
+            action={<Button onClick={() => navigate(backTarget)}>Back to Slides</Button>}
           />
         </div>
       </div>
@@ -361,8 +364,8 @@ export default function SlideViewerPage() {
       onContextMenu={event => { if (!isAdmin) event.preventDefault(); }}
     >
       <div style={{ minHeight: 56, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: '#111827', borderBottom: '1px solid #1f2937', flexWrap: 'wrap' }}>
-        <Tooltip title="Back to slides library">
-          <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate(backPath)} style={{ color: '#e2e8f0' }} aria-label="Back to slides library" />
+        <Tooltip title={fromParam ? "Back to previous page" : "Back to slides library"}>
+          <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate(backTarget)} style={{ color: '#e2e8f0' }} aria-label="Back" />
         </Tooltip>
         {isMobile && (
           <Button type="text" icon={<MenuOutlined />} onClick={() => setMobileNavOpen(true)} style={{ color: '#e2e8f0' }} aria-label="Open slide navigator" />
@@ -446,7 +449,7 @@ export default function SlideViewerPage() {
                 </div>
               )}
               {imageLoading && <ContentStageLoader label={`Loading slide ${currentSlide} of ${slides.length}...`} />}
-              {imageError && <ContentStageError message={imageError} onRetry={retryCurrentSlide} onBack={() => navigate(backPath)} backLabel="Back to Slides" />}
+              {imageError && <ContentStageError message={imageError} onRetry={retryCurrentSlide} onBack={() => navigate(backTarget)} backLabel="Back to Slides" />}
             </>
           )}
 

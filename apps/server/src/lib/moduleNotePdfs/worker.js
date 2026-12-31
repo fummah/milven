@@ -21,6 +21,7 @@ const worker = createPdfBookWorker({
   envPrefix: 'MODULE_NOTE_PDF',
   modelName: 'moduleNotePdf',
   pageModelName: 'moduleNotePdfPage',
+  resourceType: 'MODULE_NOTES',
   pageForeignKey: 'moduleNotePdfId',
   ensureSearchIndexes,
   resolveStorageKey: resolveModuleNotePdfKey,

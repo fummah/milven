@@ -164,16 +164,18 @@ export function selectMilvenNotesPage(book, context) {
 	return null;
 }
 
-export function buildMilvenNotesViewerUrl(bookId, { page, searchQuery } = {}) {
+export function buildMilvenNotesViewerUrl(bookId, { page, searchQuery, from } = {}) {
 	const params = new URLSearchParams();
 	if (Number.isInteger(page) && page >= 1) params.set('page', String(page));
 	const query = String(searchQuery || '').trim().slice(0, 120);
 	if (query.length >= 2) params.set('q', query);
+	const origin = String(from || '').trim().slice(0, 500);
+	if (origin.startsWith('/') && !origin.startsWith('//') && !/[\u0000-\u001f]/.test(origin)) params.set('from', origin);
 	const suffix = params.toString();
 	return `/learning/module-notes-pdf/${encodeURIComponent(bookId)}${suffix ? `?${suffix}` : ''}`;
 }
 
-export async function resolveMilvenNotesForQuestion(question, { apiClient } = {}) {
+export async function resolveMilvenNotesForQuestion(question, { apiClient, from } = {}) {
 	if (!apiClient) throw new Error('Milven Notes lookup is unavailable.');
 	const context = await resolveQuestionAcademicContext(question, { apiClient });
 	if (!context.courseId || !context.volumeId) {
@@ -202,7 +204,8 @@ export async function resolveMilvenNotesForQuestion(question, { apiClient } = {}
 			searchQuery,
 			url: buildMilvenNotesViewerUrl(book.id, {
 				page: pageMapping?.page,
-				searchQuery
+				searchQuery,
+				from
 			})
 		};
 	});

@@ -149,6 +149,41 @@ test('uploaded PDFs complete the full lifecycle, publish without refresh, and st
     assert.equal(outsiderAccess.status, 403);
     const search = await (await fetch(`${base}/api/formula-books/${bookId}/search?q=Formula`, { headers: auth(student) })).json();
     assert.equal(search.results[0]?.pageNumber, 1);
+    assert.ok(Array.isArray(search.results[0]?.rects), 'indexed word boxes provide exact search highlight rectangles');
+    const navResponse = await fetch(`${base}/api/formula-books/${bookId}/navigation`, { headers: auth(student) });
+    assert.equal(navResponse.status, 200);
+    const navigation = await navResponse.json();
+    assert.equal(navigation.navigation.pageCount, 4);
+    assert.equal(navigation.navigation.pages.length, 4);
+    assert.equal(navigation.navigation.hasMetadata, true);
+    assert.ok(navigation.navigation.pages[0].width > 0);
+    const pageMetaResponse = await fetch(`${base}/api/formula-books/${bookId}/navigation/pages/1`, { headers: auth(student) });
+    assert.equal(pageMetaResponse.status, 200);
+    const pageMeta = await pageMetaResponse.json();
+    assert.ok(Array.isArray(pageMeta.page.links));
+    const relatedResponse = await fetch(`${base}/api/formula-books/${bookId}/related?page=1`, { headers: auth(student) });
+    assert.equal(relatedResponse.status, 200);
+    assert.ok(Array.isArray((await relatedResponse.json()).related));
+    const outsiderNav = await fetch(`${base}/api/formula-books/${bookId}/navigation`, { headers: auth(outsider) });
+    assert.equal(outsiderNav.status, 403);
+    const outsiderRelated = await fetch(`${base}/api/formula-books/${bookId}/related?page=1`, { headers: auth(outsider) });
+    assert.equal(outsiderRelated.status, 403);
+    const studentMappingWrite = await fetch(`${base}/api/formula-books/${bookId}/section-mappings`, {
+      method: 'PUT',
+      headers: { ...auth(student), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mappings: [] })
+    });
+    assert.equal(studentMappingWrite.status, 403);
+    const adminMappingSave = await fetch(`${base}/api/formula-books/${bookId}/section-mappings`, {
+      method: 'PUT',
+      headers: { ...auth(admin), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mappings: [{ title: 'Formula Basics', pageStart: 1, pageEnd: 1 }] })
+    });
+    assert.equal(adminMappingSave.status, 200, await adminMappingSave.text());
+    const mappedNavigation = await (await fetch(`${base}/api/formula-books/${bookId}/navigation`, { headers: auth(student) })).json();
+    assert.equal(mappedNavigation.navigation.sections[0].title, 'Formula Basics');
+    assert.equal(mappedNavigation.navigation.sections[0].source, 'manual');
+    await prisma.pdfSectionMapping.deleteMany({ where: { resourceId: bookId } });
     const listed = await (await fetch(`${base}/api/formula-books`, { headers: auth(student) })).json();
     assert.equal(listed.books.some(book => book.id === bookId), true);
 
@@ -358,7 +393,12 @@ test('uploaded PDFs complete the full lifecycle, publish without refresh, and st
     if (server) await new Promise(resolve => server.close(resolve));
     if (ids.summarySheetIds.length) await prisma.summarySheet.deleteMany({ where: { id: { in: ids.summarySheetIds } } }).catch(() => {});
     if (ids.moduleNoteIds.length) await prisma.moduleNotePdf.deleteMany({ where: { id: { in: ids.moduleNoteIds } } }).catch(() => {});
-    if (ids.formulaBookIds.length) await prisma.formulaBookPdf.deleteMany({ where: { id: { in: ids.formulaBookIds } } }).catch(() => {});
+    if (ids.formulaBookIds.length) {
+      await prisma.pdfSectionMapping.deleteMany({ where: { resourceId: { in: ids.formulaBookIds } } }).catch(() => {});
+      await prisma.pdfNavigationPage.deleteMany({ where: { resourceId: { in: ids.formulaBookIds } } }).catch(() => {});
+      await prisma.pdfNavigationDocument.deleteMany({ where: { resourceId: { in: ids.formulaBookIds } } }).catch(() => {});
+      await prisma.formulaBookPdf.deleteMany({ where: { id: { in: ids.formulaBookIds } } }).catch(() => {});
+    }
     if (ids.userIds.length) await prisma.enrollment.deleteMany({ where: { userId: { in: ids.userIds } } }).catch(() => {});
     if (ids.moduleIds.length) await prisma.module.deleteMany({ where: { id: { in: ids.moduleIds } } }).catch(() => {});
     if (ids.courseIds.length) await prisma.courseVolume.deleteMany({ where: { courseId: { in: ids.courseIds } } }).catch(() => {});

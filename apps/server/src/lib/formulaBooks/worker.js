@@ -21,6 +21,7 @@ const worker = createPdfBookWorker({
   envPrefix: 'FORMULA_BOOK',
   modelName: 'formulaBookPdf',
   pageModelName: 'formulaBookPdfPage',
+  resourceType: 'FORMULA_BOOK',
   pageForeignKey: 'formulaBookPdfId',
   ensureSearchIndexes,
   resolveStorageKey: resolveFormulaBookKey,

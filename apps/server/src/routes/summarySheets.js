@@ -20,6 +20,9 @@ import {
   getPublicationBlockReason
 } from '../lib/pdfProcessing/lifecycle.js';
 import { searchSummarySheets, searchWithinSummarySheet, serializeSheet } from '../lib/summarySheets/search.js';
+import { enrichSearchResultsWithRects } from '../lib/pdfReader/search.js';
+import { createReaderRouteHandlers } from '../lib/pdfReader/routes.js';
+import { PDF_RESOURCE_TYPES, deletePdfNavigation } from '../lib/pdfProcessing/pdfNavigationStore.js';
 import { getAccessibleCourseIds, canAccessCourse, hasActiveCourseAccess } from '../lib/entitlements.js';
 import { loadResourceNavigation } from '../lib/resourceNavigation.js';
 import { normalizeNoteSource, paginateResources, resourceCounts, sortResources } from '../lib/unifiedResources.js';
@@ -395,6 +398,24 @@ function parseIdArray(value) {
 
 export function summarySheetsRouter(prisma, deps = {}) {
 	const router = Router();
+
+	const reader = createReaderRouteHandlers({
+		prisma,
+		resourceType: PDF_RESOURCE_TYPES.SUMMARY_SHEET,
+		resolveResource: async (req) => {
+			const sheet = await prisma.summarySheet.findUnique({ where: { id: req.params.id }, include: defaultInclude });
+			if (!sheet || sheet.sourceType !== 'UPLOADED_PDF') return {};
+			const resource = {
+				...sheet,
+				topics: (sheet.topicLinks || []).map(link => link.topic).filter(Boolean),
+				concepts: (sheet.conceptLinks || []).map(link => link.concept).filter(Boolean)
+			};
+			return { resource, allowed: await canAccessSummarySheet(prisma, req.user, sheet) };
+		},
+		pageCountOf: (resource) => Number(resource.pdfPageCount) || 0,
+		notFoundMessage: 'Summary sheet not found.',
+		forbiddenMessage: 'You do not have access to this summary sheet.'
+	});
 
 	// Injectable AI dependencies (defaults preserve production behaviour; tests can override).
 	const ai = {
@@ -782,9 +803,16 @@ export function summarySheetsRouter(prisma, deps = {}) {
 			return res.status(403).json({ error: 'You do not have access to this summary sheet.' });
 		}
 		const q = String(req.query.q || '').trim();
-		const results = await searchWithinSummarySheet(prisma, sheet.id, q);
-		return res.json({ q, results });
+		const baseResults = await searchWithinSummarySheet(prisma, sheet.id, q);
+		const results = await enrichSearchResultsWithRects(prisma, { resourceType: PDF_RESOURCE_TYPES.SUMMARY_SHEET, resourceId: sheet.id, term: q, results: baseResults });
+		return res.json({ q, results, total: results.length });
 	});
+
+	router.get('/:id/navigation', requireAuth(), blockDuringActiveSecureExam(prisma), reader.navigation);
+	router.get('/:id/navigation/pages/:page', requireAuth(), blockDuringActiveSecureExam(prisma), reader.pageMetadata);
+	router.get('/:id/related', requireAuth(), blockDuringActiveSecureExam(prisma), reader.related);
+	router.get('/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.getSectionMappings);
+	router.put('/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.putSectionMappings);
 
 	router.get('/:id/download', requireAuth(), requireRole('ADMIN'), async (req, res) => {
 		const sheet = await prisma.summarySheet.findUnique({
@@ -1093,6 +1121,7 @@ export function summarySheetsRouter(prisma, deps = {}) {
 			const existing = await prisma.summarySheet.findUnique({ where: { id: req.params.id }, select: { sourceType: true } });
 			await prisma.summarySheet.delete({ where: { id: req.params.id } });
 			if (existing?.sourceType === 'UPLOADED_PDF') removeSummaryStorage(req.params.id);
+			await deletePdfNavigation(prisma, PDF_RESOURCE_TYPES.SUMMARY_SHEET, req.params.id);
 			return res.json({ success: true });
 		} catch (err) {
 			if (err?.code === 'P2025') {

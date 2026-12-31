@@ -51,6 +51,10 @@ Publishing is blocked only when the document is not genuinely ready, with specif
 
 Once a document is `READY` (even as a `DRAFT`), publishing succeeds immediately. Existing `PUBLISHED` documents can be edited or re-indexed without losing their publication status.
 
+## Smart Reader navigation metadata
+
+During indexing the worker also extracts Smart Reader navigation metadata (outline/bookmarks, destinations, safe link annotations with coordinates, page dimensions/rotation and word boxes for exact search highlights) using the existing `pdfjs-dist` dependency. It is stored in the additive `PdfNavigationDocument`, `PdfNavigationPage` and `PdfSectionMapping` tables. Re-indexing replaces navigation metadata atomically while preserving administrator section mappings. Existing READY documents without navigation metadata are back-filled from their original stored PDF by startup reconciliation without changing their processing or publication status. See `docs/smart-reader.md`.
+
 ## Deployment
 
-The migration `apps/server/prisma/migrations/20261229_pdf_processing_lifecycle` adds progress counters and page extraction status columns. Apply it with the existing API deployment workflow (`npx prisma migrate deploy` inside the API container) and restart the API service. The startup reconciliation then runs automatically; incomplete records can also be restarted from the admin resource list using Retry Processing / Re-index PDF.
+The migration `apps/server/prisma/migrations/20261229_pdf_processing_lifecycle` adds progress counters and page extraction status columns, and `apps/server/prisma/migrations/20261231_smart_reader_navigation` adds Smart Reader navigation tables. Apply them with the existing API deployment workflow (`npx prisma migrate deploy` inside the API container) and restart the API service. The startup reconciliation then runs automatically; incomplete records can also be restarted from the admin resource list using Retry Processing / Re-index PDF.
