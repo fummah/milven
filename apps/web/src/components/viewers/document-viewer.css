@@ -495,7 +495,7 @@
 .sr-sidebar-scroll::-webkit-scrollbar-thumb { background: #33465e; border-radius: 6px; }
 
 .sr-contents-panel, .sr-results-panel { display: flex; flex-direction: column; gap: 4px; }
-.sr-admin-actions { margin-bottom: 6px; }
+.sr-admin-actions { margin-bottom: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
 .sr-admin-actions .ant-btn { background: rgba(201, 162, 39, 0.14); border-color: rgba(201, 162, 39, 0.45); color: var(--sr-gold-soft); font-size: 11px; }
 .sr-admin-actions .ant-btn:hover { background: rgba(201, 162, 39, 0.25) !important; color: #fff !important; border-color: var(--sr-gold) !important; }
 
@@ -661,6 +661,8 @@
 .sr-stage.is-continuous { display: block; }
 
 .sr-single-page-wrap {
+	width: 100%;
+	min-width: 0;
 	min-height: 100%;
 	display: flex;
 	justify-content: center;
@@ -670,6 +672,8 @@
 .sr-single-page { flex: none; }
 
 .sr-continuous-pages {
+	width: 100%;
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -889,4 +893,26 @@
 	.sr-header-btn.sr-header-icon { width: 30px; }
 	.sr-header-actions { gap: 2px; }
 	.sr-tool-group-end { margin-left: 0; }
+}
+
+.sr-related-group { display: flex; flex-direction: column; gap: 6px; }
+.sr-related-group-label {
+	color: #94a3b8;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	padding: 4px 2px 1px;
+}
+.sr-related-match.is-volume { background: rgba(148, 163, 184, 0.22); color: #dbe4f0; }
+
+.sr-review-note {
+	margin-bottom: 6px;
+	padding: 6px 8px;
+	border-radius: 6px;
+	background: rgba(245, 158, 11, 0.12);
+	border: 1px solid rgba(245, 158, 11, 0.32);
+	color: #fcd34d;
+	font-size: 10.5px;
+	line-height: 1.4;
 }

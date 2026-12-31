@@ -1563,6 +1563,9 @@ model PdfSectionMapping {
   topicId      String?
   conceptId    String?
   source       String   @default("MANUAL")
+  confidence   Float?
+  provenance   String?
+  reviewRequired Boolean @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

@@ -1,6 +1,9 @@
 import { loadPdfNavigation, buildSections, PDF_RESOURCE_TYPES } from '../pdfProcessing/pdfNavigationStore.js';
+import { autoMapPdfSections } from '../pdfProcessing/pdfAcademicMapping.js';
 import { loadRelatedLearning } from './related.js';
 import { sanitizeExternalUrl } from '../pdfProcessing/pdfNavigation.js';
+import { rebuildPdfNavigationForResource } from '../pdfProcessing/pdfRebuild.js';
+import fs from 'node:fs';
 
 function errorResponse(res, err, fallback) {
   const status = Number(err?.status) || 500;
@@ -34,6 +37,78 @@ function sanitizeLinks(links) {
   }).filter(Boolean);
 }
 
+function buildContents({ outline, document, mappings = [], pageMaps = [], sections = [] }) {
+  const manualMappings = (mappings || []).filter(map => map.source === 'MANUAL' || !map.source);
+  if (manualMappings.length) {
+    return manualMappings
+      .slice()
+      .sort((a, b) => Number(a.pageStart) - Number(b.pageStart))
+      .map(map => ({
+        id: map.id || `manual-${map.pageStart}`,
+        title: map.title,
+        pageNumber: Number(map.pageStart),
+        y: null,
+        children: []
+      }));
+  }
+  if (Array.isArray(outline) && outline.length) return outline;
+  const metadata = document?.metadata && typeof document.metadata === 'object' ? document.metadata : {};
+  const linkToc = Array.isArray(metadata.linkTocEntries) ? metadata.linkTocEntries : [];
+  const printedToc = Array.isArray(metadata.tocEntries) ? metadata.tocEntries : [];
+  const toc = linkToc.length >= 3 ? linkToc : printedToc;
+  if (toc.length) {
+    return toc.filter(entry => entry?.title && Number(entry.pageNumber) >= 1).map((entry, index) => ({
+      id: `toc-${index + 1}`,
+      title: entry.title,
+      pageNumber: Number(entry.pageNumber),
+      y: entry.y ?? null,
+      children: []
+    }));
+  }
+  const detected = metadata.detectedHeadings?.length ? metadata.detectedHeadings : document?.detectedHeadings;
+  if (Array.isArray(detected) && detected.length) {
+    const roots = [];
+    const stack = [];
+    detected.forEach((entry, index) => {
+      if (!entry?.title || !Number(entry.pageNumber)) return;
+      const node = {
+        id: `heading-${index + 1}`,
+        title: entry.title,
+        pageNumber: Number(entry.pageNumber),
+        y: entry.y ?? null,
+        level: Number(entry.level) || 0,
+        children: []
+      };
+      while (stack.length && (stack[stack.length - 1].level || 0) >= node.level) stack.pop();
+      if (stack.length) stack[stack.length - 1].children.push(node);
+      else roots.push(node);
+      stack.push(node);
+    });
+    if (roots.length) return roots;
+  }
+  const autoMappings = (mappings || []).filter(map => map.source && map.source !== 'MANUAL');
+  const academic = [...autoMappings, ...(pageMaps || [])].filter(map => map && Number(map.pageStart) >= 1);
+  if (academic.length) {
+    return academic
+      .slice()
+      .sort((a, b) => Number(a.pageStart) - Number(b.pageStart))
+      .map((map, index) => ({
+        id: map.id || `map-${index + 1}`,
+        title: map.title || map.concept?.name || map.topic?.name || map.module?.name || `Pages ${map.pageStart}`,
+        pageNumber: Number(map.pageStart),
+        y: null,
+        children: []
+      }));
+  }
+  return (sections || []).map(section => ({
+    id: section.id,
+    title: section.title,
+    pageNumber: Number(section.page || section.pageStart),
+    y: section.y ?? null,
+    children: []
+  }));
+}
+
 export function buildNavigationPayload({ document, pages, mappings, resourceType, resourceId, pageMaps = [], pageCount = 0 }) {
   const total = Number(document?.pageCount) || Number(pageCount) || 0;
   const geometryByPage = new Map((pages || []).map(page => [Number(page.pageNumber), page]));
@@ -50,6 +125,7 @@ export function buildNavigationPayload({ document, pages, mappings, resourceType
   const sections = buildSections({ document, mappings, pageMaps });
   const outline = Array.isArray(document?.outline) ? document.outline : [];
   const metadata = document?.metadata && typeof document.metadata === 'object' ? document.metadata : {};
+  const contents = buildContents({ outline, document, mappings, pageMaps, sections });
   return {
     resourceType,
     resourceId,
@@ -58,19 +134,35 @@ export function buildNavigationPayload({ document, pages, mappings, resourceType
     hasMetadata: Boolean(document && document.engine && document.engine !== 'unavailable'),
     navigationError: metadata.error || null,
     outline,
+    contents,
     sections,
     pages: pageGeometry,
     tocEntries: metadata.tocEntries || [],
     detectedHeadings: document?.detectedHeadings || metadata.detectedHeadings || [],
     destinations: document?.destinations || [],
-    manualMappings: (mappings || []).map(map => ({
+    autoMappings: (mappings || []).filter(map => map.source && map.source !== 'MANUAL').map(map => ({
       id: map.id,
       pageStart: map.pageStart,
       pageEnd: map.pageEnd,
       title: map.title,
       moduleId: map.moduleId || null,
       topicId: map.topicId || null,
-      conceptId: map.conceptId || null
+      conceptId: map.conceptId || null,
+      confidence: map.confidence ?? null,
+      provenance: map.provenance || null,
+      reviewRequired: Boolean(map.reviewRequired)
+    })),
+    manualMappings: (mappings || []).filter(map => !map.source || map.source === 'MANUAL').map(map => ({
+      id: map.id,
+      pageStart: map.pageStart,
+      pageEnd: map.pageEnd,
+      title: map.title,
+      moduleId: map.moduleId || null,
+      topicId: map.topicId || null,
+      conceptId: map.conceptId || null,
+      confidence: map.confidence ?? null,
+      provenance: map.provenance || 'manual',
+      reviewRequired: Boolean(map.reviewRequired)
     }))
   };
 }
@@ -80,6 +172,8 @@ export function createReaderRouteHandlers({
   resourceType,
   resolveResource,
   getPageMaps = async () => [],
+  getPageTexts = async () => [],
+  resolveStoragePath = () => null,
   pageCountOf = record => Number(record?.pageCount ?? record?.pdfPageCount) || 0,
   notFoundMessage = 'Document not found.',
   forbiddenMessage = 'You do not have access to this document.'
@@ -217,7 +311,69 @@ export function createReaderRouteHandlers({
     return res.json({ ok: true, mappings });
   });
 
-  return { navigation, pageMetadata, related, getSectionMappings, putSectionMappings };
+  const rebuildNavigation = guardedRoute('Could not rebuild document contents.', async (req, res) => {
+    const resource = await resolveAuthorized(req);
+    const storageKey = resource.storageKey || resource.pdfStorageKey || null;
+    let filePath = null;
+    try {
+      if (!storageKey) throw Object.assign(new Error('Original PDF file is missing from storage.'), { status: 400, code: 'PDF_MISSING' });
+      filePath = resolveStoragePath(resource);
+      if (!filePath || !fs.existsSync(filePath)) {
+        throw Object.assign(new Error('Original PDF file is missing from storage. Upload a replacement PDF before rebuilding contents.'), { status: 400, code: 'PDF_MISSING' });
+      }
+    } catch (err) {
+      if (err?.code === 'PDF_MISSING') return res.status(400).json({ error: err.message });
+      return res.status(400).json({ error: 'Original PDF storage path is invalid.' });
+    }
+    try {
+      const pageTexts = await getPageTexts(resource);
+      const result = await rebuildPdfNavigationForResource(prisma, {
+        resourceType,
+        resourceId: resource.id,
+        filePath,
+        pageCount: pageCountOf(resource),
+        pdfVersion: resource.pdfVersion || null,
+        courseId: resource.courseId || null,
+        volumeId: resource.volumeId || null,
+        pageTexts,
+        autoMap: true
+      });
+      return res.json({
+        ok: true,
+        message: `Contents rebuilt: ${result.outlineCount} bookmarks, ${result.linkTocCount + result.tocCount} TOC entries, ${result.detectedHeadingCount} detected headings, ${result.mappedCount} auto-mapped section(s).`,
+        result
+      });
+    } catch (err) {
+      console.error('[smart-reader.rebuild]', resourceType, resource.id, err?.message || err);
+      return res.status(422).json({ error: err?.message || 'Could not rebuild contents from the original PDF.' });
+    }
+  });
+
+  const autoMapSections = guardedRoute('Could not auto-map learning modules.', async (req, res) => {
+    const resource = await resolveAuthorized(req);
+    const loaded = await loadPdfNavigation(prisma, resourceType, resource.id);
+    const pageTexts = await getPageTexts(resource);
+    const mapped = await prisma.$transaction(async (tx) => autoMapPdfSections(tx, {
+      resourceType,
+      resourceId: resource.id,
+      courseId: resource.courseId || null,
+      volumeId: resource.volumeId || null,
+      pageCount: pageCountOf(resource),
+      document: loaded?.document || null,
+      navigation: loaded?.document || null,
+      pageTexts
+    }), { timeout: 60_000 });
+    const reviewCount = (mapped.mappings || []).filter(mapping => mapping.reviewRequired).length;
+    return res.json({
+      ok: true,
+      message: mapped.skippedForManualMappings
+        ? 'Manual mappings already exist and were preserved.'
+        : `Matched ${mapped.count} academic section(s)${reviewCount ? `; ${reviewCount} marked for review` : ''}.`,
+      result: { mappedCount: mapped.count, reviewCount, skippedForManualMappings: Boolean(mapped.skippedForManualMappings) }
+    });
+  });
+
+  return { navigation, pageMetadata, related, getSectionMappings, putSectionMappings, rebuildNavigation, autoMapSections };
 }
 
 export { PDF_RESOURCE_TYPES };

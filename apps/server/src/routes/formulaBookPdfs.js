@@ -124,6 +124,8 @@ export function formulaBookPdfsRouter(prisma) {
       return { resource: book, allowed: await canAccess(prisma, req.user, book) };
     },
     getPageMaps: async (resource) => resource.pageMaps || [],
+    getPageTexts: async (resource) => prisma.formulaBookPdfPage.findMany({ where: { formulaBookPdfId: resource.id }, select: { pageNumber: true, text: true }, orderBy: { pageNumber: 'asc' } }).catch(() => []),
+    resolveStoragePath: (resource) => resolveFormulaBookKey(resource.storageKey),
     pageCountOf: (resource) => Number(resource.pageCount) || 0,
     notFoundMessage: 'Formula Book not found.',
     forbiddenMessage: 'You do not have access to this Formula Book.'
@@ -241,6 +243,32 @@ export function formulaBookPdfsRouter(prisma) {
     return res.json({ books: books.map(stripBook), total, page, limit });
   });
 
+  router.post('/admin/reindex-pdfs', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String).filter(Boolean).slice(0, 100) : null;
+    const rows = await prisma.formulaBookPdf.findMany({
+      where: ids && ids.length ? { id: { in: ids } } : {},
+      select: { id: true, storageKey: true, pendingStorageKey: true }
+    });
+    const results = [];
+    let queued = 0;
+    let missingFiles = 0;
+    for (const row of rows) {
+      if (isFormulaBookPdfProcessing(row.id)) { results.push({ id: row.id, status: 'ALREADY_PROCESSING' }); continue; }
+      const key = row.pendingStorageKey || row.storageKey;
+      let exists = false;
+      try { exists = Boolean(key && fs.existsSync(resolveFormulaBookKey(key))); } catch { exists = false; }
+      if (!exists) { missingFiles += 1; results.push({ id: row.id, status: 'MISSING_FILE', error: 'Original PDF file is missing from storage.' }); continue; }
+      await prisma.formulaBookPdf.update({
+        where: { id: row.id },
+        data: { processingStatus: PROCESSING_STATUS.UPLOADED, searchIndexStatus: SEARCH_INDEX_STATUS.PENDING, processingError: null, processingWarning: null, processingAttempts: 0, indexedPageCount: 0, searchablePageCount: 0 }
+      });
+      enqueueFormulaBookPdf(row.id);
+      queued += 1;
+      results.push({ id: row.id, status: 'QUEUED' });
+    }
+    return res.json({ ok: true, total: rows.length, queued, missingFiles, results });
+  });
+
   router.post('/upload', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), upload.single('file'), async (req, res) => {
     const file = req.file;
     try {
@@ -355,6 +383,8 @@ export function formulaBookPdfsRouter(prisma) {
   router.get('/:id/related', requireAuth(), blockDuringActiveSecureExam(prisma), reader.related);
   router.get('/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.getSectionMappings);
   router.put('/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.putSectionMappings);
+  router.post('/:id/rebuild-navigation', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.rebuildNavigation);
+  router.post('/:id/auto-map', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.autoMapSections);
 
   router.get('/:id/page-maps', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
     const maps = await prisma.formulaBookPdfPageMap.findMany({

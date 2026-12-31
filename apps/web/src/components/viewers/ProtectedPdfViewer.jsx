@@ -108,6 +108,7 @@ function LazyPageThumbnail({ apiBase, id, pageNumber, active, onSelect }) {
 function ReaderPage({
 	pageNumber,
 	widthPx,
+	zoom = 1,
 	ratio = 595 / 842,
 	apiBase,
 	id,
@@ -141,13 +142,44 @@ function ReaderPage({
 		if (!visible) return;
 		onNear?.(pageNumber);
 	}, [visible, pageNumber, onNear]);
-	const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
-	const requestWidth = clamp(Math.round((widthPx * dpr) / 100) * 100, 800, 2600);
+	const dpr = typeof window !== 'undefined' ? Math.max(1, window.devicePixelRatio || 1) : 1;
 	const page = pageNumber;
-	const imageUrl = `${apiBase}/${encodeURIComponent(id)}/pages/${page}?width=${requestWidth}`;
-	const { url, loading, error } = useProtectedImageUrl(imageUrl, { enabled: visible && Boolean(imageUrl), reloadKey: localReload });
-	useEffect(() => { setImageLoaded(false); }, [imageUrl]);
-	const errorInfo = error ? previewErrorInfo(error, 'This page could not be rendered.') : null;
+	const baseWidthPx = Math.max(1, widthPx / Math.max(0.5, zoom || 1));
+	// Fast preview while reading, then a high-resolution render based on the
+	// current CSS width, device pixel ratio and zoom. Preview width stays stable
+	// across zoom steps so zooming only requests the final high-resolution image.
+	const previewRequestWidth = clamp(Math.round((baseWidthPx * Math.min(dpr, 1.5)) / 100) * 100, 600, 1200);
+	const requestWidth = previewRequestWidth;
+	const previewImageUrl = `${apiBase}/${encodeURIComponent(id)}/pages/${page}?width=${requestWidth}`;
+	const highResolutionTarget = clamp(
+		Math.round(Math.max(2400, widthPx * dpr * 2) / 100) * 100,
+		2400,
+		3200
+	);
+	const [stableHighWidth, setStableHighWidth] = useState(highResolutionTarget);
+	useEffect(() => {
+		if (stableHighWidth === highResolutionTarget) return undefined;
+		const timer = setTimeout(() => setStableHighWidth(highResolutionTarget), 320);
+		return () => clearTimeout(timer);
+	}, [highResolutionTarget, stableHighWidth]);
+	const highResolutionImageUrl = `${apiBase}/${encodeURIComponent(id)}/pages/${page}?width=${stableHighWidth}`;
+	const previewImage = useProtectedImageUrl(previewImageUrl, {
+		enabled: visible && Boolean(previewImageUrl),
+		reloadKey: localReload,
+		priority: true,
+		keepPrevious: true
+	});
+	const highResolutionImage = useProtectedImageUrl(highResolutionImageUrl, {
+		enabled: visible && Boolean(highResolutionImageUrl),
+		reloadKey: localReload,
+		priority: true,
+		keepPrevious: true
+	});
+	const displayUrl = highResolutionImage.url || previewImage.url;
+	const displayIsPreview = Boolean(previewImage.url && !highResolutionImage.url);
+	const loading = !displayUrl && (previewImage.loading || highResolutionImage.loading);
+	const imageError = !displayUrl ? (previewImage.error || highResolutionImage.error) : null;
+	const errorInfo = imageError ? previewErrorInfo(imageError, 'This page could not be rendered.') : null;
 	return (
 		<div
 			ref={wrapperRef}
@@ -156,17 +188,19 @@ function ReaderPage({
 			style={{ width: `${widthPx}px`, aspectRatio: String(ratio) }}
 			onContextMenu={event => { if (!isAdmin) event.preventDefault(); }}
 		>
-			{url && (
+			{displayUrl && (
 				<img
-					src={url}
+					src={displayUrl}
 					alt={`Document page ${pageNumber}`}
 					className="sr-page-image"
+					data-render-quality={displayIsPreview ? 'preview' : 'high'}
+					data-render-width={displayIsPreview ? previewRequestWidth : stableHighWidth}
 					draggable={false}
 					onLoad={() => setImageLoaded(true)}
 				/>
 			)}
 			{watermark && <DocumentWatermark watermark={watermark} />}
-			{url && imageLoaded && (
+			{displayUrl && imageLoaded && (
 				<div className="sr-page-overlays">
 					{Array.isArray(highlights) && highlights.map((rect, index) => (
 						<div
@@ -205,7 +239,7 @@ function ReaderPage({
 			{loading && (
 				<div className="sr-page-loader"><Spin size="small" /></div>
 			)}
-			{errorInfo && !loading && (
+			{errorInfo && !loading && !displayUrl && (
 				<div className="sr-page-error">
 					<div>{errorInfo.message}</div>
 					<Button size="small" onClick={() => setLocalReload(value => value + 1)}>Retry</Button>
@@ -288,7 +322,13 @@ export default function ProtectedPdfViewer({
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 	const [leftWidth, setLeftWidth] = useState(300);
 	const [rightCollapsed, setRightCollapsed] = useState(false);
-	const [sidebarTab, setSidebarTab] = useState('contents');
+	const [sidebarTab, setSidebarTab] = useState(() => {
+		const initialQuery = (searchParams.get('q') || '').trim();
+		if (initialQuery.length >= 2) return 'results';
+		if (searchParams.get('section')) return 'contents';
+		return 'pages';
+	});
+	const [navigationActionBusy, setNavigationActionBusy] = useState('');
 	const [mobileNavOpen, setMobileNavOpen] = useState(false);
 	const [mobileRelatedOpen, setMobileRelatedOpen] = useState(false);
 	const [searchInput, setSearchInput] = useState(() => searchParams.get('q') || '');
@@ -383,6 +423,7 @@ export default function ProtectedPdfViewer({
 			}
 			if (!explicitPage && accessTotal > 0) {
 				const target = clamp(targetSection.page, 1, accessTotal);
+				setSidebarTab('contents');
 				setPage(target);
 				setPageInput(String(target));
 				currentPageRef.current = target;
@@ -394,8 +435,11 @@ export default function ProtectedPdfViewer({
 					next.set('section', sectionParam);
 					return next;
 				}, { replace: true });
-			} else if (targetSection.page === currentPageRef.current && targetSection.y != null) {
-				pendingScrollRef.current = { page: currentPageRef.current, y: targetSection.y };
+			} else {
+				setSidebarTab('contents');
+				if (targetSection.page === currentPageRef.current && targetSection.y != null) {
+					pendingScrollRef.current = { page: currentPageRef.current, y: targetSection.y };
+				}
 			}
 		};
 
@@ -476,13 +520,21 @@ export default function ProtectedPdfViewer({
 	useEffect(() => {
 		const element = stageRef.current;
 		if (!element) return undefined;
-		const update = () => {
-			const rect = element.getBoundingClientRect();
-			setContainerSize({ width: rect.width || 900, height: rect.height || 700 });
+		const update = box => {
+			const style = window.getComputedStyle(element);
+			const paddingX = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+			const paddingY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+			const width = box?.width ?? Math.max(0, element.clientWidth - paddingX);
+			const height = box?.height ?? Math.max(0, element.clientHeight - paddingY);
+			setContainerSize(prev => (
+				Math.abs(prev.width - width) < 0.5 && Math.abs(prev.height - height) < 0.5
+					? prev
+					: { width: width || 900, height: height || 700 }
+			));
 		};
 		update();
 		if (typeof ResizeObserver === 'undefined') return undefined;
-		const observer = new ResizeObserver(update);
+		const observer = new ResizeObserver(entries => update(entries[0]?.contentRect));
 		observer.observe(element);
 		return () => observer.disconnect();
 	}, [meta, layout]);
@@ -585,8 +637,10 @@ export default function ProtectedPdfViewer({
 	}, [page, layout, totalPages, navigation, containerSize.width, containerSize.height]);
 
 	const pageSizes = useMemo(() => {
-		const availableWidth = Math.max(200, containerSize.width - (isMobile ? 20 : 36));
-		const availableHeight = Math.max(200, containerSize.height - 28);
+		// containerSize comes from the stage content box (padding/scrollbar
+		// excluded). Keep a small safety margin so Fit Width never overflows.
+		const availableWidth = Math.max(180, Math.floor(containerSize.width - 2));
+		const availableHeight = Math.max(180, Math.floor(containerSize.height - 2));
 		const computed = new Map();
 		for (let number = 1; number <= totalPages; number += 1) {
 			const geometry = pageGeometry(navigation, number);
@@ -596,7 +650,7 @@ export default function ProtectedPdfViewer({
 		}
 		return computed;
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [navigation, totalPages, containerSize.width, containerSize.height, fitMode, zoom, isMobile]);
+	}, [navigation, totalPages, containerSize.width, containerSize.height, fitMode, zoom]);
 
 	const widthForPage = useCallback(number => pageSizes.get(number) || Math.max(200, containerSize.width - 36), [pageSizes, containerSize.width]);
 	const ratioForPage = useCallback(number => {
@@ -606,8 +660,10 @@ export default function ProtectedPdfViewer({
 
 	const sectionParam = searchParams.get('section') || '';
 	const sectionTarget = useMemo(() => resolveSectionTarget(navigation, sectionParam), [navigation, sectionParam]);
-	const activeSectionId = sectionTarget?.id || sectionForPage(navigation, page)?.id || null;
-	const activeSectionTitle = sectionTarget?.title || sectionForPage(navigation, page)?.title || '';
+	const contentTarget = useMemo(() => resolveSectionTarget({ contents: Array.isArray(navigation?.contents) ? navigation.contents : [] }, sectionParam), [navigation?.contents, sectionParam]);
+	const activeContentTarget = contentTarget || sectionTarget;
+	const activeSectionId = activeContentTarget?.id || sectionForPage(navigation, page)?.id || null;
+	const activeSectionTitle = activeContentTarget?.title || sectionForPage(navigation, page)?.title || '';
 
 	const loadPageLinks = useCallback(pageNumber => {
 		if (!navigation?.hasMetadata) return;
@@ -871,10 +927,38 @@ export default function ProtectedPdfViewer({
 		: null;
 
 	const refreshNavigation = useCallback(() => {
-		api.get(`${apiBase}/${encodeURIComponent(id)}/navigation`)
+		return api.get(`${apiBase}/${encodeURIComponent(id)}/navigation`)
 			.then(res => { if (res.data?.navigation) setNavigation(res.data.navigation); })
 			.catch(() => {});
 	}, [apiBase, id]);
+
+	const rebuildContents = async () => {
+		if (navigationActionBusy) return;
+		setNavigationActionBusy('rebuild');
+		try {
+			const res = await api.post(`${apiBase}/${encodeURIComponent(id)}/rebuild-navigation`);
+			message.success(res.data?.message || 'Contents rebuilt.');
+			await refreshNavigation();
+		} catch (err) {
+			message.error(err?.response?.data?.error || 'Could not rebuild contents from the original PDF.');
+		} finally {
+			setNavigationActionBusy('');
+		}
+	};
+
+	const autoMapLearningModules = async () => {
+		if (navigationActionBusy) return;
+		setNavigationActionBusy('auto-map');
+		try {
+			const res = await api.post(`${apiBase}/${encodeURIComponent(id)}/auto-map`);
+			message.success(res.data?.message || 'Learning module mapping complete.');
+			await refreshNavigation();
+		} catch (err) {
+			message.error(err?.response?.data?.error || 'Could not auto-map learning modules.');
+		} finally {
+			setNavigationActionBusy('');
+		}
+	};
 
 	const entity = meta?.[entityKey] || null;
 	const watermark = meta?.watermark || null;
@@ -882,7 +966,7 @@ export default function ProtectedPdfViewer({
 	const processingInfo = meta ? getResourceProcessingInfo({ ...meta, ...(entity || {}) }) : null;
 	const originForRelated = fromParam || buildOriginPath(location);
 
-	const outlineNodes = Array.isArray(navigation?.outline) ? navigation.outline : [];
+	const outlineNodes = Array.isArray(navigation?.contents) ? navigation.contents : (Array.isArray(navigation?.outline) ? navigation.outline : []);
 	const sections = Array.isArray(navigation?.sections) ? navigation.sections : [];
 	const flattenNavOutline = useMemo(() => flattenOutline(outlineNodes), [outlineNodes]);
 
@@ -918,11 +1002,11 @@ export default function ProtectedPdfViewer({
 		<div className="sr-sidebar-inner">
 			{searchPanel}
 			<div className="sr-tabs" role="tablist" aria-label="Document navigator">
-				<button type="button" role="tab" aria-selected={sidebarTab === 'contents'} className={sidebarTab === 'contents' ? 'is-active' : ''} onClick={() => setSidebarTab('contents')}>
-					<List size={14} aria-hidden="true" /> Contents
-				</button>
 				<button type="button" role="tab" aria-selected={sidebarTab === 'pages'} className={sidebarTab === 'pages' ? 'is-active' : ''} onClick={() => setSidebarTab('pages')}>
 					<ImageIcon size={14} aria-hidden="true" /> Pages
+				</button>
+				<button type="button" role="tab" aria-selected={sidebarTab === 'contents'} className={sidebarTab === 'contents' ? 'is-active' : ''} onClick={() => setSidebarTab('contents')}>
+					<List size={14} aria-hidden="true" /> Contents
 				</button>
 				<button type="button" role="tab" aria-selected={sidebarTab === 'results'} className={sidebarTab === 'results' ? 'is-active' : ''} onClick={() => setSidebarTab('results')}>
 					<Search size={14} aria-hidden="true" /> Results{searchResults.length > 0 ? <span className="sr-tab-count">{searchResults.length}</span> : null}
@@ -931,13 +1015,20 @@ export default function ProtectedPdfViewer({
 			<div className="sr-sidebar-scroll">
 				{sidebarTab === 'contents' && (
 					<div className="sr-contents-panel">
+						{isAdmin && (navigation?.autoMappings || []).some(mapping => mapping.reviewRequired) && (
+							<div className="sr-review-note">
+								{(navigation.autoMappings || []).filter(mapping => mapping.reviewRequired).length} automatic mapping(s) need review.
+							</div>
+						)}
 						{isAdmin && (
 							<div className="sr-admin-actions">
 								<Button size="small" icon={<Pencil size={13} />} onClick={() => setMappingModalOpen(true)}>Edit mappings</Button>
+								<Button size="small" loading={navigationActionBusy === 'rebuild'} disabled={Boolean(navigationActionBusy)} onClick={rebuildContents}>Rebuild contents</Button>
+								<Button size="small" loading={navigationActionBusy === 'auto-map'} disabled={Boolean(navigationActionBusy)} onClick={autoMapLearningModules}>Auto-map modules</Button>
 							</div>
 						)}
 						{outlineNodes.length > 0 ? (
-							<OutlineTree nodes={outlineNodes} activeId={activeSectionId} onSelect={selectSection} />
+							<OutlineTree nodes={outlineNodes} activeId={activeSectionId || activeContentTarget?.id} onSelect={selectSection} />
 						) : sections.length > 0 ? (
 							<div className="sr-section-list">
 								{sections.map(section => (
@@ -1024,35 +1115,48 @@ export default function ProtectedPdfViewer({
 				) : relatedError ? (
 					<div className="sr-inline-error" role="alert">{relatedError}</div>
 				) : related.length === 0 ? (
-					<div className="sr-related-empty">No published Notes, Summary Sheets, Formula Books or Slides are linked to this section yet.</div>
+					<div className="sr-related-empty">No published Notes, Summary Sheets, Formula Books or Slides are linked to this volume or section yet.</div>
 				) : (
 					<div className="sr-related-list">
-						{related.map(item => (
-							<button
-								key={item.id}
-								type="button"
-								className="sr-related-card"
-								onClick={() => {
-									const safe = safeInternalPath(item.url);
-									if (!safe) return;
-									setMobileRelatedOpen(false);
-									navigate(appendFromToUrl(safe, originForRelated));
-								}}
-							>
-								<div className="sr-related-top">
-									<span className="sr-related-type">
-										{item.resourceType === 'FORMULA_BOOK' ? 'Formula' : item.resourceType === 'MODULE_NOTES' ? 'Notes' : item.resourceType === 'SUMMARY_SHEET' ? 'Summary' : 'Slides'}
-									</span>
-									<span className={`sr-related-match${item.matchType === 'exact' ? ' is-exact' : ''}`}>
-										{item.matchType === 'exact' ? 'Exact section' : 'Approximate'}
-									</span>
-								</div>
-								<div className="sr-related-title">{item.title}</div>
-								<div className="sr-related-meta">
-									{item.resourceType === 'PRESENTATION' ? `Slide ${item.slide || 1}` : `Page ${item.page || 1}`}
-									{item.reason ? ` · ${item.reason}` : ''}
-								</div>
-							</button>
+						{Array.from(
+							related.reduce((groups, item) => {
+								const key = item.group || 'Related learning';
+								if (!groups.has(key)) groups.set(key, []);
+								groups.get(key).push(item);
+								return groups;
+							}, new Map()).entries()
+						).map(([group, items]) => (
+							<div key={group} className="sr-related-group">
+								<div className="sr-related-group-label">{group}</div>
+								{items.map(item => (
+									<button
+										key={item.id}
+										type="button"
+										className="sr-related-card"
+										onClick={() => {
+											const safe = safeInternalPath(item.url);
+											if (!safe) return;
+											setMobileRelatedOpen(false);
+											navigate(appendFromToUrl(safe, originForRelated));
+										}}
+									>
+										<div className="sr-related-top">
+											<span className="sr-related-type">
+												{item.resourceType === 'FORMULA_BOOK' ? 'Formula' : item.resourceType === 'MODULE_NOTES' ? 'Notes' : item.resourceType === 'SUMMARY_SHEET' ? 'Summary' : 'Slides'}
+											</span>
+											<span className={`sr-related-match${item.matchType === 'exact' ? ' is-exact' : item.matchType === 'volume' ? ' is-volume' : ''}`}>
+												{item.matchType === 'exact' ? 'Exact section' : item.matchType === 'volume' ? 'Volume resource' : 'Approximate'}
+											</span>
+										</div>
+										<div className="sr-related-title">{item.title}</div>
+										<div className="sr-related-meta">
+											{item.resourceType === 'PRESENTATION' ? `Slide ${item.slide || 1}` : `Page ${item.page || 1}`}
+											{item.reason ? ` - ${item.reason}` : ''}
+											{item.searchQuery ? ` - search: ${item.searchQuery}` : ''}
+										</div>
+									</button>
+								))}
+							</div>
 						))}
 					</div>
 				)}
@@ -1256,6 +1360,7 @@ export default function ProtectedPdfViewer({
 								key={`single-${page}`}
 								pageNumber={page}
 								widthPx={widthForPage(page)}
+								zoom={zoom}
 								ratio={ratioForPage(page)}
 								apiBase={apiBase}
 								id={id}
@@ -1284,6 +1389,7 @@ export default function ProtectedPdfViewer({
 									<ReaderPage
 										pageNumber={number}
 										widthPx={widthForPage(number)}
+										zoom={zoom}
 										ratio={ratioForPage(number)}
 										apiBase={apiBase}
 										id={id}

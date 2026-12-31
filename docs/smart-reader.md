@@ -64,3 +64,32 @@ The previous viewer rendered one server-generated PNG page at a time (`Protected
 - Automated web tests cover Smart Reader structure, mobile breakpoints, deep links/preferences, link safety, bounded image requests, origin-aware Notes/Slides links and utilities.
 - The production build was run with `npm --prefix apps/web run build`.
 - Visual verification in a real browser across the listed viewport widths and with real production PDFs (including scanned/complex PDFs) should be performed against the deployed environment; headless browser interaction/screenshot checks were not executed in this workspace.
+
+
+## Quality, mapping and navigation improvements (extractor v2)
+
+- **High-resolution progressive page rendering:** page requests first use a fast preview URL (`width=600..1200`), then fetch a final protected PNG at `max(2400, pageCssWidth * devicePixelRatio * 2)` clamped to `2400..3200`. Zoom changes are debounced (320 ms) and the current image remains visible until the higher-resolution replacement loads. Thumbnails remain separate `width=280` requests and never replace the page image. Main document pages use priority queue slots ahead of thumbnails.
+- **Sidebar order/defaults:** tabs are **Pages, Contents, Results**; Pages is default for a normal open, Results for a `q` search deep link, and Contents for a `section` deep link.
+- **Fit Width:** the stage is measured from its content box via `ResizeObserver.contentRect` (padding and scrollbar width excluded), with a 2px safety margin. Fit Width therefore does not produce a horizontal scrollbar; zooming beyond available width remains horizontally scrollable by design.
+- **Automatic contents (extractor v2):**
+  1. embedded outline/bookmarks
+  2. internal link annotations resolved to destinations (used as clickable contents)
+  3. printed/clickable table-of-contents entries, including front-matter offset resolution by matching titles on candidate pages (ignores single cover-title lines)
+  4. detected headings from relative font sizes/numbered headings with hierarchy levels, excluding repeated headers/footers, page numbers, copyright/decorative lines
+  5. academic mappings as fallback
+  Named destinations are used to resolve outline/link destinations. Extracted headings and TOC entries store page numbers and vertical positions; no destinations are invented.
+- **Automatic academic mapping:** `pdfAcademicMapping.js` reads the real Learning Modules, Topics and Concepts for the document's existing course and volume and matches extracted headings (exact normalized, containment, token similarity) or strongly indexed module titles. Mappings store `source='AUTO'`, `confidence`, `provenance` and `reviewRequired` (confidence below 0.8). Manual mappings (`source='MANUAL'`) are preserved and suppress automatic overwrite; administrators can edit them in the existing mapping editor. Low-confidence mappings show an administrative review count in Contents.
+- **Related Learning:** queries are restricted to published, READY resources in the same course/volume. Hierarchical ranking is concept/section > topic > learning module > tentative title > same-volume volume resource. Cover pages with no section mapping list published same-volume Notes, Formula Books, Summary Sheets and Slides, grouped by learning module, clearly labelled **Volume resource**; exact section matches are labelled **Exact section** and ambiguous matches **Approximate** with a populated search query where no mapped page exists.
+- **Metadata rebuild and recovery:**
+  - `POST /api/{resource}/:id/rebuild-navigation` (admin) ? rebuilds outline, links, word coordinates, contents/headings and automatic academic mappings from the original stored PDF without changing publication status, page rendering caches, IDs or existing manual mappings.
+  - `POST /api/{resource}/:id/auto-map` (admin) ? re-runs academic mapping against current volume modules while preserving manual mappings.
+  - `POST /api/{resource}/admin/reindex-pdfs` (admin) ? accepts optional `{ ids: [...] }` for selected PDFs or omits `ids` for all PDFs; reuses original files, reports specific missing files, refuses duplicate active jobs and preserves publication state until reindex commits. Existing per-document `/:id/reindex` remains available.
+  - The reader exposes **Rebuild contents** and **Auto-map modules** actions in the admin Contents panel.
+  - Startup reconciliation scans READY documents and queues sequential metadata rebuilds for documents missing extractor v2 metadata. Faster preview/high-res pages and existing pages remain available during background metadata generation. A missing original file is logged/reported per document rather than blocking other documents.
+- **Migration:** `20261231_smart_reader_mapping_metadata` adds `confidence`, `provenance` and `reviewRequired` columns to `PdfSectionMapping` (additive, defaults safe for existing rows).
+
+### Recovery after deployment
+
+1. Apply migrations (`npx prisma migrate deploy`) and restart the API. Startup reconciliation queues extractor-v2 metadata rebuilds sequentially for existing READY PDFs; original PDFs are reused and no re-upload/re-publication is required.
+2. Administrators can also open a document and press **Rebuild contents** (contents + links + search boxes + auto-mapping) or **Auto-map modules** (mapping only), or call the batch reindex endpoint with `ids` / all.
+3. Manual mappings are always retained; review auto-mapped sections with low confidence in the Contents review notice/Edit mappings.

@@ -72,7 +72,10 @@ export function resolveSectionTarget(navigation, section) {
 	const wanted = String(section || '').trim();
 	if (!wanted) return null;
 	const wantedNorm = normalizeTitle(wanted);
-	const outline = flattenOutline(navigation?.outline || []);
+	const outline = [
+		...flattenOutline(navigation?.outline || []),
+		...flattenOutline(navigation?.contents || [])
+	];
 	let match = outline.find(item => item.id === wanted);
 	if (!match) match = outline.find(item => normalizeTitle(item.title) === wantedNorm);
 	if (!match) match = outline.find(item => wantedNorm.length >= 4 && normalizeTitle(item.title).includes(wantedNorm));

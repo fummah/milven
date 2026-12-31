@@ -10,7 +10,9 @@ import {
 } from './lifecycle.js';
 import { extractPdfDocument, inspectPdfSource } from './pdfText.js';
 import { generatePdfThumbnail } from '../pdfThumbnails.js';
-import { hasPdfNavigation, persistPdfNavigation, safeExtractPdfNavigation } from './pdfNavigationStore.js';
+import { persistPdfNavigation, safeExtractPdfNavigation } from './pdfNavigationStore.js';
+import { NAVIGATION_EXTRACTOR_VERSION } from './pdfNavigation.js';
+import { autoMapPdfSections } from './pdfAcademicMapping.js';
 
 function clampInt(value, fallback, min, max) {
   const number = Number(value);
@@ -34,7 +36,9 @@ export function createPdfBookWorker(adapter) {
   const queue = [];
   const queued = new Set();
   const activeIds = new Set();
-  const navigationBackfills = new Set();
+  const navigationBackfillQueue = [];
+  const navigationBackfillQueued = new Set();
+  let navigationBackfillActive = 0;
   let active = 0;
   let prismaRef = null;
   let initialized = false;
@@ -48,6 +52,21 @@ export function createPdfBookWorker(adapter) {
 
   const statusIn = (values) => fields.processingStatus ? { [fields.processingStatus]: { in: values } } : {};
   const activeWhere = () => ({ ...statusIn(ACTIVE_PROCESSING_STATUSES), ...(adapter.baseWhere || {}) });
+
+  async function needsNavigationRefresh(prisma, resourceType, resourceId) {
+    if (!prisma?.pdfNavigationDocument?.findUnique) return false;
+    try {
+      const row = await prisma.pdfNavigationDocument.findUnique({
+        where: { resourceType_resourceId: { resourceType, resourceId } },
+        select: { engine: true, metadata: true }
+      });
+      if (!row) return true;
+      const version = Number(row.metadata && typeof row.metadata === 'object' ? row.metadata.extractorVersion : 0);
+      return !Number.isFinite(version) || version < NAVIGATION_EXTRACTOR_VERSION;
+    } catch {
+      return false;
+    }
+  }
 
   function selection() {
     return {
@@ -68,7 +87,9 @@ export function createPdfBookWorker(adapter) {
       [fields.processingError]: true,
       [fields.processingWarning]: true,
       [fields.processingAttempts]: true,
-      [fields.pdfVersion]: true
+      [fields.pdfVersion]: true,
+      courseId: true,
+      volumeId: true
     };
   }
 
@@ -76,20 +97,94 @@ export function createPdfBookWorker(adapter) {
     return model(prisma).update({ where: { id }, data });
   }
 
-  function scheduleNavigationBackfill(prisma, { resourceType, resourceId, filePath, pageCount, pdfVersion }) {
-    const key = `${resourceType}:${resourceId}`;
-    if (navigationBackfills.has(key)) return;
-    navigationBackfills.add(key);
-    setImmediate(() => {
-      (async () => {
-        const navigation = await safeExtractPdfNavigation({ filePath, pageCount });
-        await prisma.$transaction(async (tx) => {
-          await persistPdfNavigation(tx, { resourceType, resourceId, pdfVersion, navigation });
-        }, { timeout: 120_000, maxWait: 30_000 });
-      })().catch(err => {
-        console.warn(`[${prefix}] navigation backfill failed for ${resourceId}:`, err?.message ?? err);
-      }).finally(() => navigationBackfills.delete(key));
+  function scheduleNavigationBackfill(prisma, job) {
+    const key = `${job.resourceType}:${job.resourceId}`;
+    if (navigationBackfillQueued.has(key) || navigationBackfillActive === 1 && navigationBackfillCurrentKey === key) return false;
+    if (navigationBackfillQueued.has(key)) return false;
+    if (navigationBackfillActive && navigationBackfillCurrentKey === key) return false;
+    navigationBackfillQueued.add(key);
+    navigationBackfillQueue.push({ ...job, prisma });
+    pumpNavigationBackfills();
+    return true;
+  }
+
+  let navigationBackfillCurrentKey = null;
+
+  function pumpNavigationBackfills() {
+    if (navigationBackfillActive) return;
+    const next = navigationBackfillQueue.shift();
+    if (!next) return;
+    navigationBackfillActive = 1;
+    navigationBackfillCurrentKey = `${next.resourceType}:${next.resourceId}`;
+    (async () => {
+      const navigation = await safeExtractPdfNavigation({ filePath: next.filePath, pageCount: next.pageCount });
+      const pageTexts = await pageModel(next.prisma).findMany({
+        where: { [fk]: next.resourceId },
+        select: { pageNumber: true, text: true },
+        orderBy: { pageNumber: 'asc' }
+      }).catch(() => []);
+      await next.prisma.$transaction(async (tx) => {
+        await persistPdfNavigation(tx, {
+          resourceType: next.resourceType,
+          resourceId: next.resourceId,
+          pdfVersion: next.pdfVersion,
+          navigation
+        });
+        await autoMapPdfSections(tx, {
+          resourceType: next.resourceType,
+          resourceId: next.resourceId,
+          courseId: next.courseId || null,
+          volumeId: next.volumeId || null,
+          pageCount: Number(navigation?.pageCount) || Number(next.pageCount) || pageTexts.length,
+          navigation,
+          pageTexts
+        });
+      }, { timeout: 180_000, maxWait: 30_000 });
+    })().catch(err => {
+      console.warn(`[${prefix}] metadata rebuild failed for ${next.resourceId}:`, err?.message ?? err);
+    }).finally(() => {
+      navigationBackfillQueued.delete(`${next.resourceType}:${next.resourceId}`);
+      navigationBackfillCurrentKey = null;
+      navigationBackfillActive = 0;
+      setImmediate(pumpNavigationBackfills);
     });
+  }
+
+  async function reconcileNavigationMetadata(prisma = prismaRef) {
+    if (!prisma || !adapter.resourceType) return { scanned: 0, queued: 0, missingFiles: 0 };
+    const rows = await model(prisma).findMany({
+      where: { ...(adapter.baseWhere || {}), [fields.processingStatus]: PROCESSING_STATUS.READY },
+      select: {
+        id: true,
+        [fields.storageKey]: true,
+        [fields.pdfVersion]: true,
+        [fields.pageCount]: true,
+        courseId: true,
+        volumeId: true
+      }
+    }).catch(() => []);
+    let queued = 0;
+    let missingFiles = 0;
+    for (const row of rows) {
+      if (!(await needsNavigationRefresh(prisma, adapter.resourceType, row.id))) continue;
+      const storageKey = row[fields.storageKey];
+      const filePath = storageKey ? adapter.resolveStorageKey(storageKey) : null;
+      if (!filePath || !fs.existsSync(filePath)) {
+        missingFiles += 1;
+        console.warn(`[${prefix}] metadata rebuild skipped for ${row.id}: original PDF file is missing from storage`);
+        continue;
+      }
+      if (scheduleNavigationBackfill(prisma, {
+        resourceType: adapter.resourceType,
+        resourceId: row.id,
+        filePath,
+        pageCount: Number(row[fields.pageCount]) || 0,
+        pdfVersion: row[fields.pdfVersion] || null,
+        courseId: row.courseId || null,
+        volumeId: row.volumeId || null
+      })) queued += 1;
+    }
+    return { scanned: rows.length, queued, missingFiles };
   }
 
   async function markFailed(prisma, id, message, { searchFailed = true } = {}) {
@@ -125,6 +220,11 @@ export function createPdfBookWorker(adapter) {
       try {
         await recoverStalled(prisma);
       } catch { /* best effort */ }
+      try {
+        await reconcileNavigationMetadata(prisma);
+      } catch (err) {
+        console.warn(`[${prefix}] navigation metadata reconciliation failed:`, err?.message ?? err);
+      }
     })();
 
     setInterval(() => {
@@ -273,13 +373,15 @@ export function createPdfBookWorker(adapter) {
         }).catch(() => {});
         // (searchIndexedAt is configured on every adapter)
         verified += 1;
-        if (adapter.resourceType && !(await hasPdfNavigation(prisma, adapter.resourceType, record.id))) {
+        if (adapter.resourceType && (await needsNavigationRefresh(prisma, adapter.resourceType, record.id))) {
           scheduleNavigationBackfill(prisma, {
             resourceType: adapter.resourceType,
             resourceId: record.id,
             filePath: sourcePath,
             pageCount: currentTotal,
-            pdfVersion: record[fields.pdfVersion] || null
+            pdfVersion: record[fields.pdfVersion] || null,
+            courseId: record.courseId || null,
+            volumeId: record.volumeId || null
           });
         }
         continue;
@@ -413,6 +515,15 @@ export function createPdfBookWorker(adapter) {
             pdfVersion: nextVersion,
             navigation
           });
+          await autoMapPdfSections(tx, {
+            resourceType: adapter.resourceType,
+            resourceId: id,
+            courseId: sheet.courseId || null,
+            volumeId: sheet.volumeId || null,
+            pageCount,
+            navigation,
+            pageTexts: pages.map(page => ({ pageNumber: page.pageNumber, text: page.text || '' }))
+          });
         }
         await tx[adapter.modelName].update({
           where: { id },
@@ -459,6 +570,7 @@ export function createPdfBookWorker(adapter) {
     recoverQueue,
     recoverStalled,
     reconcile,
+    reconcileNavigationMetadata,
     isActive,
     isInitialized: () => initialized,
     waitForInitialRecovery: () => initialRecovery || Promise.resolve()

@@ -412,6 +412,8 @@ export function summarySheetsRouter(prisma, deps = {}) {
 			};
 			return { resource, allowed: await canAccessSummarySheet(prisma, req.user, sheet) };
 		},
+		getPageTexts: async (resource) => prisma.summarySheetPage.findMany({ where: { summarySheetId: resource.id }, select: { pageNumber: true, text: true }, orderBy: { pageNumber: 'asc' } }).catch(() => []),
+		resolveStoragePath: (resource) => resolveSummaryKey(resource.pdfStorageKey),
 		pageCountOf: (resource) => Number(resource.pdfPageCount) || 0,
 		notFoundMessage: 'Summary sheet not found.',
 		forbiddenMessage: 'You do not have access to this summary sheet.'
@@ -813,6 +815,8 @@ export function summarySheetsRouter(prisma, deps = {}) {
 	router.get('/:id/related', requireAuth(), blockDuringActiveSecureExam(prisma), reader.related);
 	router.get('/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.getSectionMappings);
 	router.put('/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.putSectionMappings);
+	router.post('/:id/rebuild-navigation', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.rebuildNavigation);
+	router.post('/:id/auto-map', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), reader.autoMapSections);
 
 	router.get('/:id/download', requireAuth(), requireRole('ADMIN'), async (req, res) => {
 		const sheet = await prisma.summarySheet.findUnique({
@@ -829,6 +833,32 @@ export function summarySheetsRouter(prisma, deps = {}) {
 		} catch {
 			return res.status(400).json({ error: 'Invalid PDF storage path' });
 		}
+	});
+
+	router.post('/admin/reindex-pdfs', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
+		const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String).filter(Boolean).slice(0, 100) : null;
+		const rows = await prisma.summarySheet.findMany({
+			where: { sourceType: 'UPLOADED_PDF', ...(ids && ids.length ? { id: { in: ids } } : {}) },
+			select: { id: true, pdfStorageKey: true, pendingPdfKey: true }
+		});
+		const results = [];
+		let queued = 0;
+		let missingFiles = 0;
+		for (const row of rows) {
+			if (isSummarySheetProcessing(row.id)) { results.push({ id: row.id, status: 'ALREADY_PROCESSING' }); continue; }
+			const key = row.pendingPdfKey || row.pdfStorageKey;
+			let exists = false;
+			try { exists = Boolean(key && fs.existsSync(resolveSummaryKey(key))); } catch { exists = false; }
+			if (!exists) { missingFiles += 1; results.push({ id: row.id, status: 'MISSING_FILE', error: 'Original PDF file is missing from storage.' }); continue; }
+			await prisma.summarySheet.update({
+				where: { id: row.id },
+				data: { processingStatus: PROCESSING_STATUS.UPLOADED, searchIndexStatus: SEARCH_INDEX_STATUS.PENDING, processingError: null, processingWarning: null, processingAttempts: 0, indexedPageCount: 0, searchablePageCount: 0 }
+			});
+			enqueueSummarySheet(row.id);
+			queued += 1;
+			results.push({ id: row.id, status: 'QUEUED' });
+		}
+		return res.json({ ok: true, total: rows.length, queued, missingFiles, results });
 	});
 
 	router.post('/upload-pdf', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), summaryPdfUpload.single('file'), async (req, res) => {
