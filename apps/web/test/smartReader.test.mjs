@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+	acquireProtectedImageSlot,
+	getProtectedImageQueueState,
+	MAX_CONCURRENT_PROTECTED_IMAGES,
+	releaseProtectedImageSlot
+} from '../src/components/viewers/protectedImageQueue.js';
+import {
 	appendFromToUrl,
 	buildOriginPath,
 	clamp,
@@ -20,6 +26,7 @@ const viewer = read('../src/components/viewers/ProtectedPdfViewer.jsx');
 const css = read('../src/components/viewers/document-viewer.css');
 const mappingModal = read('../src/components/viewers/SmartReaderMappingModal.jsx');
 const protectedImage = read('../src/components/viewers/ProtectedImage.jsx');
+const protectedImageQueue = read('../src/components/viewers/protectedImageQueue.js');
 const milvenNotes = read('../src/lib/milvenNotes.js');
 const notesButton = read('../src/components/MilvenNotesButton.jsx');
 const slideViewer = read('../src/pages/student/SlideViewerPage.jsx');
@@ -66,6 +73,17 @@ test('Smart Reader search is debounced and cancellable and refuses inaccurate hi
 	assert.match(viewer, /exact highlight coordinates are not available/);
 });
 
+test('Smart Reader loads document access independently from optional navigation metadata', () => {
+	const accessIndex = viewer.indexOf('/pdf-access');
+	const navIndex = viewer.indexOf('/navigation');
+	assert.ok(accessIndex > 0 && navIndex > 0);
+	assert.doesNotMatch(viewer, /Promise\.allSettled\(\[\s*api\.get\(`\$\{apiBase\}\/\$\{encodeURIComponent\(id\)\}\/pdf-access/);
+	assert.match(viewer, /api\.get\(`\$\{apiBase\}\/\$\{encodeURIComponent\(id\)\}\/pdf-access`, \{ signal: controller\.signal \}\)/);
+	assert.match(viewer, /api\.get\(`\$\{apiBase\}\/\$\{encodeURIComponent\(id\)\}\/navigation`, \{ signal: controller\.signal \}\)/);
+	assert.match(viewer, /setNavigationLoading\(false\)/);
+	assert.match(viewer, /Loading contents\.\.\./);
+});
+
 test('Smart Reader supports deep links, local history, origin preservation and local preferences', () => {
 	assert.match(viewer, /resolveSectionTarget\(navigation, sectionParam\)/);
 	assert.match(viewer, /safeInternalPath\(searchParams\.get\('from'\), ''\)/);
@@ -100,10 +118,46 @@ test('Smart Reader responsive CSS covers mobile, tablet and desktop breakpoints 
 });
 
 test('Protected images share a bounded request queue to avoid bursts on long documents', () => {
-	assert.match(protectedImage, /MAX_CONCURRENT_PROTECTED_IMAGES/);
-	assert.match(protectedImage, /protectedImageQueue/);
+	assert.match(protectedImageQueue, /MAX_CONCURRENT_PROTECTED_IMAGES/);
+	assert.match(protectedImageQueue, /protectedImageQueue/);
+	assert.match(protectedImageQueue, /acquireProtectedImageSlot/);
+	assert.match(protectedImageQueue, /entry\.resolve\(true\)/);
 	assert.match(protectedImage, /acquireProtectedImageSlot/);
 	assert.match(protectedImage, /responseType: 'blob'/);
+});
+
+test('Protected image queue grants slots with a true result, enforces concurrency and honours abort', async () => {
+	// Regression: resolving the queue without a value made every protected
+	// image (PDF pages, thumbnails, slides) silently skip its request.
+	const first = await acquireProtectedImageSlot(new AbortController().signal);
+	assert.equal(first, true);
+	releaseProtectedImageSlot();
+	assert.deepEqual(getProtectedImageQueueState(), { active: 0, queued: 0 });
+
+	const controllers = Array.from({ length: MAX_CONCURRENT_PROTECTED_IMAGES + 1 }, () => new AbortController());
+	const granted = [];
+	for (let index = 0; index < MAX_CONCURRENT_PROTECTED_IMAGES; index += 1) {
+		const result = await acquireProtectedImageSlot(controllers[index].signal);
+		assert.equal(result, true);
+		granted.push(index);
+	}
+	assert.equal(getProtectedImageQueueState().active, MAX_CONCURRENT_PROTECTED_IMAGES);
+	assert.equal(getProtectedImageQueueState().queued, 0);
+
+	const pending = acquireProtectedImageSlot(controllers[MAX_CONCURRENT_PROTECTED_IMAGES].signal);
+	assert.equal(getProtectedImageQueueState().queued, 1);
+	controllers[MAX_CONCURRENT_PROTECTED_IMAGES].abort();
+	assert.equal(await pending, false);
+	assert.equal(getProtectedImageQueueState().queued, 0);
+
+	while (granted.length) {
+		granted.pop();
+		releaseProtectedImageSlot();
+	}
+	const afterAbort = await acquireProtectedImageSlot(new AbortController().signal);
+	assert.equal(afterAbort, true);
+	releaseProtectedImageSlot();
+	assert.deepEqual(getProtectedImageQueueState(), { active: 0, queued: 0 });
 });
 
 test('exam result, mistakes and revision Notes links pass a safe origin and slides preserve it', () => {

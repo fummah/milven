@@ -84,7 +84,7 @@ function LazyPageThumbnail({ apiBase, id, pageNumber, active, onSelect }) {
 			ref.current.scrollIntoView({ block: 'nearest' });
 		}
 	}, [active]);
-	const imageUrl = `${apiBase}/${encodeURIComponent(id)}/pages/${pageNumber}?width=220`;
+	const imageUrl = `${apiBase}/${encodeURIComponent(id)}/pages/${pageNumber}?width=280`;
 	const { url, loading, error } = useProtectedImageUrl(imageUrl, { enabled: visible });
 	return (
 		<button
@@ -273,6 +273,7 @@ export default function ProtectedPdfViewer({
 
 	const [meta, setMeta] = useState(null);
 	const [navigation, setNavigation] = useState(null);
+	const [navigationLoading, setNavigationLoading] = useState(true);
 	const [numPages, setNumPages] = useState(0);
 	const [page, setPage] = useState(1);
 	const [pageInput, setPageInput] = useState('1');
@@ -336,11 +337,16 @@ export default function ProtectedPdfViewer({
 		writeStoredJson(prefKey, { zoom, fitMode, layout, sidebarCollapsed, rightCollapsed, leftWidth });
 	}, [prefKey, zoom, fitMode, layout, sidebarCollapsed, rightCollapsed, leftWidth]);
 
-	// Load protected metadata + navigation together.
+	// Load protected access first. Navigation metadata is optional and must
+	// never block the page renderer from mounting or requesting page 1.
 	useEffect(() => {
 		let cancelled = false;
 		const controller = new AbortController();
+		const params = new URLSearchParams(searchParamsRef.current);
+		const pageParam = parseInt(params.get('page'), 10);
+		const sectionParam = params.get('section');
 		setMetaLoading(true);
+		setNavigationLoading(true);
 		setError('');
 		setErrorCode('');
 		setMeta(null);
@@ -354,71 +360,111 @@ export default function ProtectedPdfViewer({
 		linksCacheRef.current = new Map();
 		loadingLinksRef.current = new Set();
 		pageRefs.current = new Map();
-		const params = new URLSearchParams(searchParamsRef.current);
 		const initialQ = params.get('q') || '';
 		setSearchInput(initialQ);
 		setSearchTerm(initialQ.trim());
 
-		Promise.allSettled([
-			api.get(`${apiBase}/${encodeURIComponent(id)}/pdf-access`, { signal: controller.signal }),
-			api.get(`${apiBase}/${encodeURIComponent(id)}/navigation`, { signal: controller.signal })
-		]).then(([metaResult, navResult]) => {
-			if (cancelled) return;
-			if (metaResult.status !== 'fulfilled') {
-				const info = previewErrorInfo(metaResult.reason, 'Could not open this document.');
-				setError(info.message);
-				setErrorCode(info.code);
-				setMetaLoading(false);
+		let accessResolved = false;
+		let accessTotal = 0;
+		let explicitPage = false;
+		let navSettled = false;
+		let navData = null;
+
+		const applySectionWhenReady = () => {
+			if (cancelled || !accessResolved || !navSettled || !sectionParam) return;
+			const targetSection = resolveSectionTarget(navData, sectionParam);
+			if (!targetSection) {
+				setSearchParamsRef.current(prev => {
+					const next = new URLSearchParams(prev);
+					next.delete('section');
+					return next;
+				}, { replace: true });
 				return;
 			}
-			const metaData = metaResult.value.data;
-			const navData = navResult.status === 'fulfilled' ? navResult.value.data?.navigation || null : null;
-			setMeta(metaData);
-			setNavigation(navData);
-			const total = Math.max(0, Number(metaData?.pageCount) || Number(navData?.pageCount) || 0);
-			setNumPages(total);
-			const entity = metaData?.[entityKey];
-			if (entity?.title) document.title = `${entity.title} - ${windowTitleSuffix}`;
-
-			const pageParam = parseInt(params.get('page'), 10);
-			const sectionParam = params.get('section');
-			const sectionTarget = resolveSectionTarget(navData, sectionParam);
-			const explicitPage = Number.isFinite(pageParam) && pageParam >= 1 && pageParam <= total;
-			let target = null;
-			if (explicitPage) target = clamp(pageParam, 1, total);
-			else if (sectionTarget) target = clamp(sectionTarget.page, 1, total);
-			else {
-				const saved = readStoredJson(posKey, {});
-				const savedPage = parseInt(saved.page, 10);
-				if (Number.isFinite(savedPage) && savedPage >= 1 && savedPage <= total) target = savedPage;
+			if (!explicitPage && accessTotal > 0) {
+				const target = clamp(targetSection.page, 1, accessTotal);
+				setPage(target);
+				setPageInput(String(target));
+				currentPageRef.current = target;
+				setHistoryState({ stack: [{ page: target, section: sectionParam }], index: 0 });
+				pendingScrollRef.current = { page: target, y: targetSection.y ?? null };
+				setSearchParamsRef.current(prev => {
+					const next = new URLSearchParams(prev);
+					next.set('page', String(target));
+					next.set('section', sectionParam);
+					return next;
+				}, { replace: true });
+			} else if (targetSection.page === currentPageRef.current && targetSection.y != null) {
+				pendingScrollRef.current = { page: currentPageRef.current, y: targetSection.y };
 			}
-			if (!target) target = 1;
-			setPage(target);
-			setPageInput(String(target));
-			currentPageRef.current = target;
+		};
 
-			if (sectionParam && sectionTarget && sectionTarget.page === target && sectionTarget.y != null) {
-				pendingScrollRef.current = { page: target, y: sectionTarget.y };
-			} else if (!sectionParam && !explicitPage) {
-				const saved = readStoredJson(posKey, {});
-				const savedPage = parseInt(saved.page, 10);
-				const hasSavedY = Number.isFinite(Number(saved.y)) && savedPage === target;
-				pendingScrollRef.current = { page: target, y: hasSavedY ? Number(saved.y) : null };
-			} else {
-				pendingScrollRef.current = { page: target, y: null };
-			}
-			setHistoryState({
-				stack: [{ page: target, section: sectionParam && sectionTarget ? sectionParam : null }],
-				index: 0
+		api.get(`${apiBase}/${encodeURIComponent(id)}/pdf-access`, { signal: controller.signal })
+			.then(res => {
+				if (cancelled) return;
+				const metaData = res.data;
+				setMeta(metaData);
+				const total = Math.max(0, Number(metaData?.pageCount) || 0);
+				accessTotal = total;
+				accessResolved = true;
+				setNumPages(total);
+				const entity = metaData?.[entityKey];
+				if (entity?.title) document.title = `${entity.title} - ${windowTitleSuffix}`;
+
+				explicitPage = Number.isFinite(pageParam) && pageParam >= 1 && pageParam <= total;
+				let target = null;
+				if (explicitPage) target = clamp(pageParam, 1, total);
+				else {
+					const saved = readStoredJson(posKey, {});
+					const savedPage = parseInt(saved.page, 10);
+					if (Number.isFinite(savedPage) && savedPage >= 1 && savedPage <= total) target = savedPage;
+				}
+				if (!target) target = 1;
+				setPage(target);
+				setPageInput(String(target));
+				currentPageRef.current = target;
+
+				let scrollY = null;
+				if (!explicitPage && !sectionParam) {
+					const saved = readStoredJson(posKey, {});
+					const savedPage = parseInt(saved.page, 10);
+					if (Number.isFinite(Number(saved.y)) && savedPage === target) scrollY = Number(saved.y);
+				}
+				pendingScrollRef.current = { page: target, y: scrollY };
+				setHistoryState({ stack: [{ page: target, section: null }], index: 0 });
+				setSearchParamsRef.current(prev => {
+					const next = new URLSearchParams(prev);
+					if (!explicitPage && !sectionParam) next.set('page', String(target));
+					return next;
+				}, { replace: true });
+				setMetaLoading(false);
+				applySectionWhenReady();
+			})
+			.catch(err => {
+				if (cancelled) return;
+				const info = previewErrorInfo(err, 'Could not open this document.');
+				setError(info.message);
+				setErrorCode(info.code);
+				accessResolved = true;
+				setMetaLoading(false);
 			});
-			setSearchParamsRef.current(prev => {
-				const next = new URLSearchParams(prev);
-				if (!explicitPage) next.set('page', String(target));
-				if (sectionParam && !sectionTarget) next.delete('section');
-				return next;
-			}, { replace: true });
-			setMetaLoading(false);
-		});
+
+		api.get(`${apiBase}/${encodeURIComponent(id)}/navigation`, { signal: controller.signal })
+			.then(res => {
+				if (cancelled) return;
+				navData = res.data?.navigation || null;
+				setNavigation(navData);
+			})
+			.catch(() => {
+				if (cancelled) return;
+				setNavigation(null);
+			})
+			.finally(() => {
+				if (cancelled) return;
+				navSettled = true;
+				setNavigationLoading(false);
+				applySectionWhenReady();
+			});
 
 		return () => {
 			cancelled = true;
@@ -909,8 +955,11 @@ export default function ProtectedPdfViewer({
 						) : (
 							<Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={<span style={{ color: '#94a3b8' }}>No contents available for this document.</span>} />
 						)}
-						{!navigation && meta && (
-							<div className="sr-helper-note">Navigation metadata is not available yet. Page thumbnails and search remain available while the document is indexed.</div>
+						{navigationLoading && (
+							<div className="sr-results-loading"><Spin size="small" /> Loading contents...</div>
+						)}
+						{!navigationLoading && !navigation && (
+							<div className="sr-helper-note">Contents metadata is unavailable. Page thumbnails and document search remain available.</div>
 						)}
 					</div>
 				)}
