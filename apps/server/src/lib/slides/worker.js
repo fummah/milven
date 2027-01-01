@@ -4,6 +4,14 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { inspectPptx } from './pptx.js';
 import {
+  extractPptxNavigation,
+  persistPresentationNavigation,
+  autoMapPresentationSections,
+  rebuildPresentationNavigationMetadata,
+  reindexPresentationMetadata,
+  SLIDE_NAVIGATION_VERSION
+} from './navigation.js';
+import {
   convertPptxToPdf,
   renderSlides,
   readPdfInfo,
@@ -28,6 +36,9 @@ let active = 0;
 let prismaRef = null;
 let initialized = false;
 let pumping = false;
+const navigationQueue = [];
+const navigationQueued = new Set();
+let navigationActive = 0;
 
 export function initSlideWorker(prisma) {
   prismaRef = prisma;
@@ -44,6 +55,10 @@ export function initSlideWorker(prisma) {
 
   recoverStalledJobs(prisma).catch((err) => {
     console.warn('[slides] stalled job recovery failed:', err?.message ?? err);
+  });
+
+  reconcilePresentationNavigation(prisma).catch((err) => {
+    console.warn('[slides] navigation reconciliation failed:', err?.message ?? err);
   });
 
   setInterval(() => {
@@ -94,6 +109,63 @@ export async function recoverQueue(prisma) {
     }
     enqueuePresentation(item.id);
   }
+}
+
+export function enqueuePresentationNavigation(id, prisma = null, { task = 'navigation' } = {}) {
+  if (prisma && !prismaRef) prismaRef = prisma;
+  const queueKey = `${task}:${id}`;
+  if (!prismaRef || !id || navigationQueued.has(queueKey)) return false;
+  navigationQueued.add(queueKey);
+  navigationQueue.push({ id, task, queueKey });
+  pumpNavigationQueue();
+  return true;
+}
+
+function pumpNavigationQueue() {
+  if (!prismaRef || navigationActive > 0 || !navigationQueue.length) return;
+  navigationActive = 1;
+  const item = navigationQueue.shift();
+  (async () => {
+    try {
+      const result = item.task === 'reindex'
+        ? await reindexPresentationMetadata(prismaRef, item.id)
+        : await rebuildPresentationNavigationMetadata(prismaRef, item.id);
+      console.log(`[slides] ${item.task === 'reindex' ? 'metadata re-indexed' : 'navigation rebuilt'} for ${item.id}: ${result.linkCount} link(s), ${result.contentsCount} content entries`);
+    } catch (err) {
+      console.warn(`[slides] ${item.task} failed for ${item.id}:`, err?.message ?? err);
+    } finally {
+      navigationQueued.delete(item.queueKey);
+      navigationActive = 0;
+      setImmediate(pumpNavigationQueue);
+    }
+  })();
+}
+
+export async function reconcilePresentationNavigation(prisma) {
+  if (!prisma?.presentation?.findMany) return { scanned: 0, queued: 0, missingFiles: 0 };
+  const rows = await prisma.presentation.findMany({
+    where: { deletedAt: null, processingStatus: 'READY' },
+    select: {
+      id: true,
+      fileStorageKey: true,
+      navigation: { select: { metadata: true } }
+    }
+  }).catch(() => []);
+  let queued = 0;
+  let missingFiles = 0;
+  for (const row of rows) {
+    const version = Number(row.navigation?.metadata && typeof row.navigation.metadata === 'object' ? row.navigation.metadata.extractorVersion : 0);
+    if (Number.isFinite(version) && version >= SLIDE_NAVIGATION_VERSION) continue;
+    let exists = false;
+    try { exists = Boolean(row.fileStorageKey && fs.existsSync(absoluteKey(row.fileStorageKey))); } catch { exists = false; }
+    if (!exists) {
+      missingFiles += 1;
+      console.warn('[slides] navigation rebuild skipped; original PowerPoint file is missing for', row.id);
+      continue;
+    }
+    if (enqueuePresentationNavigation(row.id, prisma)) queued += 1;
+  }
+  return { scanned: rows.length, queued, missingFiles };
 }
 
 export function enqueuePresentation(presentationId) {
@@ -184,6 +256,8 @@ export async function processPresentation(prisma, presentationId) {
     select: {
       id: true,
       title: true,
+      courseId: true,
+      volumeId: true,
       fileStorageKey: true,
       fileHash: true,
       processingAttempts: true,
@@ -273,15 +347,30 @@ export async function processPresentation(prisma, presentationId) {
     ensureStorageDir(path.dirname(storedPdf));
     fs.copyFileSync(pdfPath, storedPdf);
 
-    const total = Math.max(
-      parsed.slides.length,
-      rendered.pageCount,
-      pdfInfo.pageCount || 0
-    );
+    let slideNavigation = null;
+    try {
+      slideNavigation = await extractPptxNavigation({
+        filePath: originalPath,
+        pdfPath,
+        renderedSlideCount: rendered.previewFiles.length
+      });
+    } catch (navErr) {
+      warnings.push(`Slide navigation metadata could not be extracted: ${String(navErr?.message || navErr).slice(0, 240)}`);
+      console.warn(`[slides] navigation extraction failed for ${presentationId}:`, navErr?.message ?? navErr);
+    }
+
+    // Hidden PowerPoint slides are omitted by PDF export. Rendered preview
+    // files therefore define the student-visible slide sequence; use the
+    // extracted navigation mapping to pair each rendered page with its
+    // original slide text/notes instead of the raw PPTX slide index.
+    const renderedTotal = rendered.previewFiles.length || rendered.pageCount || Number(slideNavigation?.slideCount) || 0;
+    const total = renderedTotal > 0 ? renderedTotal : parsed.slides.length;
     const slides = [];
     for (let index = 0; index < total; index += 1) {
       const number = index + 1;
-      const parsedSlide = parsed.slides[index] || { text: '', notes: '' };
+      const navigationSlide = slideNavigation?.slides?.[index] || null;
+      const originalSlideNumber = Number(navigationSlide?.originalSlideNumber) || index + 1;
+      const parsedSlide = parsed.slides[originalSlideNumber - 1] || parsed.slides[index] || { text: '', notes: '' };
       const previewFile = rendered.previewFiles[index] || null;
       const thumbFile = rendered.thumbFiles[index] || null;
       const previewKey = previewFile
@@ -332,10 +421,23 @@ export async function processPresentation(prisma, presentationId) {
       warnings
     };
 
-    await prisma.$transaction([
-      prisma.presentationSlide.deleteMany({ where: { presentationId } }),
-      prisma.presentationSlide.createMany({ data: slides }),
-      prisma.presentation.update({
+    await prisma.$transaction(async (tx) => {
+      await tx.presentationSlide.deleteMany({ where: { presentationId } });
+      await tx.presentationSlide.createMany({ data: slides });
+      if (slideNavigation) {
+        await persistPresentationNavigation(tx, { presentationId, renderVersion: version, navigation: slideNavigation });
+        await autoMapPresentationSections(tx, {
+          presentationId,
+          courseId: presentation.courseId || null,
+          volumeId: presentation.volumeId || null,
+          slideCount: slideNavigation.slideCount,
+          navigation: slideNavigation,
+          slideTexts: slides.map(slide => ({ slideNumber: slide.slideNumber, text: slide.text || '' }))
+        });
+      } else {
+        await tx.presentationNavigation?.deleteMany?.({ where: { presentationId } }).catch(() => {});
+      }
+      await tx.presentation.update({
         where: { id: presentationId },
         data: {
           slideCount: slides.length,
@@ -355,8 +457,8 @@ export async function processPresentation(prisma, presentationId) {
           previewFormat: rendered.previewFormat,
           renderDurationMs: durationMs
         }
-      })
-    ]);
+      });
+    }, { timeout: 120_000, maxWait: 30_000 });
 
     try { cleanupOldAssets(presentationId, previousAssets, version); } catch (cleanupErr) {
       console.warn('[slides] old preview cleanup failed:', cleanupErr?.message ?? cleanupErr);

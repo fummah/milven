@@ -20,6 +20,7 @@ import {
 	RightOutlined
 } from '@ant-design/icons';
 import { MilvenNotesButton } from '../components/MilvenNotesButton.jsx';
+import { MilvenSlidesButton } from '../components/MilvenSlidesButton.jsx';
 import { ExamReviewList, ReviewDetails, fixNestedNumbering } from '../components/exam/ExamReviewList.jsx';
 import { PerformanceBreakdown } from '../components/exam/PerformanceBreakdown.jsx';
 import { hasMilvenNotesAcademicContext } from '../lib/milvenNotes';
@@ -550,13 +551,22 @@ export function ExamResult() {
 																)}
 															</div>
 															{hasMilvenNotesAcademicContext(a?.question) && (
-																<MilvenNotesButton
-																	question={a.question}
-																	label="View Milven Notes & Summary"
-																	className="rounded-lg mt-3"
-																	size="small"
-																	style={{ background: '#ede9fe', borderColor: '#c4b5fd', color: '#5b21b6' }}
-																/>
+																<div className="flex flex-wrap gap-2 mt-3">
+																	<MilvenNotesButton
+																		question={a.question}
+																		label="View Milven Notes & Summary"
+																		className="rounded-lg"
+																		size="small"
+																		style={{ background: '#ede9fe', borderColor: '#c4b5fd', color: '#5b21b6' }}
+																	/>
+																	<MilvenSlidesButton
+																		question={a.question}
+																		label="View Slides"
+																		className="rounded-lg"
+																		size="small"
+																		style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }}
+																	/>
+																</div>
 															)}
 														</div>
 													)}

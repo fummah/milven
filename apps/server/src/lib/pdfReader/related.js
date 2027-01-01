@@ -263,6 +263,7 @@ export async function loadRelatedLearning(prisma, user, {
     });
   }
   for (const presentation of presentations) {
+    if (resourceType === 'PRESENTATION' && presentation.id === resourceId) continue;
     candidates.push({
       kind: 'slide', resourceType: 'PRESENTATION', id: presentation.id, title: presentation.title,
       volumeId: presentation.volumeId, moduleId: presentation.moduleId, module: presentation.module,

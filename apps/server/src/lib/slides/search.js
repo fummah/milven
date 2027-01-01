@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { signedAssetUrl } from './storage.js';
 import { getAccessibleCourseIds } from '../entitlements.js';
+import { occurrencesForWords } from '../pdfReader/search.js';
 
 export function normalizeSearchTerm(value) {
   return String(value || '').replace(/\s+/g, ' ').trim().slice(0, 180);
@@ -270,6 +271,19 @@ export async function combinedSearch(prisma, options) {
   };
 }
 
+function slideContentTitleMap(contents) {
+  const map = new Map();
+  const walk = nodes => {
+    for (const node of nodes || []) {
+      const page = Number(node?.pageNumber || node?.page);
+      if (page >= 1 && node?.title && !map.has(page)) map.set(page, String(node.title).slice(0, 220));
+      walk(node.children || []);
+    }
+  };
+  walk(contents || []);
+  return map;
+}
+
 export async function searchWithinPresentation(prisma, presentationId, q, limit = 50) {
   const term = normalizeSearchTerm(q);
   if (term.length < 2) return [];
@@ -292,8 +306,58 @@ export async function searchWithinPresentation(prisma, presentationId, q, limit 
     ORDER BY "rank" DESC, s."slideNumber" ASC
     LIMIT ${limit}
   `;
-  return rows.map(r => ({
-    slideNumber: r.slideNumber,
-    excerpt: makeExcerpt(r.text, term)
-  }));
+  if (!rows.length) return [];
+
+  let navigationDocument = null;
+  if (prisma?.presentationNavigation?.findUnique) {
+    navigationDocument = await prisma.presentationNavigation.findUnique({
+      where: { presentationId },
+      select: { contents: true }
+    }).catch(() => null);
+  }
+  const titleBySlide = slideContentTitleMap(navigationDocument?.contents || []);
+  const slideNumbers = [...new Set(rows.map(row => Number(row.slideNumber)).filter(Number.isInteger))];
+  let navigationSlides = [];
+  if (prisma?.presentationSlideNavigation?.findMany && slideNumbers.length) {
+    navigationSlides = await prisma.presentationSlideNavigation.findMany({
+      where: { presentationId, slideNumber: { in: slideNumbers } },
+      select: { slideNumber: true, words: true }
+    }).catch(() => []);
+  }
+  const wordsBySlide = new Map((navigationSlides || []).map(row => [Number(row.slideNumber), row.words || []]));
+  const results = [];
+  const maxResults = Math.max(limit, 80);
+  for (const row of rows) {
+    const slideNumber = Number(row.slideNumber);
+    const words = wordsBySlide.get(slideNumber) || [];
+    const occurrences = occurrencesForWords(words, term);
+    const title = titleBySlide.get(slideNumber) || null;
+    if (!occurrences.length) {
+      results.push({
+        id: `slide-${slideNumber}-no-highlight`,
+        slideNumber,
+        title,
+        excerpt: makeExcerpt(row.text, term),
+        matchType: 'SLIDE_TEXT',
+        rects: null,
+        occurrence: 0,
+        occurrencesOnPage: 0
+      });
+      continue;
+    }
+    occurrences.slice(0, 8).forEach((occurrence, index) => {
+      results.push({
+        id: `slide-${slideNumber}-${index}`,
+        slideNumber,
+        title,
+        excerpt: occurrence.excerpt || makeExcerpt(row.text, term),
+        matchType: 'SLIDE_TEXT',
+        rects: occurrence.rects,
+        occurrence: index,
+        occurrencesOnPage: occurrences.length
+      });
+    });
+    if (results.length >= maxResults) break;
+  }
+  return results.slice(0, maxResults);
 }

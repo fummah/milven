@@ -69,6 +69,8 @@ export function AdminSlides() {
   const [zipOpen, setZipOpen] = useState(false);
   const [replaceTarget, setReplaceTarget] = useState(null);
   const [replacing, setReplacing] = useState(false);
+  const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+  const [bulkReindexMode, setBulkReindexMode] = useState('');
   const replaceInputRef = useRef(null);
   const lastQueryRef = useRef('');
 
@@ -356,6 +358,35 @@ export function AdminSlides() {
     }
   };
 
+  const runNavigationAction = async (presentation, endpoint, fallback) => {
+    try {
+      const { data } = await api.post(`/api/slides/admin/presentations/${presentation.id}/${endpoint}`);
+      message.success(data?.message || fallback);
+      refreshAll();
+    } catch (err) {
+      message.error(err?.response?.data?.error || fallback);
+    }
+  };
+
+  const reindexPresentation = (presentation) => runNavigationAction(presentation, 'reindex', 'Presentation re-indexed from the original PowerPoint.');
+  const rebuildSlideNavigation = (presentation) => runNavigationAction(presentation, 'rebuild-navigation', 'Slide navigation rebuilt.');
+  const extractSlideHyperlinks = (presentation) => runNavigationAction(presentation, 'extract-hyperlinks', 'Hyperlinks extracted.');
+  const autoMapSlideContent = (presentation) => runNavigationAction(presentation, 'auto-map', 'Learning content auto-mapped.');
+
+  const bulkReindex = async (all) => {
+    if (!all && !selectedRowKeys.length) return;
+    setBulkReindexMode(all ? 'all' : 'selected');
+    try {
+      const { data } = await api.post('/api/slides/admin/reindex-presentations', all ? { all: true } : { ids: selectedRowKeys });
+      message.success(data?.message || 'Re-index queued.');
+      if (!all) setSelectedRowKeys([]);
+    } catch (err) {
+      message.error(err?.response?.data?.error || 'Could not queue re-indexing.');
+    } finally {
+      setBulkReindexMode('');
+    }
+  };
+
   const downloadOriginal = async (presentation) => {
     try {
       const response = await api.get(`/api/slides/admin/presentations/${presentation.id}/download`, { responseType: 'blob' });
@@ -412,6 +443,10 @@ export function AdminSlides() {
       { key: 'publish', icon: <CheckCircleOutlined />, label: presentation.status === 'PUBLISHED' ? 'Unpublish' : 'Publish', disabled: presentation.status !== 'PUBLISHED' && Boolean(getPresentationPublicationBlockReason(presentation)) },
       { key: 'download', icon: <DownloadOutlined />, label: 'Download Original' },
       { key: 'regenerate', icon: <ReloadOutlined />, label: 'Regenerate Preview', disabled: ['PENDING', 'PROCESSING'].includes(presentation.processingStatus) },
+      { key: 'reindex', icon: <ReloadOutlined />, label: 'Re-index Presentation', disabled: presentation.processingStatus !== 'READY' },
+      { key: 'rebuild-navigation', icon: <SyncOutlined />, label: 'Rebuild Slide Navigation', disabled: presentation.processingStatus !== 'READY' },
+      { key: 'extract-hyperlinks', icon: <FilePptOutlined />, label: 'Extract Hyperlinks', disabled: presentation.processingStatus !== 'READY' },
+      { key: 'auto-map', icon: <Layers3 size={14} />, label: 'Auto-map Learning Content', disabled: presentation.processingStatus !== 'READY' },
       ...(presentation.processingStatus === 'FAILED'
         ? [{ key: 'retry', icon: <ReloadOutlined />, label: 'Retry Processing' }]
         : []),
@@ -429,6 +464,10 @@ export function AdminSlides() {
     if (key === 'download') downloadOriginal(presentation);
     if (key === 'retry') retryPresentation(presentation);
     if (key === 'regenerate') regeneratePresentation(presentation);
+    if (key === 'reindex') reindexPresentation(presentation);
+    if (key === 'rebuild-navigation') rebuildSlideNavigation(presentation);
+    if (key === 'extract-hyperlinks') extractSlideHyperlinks(presentation);
+    if (key === 'auto-map') autoMapSlideContent(presentation);
     if (key === 'delete') deletePresentation(presentation);
   };
 
@@ -462,6 +501,11 @@ export function AdminSlides() {
           <Tag color={meta.color} icon={meta.icon}>{meta.label}</Tag>
         </Tooltip>
         {diagnosticsTag(presentation)}
+        <Tooltip title={presentation.navigationStatus ? `Extracted ${presentation.navigationStatus.linkCount || 0} hyperlink(s)` : 'Slide navigation metadata has not been extracted yet'}>
+          <Tag color={presentation.navigationStatus ? 'blue' : 'default'}>
+            {presentation.navigationStatus ? `${presentation.navigationStatus.linkCount || 0} links` : 'No nav index'}
+          </Tag>
+        </Tooltip>
       </Space>
     );
   };
@@ -659,6 +703,8 @@ export function AdminSlides() {
           </Paragraph>
         </div>
         <Space wrap>
+          <Button icon={<ReloadOutlined />} loading={bulkReindexMode === 'selected'} disabled={!selectedRowKeys.length || Boolean(bulkReindexMode)} onClick={() => bulkReindex(false)}>Re-index Selected</Button>
+          <Button icon={<SyncOutlined />} loading={bulkReindexMode === 'all'} disabled={Boolean(bulkReindexMode)} onClick={() => bulkReindex(true)}>Re-index All</Button>
           <Button icon={<FileZipOutlined />} onClick={() => setZipOpen(true)}>Bulk Upload ZIP</Button>
           <Button type="primary" icon={<CloudUploadOutlined />} onClick={openUpload}>Upload Presentation</Button>
         </Space>
@@ -858,6 +904,11 @@ export function AdminSlides() {
         <Card styles={{ body: { padding: 0 } }}>
           <Table
             rowKey="id"
+            rowSelection={{
+              selectedRowKeys,
+              onChange: keys => setSelectedRowKeys(keys),
+              preserveSelectedRowKeys: false
+            }}
             dataSource={data}
             columns={tableColumns}
             scroll={{ x: 1200 }}

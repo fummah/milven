@@ -1280,6 +1280,8 @@ model Presentation {
   slides               PresentationSlide[]
   topicLinks           PresentationTopic[]
   conceptLinks         PresentationConcept[]
+  navigation           PresentationNavigation?
+  slideNavigation      PresentationSlideNavigation[]
 
   @@index([courseId, volumeId, moduleId])
   @@index([status, processingStatus])
@@ -1296,6 +1298,40 @@ model PresentationSlide {
   notes          String?      @db.Text
   previewKey     String?
   thumbnailKey   String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([presentationId, slideNumber])
+  @@index([presentationId, slideNumber])
+}
+
+// Extracted PowerPoint hyperlink/navigation metadata keyed by presentation.
+model PresentationNavigation {
+  id             String       @id @default(cuid())
+  presentationId String       @unique
+  presentation   Presentation @relation(fields: [presentationId], references: [id], onDelete: Cascade)
+  renderVersion  String?
+  slideCount     Int          @default(0)
+  engine         String?
+  contents       Json?
+  sections       Json?
+  metadata       Json?
+  extractedAt    DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([presentationId])
+}
+
+model PresentationSlideNavigation {
+  id             String       @id @default(cuid())
+  presentationId String
+  presentation   Presentation @relation(fields: [presentationId], references: [id], onDelete: Cascade)
+  slideNumber    Int
+  width          Float        @default(0)
+  height         Float        @default(0)
+  links          Json?
+  words          Json?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 

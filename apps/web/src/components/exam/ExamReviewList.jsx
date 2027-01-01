@@ -21,6 +21,7 @@ import {
 } from '../../lib/questionNumbering.js';
 import { AIHelpPanel } from '../AIHelpPanel.jsx';
 import { MilvenNotesButton } from '../MilvenNotesButton.jsx';
+import { MilvenSlidesButton } from '../MilvenSlidesButton.jsx';
 import './exam-spacing.css';
 
 export { fixNestedNumbering };
@@ -224,11 +225,18 @@ export function ExamReviewList({ answers = [], aiHints = {}, startNumber = 1 }) 
 														</div>
 													)}
 													{hasMilvenNotesAcademicContext(a?.question) && (
-														<MilvenNotesButton
-															question={a.question}
-															className="rounded-xl mt-2"
-															style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
-														/>
+														<Space wrap size={8}>
+															<MilvenNotesButton
+																question={a.question}
+																className="rounded-xl mt-2"
+																style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
+															/>
+															<MilvenSlidesButton
+																question={a.question}
+																className="rounded-xl mt-2"
+																style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }}
+															/>
+														</Space>
 													)}
 													{questionId && (
 														<Button
@@ -267,11 +275,17 @@ export function ExamReviewList({ answers = [], aiHints = {}, startNumber = 1 }) 
 															{keyFormulas && (<div><div className="flex items-center gap-2 mb-2"><CalculatorOutlined className="text-blue-600" /><Typography.Text strong className="text-blue-800">Key Formula(s)</Typography.Text></div><div className="exam-rich-text prose prose-sm question-preview-content p-3 rounded-lg bg-blue-50/80 border border-blue-200 text-slate-800 max-w-none" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(keyFormulas) }} /></div>)}
 															{workedSolution && (<div><div className="flex items-center gap-2 mb-2"><BulbOutlined className="text-green-600" /><Typography.Text strong className="text-green-800">Worked Solution</Typography.Text></div><div className="exam-rich-text prose prose-sm question-preview-content p-3 rounded-lg bg-green-50/80 border border-green-200 text-slate-800 max-w-none" dangerouslySetInnerHTML={{ __html: formatProseWithMath(workedSolution) }} /></div>)}
 															<ReviewDetails question={a?.question} />
+															{hasMilvenNotesAcademicContext(a?.question) && (
+																<div className="flex flex-wrap gap-2">
+																	<MilvenNotesButton question={a.question} size="small" className="rounded-lg" style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }} />
+																	<MilvenSlidesButton question={a.question} size="small" className="rounded-lg" style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }} />
+																</div>
+															)}
 															{aiHints[a.id]?.hint && (<div><div className="flex items-center gap-2 mb-2"><RobotOutlined className="text-violet-600" /><Typography.Text strong className="text-violet-800">AI hint</Typography.Text></div><div className="p-4 rounded-lg bg-violet-50/80 border border-violet-200 text-slate-800 text-sm">{aiHints[a.id].hint}</div></div>)}
 														</div>
 													</div>
 												) : (
-													<Collapse size="small" className="bg-slate-50 rounded-lg border border-slate-200" items={[{ key: 'explanation', label: (<span className="flex items-center gap-2"><BulbOutlined className="text-slate-500" /><Typography.Text>View explanation</Typography.Text></span>), children: (<Space direction="vertical" size={8} style={{ width: '100%' }}>{(traceSection || tracePage) && (<div><Typography.Text strong className="text-purple-700 text-sm">Reference</Typography.Text><div className="text-slate-600 mt-1">{traceSection && <span>{traceSection}</span>}{traceSection && tracePage && <span>, </span>}{tracePage && <span>Page {tracePage}</span>}</div></div>)}{keyFormulas && (<div><Typography.Text strong className="text-blue-700 text-sm">Key Formula(s)</Typography.Text><div className="exam-rich-text prose prose-sm question-preview-content mt-1 p-3 rounded bg-blue-50/50 border border-blue-100" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(keyFormulas) }} /></div>)}{workedSolution && (<div><Typography.Text strong className="text-green-700 text-sm">Worked Solution</Typography.Text><div className="exam-rich-text prose prose-sm question-preview-content mt-1 p-3 rounded bg-green-50/50 border border-green-100" dangerouslySetInnerHTML={{ __html: formatProseWithMath(workedSolution) }} /></div>)}<ReviewDetails question={a?.question} /></Space>) }]} />
+													<Collapse size="small" className="bg-slate-50 rounded-lg border border-slate-200" items={[{ key: 'explanation', label: (<span className="flex items-center gap-2"><BulbOutlined className="text-slate-500" /><Typography.Text>View explanation</Typography.Text></span>), children: (<Space direction="vertical" size={8} style={{ width: '100%' }}>{(traceSection || tracePage) && (<div><Typography.Text strong className="text-purple-700 text-sm">Reference</Typography.Text><div className="text-slate-600 mt-1">{traceSection && <span>{traceSection}</span>}{traceSection && tracePage && <span>, </span>}{tracePage && <span>Page {tracePage}</span>}</div></div>)}{keyFormulas && (<div><Typography.Text strong className="text-blue-700 text-sm">Key Formula(s)</Typography.Text><div className="exam-rich-text prose prose-sm question-preview-content mt-1 p-3 rounded bg-blue-50/50 border border-blue-100" dangerouslySetInnerHTML={{ __html: formatFormulaHtml(keyFormulas) }} /></div>)}{workedSolution && (<div><Typography.Text strong className="text-green-700 text-sm">Worked Solution</Typography.Text><div className="exam-rich-text prose prose-sm question-preview-content mt-1 p-3 rounded bg-green-50/50 border border-green-100" dangerouslySetInnerHTML={{ __html: formatProseWithMath(workedSolution) }} /></div>)}<ReviewDetails question={a?.question} />{hasMilvenNotesAcademicContext(a?.question) && (<div className="flex flex-wrap gap-2"><MilvenNotesButton question={a.question} size="small" className="rounded-lg" style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }} /><MilvenSlidesButton question={a.question} size="small" className="rounded-lg" style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }} /></div>)}</Space>) }]} />
 												)}
 											</div>
 										)}

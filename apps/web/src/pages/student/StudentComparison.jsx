@@ -29,6 +29,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { MilvenSlidesButton } from '../../components/MilvenSlidesButton.jsx';
 import { formatDate, formatDateTime } from '../../lib/dateFormat';
 import {
   formatVolumePercent,
@@ -94,6 +95,18 @@ function ModuleActionLinks({ module, level }) {
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       ))}
+      <MilvenSlidesButton
+        question={{
+          courseId: module.courseId,
+          volumeId: module.volumeId,
+          moduleId: module.id,
+          topic: { name: module.name || module.title || '' }
+        }}
+        label="View Slides"
+        size="small"
+        className="student-compare-slides-button"
+        style={{ height: 24, padding: '0 7px', fontSize: 11, background: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }}
+      />
     </div>
   );
 }

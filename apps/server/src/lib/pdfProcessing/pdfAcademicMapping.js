@@ -121,14 +121,13 @@ function collectHeadingCandidates(document, navigation) {
  * Topics and Concepts already stored for the resource's volume. Existing manual
  * mappings are always preserved and take precedence.
  */
-export async function autoMapPdfSections(client, {
+export async function autoMapSectionCandidates(client, {
   resourceType,
   resourceId,
   volumeId,
   courseId,
   pageCount,
-  document = null,
-  navigation = null,
+  headings = [],
   pageTexts = []
 }) {
   if (!client?.module?.findMany || !volumeId || !pageCount) return { mappings: [], count: 0 };
@@ -152,7 +151,6 @@ export async function autoMapPdfSections(client, {
   if (!modules.length) return { mappings: [], count: 0 };
 
   const targets = buildTargets(modules);
-  const headings = collectHeadingCandidates(document, navigation);
   const matches = [];
 
   for (const heading of headings) {
@@ -238,4 +236,26 @@ export async function autoMapPdfSections(client, {
     await client.pdfSectionMapping.createMany({ data: rows });
   }
   return { mappings: rows, count: rows.length };
+}
+
+export async function autoMapPdfSections(client, {
+  resourceType,
+  resourceId,
+  volumeId,
+  courseId,
+  pageCount,
+  document = null,
+  navigation = null,
+  pageTexts = []
+}) {
+  const headings = collectHeadingCandidates(document, navigation);
+  return autoMapSectionCandidates(client, {
+    resourceType,
+    resourceId,
+    volumeId,
+    courseId,
+    pageCount,
+    headings,
+    pageTexts
+  });
 }

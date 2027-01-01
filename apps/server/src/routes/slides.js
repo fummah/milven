@@ -22,7 +22,7 @@ import {
 } from '../lib/slides/storage.js';
 import { inspectPptx, looksLikePptx } from '../lib/slides/pptx.js';
 import { analyzeZip, importZipMappings, retryFailedBatch } from '../lib/slides/zipImport.js';
-import { enqueuePresentation } from '../lib/slides/worker.js';
+import { enqueuePresentation, enqueuePresentationNavigation } from '../lib/slides/worker.js';
 import { getPresentationPublicationBlockReason } from '../lib/pdfProcessing/lifecycle.js';
 import {
   combinedSearch,
@@ -32,6 +32,17 @@ import {
 } from '../lib/slides/search.js';
 import { rendererStatus } from '../lib/slides/renderer.js';
 import { canAccessCourse, hasActiveCourseAccess } from '../lib/entitlements.js';
+import { renderPdfPage } from '../lib/pdfPageRenderer.js';
+import { loadRelatedLearning } from '../lib/pdfReader/related.js';
+import {
+  loadPresentationNavigation,
+  buildPresentationNavigationPayload,
+  sanitizeSlideLinks,
+  rebuildPresentationNavigationMetadata,
+  reindexPresentationMetadata,
+  runAutoMapPresentationSections,
+  resolvePresentationForQuestion
+} from '../lib/slides/navigation.js';
 
 const MAX_PPTX_BYTES = 500 * 1024 * 1024;
 const MAX_ZIP_BYTES = 2 * 1024 * 1024 * 1024;
@@ -319,10 +330,10 @@ export function slidesRouter(prisma) {
     const kind = String(req.params.kind || '');
     if (kind !== 'preview' && kind !== 'thumbnail') return res.status(400).json({ error: 'Unsupported slide asset type' });
     const slideNumber = parseIntSafe(req.params.slideNumber, null);
-    if (!slideNumber) return res.status(400).json({ error: 'A valid slide number is required' });
+    if (!slideNumber || slideNumber < 1) return res.status(400).json({ error: 'A valid slide number is required.' });
     const presentation = await prisma.presentation.findUnique({
       where: { id: req.params.id },
-      select: { id: true, courseId: true, status: true, deletedAt: true, processingStatus: true }
+      select: { id: true, courseId: true, status: true, deletedAt: true, processingStatus: true, pdfKey: true, renderVersion: true }
     });
     if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Presentation not found' });
     if (!(await ensureCourseAccess(prisma, req.user, presentation.courseId))) {
@@ -336,11 +347,29 @@ export function slidesRouter(prisma) {
       select: { previewKey: true, thumbnailKey: true }
     });
     const key = kind === 'thumbnail' ? slide?.thumbnailKey : slide?.previewKey;
+    const requestedWidth = parseIntSafe(req.query.width, null);
+    if (kind === 'preview' && requestedWidth && requestedWidth >= 320 && requestedWidth <= 3200 && presentation.pdfKey) {
+      try {
+        const pdfAbsolute = resolveStorageKey(presentation.pdfKey);
+        if (fs.existsSync(pdfAbsolute)) {
+          const width = Math.max(320, Math.min(3200, Math.round(requestedWidth)));
+          const versionSegment = String(presentation.renderVersion || 'v1').replace(/[^a-zA-Z0-9_.-]/g, '') || 'v1';
+          const cacheKey = storageKeyFor('presentations', presentation.id, 'versions', versionSegment, 'pages', `slide-${slideNumber}-${width}.png`);
+          const cachePath = resolveStorageKey(cacheKey);
+          const rendered = await renderPdfPage(pdfAbsolute, cachePath, { page: slideNumber, width });
+          setProtectedPreviewHeaders(res, 'image/png');
+          return res.sendFile(rendered);
+        }
+      } catch (err) {
+        console.warn('[slides.preview.dynamic] falling back to stored preview:', err?.message ?? err);
+      }
+    }
     if (!key) return res.status(404).json({ error: 'Slide asset not found' });
     try {
       const absolute = resolveStorageKey(key);
       if (!fs.existsSync(absolute)) return res.status(404).json({ error: 'Slide asset file is missing' });
-      setProtectedPreviewHeaders(res, 'image/jpeg');
+      const contentType = /\.png$/i.test(key) ? 'image/png' : 'image/jpeg';
+      setProtectedPreviewHeaders(res, contentType);
       return res.sendFile(absolute);
     } catch {
       return res.status(400).json({ error: 'Invalid asset path' });
@@ -398,6 +427,7 @@ export function slidesRouter(prisma) {
           where,
           include: {
             ...PRESENTATION_INCLUDE,
+            navigation: { select: { engine: true, extractedAt: true, metadata: true } },
             ...(q ? {
               slides: {
                 where: {
@@ -421,13 +451,26 @@ export function slidesRouter(prisma) {
         total,
         page,
         limit,
-        presentations: rows.map(row => ({
-          ...shape(row, req.user),
-          matchSlide: row.slides?.[0]
-            ? { slideNumber: row.slides[0].slideNumber, excerpt: String(row.slides[0].text || '').slice(0, 240) }
-            : null,
-          slides: undefined
-        }))
+        presentations: rows.map(row => {
+          const metadata = row.navigation?.metadata && typeof row.navigation.metadata === 'object' ? row.navigation.metadata : {};
+          const shaped = shape(row, req.user);
+          return {
+            ...shaped,
+            navigation: undefined,
+            navigationStatus: row.navigation ? {
+              engine: row.navigation.engine || null,
+              extractedAt: row.navigation.extractedAt || null,
+              extractorVersion: Number(metadata.extractorVersion) || null,
+              linkCount: Number(metadata.linkCount) || 0,
+              contentsSource: metadata.contentsSource || null,
+              pdfLayoutUsed: Boolean(metadata.pdfLayoutUsed)
+            } : null,
+            matchSlide: row.slides?.[0]
+              ? { slideNumber: row.slides[0].slideNumber, excerpt: String(row.slides[0].text || '').slice(0, 240) }
+              : null,
+            slides: undefined
+          };
+        })
       });
     } catch (err) {
       console.error('[slides.admin.list]', err);
@@ -709,6 +752,9 @@ export function slidesRouter(prisma) {
     if (!existing || existing.deletedAt) return res.status(404).json({ error: 'Not found' });
     await prisma.$transaction([
       prisma.presentationSlide.deleteMany({ where: { presentationId: existing.id } }),
+      prisma.presentationSlideNavigation.deleteMany({ where: { presentationId: existing.id } }),
+      prisma.presentationNavigation.deleteMany({ where: { presentationId: existing.id } }),
+      prisma.pdfSectionMapping.deleteMany({ where: { resourceType: 'PRESENTATION', resourceId: existing.id } }),
       prisma.presentationTopic.deleteMany({ where: { presentationId: existing.id } }),
       prisma.presentationConcept.deleteMany({ where: { presentationId: existing.id } }),
       prisma.presentation.update({
@@ -941,6 +987,187 @@ export function slidesRouter(prisma) {
     return res.json({ ok: true });
   });
 
+  router.get('/admin/presentations/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
+    const presentation = await prisma.presentation.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, deletedAt: true, courseId: true, volumeId: true, slideCount: true }
+    });
+    if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Not found' });
+    const mappings = prisma.pdfSectionMapping?.findMany
+      ? await prisma.pdfSectionMapping.findMany({
+          where: { resourceType: 'PRESENTATION', resourceId: presentation.id },
+          orderBy: [{ pageStart: 'asc' }, { createdAt: 'asc' }]
+        }).catch(() => [])
+      : [];
+    const modules = presentation.volumeId && prisma.module?.findMany
+      ? await prisma.module.findMany({
+          where: { volumeId: presentation.volumeId },
+          orderBy: [{ order: 'asc' }, { name: 'asc' }],
+          select: { id: true, name: true, topics: { select: { id: true, name: true }, orderBy: [{ order: 'asc' }, { name: 'asc' }] } }
+        }).catch(() => [])
+      : [];
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ mappings, modules, slideCount: presentation.slideCount || 0 });
+  });
+
+  router.put('/admin/presentations/:id/section-mappings', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
+    const presentation = await prisma.presentation.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, deletedAt: true, courseId: true, volumeId: true, slideCount: true }
+    });
+    if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Not found' });
+    const rawMappings = Array.isArray(req.body?.mappings) ? req.body.mappings : null;
+    if (!rawMappings) return res.status(400).json({ error: 'mappings must be an array.' });
+    if (rawMappings.length > 500) return res.status(400).json({ error: 'Too many section mappings.' });
+    const slideCount = Math.max(1, Number(presentation.slideCount) || 1);
+    const normalized = [];
+    for (const raw of rawMappings) {
+      const pageStart = Number(raw?.pageStart);
+      const pageEnd = Number(raw?.pageEnd ?? raw?.pageStart);
+      const title = String(raw?.title || '').trim().slice(0, 200);
+      if (!title) return res.status(400).json({ error: 'Each section mapping needs a title.' });
+      if (!Number.isInteger(pageStart) || !Number.isInteger(pageEnd) || pageStart < 1 || pageEnd < pageStart || pageEnd > slideCount) {
+        return res.status(400).json({ error: `Invalid slide range for "${title}".` });
+      }
+      const moduleId = raw?.moduleId ? String(raw.moduleId) : null;
+      const topicId = raw?.topicId ? String(raw.topicId) : null;
+      const conceptId = raw?.conceptId ? String(raw.conceptId) : null;
+      if (moduleId && prisma.module?.findUnique) {
+        const moduleRecord = await prisma.module.findUnique({ where: { id: moduleId }, select: { id: true, volumeId: true, courseId: true } });
+        if (!moduleRecord || (presentation.volumeId && moduleRecord.volumeId !== presentation.volumeId) || (presentation.courseId && moduleRecord.courseId && moduleRecord.courseId !== presentation.courseId)) {
+          return res.status(400).json({ error: `Module for "${title}" does not belong to this presentation's volume.` });
+        }
+      }
+      if (topicId && prisma.topic?.findUnique) {
+        const topic = await prisma.topic.findUnique({ where: { id: topicId }, select: { id: true, module: { select: { volumeId: true } } } });
+        if (!topic || (presentation.volumeId && topic.module?.volumeId !== presentation.volumeId)) {
+          return res.status(400).json({ error: `Topic for "${title}" does not belong to this presentation's volume.` });
+        }
+      }
+      if (conceptId && prisma.concept?.findUnique) {
+        const concept = await prisma.concept.findUnique({ where: { id: conceptId }, select: { id: true, topic: { select: { module: { select: { volumeId: true } } } } } });
+        if (!concept || (presentation.volumeId && concept.topic?.module?.volumeId !== presentation.volumeId)) {
+          return res.status(400).json({ error: `Concept for "${title}" does not belong to this presentation's volume.` });
+        }
+      }
+      normalized.push({ resourceType: 'PRESENTATION', resourceId: presentation.id, pageStart, pageEnd, title, moduleId, topicId, conceptId, source: 'MANUAL' });
+    }
+    await prisma.$transaction([
+      prisma.pdfSectionMapping.deleteMany({ where: { resourceType: 'PRESENTATION', resourceId: presentation.id } }),
+      ...(normalized.length ? [prisma.pdfSectionMapping.createMany({ data: normalized })] : [])
+    ]);
+    const mappings = await prisma.pdfSectionMapping.findMany({
+      where: { resourceType: 'PRESENTATION', resourceId: presentation.id },
+      orderBy: [{ pageStart: 'asc' }, { createdAt: 'asc' }]
+    });
+    return res.json({ ok: true, mappings });
+  });
+
+  router.post('/admin/presentations/:id/rebuild-navigation', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
+    try {
+      const result = await rebuildPresentationNavigationMetadata(prisma, req.params.id, { autoMap: true });
+      return res.json({
+        ok: true,
+        message: `Slide navigation rebuilt: ${result.linkCount} hyperlink(s), ${result.contentsCount} content entries, ${result.mappedCount} auto-mapped section(s).`,
+        result
+      });
+    } catch (err) {
+      const status = Number(err?.status) || (err?.code === 'PPTX_MISSING' ? 400 : 422);
+      return res.status(status).json({ error: err?.message || 'Could not rebuild slide navigation.' });
+    }
+  });
+
+  router.post('/admin/presentations/:id/extract-hyperlinks', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
+    try {
+      const result = await rebuildPresentationNavigationMetadata(prisma, req.params.id, { autoMap: false });
+      return res.json({
+        ok: true,
+        message: `Hyperlink metadata extracted: ${result.linkCount} link(s) across ${result.slideCount} slide(s). Existing manual mappings were preserved.`,
+        result
+      });
+    } catch (err) {
+      const status = Number(err?.status) || (err?.code === 'PPTX_MISSING' ? 400 : 422);
+      return res.status(status).json({ error: err?.message || 'Could not extract slide hyperlinks.' });
+    }
+  });
+
+  router.post('/admin/presentations/:id/auto-map', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
+    try {
+      const result = await runAutoMapPresentationSections(prisma, req.params.id);
+      return res.json({
+        ok: true,
+        message: result.skippedForManualMappings
+          ? 'Manual mappings already exist and were preserved.'
+          : `Matched ${result.mappedCount} academic section(s)${result.reviewCount ? `; ${result.reviewCount} marked for review` : ''}.`,
+        result
+      });
+    } catch (err) {
+      const status = Number(err?.status) || 422;
+      return res.status(status).json({ error: err?.message || 'Could not auto-map learning content.' });
+    }
+  });
+
+  router.post('/admin/presentations/:id/reindex', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
+    try {
+      const result = await reindexPresentationMetadata(prisma, req.params.id);
+      return res.json({
+        ok: true,
+        message: `Presentation re-indexed from the original PowerPoint: ${result.linkCount} hyperlink(s), ${result.contentsCount} content entries. Existing rendered slides and publication status were preserved.`,
+        result
+      });
+    } catch (err) {
+      const status = Number(err?.status) || (err?.code === 'PPTX_MISSING' ? 400 : 422);
+      return res.status(status).json({ error: err?.message || 'Could not re-index this presentation.' });
+    }
+  });
+
+  router.post('/admin/reindex-presentations', requireAuth(), blockDuringActiveSecureExam(prisma), requireRole('ADMIN'), async (req, res) => {
+    const rawIds = Array.isArray(req.body?.ids) ? req.body.ids.map(String).filter(Boolean) : [];
+    const ids = [...new Set(rawIds)].slice(0, 200);
+    const all = Boolean(req.body?.all);
+    if (!all && !ids.length) return res.status(400).json({ error: 'Select at least one presentation or choose all presentations.' });
+    const task = req.body?.task === 'navigation' ? 'navigation' : 'reindex';
+    const rows = await prisma.presentation.findMany({
+      where: {
+        deletedAt: null,
+        ...(all ? {} : { id: { in: ids } })
+      },
+      select: { id: true, fileStorageKey: true, processingStatus: true }
+    });
+    const results = [];
+    let queued = 0;
+    let missingFiles = 0;
+    for (const row of rows) {
+      if (['PENDING', 'PROCESSING'].includes(String(row.processingStatus || '').toUpperCase())) {
+        results.push({ id: row.id, status: 'ALREADY_PROCESSING' });
+        continue;
+      }
+      let exists = false;
+      try {
+        const absolute = resolveStorageKey(row.fileStorageKey);
+        exists = Boolean(absolute && fs.existsSync(absolute));
+      } catch { exists = false; }
+      if (!exists) {
+        missingFiles += 1;
+        results.push({ id: row.id, status: 'MISSING_FILE', error: 'Original PowerPoint file is missing from storage.' });
+        continue;
+      }
+      const accepted = enqueuePresentationNavigation(row.id, prisma, { task });
+      if (accepted) queued += 1;
+      results.push({ id: row.id, status: accepted ? 'QUEUED' : 'ALREADY_QUEUED' });
+    }
+    return res.json({
+      ok: true,
+      message: task === 'navigation'
+        ? `Queued slide navigation rebuild for ${queued} presentation(s).`
+        : `Queued metadata re-index (original PPTX) for ${queued} presentation(s).`,
+      total: rows.length,
+      queued,
+      missingFiles,
+      results
+    });
+  });
+
   /* ─────────────────────────────────────────────────────────────
      Student library
   ───────────────────────────────────────────────────────────── */
@@ -1083,6 +1310,136 @@ export function slidesRouter(prisma) {
       limit,
       presentations: rows.map(row => shape(row, req.user))
     });
+  });
+
+  router.get('/resolve', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
+    const courseId = String(req.query.courseId || '').trim() || null;
+    if (courseId && !(await ensureCourseAccess(prisma, req.user, courseId))) {
+      return res.status(403).json({ error: 'You do not have access to this course.' });
+    }
+    const rawConcepts = req.query.conceptIds ?? req.query.conceptId ?? '';
+    const conceptIds = Array.isArray(rawConcepts)
+      ? rawConcepts.flatMap(value => String(value).split(','))
+      : String(rawConcepts || '').split(',');
+    const results = await resolvePresentationForQuestion(prisma, req.user, {
+      courseId,
+      volumeId: String(req.query.volumeId || '').trim() || null,
+      moduleId: String(req.query.moduleId || '').trim() || null,
+      topicId: String(req.query.topicId || '').trim() || null,
+      conceptIds: conceptIds.map(value => value.trim()).filter(Boolean),
+      section: String(req.query.section || '').trim() || null,
+      q: String(req.query.q || '').trim() || null,
+      limit: parseIntSafe(req.query.limit, 5) || 5
+    });
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.json({ results });
+  });
+
+  router.get('/presentations/:id/navigation', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
+    const presentation = await prisma.presentation.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, courseId: true, status: true, deletedAt: true, slideCount: true }
+    });
+    if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Not found' });
+    if (!(await ensureCourseAccess(prisma, req.user, presentation.courseId))) {
+      return res.status(403).json({ error: 'You do not have access to this presentation.' });
+    }
+    if (presentation.status !== 'PUBLISHED' && req.user.role !== 'ADMIN') {
+      return res.status(404).json({ error: 'Not found' });
+    }
+    const loaded = await loadPresentationNavigation(prisma, presentation.id);
+    const payload = buildPresentationNavigationPayload({
+      document: loaded?.document || null,
+      slides: loaded?.slides || [],
+      mappings: loaded?.mappings || [],
+      slideCount: Number(loaded?.document?.slideCount) || Number(presentation.slideCount) || 0,
+      presentationId: presentation.id
+    });
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.json({ navigation: payload });
+  });
+
+  router.get('/presentations/:id/navigation/slides/:slideNumber', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
+    const presentation = await prisma.presentation.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, courseId: true, status: true, deletedAt: true, slideCount: true }
+    });
+    if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Not found' });
+    if (!(await ensureCourseAccess(prisma, req.user, presentation.courseId))) {
+      return res.status(403).json({ error: 'You do not have access to this presentation.' });
+    }
+    if (presentation.status !== 'PUBLISHED' && req.user.role !== 'ADMIN') {
+      return res.status(404).json({ error: 'Not found' });
+    }
+    const slideNumber = parseIntSafe(req.params.slideNumber, null);
+    const slideCount = Number(presentation.slideCount) || 0;
+    if (!slideNumber || slideNumber < 1 || (slideCount && slideNumber > slideCount)) {
+      return res.status(400).json({ error: 'A valid slide number is required.' });
+    }
+    const row = prisma.presentationSlideNavigation?.findUnique
+      ? await prisma.presentationSlideNavigation.findUnique({
+          where: { presentationId_slideNumber: { presentationId: presentation.id, slideNumber } },
+          select: { slideNumber: true, width: true, height: true, links: true }
+        }).catch(() => null)
+      : null;
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.json({
+      slide: {
+        slideNumber,
+        width: Number(row?.width) || 0,
+        height: Number(row?.height) || 0,
+        links: sanitizeSlideLinks(row?.links || [], slideCount)
+      }
+    });
+  });
+
+  router.get('/presentations/:id/related', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {
+    const presentation = await prisma.presentation.findUnique({
+      where: { id: req.params.id },
+      select: {
+        id: true, title: true, courseId: true, volumeId: true, moduleId: true,
+        status: true, deletedAt: true, slideCount: true,
+        topicLinks: { select: { topicId: true } },
+        conceptLinks: { select: { conceptId: true } }
+      }
+    });
+    if (!presentation || presentation.deletedAt) return res.status(404).json({ error: 'Not found' });
+    if (!(await ensureCourseAccess(prisma, req.user, presentation.courseId))) {
+      return res.status(403).json({ error: 'You do not have access to this presentation.' });
+    }
+    if (presentation.status !== 'PUBLISHED' && req.user.role !== 'ADMIN') {
+      return res.status(404).json({ error: 'Not found' });
+    }
+    const slideCount = Number(presentation.slideCount) || 0;
+    const rawSlide = parseIntSafe(req.query.slide ?? req.query.page, null);
+    const page = rawSlide && rawSlide >= 1 && (!slideCount || rawSlide <= slideCount) ? rawSlide : null;
+    const section = typeof req.query.section === 'string' ? req.query.section.trim().slice(0, 200) : null;
+    const resource = {
+      id: presentation.id,
+      title: presentation.title,
+      courseId: presentation.courseId,
+      volumeId: presentation.volumeId,
+      moduleId: presentation.moduleId,
+      topics: (presentation.topicLinks || []).map(link => ({ id: link.topicId })),
+      concepts: (presentation.conceptLinks || []).map(link => ({ id: link.conceptId }))
+    };
+    const sourcePageMaps = page && prisma.pdfSectionMapping?.findMany
+      ? await prisma.pdfSectionMapping.findMany({
+          where: { resourceType: 'PRESENTATION', resourceId: presentation.id, pageStart: { lte: page }, pageEnd: { gte: page } },
+          orderBy: [{ source: 'asc' }, { pageStart: 'desc' }],
+          take: 4
+        }).catch(() => [])
+      : [];
+    const related = await loadRelatedLearning(prisma, req.user, {
+      resourceType: 'PRESENTATION',
+      resourceId: presentation.id,
+      resource,
+      page,
+      section,
+      sourcePageMaps
+    });
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.json({ related });
   });
 
   router.get('/presentations/:id', requireAuth(), blockDuringActiveSecureExam(prisma), async (req, res) => {

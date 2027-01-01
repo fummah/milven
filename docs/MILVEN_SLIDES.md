@@ -80,7 +80,7 @@ SLIDES_STORAGE_DIR/
 
 Display assets are served only through `/api/slides/assets/...` using
 short-lived signed tokens. Original PowerPoint downloads require an admin
-bearer token. Students can download the current rendered slide where allowed.
+bearer token. Students have view-only access to rendered previews and thumbnails; original PPTX/PDF files remain administrator-only.
 
 Processing pipeline:
 
@@ -397,3 +397,155 @@ Functional checks executed:
   and admin multi-select are ready for it).
 - Antivirus scanning is not included; run an AV scanner on uploads in
   production if required.
+
+## Smart Reader navigation, hyperlinks and search (2027-01)
+
+### Root cause
+
+The slide viewer displayed server-rendered PNG previews only. Rendering a PPTX
+through LibreOffice and rasterising pages removed the relationship between the
+PowerPoint hyperlink shapes and the destination slide. The stored
+`PresentationSlide` model contained only text/notes and image keys, so internal
+slide jumps, first/last/next/previous/last-viewed actions, grouped/rotated
+shapes, image buttons and safe external links could not be navigated in the
+browser. The original PPTX was still present in private storage; it was just not
+being read for navigation metadata.
+
+### Extraction
+
+- `apps/server/src/lib/slides/navigation.js` reads the original `.pptx` Open XML
+  directly (`ppt/presentation.xml`, presentation relationships, slide XML and
+  slide relationships) using zip/XML parsing only. No macros, scripts or
+  embedded PowerPoint actions are executed.
+- Real presentation order comes from `p:sldIdLst` and `presentation.xml.rels`,
+  not file names. Slide sections from `p14:sectionLst` are read when present.
+- Shape trees (`p:sp`, `p:pic`, `p:grpSp`, `p:graphicFrame`, `p:cxnSp`) are
+  traversed with group coordinate transforms (`chOff`/`chExt`), rotation and
+  flips. Shape/run links store normalised rectangles relative to the slide.
+  When a LibreOffice-rendered PDF is available, text-run rectangles are
+  replaced with the actual word-box bounding box from the rendered page.
+- Supported destinations:
+  - internal slide relationships (`ppaction://hlinksldjump` / slide rels)
+  - `ppaction://hlinkshowjump` first/last/next/previous slide actions
+  - `lastslideviewed` (`last-viewed`) and return-to-contents links
+  - hyperlinked text runs, shapes, grouped/rotated shapes, image buttons
+  - safe HTTPS external links (`ppaction://hlinkfile` relation targets are
+    validated and kept only when HTTPS)
+- Unsupported PowerPoint actions (JavaScript, launch, file/data/mailto/http,
+  malformed relationships, unknown `ppaction://` actions) are recorded in
+  metadata and never exposed as executable links.
+- Hidden slides omitted by LibreOffice PDF export are mapped to the next visible
+  rendered page or skipped as appropriate; slide text/notes, navigation links,
+  contents and search indexing all use the rendered visible slide order. This
+  also fixed a latent worker bug where hidden slides shifted slide text onto the
+  wrong preview.
+
+### Persistence and APIs
+
+Additive migration `20270101_presentation_navigation_metadata` adds:
+
+- `PresentationNavigation` - per-presentation extracted contents, sections,
+  extractor metadata/engine and timestamps.
+- `PresentationSlideNavigation` - per visible slide geometry, sanitised link
+  regions and word boxes for exact search highlights.
+
+Existing presentations are back-filled automatically at API startup from the
+stored original PPTX (sequential, deduplicated background queue). No re-upload,
+ID change, slide re-render, publication change or thumbnail change is required.
+
+Protected endpoints (all require authentication, course/publication checks and
+remain blocked during active secure exams):
+
+- `GET /api/slides/presentations/:id/navigation`
+- `GET /api/slides/presentations/:id/navigation/slides/:slideNumber`
+- `GET /api/slides/presentations/:id/related?slide=&section=`
+- `GET /api/slides/presentations/:id/search?q=` (now returns slide title/context,
+  occurrence data and exact word-box `rects`; `rects: null` means unavailable,
+  never approximated)
+- `GET /api/slides/resolve` - resolves a question/module/topic/section to a
+  relevant published presentation and slide for "View Slides" actions.
+- Protected preview additionally accepts an optional `width` parameter to
+  render a zoom-aware higher-resolution PNG from the stored PDF, cached under the
+  presentation's render version; the existing stored 1920x1080 preview remains
+  the default and fallback.
+
+Administrator-only endpoints:
+
+- `GET|PUT /api/slides/admin/presentations/:id/section-mappings`
+- `POST /api/slides/admin/presentations/:id/rebuild-navigation` (contents,
+  sections, links and auto-mapping; manual mappings preserved)
+- `POST /api/slides/admin/presentations/:id/extract-hyperlinks` (navigation
+  metadata only; existing mappings preserved)
+- `POST /api/slides/admin/presentations/:id/auto-map` (academic mapping against
+  current volume modules; manual mappings preserved)
+- `POST /api/slides/admin/presentations/:id/reindex` (re-extracts text/notes and
+  navigation from the original PPTX without re-rendering slides)
+- `POST /api/slides/admin/reindex-presentations` (`{ ids: [...] }` or
+  `{ all: true }`; queued sequentially, missing files reported per item)
+
+Admin library actions: **Re-index Presentation**, **Rebuild Slide Navigation**,
+**Extract Hyperlinks**, **Auto-map Learning Content**, **Re-index Selected** and
+**Re-index All**. Existing slides, IDs, publication, thumbnails, preview assets
+and manual mappings are preserved.
+
+### Viewer
+
+`/learning/slides/:presentationId` now uses the Smart Reader navy/gold layout:
+
+- Fixed header with origin-aware Back (`?from=` safe internal path), view-only
+  badge, admin preview/download only for admins, fullscreen.
+- Fixed toolbar with local location history, previous/next slide, validated
+  slide input, zoom, Fit width and Fit page. The stage content box is measured
+  with `ResizeObserver` so Fit width never overflows horizontally; sidebar
+  collapse/resize recalculates sizing.
+- Sidebar tab order **Slides, Contents, Results** (Slides default; `q` opens
+  Results, `section` opens Contents). Slides use lazy IntersectionObserver
+  thumbnails in a ~240-400px sidebar; Contents renders extracted PPTX sections,
+  hyperlink contents or slide title hierarchy with admin edit/rebuild actions;
+  Results shows context and exact highlights with previous/next match controls.
+- Annotation overlay draws only validated link regions over the unchanged
+  rendered preview. Internal actions navigate via local history and deep links;
+  external links require `https:` and an explicit confirmation. Search highlights
+  are drawn only when exact stored word boxes exist.
+- Related Learning reuses the shared PDF Smart Reader matcher/API with the
+  current presentation excluded and exact/approximate/volume labels.
+- Admin Contents panel exposes **Edit mappings**, **Rebuild navigation**,
+  **Extract hyperlinks**, **Auto-map content** and **Re-index presentation**.
+- `MilvenSlidesButton` adds **View Slides** actions to exam results, mistakes,
+  revision, question explanations and performance module actions. It resolves a
+  presentation/slide, preserves the safe `from` path and opens the viewer; the
+  server blocks all metadata/viewer requests during active secure exams.
+
+### Manual verification performed in this workspace
+
+A real 5-slide PPTX fixture (`apps/server/test/fixtures/slides-hyperlinks.pptx`)
+with sections, a hidden slide, text-run, shape, grouped/rotated shape, image,
+return-to-contents, first/last/next/previous and last-viewed actions plus an
+HTTPS external link was uploaded through the admin API. The rendered viewer was
+verified in a browser:
+
+- Start Contents shape -> slide 2
+- Bond Pricing text run -> slide 3 (hidden slide skipped correctly)
+- Go to Risk Metrics text run -> slide 4
+- Last viewed action -> previous slide (3)
+- Hyperlinked image -> slide 2
+- Next / Last / First / Return to contents actions -> expected slides
+- External link showed confirmation for `https://www.cfainstitute.org/` without
+  navigating
+- Search "Bond Pricing" returned 2 matches and drew an exact highlight over the
+  title on slide 3; fit width/fit page had 0 horizontal overflow; sidebar
+  collapse resized the slide; deep link `?slide=4` survived refresh
+- As an enrolled student, view-only badge appeared with no download control,
+  hyperlink navigation worked and Back returned to `/student/revision` using
+  `from`
+- Revision **View Slides** resolved `slide=3&from=%2Fstudent%2Frevision` (the
+  revision page) for the fixture presentation
+- Admin rebuild/extract/auto-map/reindex returned 15 links and preserved
+  publication/slide count/render version/thumbnail/preview keys; second reindex
+  reported 0 changed slide texts.
+- Dynamic preview `?width=2400` returned a 2400x1350 PNG with private no-store
+  headers.
+
+Unsupported actions are safely ignored and highlighted only where XML geometry
+is available; browser verification was performed with the fixture above and
+automated tests cover the additional safety/authorization cases.

@@ -5,7 +5,7 @@ import path from 'node:path';
 const MAX_XML_BYTES = 24 * 1024 * 1024;
 const PPTX_MAIN_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml';
 
-function readZipEntries(filePath, predicate) {
+export function readZipEntries(filePath, predicate) {
   return new Promise((resolve, reject) => {
     yauzl.open(filePath, { lazyEntries: true, autoClose: false }, (err, zip) => {
       if (err) return reject(err);
@@ -51,7 +51,7 @@ function readZipEntries(filePath, predicate) {
   });
 }
 
-function decodeXml(value) {
+export function decodeXml(value) {
   return String(value || '')
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
       try { return String.fromCodePoint(parseInt(hex, 16)); } catch { return ''; }
@@ -83,7 +83,7 @@ function attr(tag, name) {
   return m ? m[1] : null;
 }
 
-function parseRelationships(xml) {
+export function parseRelationships(xml) {
   const map = new Map();
   if (!xml) return map;
   const re = /<Relationship\b[^>]*\/?>/gi;
@@ -92,19 +92,20 @@ function parseRelationships(xml) {
     const id = attr(tag, 'Id');
     const target = attr(tag, 'Target');
     const type = attr(tag, 'Type');
-    if (id && target) map.set(id, { target, type });
+    const targetMode = attr(tag, 'TargetMode');
+    if (id && target) map.set(id, { target, type, targetMode });
   }
   return map;
 }
 
-function resolveTarget(baseDir, target) {
+export function resolveTarget(baseDir, target) {
   if (!target) return null;
   const clean = target.replace(/\\/g, '/');
   if (clean.startsWith('/')) return path.posix.normalize(clean.replace(/^\/+/, ''));
   return path.posix.normalize(path.posix.join(baseDir, clean));
 }
 
-function relsPathFor(partPath) {
+export function relsPathFor(partPath) {
   const dir = path.posix.dirname(partPath);
   const name = path.posix.basename(partPath);
   return path.posix.join(dir, '_rels', `${name}.rels`);

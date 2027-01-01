@@ -397,7 +397,7 @@ function extractDetectedHeadings(linesByPage, pageCount) {
  * PDF is executed; only outlines, destinations, safe link annotations, page
  * geometry and text boxes are returned for server-side persistence.
  */
-export async function extractPdfNavigation({ filePath, pageCount = 0, timeoutMs = 120000 } = {}) {
+export async function extractPdfNavigation({ filePath, pageCount = 0, timeoutMs = 120000, includeNavigation = true } = {}) {
   if (!filePath || !fs.existsSync(filePath)) {
     return { engine: 'missing', error: 'PDF file is missing from storage.', pages: [], outline: [], destinations: [] };
   }
@@ -516,14 +516,18 @@ export async function extractPdfNavigation({ filePath, pageCount = 0, timeoutMs 
       page.cleanup?.();
     }
 
-    const destinations = [];
+    let destinations = [];
+    let outline = [];
+    let linkTocEntries = [];
+    let tocEntries = [];
+    let detectedHeadings = [];
+    if (includeNavigation) {
     for (const [name, value] of namedDestinations.entries()) {
       const resolved = await resolveDestination(doc, value, namedDestinations).catch(() => null);
       if (resolved?.pageNumber) destinations.push({ name, pageNumber: resolved.pageNumber });
       if (destinations.length >= 500) break;
     }
 
-    const outline = [];
     let outlineIndex = 0;
     const walkOutline = async (items, depth = 0, parentId = '') => {
       const nodes = [];
@@ -559,9 +563,10 @@ export async function extractPdfNavigation({ filePath, pageCount = 0, timeoutMs 
       outline.push(...await walkOutline(rawOutline));
     }
 
-    const linkTocEntries = extractLinkTocEntries(pages, totalPages);
-    const tocEntries = extractTocEntries(linesByPage, totalPages);
-    const detectedHeadings = extractDetectedHeadings(linesByPage, totalPages);
+    linkTocEntries = extractLinkTocEntries(pages, totalPages);
+    tocEntries = extractTocEntries(linesByPage, totalPages);
+    detectedHeadings = extractDetectedHeadings(linesByPage, totalPages);
+    }
 
     try { await doc.cleanup(); } catch {}
     try { await loadingTask.destroy(); } catch {}

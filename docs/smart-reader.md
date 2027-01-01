@@ -93,3 +93,41 @@ The previous viewer rendered one server-generated PNG page at a time (`Protected
 1. Apply migrations (`npx prisma migrate deploy`) and restart the API. Startup reconciliation queues extractor-v2 metadata rebuilds sequentially for existing READY PDFs; original PDFs are reused and no re-upload/re-publication is required.
 2. Administrators can also open a document and press **Rebuild contents** (contents + links + search boxes + auto-mapping) or **Auto-map modules** (mapping only), or call the batch reindex endpoint with `ids` / all.
 3. Manual mappings are always retained; review auto-mapped sections with low confidence in the Contents review notice/Edit mappings.
+
+## Milven Slides Smart Reader extension (2027-01)
+
+The same Smart Reader architecture is now applied to Milven Slides while keeping
+a separate slide resource adapter:
+
+- PPTX Open XML is read directly in `apps/server/src/lib/slides/navigation.js`
+  for real slide order, sections, shape/group/rotation geometry, text runs,
+  shapes, images and PowerPoint link actions. Rendered-slide PDF annotations are
+  used only as supplementary safe links and word boxes; XML extraction is
+  authoritative.
+- Additive tables `PresentationNavigation` and `PresentationSlideNavigation`
+  (migration `20270101_presentation_navigation_metadata`) store extracted
+  contents/sections/metadata, per-slide sanitised links and word boxes. No PDF
+  or PowerPoint source is exposed to students.
+- `SlideViewerPage.jsx` now has fixed navy/gold header/toolbar, Slides /
+  Contents / Results tabs (Slides default), lazy thumbnails, contents hierarchy,
+  exact search highlights only where coordinates exist, overlay hyperlink
+  regions, local history, deep links (`?slide=`, `?section=`, `?q=`, `?from=`),
+  fit width/fit page with ResizeObserver content-box measurement, sidebar resize
+  and collapse, collapsed Related Learning, and admin mapping/rebuild actions.
+- Protected APIs: `/api/slides/presentations/:id/navigation`,
+  `/navigation/slides/:slideNumber`, `/related`, `/search`, `/resolve`; admin
+  rebuild/extract/auto-map/reindex and batch reindex endpoints. All respect
+  enrolment, publication, admin roles and active secure-exam lockdown.
+- Related Learning reuses `loadRelatedLearning` and `PdfSectionMapping`
+  (`resourceType='PRESENTATION'`); the current presentation is excluded and
+  manual mappings override automatic mappings.
+- `MilvenSlidesButton` provides **View Slides** in exam results, mistakes,
+  revision, explanation and performance surfaces, resolving the relevant
+  presentation/slide and preserving the safe `from` origin.
+- Existing decks are back-filled from original stored PPTX at startup; admins
+  can run Re-index Presentation / Rebuild Slide Navigation / Extract Hyperlinks
+  / Auto-map Learning Content / Re-index Selected / Re-index All without
+  re-upload or re-rendering slides.
+
+See `docs/MILVEN_SLIDES.md` for extraction details, supported/unsupported
+actions, security checks, recovery and verification notes.

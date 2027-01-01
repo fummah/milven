@@ -916,3 +916,21 @@
 	font-size: 10.5px;
 	line-height: 1.4;
 }
+
+/* Milven Slides viewer adjustments */
+.slide-thumbs-grid {
+	grid-template-columns: 1fr;
+}
+
+.slide-page {
+	background: #020617;
+	max-width: none;
+}
+
+.slide-page .sr-page-image {
+	object-fit: fill;
+}
+
+.slide-page .document-watermark {
+	z-index: 3;
+}

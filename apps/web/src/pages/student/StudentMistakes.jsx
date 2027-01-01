@@ -26,6 +26,7 @@ import {
 } from '../../components/exam/CompactReviewLayout.jsx';
 import { AIHelpPanel } from '../../components/AIHelpPanel.jsx';
 import { MilvenNotesButton } from '../../components/MilvenNotesButton.jsx';
+import { MilvenSlidesButton } from '../../components/MilvenSlidesButton.jsx';
 import { hasMilvenNotesAcademicContext } from '../../lib/milvenNotes';
 import { groupReviewEntries, paginateReviewGroups } from '../../lib/reviewGroups';
 import { useNavigate } from 'react-router-dom';
@@ -282,6 +283,13 @@ export default function StudentMistakes() {
 																	question={q}
 																	className="compact-review-notes-btn"
 																	style={{ background: '#f0f4f8', borderColor: '#cbd5e1', color: '#102540' }}
+																/>
+															)}
+															{hasMilvenNotesAcademicContext(q) && (
+																<MilvenSlidesButton
+																	question={q}
+																	className="compact-review-notes-btn"
+																	style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }}
 																/>
 															)}
 														</div>
