@@ -12,6 +12,7 @@ const viewer = read('../src/pages/student/SlideViewerPage.jsx');
 const css = read('../src/components/viewers/document-viewer.css');
 const slidesButton = read('../src/components/MilvenSlidesButton.jsx');
 const adminSlides = read('../src/pages/admin/AdminSlides.jsx');
+const adminSlidesCss = read('../src/pages/admin/admin-slides.css');
 const examReview = read('../src/components/exam/ExamReviewList.jsx');
 const examResult = read('../src/pages/ExamResult.jsx');
 const mistakes = read('../src/pages/student/StudentMistakes.jsx');
@@ -142,6 +143,25 @@ test('Milven Slides admin library provides re-index and navigation actions for s
   assert.match(adminSlides, /rowSelection=/);
   assert.match(adminSlides, /selectedRowKeys/);
   assert.match(adminSlides, /navigationStatus/);
+});
+
+test('Milven Slides admin table uses a clean responsive layout with sticky headers and compact soft badges', () => {
+  assert.match(adminSlides, /import '\.\/admin-slides\.css';/);
+  assert.match(adminSlides, /className="slides-admin-page"/);
+  assert.match(adminSlides, /MilvenPageHeader/);
+  assert.match(adminSlides, /MilvenStatusBadge/);
+  assert.match(adminSlides, /MilvenIconButton/);
+  assert.match(adminSlides, /sticky=\{!isMobile \? \{ offsetHeader: 64 \} : undefined\}/);
+  assert.match(adminSlides, /responsive: \['xl'\]/);
+  assert.match(adminSlides, /tableLayout="fixed"/);
+  assert.match(adminSlides, /columnWidth: 44/);
+  assert.doesNotMatch(adminSlides, /scroll=\{\{ x: 1200 \}\}/);
+  assert.doesNotMatch(adminSlides, /fixed: 'right'/);
+  assert.match(adminSlidesCss, /\.slides-admin-table \.ant-table-tbody > tr > td\s*\{[^}]*padding:\s*13px 14px !important;/s);
+  assert.match(adminSlidesCss, /\.slides-admin-table \.ant-table-thead > tr > th\s*\{[^}]*background:\s*#f8fafc !important;/s);
+  assert.match(adminSlidesCss, /\.slides-admin-stats\s*\{[^}]*grid-template-columns:\s*repeat\(6, minmax\(0, 1fr\)\);/s);
+  assert.match(adminSlidesCss, /\.slides-admin-toolbar-card[\s\S]*?border-radius:\s*12px;/);
+  assert.match(adminSlidesCss, /@media \(max-width: 767px\)/);
 });
 
 test('question slide URL builder and resolver preserve validated origin paths and slide numbers', async () => {

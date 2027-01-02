@@ -1,37 +1,40 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Alert, Button, Card, Col, Dropdown, Empty, Input, Pagination, Row, Select, Skeleton, Space,
-  Table, Tag, Tooltip, Typography, Modal, message, Grid
+  Alert, Button, Card, Dropdown, Empty, Grid, Input, Modal, Pagination, Select, Skeleton, Space,
+  Table, Tooltip, message
 } from 'antd';
 import {
-  AppstoreOutlined, CheckCircleOutlined, CloudUploadOutlined, DeleteOutlined, DownloadOutlined,
-  EditOutlined, EyeOutlined, FilePptOutlined, FileZipOutlined, MoreOutlined, ReloadOutlined,
-  SearchOutlined, SyncOutlined, TableOutlined, UploadOutlined, WarningOutlined
-} from '@ant-design/icons';
+  AlertCircle, AlertTriangle, CheckCircle2, Download, Eye, EyeOff, FileArchive, FileEdit, Layers3,
+  LayoutGrid, Link2, LoaderCircle, MoreHorizontal, Network, Pencil, Presentation, RefreshCw, RotateCcw,
+  Search, Table2, Trash2, Upload, UploadCloud, X
+} from 'lucide-react';
 import { api } from '../../lib/api';
 import { levelLabel, presentationViewerPath } from '../../lib/slideUrls';
 import { getPresentationPublicationBlockReason } from '../../lib/resourceProcessing.js';
 import { ProtectedImage } from '../../components/viewers/ProtectedImage.jsx';
 import AdminSlidesUploadDrawer from '../../components/slides/AdminSlidesUploadDrawer';
 import AdminSlidesZipWizard from '../../components/slides/AdminSlidesZipWizard';
-import { Presentation, CheckCircle2, FileEdit, LoaderCircle, AlertCircle, Layers3 } from 'lucide-react';
+import { Card as UiCard } from '../../components/ui/card.jsx';
+import { MilvenIconButton, MilvenPageHeader, MilvenStatusBadge } from '../../components/ui/MilvenUI.jsx';
+import './admin-slides.css';
 
-const { Text, Title, Paragraph } = Typography;
 const { useBreakpoint } = Grid;
 
 const PROCESSING_STATES = ['PENDING', 'QUEUED', 'PROCESSING', 'RETRYING'];
 const formatStatValue = value => Number(value || 0).toLocaleString('en-US');
 
 const PROCESSING_META = {
-  PENDING: { color: 'default', label: 'Queued', icon: <SyncOutlined spin /> },
-  PROCESSING: { color: 'processing', label: 'Processing', icon: <SyncOutlined spin /> },
-  READY: { color: 'success', label: 'Ready', icon: <CheckCircleOutlined /> },
-  FAILED: { color: 'error', label: 'Failed', icon: <ReloadOutlined /> }
+  PENDING: { tone: 'warning', label: 'Queued' },
+  QUEUED: { tone: 'warning', label: 'Queued' },
+  PROCESSING: { tone: 'info', label: 'Processing' },
+  RETRYING: { tone: 'warning', label: 'Retrying' },
+  READY: { tone: 'success', label: 'Ready' },
+  FAILED: { tone: 'danger', label: 'Failed' }
 };
 
 function fileSizeLabel(bytes) {
-  if (!bytes) return '—';
+  if (!bytes) return '\u2014';
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
@@ -436,22 +439,28 @@ export function AdminSlides() {
   };
 
   const menuItems = (presentation) => {
+    const ready = presentation.processingStatus === 'READY';
+    const published = presentation.status === 'PUBLISHED';
     const items = [
-      { key: 'preview', icon: <EyeOutlined />, label: 'Preview' },
-      { key: 'edit', icon: <EditOutlined />, label: 'Edit Details' },
-      { key: 'replace', icon: <UploadOutlined />, label: 'Replace PowerPoint', disabled: replacing },
-      { key: 'publish', icon: <CheckCircleOutlined />, label: presentation.status === 'PUBLISHED' ? 'Unpublish' : 'Publish', disabled: presentation.status !== 'PUBLISHED' && Boolean(getPresentationPublicationBlockReason(presentation)) },
-      { key: 'download', icon: <DownloadOutlined />, label: 'Download Original' },
-      { key: 'regenerate', icon: <ReloadOutlined />, label: 'Regenerate Preview', disabled: ['PENDING', 'PROCESSING'].includes(presentation.processingStatus) },
-      { key: 'reindex', icon: <ReloadOutlined />, label: 'Re-index Presentation', disabled: presentation.processingStatus !== 'READY' },
-      { key: 'rebuild-navigation', icon: <SyncOutlined />, label: 'Rebuild Slide Navigation', disabled: presentation.processingStatus !== 'READY' },
-      { key: 'extract-hyperlinks', icon: <FilePptOutlined />, label: 'Extract Hyperlinks', disabled: presentation.processingStatus !== 'READY' },
-      { key: 'auto-map', icon: <Layers3 size={14} />, label: 'Auto-map Learning Content', disabled: presentation.processingStatus !== 'READY' },
+      {
+        key: 'publish',
+        icon: published ? <EyeOff size={15} strokeWidth={1.75} /> : <CheckCircle2 size={15} strokeWidth={1.75} />,
+        label: published ? 'Unpublish' : 'Publish',
+        disabled: presentation.status !== 'PUBLISHED' && Boolean(getPresentationPublicationBlockReason(presentation))
+      },
+      { key: 'replace', icon: <Upload size={15} strokeWidth={1.75} />, label: 'Replace PowerPoint', disabled: replacing },
+      { key: 'download', icon: <Download size={15} strokeWidth={1.75} />, label: 'Download Original' },
+      { key: 'regenerate', icon: <RefreshCw size={15} strokeWidth={1.75} />, label: 'Regenerate Preview', disabled: ['PENDING', 'PROCESSING'].includes(presentation.processingStatus) },
+      { type: 'divider' },
+      { key: 'reindex', icon: <RotateCcw size={15} strokeWidth={1.75} />, label: 'Re-index Presentation', disabled: !ready },
+      { key: 'rebuild-navigation', icon: <Network size={15} strokeWidth={1.75} />, label: 'Rebuild Slide Navigation', disabled: !ready },
+      { key: 'extract-hyperlinks', icon: <Link2 size={15} strokeWidth={1.75} />, label: 'Extract Hyperlinks', disabled: !ready },
+      { key: 'auto-map', icon: <Layers3 size={15} strokeWidth={1.75} />, label: 'Auto-map Learning Content', disabled: !ready },
       ...(presentation.processingStatus === 'FAILED'
-        ? [{ key: 'retry', icon: <ReloadOutlined />, label: 'Retry Processing' }]
+        ? [{ key: 'retry', icon: <RefreshCw size={15} strokeWidth={1.75} />, label: 'Retry Processing' }]
         : []),
       { type: 'divider' },
-      { key: 'delete', icon: <DeleteOutlined />, label: 'Delete', danger: true }
+      { key: 'delete', icon: <Trash2 size={15} strokeWidth={1.75} />, label: 'Delete', danger: true }
     ];
     return items;
   };
@@ -471,42 +480,87 @@ export function AdminSlides() {
     if (key === 'delete') deletePresentation(presentation);
   };
 
-  const diagnosticsTag = (presentation) => {
-    const warnings = presentation.renderingWarnings || [];
-    const missing = presentation.missingFonts || [];
+  const diagnosticsDetails = (presentation) => {
+    const warnings = Array.isArray(presentation.renderingWarnings) ? presentation.renderingWarnings : [];
+    const missing = Array.isArray(presentation.missingFonts) ? presentation.missingFonts : [];
     if (!warnings.length && !missing.length) return null;
+    return {
+      warnings,
+      missing,
+      previewWidth: presentation.previewWidth,
+      previewHeight: presentation.previewHeight,
+      previewFormat: presentation.previewFormat
+    };
+  };
+
+  const diagnosticsTooltip = (presentation) => {
+    const details = diagnosticsDetails(presentation);
+    if (!details) return null;
     return (
-      <Tooltip
-        title={(
-          <div style={{ maxWidth: 340 }}>
-            {warnings.map((warning, index) => <div key={index} style={{ marginBottom: 6 }}>{warning}</div>)}
-            {missing.length > 0 && <div><strong>Missing fonts:</strong> {missing.join(', ')}</div>}
-            {presentation.previewWidth ? <div style={{ marginTop: 6 }}>Preview: {presentation.previewWidth}x{presentation.previewHeight} {String(presentation.previewFormat || '').toUpperCase()}</div> : null}
-          </div>
-        )}
-      >
-        <Tag color="warning" icon={<WarningOutlined />}>Font substitution</Tag>
-      </Tooltip>
+      <div style={{ maxWidth: 340 }}>
+        {details.warnings.map((warning, index) => <div key={index} style={{ marginBottom: 6 }}>{warning}</div>)}
+        {details.missing.length > 0 && <div><strong>Missing fonts:</strong> {details.missing.join(', ')}</div>}
+        {details.previewWidth ? <div style={{ marginTop: 6 }}>Preview: {details.previewWidth}x{details.previewHeight} {String(details.previewFormat || '').toUpperCase()}</div> : null}
+      </div>
     );
   };
 
   const renderStatus = (presentation) => {
+    const published = presentation.status === 'PUBLISHED';
     const meta = PROCESSING_META[presentation.processingStatus] || PROCESSING_META.PENDING;
+    const diagnostics = diagnosticsDetails(presentation);
+    const nav = presentation.navigationStatus;
     return (
-      <Space size={4} wrap>
-        <Tag color={presentation.status === 'PUBLISHED' ? 'green' : 'default'}>
-          {presentation.status === 'PUBLISHED' ? 'Published' : 'Draft'}
-        </Tag>
-        <Tooltip title={presentation.processingError || meta.label}>
-          <Tag color={meta.color} icon={meta.icon}>{meta.label}</Tag>
-        </Tooltip>
-        {diagnosticsTag(presentation)}
-        <Tooltip title={presentation.navigationStatus ? `Extracted ${presentation.navigationStatus.linkCount || 0} hyperlink(s)` : 'Slide navigation metadata has not been extracted yet'}>
-          <Tag color={presentation.navigationStatus ? 'blue' : 'default'}>
-            {presentation.navigationStatus ? `${presentation.navigationStatus.linkCount || 0} links` : 'No nav index'}
-          </Tag>
+      <Space size={[5, 5]} wrap>
+        <MilvenStatusBadge tone={published ? 'success' : 'neutral'}>{published ? 'Published' : 'Draft'}</MilvenStatusBadge>
+        <MilvenStatusBadge tone={meta.tone} dot={false}>{meta.label}</MilvenStatusBadge>
+        {diagnostics && (
+          <Tooltip title={diagnosticsTooltip(presentation)}>
+            <span className="slides-admin-warning-tip">
+              <MilvenStatusBadge tone="warning" dot={false}>Font substitution</MilvenStatusBadge>
+            </span>
+          </Tooltip>
+        )}
+        <Tooltip title={nav ? `Extracted ${nav.linkCount || 0} hyperlink(s)` : 'Slide navigation metadata has not been extracted yet'}>
+          <span>
+            <MilvenStatusBadge tone={nav ? 'info' : 'neutral'} dot={false}>{nav ? `${nav.linkCount || 0} links` : 'No nav index'}</MilvenStatusBadge>
+          </span>
         </Tooltip>
       </Space>
+    );
+  };
+
+  const renderTableStatus = (presentation) => {
+    const published = presentation.status === 'PUBLISHED';
+    const meta = PROCESSING_META[presentation.processingStatus] || PROCESSING_META.PENDING;
+    const processing = PROCESSING_STATES.includes(presentation.processingStatus);
+    const nav = presentation.navigationStatus;
+    const diagnostics = diagnosticsDetails(presentation);
+    return (
+      <div className="slides-admin-status-cell">
+        <MilvenStatusBadge tone={published ? 'success' : 'neutral'}>{published ? 'Published' : 'Draft'}</MilvenStatusBadge>
+        <div className="slides-admin-status-meta">
+          <Tooltip title={presentation.processingError || meta.label}>
+            <span className={`slides-admin-processing is-${String(presentation.processingStatus || 'pending').toLowerCase()}`}>
+              {processing ? <LoaderCircle size={12} strokeWidth={2} className="slides-spin" aria-hidden="true" /> : <span className="slides-status-dot" aria-hidden="true" />}
+              {meta.label}
+            </span>
+          </Tooltip>
+          <span className="slides-admin-sep" aria-hidden="true">{'\u00b7'}</span>
+          <Tooltip title={nav ? `Extracted ${nav.linkCount || 0} hyperlink(s)` : 'Slide navigation metadata has not been extracted yet'}>
+            <span className={`slides-admin-nav-count${nav ? '' : ' is-muted'}`}>
+              {nav ? `${nav.linkCount || 0} links` : 'No links'}
+            </span>
+          </Tooltip>
+          {diagnostics && (
+            <Tooltip title={diagnosticsTooltip(presentation)}>
+              <span className="slides-admin-warning-icon" role="img" aria-label="Font substitution warning">
+                <AlertTriangle size={13} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+            </Tooltip>
+          )}
+        </div>
+      </div>
     );
   };
 
@@ -547,7 +601,7 @@ export function AdminSlides() {
           outlineOffset: -2
         }}
       >
-        <FilePptOutlined style={{ fontSize: compact ? 22 : 42, color: '#94a3b8', position: 'absolute' }} />
+        <Presentation size={compact ? 20 : 38} strokeWidth={1.5} color="#94a3b8" style={{ position: 'absolute' }} aria-hidden="true" />
         {presentation.thumbnailUrl && (
           <ProtectedImage
             src={presentation.thumbnailUrl}
@@ -558,7 +612,7 @@ export function AdminSlides() {
         )}
         {interactive && (
           <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: compact ? 'row' : 'column', gap: 6, background: 'rgba(15, 23, 42, 0.48)', color: '#fff', opacity: hovered || focused ? 1 : 0, transition: 'opacity 160ms ease', pointerEvents: 'none' }}>
-            <EyeOutlined style={{ fontSize: compact ? 16 : 22 }} />
+            <Eye size={compact ? 16 : 20} strokeWidth={1.75} aria-hidden="true" />
             {!compact && <span style={{ fontSize: 12, fontWeight: 600 }}>Preview Presentation</span>}
           </span>
         )}
@@ -568,56 +622,70 @@ export function AdminSlides() {
 
   const cardView = (
     <>
-      <Row gutter={[16, 16]}>
+      <div className="slides-admin-card-grid">
         {data.map(presentation => (
-          <Col xs={24} sm={12} lg={8} xl={6} key={presentation.id}>
-            <Card
-              hoverable
-              size="small"
-              styles={{ body: { padding: 14 } }}
-              cover={<Thumb presentation={presentation} onPreview={() => openPreview(presentation)} />}
-            >
-              <Space direction="vertical" size={8} style={{ width: '100%' }}>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <Text strong style={{ fontSize: 15, display: 'block' }} ellipsis={{ tooltip: presentation.title }}>
-                      {presentation.title}
-                    </Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      {levelLabel(presentation.course?.level)} · {presentation.volume?.name}
-                    </Text>
-                  </div>
+          <Card
+            key={presentation.id}
+            hoverable
+            size="small"
+            className="slides-admin-card"
+            styles={{ body: { padding: 14 } }}
+            cover={<Thumb presentation={presentation} onPreview={() => openPreview(presentation)} />}
+          >
+            <div className="slides-admin-card-body">
+              <div className="slides-admin-card-head">
+                <button type="button" className="slides-admin-card-title" onClick={() => openPreview(presentation)} title={presentation.title}>
+                  {presentation.title}
+                </button>
+                <div className="slides-admin-row-actions">
+                  <MilvenIconButton
+                    label="Edit details"
+                    onClick={() => openEdit(presentation)}
+                    icon={<Pencil size={17} strokeWidth={1.75} />}
+                  />
                   <Dropdown
                     trigger={['click']}
+                    placement="bottomRight"
                     menu={{ items: menuItems(presentation), onClick: ({ key }) => onMenuClick(presentation, key) }}
                   >
-                    <Button type="text" size="small" icon={<MoreOutlined />} aria-label="Presentation actions" />
+                    <button type="button" className="action-btn" aria-label="Presentation actions">
+                      <MoreHorizontal size={17} strokeWidth={1.75} aria-hidden="true" />
+                    </button>
                   </Dropdown>
                 </div>
+              </div>
 
-                <Text type="secondary" style={{ fontSize: 12, minHeight: 32 }} ellipsis={{ tooltip: presentation.module?.name || 'Whole Volume Review' }}>
-                  {presentation.scope === 'WHOLE_VOLUME' ? 'Whole Volume Review' : (presentation.module?.name || 'No module')}
-                </Text>
+              <div className="slides-admin-card-subtitle">
+                {[levelLabel(presentation.course?.level), presentation.volume?.name].filter(Boolean).join(' · ')}
+              </div>
+              <div className="slides-admin-card-module">
+                {presentation.scope === 'WHOLE_VOLUME' ? 'Whole Volume Review' : (presentation.module?.name || 'No learning module')}
+              </div>
 
-                <Space size={[6, 6]} wrap>
-                  {renderStatus(presentation)}
-                  <Tag>{presentation.slideCount || 0} slides</Tag>
-                  <Tag>{presentation.year}</Tag>
-                  {presentation.topics?.length > 0 && <Tag color="purple">{presentation.topics.length} topic{presentation.topics.length === 1 ? '' : 's'}</Tag>}
-                  {presentation.importBatch && <Tag color="blue">ZIP</Tag>}
-                </Space>
+              <div className="slides-admin-card-badges">
+                {renderStatus(presentation)}
+                <span className="slides-admin-soft-pill slides-admin-soft-pill--navy">{presentation.slideCount || 0} slides</span>
+                <span className="slides-admin-soft-pill">{presentation.year}</span>
+                {presentation.topics?.length > 0 && (
+                  <span className="slides-admin-soft-pill slides-admin-soft-pill--purple">
+                    {presentation.topics.length} topic{presentation.topics.length === 1 ? '' : 's'}
+                  </span>
+                )}
+                {presentation.importBatch && <span className="slides-admin-soft-pill slides-admin-soft-pill--cyan">ZIP</span>}
+              </div>
 
-                <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-                  <Button size="small" icon={<EyeOutlined />} onClick={() => openPreview(presentation)}>Preview</Button>
-                  <Text type="secondary" style={{ fontSize: 11 }}>{fileSizeLabel(presentation.fileSize)}</Text>
-                </Space>
-              </Space>
-            </Card>
-          </Col>
+              <div className="slides-admin-card-footer">
+                <Button size="small" icon={<Eye size={15} strokeWidth={1.75} />} onClick={() => openPreview(presentation)}>
+                  Preview
+                </Button>
+                <span className="slides-admin-card-size">{fileSizeLabel(presentation.fileSize)}</span>
+              </div>
+            </div>
+          </Card>
         ))}
-      </Row>
+      </div>
       {total > pageSize && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>
+        <div className="slides-admin-pagination-bar">
           <Pagination
             current={page}
             pageSize={pageSize}
@@ -625,7 +693,7 @@ export function AdminSlides() {
             showSizeChanger
             pageSizeOptions={[12, 24, 48, 96]}
             onChange={(nextPage, nextSize) => { setPage(nextPage); setPageSize(nextSize || pageSize); }}
-            showTotal={(count) => `${count} presentations`}
+            showTotal={(count, range) => `${range[0]}–${range[1]} of ${count} presentations`}
           />
         </div>
       )}
@@ -635,80 +703,163 @@ export function AdminSlides() {
   const tableColumns = [
     {
       title: 'Presentation',
-      dataIndex: 'title',
-      width: 320,
+      key: 'presentation',
+      className: 'slides-col-presentation',
+      width: screens.xl ? '38%' : undefined,
+      sorter: (a, b) => String(a.title || '').localeCompare(String(b.title || ''), undefined, { sensitivity: 'base' }),
+      sortDirections: ['ascend', 'descend'],
       render: (_, presentation) => (
-        <Space>
-          <div style={{ width: 76, height: 44, overflow: 'hidden', borderRadius: 4, flexShrink: 0 }}>
-            <Thumb presentation={presentation} height={44} onPreview={() => openPreview(presentation)} compact />
+        <div className="slides-admin-identity">
+          <div className="slides-admin-thumb">
+            <Thumb presentation={presentation} height={46} onPreview={() => openPreview(presentation)} compact />
           </div>
-          <div style={{ minWidth: 0 }}>
-            <Text strong ellipsis={{ tooltip: presentation.title }} style={{ maxWidth: 210, display: 'block' }}>
-              {presentation.title}
-            </Text>
-            <Text type="secondary" style={{ fontSize: 12 }}>{presentation.originalFilename}</Text>
+          <div className="slides-admin-identity-copy">
+            <button
+              type="button"
+              className="slides-admin-title-btn"
+              onClick={() => openPreview(presentation)}
+              title={presentation.title}
+            >
+              {presentation.title || 'Untitled presentation'}
+            </button>
+            <div className="slides-admin-identity-inline-curriculum">
+              {(() => {
+                const moduleLabel = presentation.scope === 'WHOLE_VOLUME'
+                  ? 'Whole Volume Review'
+                  : (presentation.module?.name || '');
+                const normalizedTitle = String(presentation.title || '').trim().toLowerCase();
+                const normalizedModule = moduleLabel.trim().toLowerCase();
+                const showModule = Boolean(moduleLabel)
+                  && normalizedTitle !== normalizedModule
+                  && !normalizedTitle.includes(normalizedModule)
+                  && !normalizedModule.includes(normalizedTitle);
+                if (!showModule) return null;
+                return (
+                  <>
+                    <span className="slides-admin-inline-module" title={moduleLabel}>{moduleLabel}</span>
+                    {(levelLabel(presentation.course?.level) || presentation.volume?.name) && <span className="slides-admin-sep">{'\u00b7'}</span>}
+                  </>
+                );
+              })()}
+              {levelLabel(presentation.course?.level) && <span>{levelLabel(presentation.course?.level)}</span>}
+              {levelLabel(presentation.course?.level) && presentation.volume?.name && <span className="slides-admin-sep">{'\u00b7'}</span>}
+              {presentation.volume?.name && <span>{presentation.volume.name}</span>}
+            </div>
+            <div className="slides-admin-identity-meta">
+              {presentation.originalFilename && (
+                <span className="slides-admin-filename" title={presentation.originalFilename}>{presentation.originalFilename}</span>
+              )}
+              {presentation.fileSize && (
+                <>
+                  <span className="slides-admin-sep">{'\u00b7'}</span>
+                  <span className="slides-admin-filesize">{fileSizeLabel(presentation.fileSize)}</span>
+                </>
+              )}
+            </div>
           </div>
-        </Space>
+        </div>
       )
     },
     {
-      title: 'Level',
-      width: 110,
-      render: (_, p) => <Tag color="blue">{levelLabel(p.course?.level)}</Tag>
-    },
-    { title: 'Volume', dataIndex: ['volume', 'name'], width: 150, ellipsis: true },
-    {
-      title: 'Learning Module',
-      width: 260,
-      ellipsis: true,
-      render: (_, p) => p.scope === 'WHOLE_VOLUME' ? <Tag color="cyan">Whole Volume Review</Tag> : (p.module?.name || '—')
+      title: 'Curriculum',
+      key: 'curriculum',
+      className: 'slides-col-curriculum',
+      responsive: ['xl'],
+      sorter: (a, b) => String(a.module?.name || a.volume?.name || '').localeCompare(
+        String(b.module?.name || b.volume?.name || ''),
+        undefined,
+        { sensitivity: 'base' }
+      ),
+      sortDirections: ['ascend', 'descend'],
+      render: (_, presentation) => {
+        const isWhole = presentation.scope === 'WHOLE_VOLUME';
+        const level = levelLabel(presentation.course?.level);
+        return (
+          <div className="slides-admin-curriculum">
+            <div className={`slides-admin-module-name${isWhole ? ' is-whole' : ''}`}>
+              {isWhole ? 'Whole Volume Review' : (presentation.module?.name || 'No learning module')}
+            </div>
+            <div className="slides-admin-curriculum-meta">
+              {level && <span>{level}</span>}
+              {level && presentation.volume?.name && <span className="slides-admin-sep">·</span>}
+              {presentation.volume?.name && <span>{presentation.volume.name}</span>}
+            </div>
+          </div>
+        );
+      }
     },
     {
       title: 'Slides',
       dataIndex: 'slideCount',
-      width: 80,
-      render: (value) => <Tag>{value || 0}</Tag>
+      key: 'slides',
+      align: 'right',
+      width: 84,
+      className: 'slides-col-slides',
+      sorter: (a, b) => (Number(a.slideCount) || 0) - (Number(b.slideCount) || 0),
+      sortDirections: ['ascend', 'descend'],
+      render: value => <span className="slides-admin-slide-count">{Number(value || 0).toLocaleString()}</span>
     },
     {
       title: 'Status',
-      width: 190,
-      render: (_, p) => renderStatus(p)
+      key: 'status',
+      width: 134,
+      className: 'slides-col-status',
+      render: (_, presentation) => renderTableStatus(presentation)
     },
     {
       title: 'Actions',
-      width: 170,
-      fixed: 'right',
-      render: (_, p) => (
-        <Space size={2}>
-          <Tooltip title="Preview"><Button type="text" size="small" icon={<EyeOutlined />} onClick={() => openPreview(p)} /></Tooltip>
-          <Tooltip title="Edit"><Button type="text" size="small" icon={<EditOutlined />} onClick={() => openEdit(p)} /></Tooltip>
+      key: 'actions',
+      align: 'right',
+      width: isMobile ? 132 : 116,
+      className: 'slides-col-actions',
+      render: (_, presentation) => (
+        <div className="slides-admin-row-actions">
+          <MilvenIconButton
+            label="Preview"
+            onClick={() => openPreview(presentation)}
+            icon={<Eye size={17} strokeWidth={1.75} />}
+          />
+          <MilvenIconButton
+            label="Edit details"
+            onClick={() => openEdit(presentation)}
+            icon={<Pencil size={17} strokeWidth={1.75} />}
+          />
           <Dropdown
             trigger={['click']}
-            menu={{ items: menuItems(p), onClick: ({ key }) => onMenuClick(p, key) }}
+            placement="bottomRight"
+            menu={{ items: menuItems(presentation), onClick: ({ key }) => onMenuClick(presentation, key) }}
           >
-            <Button type="text" size="small" icon={<MoreOutlined />} aria-label="More actions" />
+            <button type="button" className="action-btn" aria-label="More actions">
+              <MoreHorizontal size={17} strokeWidth={1.75} aria-hidden="true" />
+            </button>
           </Dropdown>
-        </Space>
+        </div>
       )
     }
   ];
 
+  const selectedCount = selectedRowKeys.length;
+  const bulkActionItems = [
+    {
+      key: 'reindex-selected',
+      icon: <RotateCcw size={15} strokeWidth={1.75} />,
+      label: 'Re-index Selected',
+      disabled: !selectedCount || Boolean(bulkReindexMode)
+    },
+    {
+      key: 'reindex-all',
+      icon: <RefreshCw size={15} strokeWidth={1.75} />,
+      label: 'Re-index All',
+      disabled: Boolean(bulkReindexMode)
+    }
+  ];
+
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-        <div>
-          <Title level={3} style={{ margin: 0 }}>Milven Slides</Title>
-          <Paragraph type="secondary" style={{ margin: '4px 0 0' }}>
-            Manage curriculum-aligned PowerPoint presentations and searchable learning slides.
-          </Paragraph>
-        </div>
-        <Space wrap>
-          <Button icon={<ReloadOutlined />} loading={bulkReindexMode === 'selected'} disabled={!selectedRowKeys.length || Boolean(bulkReindexMode)} onClick={() => bulkReindex(false)}>Re-index Selected</Button>
-          <Button icon={<SyncOutlined />} loading={bulkReindexMode === 'all'} disabled={Boolean(bulkReindexMode)} onClick={() => bulkReindex(true)}>Re-index All</Button>
-          <Button icon={<FileZipOutlined />} onClick={() => setZipOpen(true)}>Bulk Upload ZIP</Button>
-          <Button type="primary" icon={<CloudUploadOutlined />} onClick={openUpload}>Upload Presentation</Button>
-        </Space>
-      </div>
+    <div className="slides-admin-page">
+      <MilvenPageHeader
+        title="Milven Slides"
+        subtitle="Manage curriculum-aligned PowerPoint presentations and searchable learning slides."
+      />
 
       {stats && (() => {
         const failedCount = Number(stats.failed || 0);
@@ -721,30 +872,23 @@ export function AdminSlides() {
           { title: 'Slides', value: stats.slides, description: 'Total slide pages', icon: Layers3, accent: '#4f46e5', tint: '#eef2ff' }
         ];
         return (
-          <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
+          <UiCard className="slides-admin-stats">
             {cards.map(item => {
               const Icon = item.icon;
               return (
-                <Col xs={12} sm={12} md={8} lg={8} xl={4} key={item.title}>
-                  <Card
-                    styles={{ body: { padding: '14px 16px' } }}
-                    style={{ height: '100%', minHeight: 132, borderRadius: 14, border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(16,37,64,0.04)' }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
-                      <Text style={{ color: '#475569', fontSize: 13, fontWeight: 600 }}>{item.title}</Text>
-                      <span style={{ width: 34, height: 34, borderRadius: 10, background: item.tint, color: item.accent, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <Icon size={18} strokeWidth={2} />
-                      </span>
-                    </div>
-                    <div style={{ marginTop: 10, color: '#102540', fontSize: 30, lineHeight: 1.1, fontWeight: 700, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }}>
-                      {formatStatValue(item.value)}
-                    </div>
-                    <div style={{ marginTop: 6, color: '#94a3b8', fontSize: 11.5 }}>{item.description}</div>
-                  </Card>
-                </Col>
+                <div className="slides-admin-stat" key={item.title}>
+                  <span className="slides-admin-stat-icon" style={{ background: item.tint, color: item.accent }}>
+                    <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <div className="slides-admin-stat-copy">
+                    <span className="slides-admin-stat-label">{item.title}</span>
+                    <strong className="slides-admin-stat-value">{formatStatValue(item.value)}</strong>
+                    <span className="slides-admin-stat-hint">{item.description}</span>
+                  </div>
+                </div>
               );
             })}
-          </Row>
+          </UiCard>
         );
       })()}
 
@@ -752,178 +896,274 @@ export function AdminSlides() {
         <Alert
           type="warning"
           showIcon
-          style={{ marginBottom: 16 }}
+          style={{ marginBottom: 14, borderRadius: 12 }}
           message="Slide rendering is not available on this server"
           description="Install LibreOffice and Poppler, or configure LIBREOFFICE_PATH and PDFTOPPM_PATH. Uploads can still be stored, but previews will not render until the renderer is available."
         />
       )}
 
-      <Card size="small" style={{ marginBottom: 16 }} styles={{ body: { padding: 12 } }}>
-        <Row gutter={[10, 10]} align="middle">
-          <Col xs={24} lg={7}>
+      <UiCard className="slides-admin-toolbar-card">
+        <div className="slides-admin-toolbar">
+          <div className="slides-admin-toolbar-search">
             <Input
               allowClear
-              prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
+              prefix={<Search size={16} strokeWidth={1.75} color="#8a9aae" aria-hidden="true" />}
               placeholder="Search presentations, topics, concepts or slide content..."
+              aria-label="Search presentations"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
             />
-          </Col>
-          <Col xs={12} sm={8} lg={2}>
-            <Select
-              allowClear
-              style={{ width: '100%' }}
-              placeholder="Level"
-              value={filters.courseId}
-              onChange={(value) => setFilter('courseId', value)}
-              options={courses.map(c => ({ value: c.id, label: `${c.name} (${levelLabel(c.level)})` }))}
-              showSearch
-              optionFilterProp="label"
-            />
-          </Col>
-          <Col xs={12} sm={8} lg={3}>
-            <Select
-              allowClear
-              style={{ width: '100%' }}
-              placeholder="Volume"
-              value={filters.volumeId}
-              onChange={(value) => setFilter('volumeId', value)}
-              options={volumeOptions}
-              disabled={!filters.courseId}
-              showSearch
-              optionFilterProp="label"
-            />
-          </Col>
-          <Col xs={12} sm={8} lg={3}>
-            <Select
-              allowClear
-              style={{ width: '100%' }}
-              placeholder="Learning Module"
-              value={filters.moduleId}
-              onChange={(value) => setFilter('moduleId', value)}
-              options={filterModules.map(m => ({ value: m.id, label: m.name }))}
-              disabled={!filters.courseId}
-              showSearch
-              optionFilterProp="label"
-            />
-          </Col>
-          <Col xs={12} sm={8} lg={2}>
-            <Select
-              allowClear
-              style={{ width: '100%' }}
-              placeholder="Topic"
-              value={filters.topicId}
-              onChange={(value) => setFilter('topicId', value)}
-              options={filterTopics.map(t => ({ value: t.id, label: t.name }))}
-              disabled={!filters.moduleId}
-              showSearch
-              optionFilterProp="label"
-            />
-          </Col>
-          <Col xs={12} sm={8} lg={2}>
-            <Select
-              allowClear
-              style={{ width: '100%' }}
-              placeholder="Concept"
-              value={filters.conceptId}
-              onChange={(value) => setFilter('conceptId', value)}
-              options={conceptOptions}
-              disabled={!filters.moduleId}
-              showSearch
-              optionFilterProp="label"
-            />
-          </Col>
-          <Col xs={12} sm={8} lg={2}>
-            <Select
-              allowClear
-              style={{ width: '100%' }}
-              placeholder="Year"
-              value={filters.year}
-              onChange={(value) => setFilter('year', value)}
-              options={[...new Set([2025, 2026, 2027, 2028])].map(y => ({ value: y, label: String(y) }))}
-            />
-          </Col>
-          <Col xs={12} sm={8} lg={2}>
-            <Select
-              allowClear
-              style={{ width: '100%' }}
-              placeholder="Status"
-              value={filters.status}
-              onChange={(value) => setFilter('status', value)}
-              options={[{ value: 'PUBLISHED', label: 'Published' }, { value: 'DRAFT', label: 'Draft' }]}
-            />
-          </Col>
-          <Col xs={12} sm={8} lg={2}>
-            <Select
-              allowClear
-              style={{ width: '100%' }}
-              placeholder="Scope"
-              value={filters.scope}
-              onChange={(value) => setFilter('scope', value)}
-              options={[{ value: 'LEARNING_MODULE', label: 'Module' }, { value: 'WHOLE_VOLUME', label: 'Volume Review' }]}
-            />
-          </Col>
-          <Col xs={24} lg={1} style={{ textAlign: 'right' }}>
-            <Tooltip title="Reset filters"><Button icon={<ReloadOutlined />} onClick={resetFilters} /></Tooltip>
-          </Col>
-        </Row>
-      </Card>
+          </div>
+          <div className="slides-admin-toolbar-actions">
+            <Dropdown
+              trigger={['click']}
+              placement="bottomRight"
+              menu={{
+                items: bulkActionItems,
+                onClick: ({ key }) => {
+                  if (key === 'reindex-selected') bulkReindex(false);
+                  if (key === 'reindex-all') bulkReindex(true);
+                }
+              }}
+            >
+              <Button
+                icon={bulkReindexMode ? <LoaderCircle size={15} strokeWidth={2} className="slides-spin" aria-hidden="true" /> : <MoreHorizontal size={15} strokeWidth={1.75} aria-hidden="true" />}
+                loading={Boolean(bulkReindexMode)}
+              >
+                Bulk actions
+              </Button>
+            </Dropdown>
+            <Button icon={<FileArchive size={15} strokeWidth={1.75} aria-hidden="true" />} onClick={() => setZipOpen(true)}>
+              Bulk Upload ZIP
+            </Button>
+            <Button type="primary" icon={<UploadCloud size={15} strokeWidth={1.75} aria-hidden="true" />} onClick={openUpload}>
+              Upload Presentation
+            </Button>
+          </div>
+        </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-        <Text type="secondary">{total} presentation{total === 1 ? '' : 's'}</Text>
-        <Space>
-          <Button size="small" type={viewMode === 'cards' ? 'primary' : 'default'} icon={<AppstoreOutlined />} onClick={() => changeView('cards')}>Cards</Button>
-          <Button size="small" type={viewMode === 'table' ? 'primary' : 'default'} icon={<TableOutlined />} onClick={() => changeView('table')}>Table</Button>
-        </Space>
+        <div className="slides-admin-filters">
+          <div className="slides-admin-filter-group">
+            <div className="slides-filter-field">
+              <Select
+                allowClear
+                aria-label="Filter by level"
+                placeholder="Level"
+                value={filters.courseId}
+                onChange={(value) => setFilter('courseId', value)}
+                options={courses.map(c => ({ value: c.id, label: `${c.name} (${levelLabel(c.level)})` }))}
+                showSearch
+                optionFilterProp="label"
+              />
+            </div>
+            <div className="slides-filter-field slides-filter-field--volume">
+              <Select
+                allowClear
+                aria-label="Filter by volume"
+                placeholder="Volume"
+                value={filters.volumeId}
+                onChange={(value) => setFilter('volumeId', value)}
+                options={volumeOptions}
+                disabled={!filters.courseId}
+                showSearch
+                optionFilterProp="label"
+              />
+            </div>
+            <div className="slides-filter-field slides-filter-field--module">
+              <Select
+                allowClear
+                aria-label="Filter by learning module"
+                placeholder="Learning Module"
+                value={filters.moduleId}
+                onChange={(value) => setFilter('moduleId', value)}
+                options={filterModules.map(m => ({ value: m.id, label: m.name }))}
+                disabled={!filters.courseId}
+                showSearch
+                optionFilterProp="label"
+              />
+            </div>
+            <div className="slides-filter-field slides-filter-field--topic">
+              <Select
+                allowClear
+                aria-label="Filter by topic"
+                placeholder="Topic"
+                value={filters.topicId}
+                onChange={(value) => setFilter('topicId', value)}
+                options={filterTopics.map(t => ({ value: t.id, label: t.name }))}
+                disabled={!filters.moduleId}
+                showSearch
+                optionFilterProp="label"
+              />
+            </div>
+            <div className="slides-filter-field slides-filter-field--concept">
+              <Select
+                allowClear
+                aria-label="Filter by concept"
+                placeholder="Concept"
+                value={filters.conceptId}
+                onChange={(value) => setFilter('conceptId', value)}
+                options={conceptOptions}
+                disabled={!filters.moduleId}
+                showSearch
+                optionFilterProp="label"
+              />
+            </div>
+          </div>
+
+          <span className="slides-admin-filter-divider" aria-hidden="true" />
+
+          <div className="slides-admin-filter-group slides-admin-filter-group--secondary">
+            <div className="slides-filter-field slides-filter-field--year">
+              <Select
+                allowClear
+                aria-label="Filter by year"
+                placeholder="Year"
+                value={filters.year}
+                onChange={(value) => setFilter('year', value)}
+                options={[...new Set([2025, 2026, 2027, 2028])].map(y => ({ value: y, label: String(y) }))}
+              />
+            </div>
+            <div className="slides-filter-field slides-filter-field--status">
+              <Select
+                allowClear
+                aria-label="Filter by publication status"
+                placeholder="Status"
+                value={filters.status}
+                onChange={(value) => setFilter('status', value)}
+                options={[{ value: 'PUBLISHED', label: 'Published' }, { value: 'DRAFT', label: 'Draft' }]}
+              />
+            </div>
+            <div className="slides-filter-field slides-filter-field--scope">
+              <Select
+                allowClear
+                aria-label="Filter by scope"
+                placeholder="Scope"
+                value={filters.scope}
+                onChange={(value) => setFilter('scope', value)}
+                options={[{ value: 'LEARNING_MODULE', label: 'Module' }, { value: 'WHOLE_VOLUME', label: 'Volume Review' }]}
+              />
+            </div>
+          </div>
+
+          <Tooltip title="Reset filters">
+            <Button
+              className="slides-admin-reset"
+              icon={<RotateCcw size={15} strokeWidth={1.75} />}
+              onClick={resetFilters}
+              aria-label="Reset filters"
+            />
+          </Tooltip>
+        </div>
+      </UiCard>
+
+      <div className="slides-admin-list-header">
+        <div className="slides-admin-list-summary">
+          <strong>{total} presentation{total === 1 ? '' : 's'}</strong>
+          {selectedCount > 0 && (
+            <span className="slides-admin-selection-note">
+              {selectedCount} selected
+              <button
+                type="button"
+                onClick={() => setSelectedRowKeys([])}
+                aria-label="Clear selection"
+                style={{ display: 'inline-flex', padding: 0, border: 0, background: 'none', color: 'inherit', cursor: 'pointer' }}
+              >
+                <X size={12} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </span>
+          )}
+        </div>
+        <div className="slides-admin-view-switch" role="group" aria-label="Presentation view">
+          <Button
+            type="text"
+            className={viewMode === 'cards' ? 'is-active' : ''}
+            aria-pressed={viewMode === 'cards'}
+            icon={<LayoutGrid size={15} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => changeView('cards')}
+          >
+            Cards
+          </Button>
+          <Button
+            type="text"
+            className={viewMode === 'table' ? 'is-active' : ''}
+            aria-pressed={viewMode === 'table'}
+            icon={<Table2 size={15} strokeWidth={1.75} aria-hidden="true" />}
+            onClick={() => changeView('table')}
+          >
+            Table
+          </Button>
+        </div>
       </div>
 
-      {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} action={<Button size="small" onClick={refreshAll}>Retry</Button>} />}
+      {error && (
+        <Alert
+          type="error"
+          showIcon
+          message={error}
+          style={{ marginBottom: 14, borderRadius: 12 }}
+          action={<Button size="small" onClick={refreshAll}>Retry</Button>}
+        />
+      )}
 
       {loading ? (
         viewMode === 'cards' ? (
-          <Row gutter={[16, 16]}>
-            {[1, 2, 3, 4].map(i => (
-              <Col xs={24} sm={12} lg={8} xl={6} key={i}><Card><Skeleton active avatar paragraph={{ rows: 3 }} /></Card></Col>
+          <div className="slides-admin-card-grid">
+            {[1, 2, 3, 4].map(index => (
+              <Card key={index} className="slides-admin-card">
+                <Skeleton active paragraph={{ rows: 3 }} />
+              </Card>
             ))}
-          </Row>
-        ) : <Card><Skeleton active paragraph={{ rows: 8 }} /></Card>
+          </div>
+        ) : (
+          <UiCard className="slides-admin-table-card">
+            <div className="slides-admin-skeleton"><Skeleton active paragraph={{ rows: 8 }} /></div>
+          </UiCard>
+        )
       ) : data.length === 0 ? (
-        <Card>
+        <UiCard className="slides-admin-table-card">
           <Empty
             description={filters.q || filters.courseId || filters.status
               ? 'No presentations match these filters.'
               : 'No presentations have been uploaded yet.'}
           >
-            <Space>
+            <Space wrap>
               {(filters.q || filters.courseId || filters.status) && <Button onClick={resetFilters}>Reset Filters</Button>}
-              <Button type="primary" icon={<CloudUploadOutlined />} onClick={openUpload}>Upload Presentation</Button>
+              <Button type="primary" icon={<UploadCloud size={15} strokeWidth={1.75} />} onClick={openUpload}>Upload Presentation</Button>
             </Space>
           </Empty>
-        </Card>
+        </UiCard>
       ) : viewMode === 'cards' ? cardView : (
-        <Card styles={{ body: { padding: 0 } }}>
+        <UiCard className="slides-admin-table-card">
           <Table
+            className="slides-admin-table"
             rowKey="id"
             rowSelection={{
               selectedRowKeys,
               onChange: keys => setSelectedRowKeys(keys),
-              preserveSelectedRowKeys: false
+              preserveSelectedRowKeys: false,
+              columnWidth: 44
             }}
             dataSource={data}
             columns={tableColumns}
-            scroll={{ x: 1200 }}
+            tableLayout="fixed"
+            sticky={!isMobile ? { offsetHeader: 64 } : undefined}
+            scroll={isMobile ? { x: 660 } : undefined}
             pagination={{
               current: page,
               pageSize,
               total,
               showSizeChanger: true,
               pageSizeOptions: [12, 24, 48, 96],
-              onChange: (nextPage, nextSize) => { setPage(nextPage); setPageSize(nextSize || pageSize); },
-              showTotal: (count) => `${count} presentations`,
-              style: { padding: '0 16px' }
+              responsive: true,
+              onChange: (nextPage, nextSize) => {
+                setPage(nextPage);
+                setPageSize(nextSize || pageSize);
+              },
+              showTotal: (count, range) => `${range[0]}–${range[1]} of ${count} presentation${count === 1 ? '' : 's'}`,
+              style: { margin: 0 }
             }}
           />
-        </Card>
+        </UiCard>
       )}
 
       <AdminSlidesUploadDrawer
